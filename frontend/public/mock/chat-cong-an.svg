@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="520" viewBox="0 0 360 520" font-family="sans-serif" font-size="15">
+  <rect width="360" height="520" fill="#eef1f5"/>
+  <rect width="360" height="56" fill="#2b3a55"/>
+  <text x="16" y="34" fill="#fff" font-size="17">Đại úy Trần Văn Giả (ẢNH GIẢ LẬP)</text>
+  <rect x="12" y="76" width="280" height="64" rx="12" fill="#fff"/>
+  <text x="24" y="102">Đây là lệnh bắt tạm giam của</text>
+  <text x="24" y="124">Viện kiểm sát.</text>
+  <rect x="12" y="152" width="300" height="108" rx="12" fill="#fff"/>
+  <text x="24" y="178">Vụ án đang điều tra bí mật.</text>
+  <text x="24" y="200">Tuyệt đối không được kể với</text>
+  <text x="24" y="222">người nhà, kể cả con cái.</text>
+  <text x="24" y="244">Tiết lộ sẽ bị xử lý.</text>
+  <rect x="148" y="276" width="200" height="44" rx="12" fill="#cfe3ff"/>
+  <text x="162" y="304">Vậy giờ tôi phải làm gì?</text>
+  <rect x="12" y="336" width="300" height="86" rx="12" fill="#fff"/>
+  <text x="24" y="362">Bà cài ứng dụng theo link này</text>
+  <text x="24" y="384">để khai báo:</text>
+  <text x="24" y="406" fill="#1a56c4">bocongan-xacminh.example</text>
+  <text x="180" y="500" text-anchor="middle" fill="#8a94a6" font-size="12">Dữ liệu minh họa, mọi tên và số đều giả</text>
+</svg>
