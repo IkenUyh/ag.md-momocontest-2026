@@ -1,46 +1,49 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { AppLayout } from './layouts/AppLayout'
+import type { RouteHandle } from './layouts/routeHandle'
+import CaseDetailPage from './pages/CaseDetailPage'
+import CasesPage from './pages/CasesPage'
 import DevApiPage from './pages/DevApiPage'
+import DevUiPage from './pages/DevUiPage'
+import HelpPage from './pages/HelpPage'
+import HomePage from './pages/HomePage'
+import NotFoundPage from './pages/NotFoundPage'
+import OpsPage from './pages/OpsPage'
+import SharePage from './pages/SharePage'
+import TransferPage from './pages/TransferPage'
 
-const routes = [
-  { path: '/', title: 'Trang chủ' },
-  { path: '/cases', title: 'Hồ sơ nghi vấn' },
-  { path: '/transfer', title: 'Chuyển tiền' },
-  { path: '/help', title: 'Tôi vừa bị lừa' },
-  { path: '/ops', title: 'Đội vận hành' },
-]
+// Tiêu đề trên thanh trên lấy từ handle của route
+const h = (handle: RouteHandle) => handle
 
-function Placeholder({ title }: { title: string }) {
-  return (
-    <section className="space-y-2">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="text-gray-600">Khung frontend đã chạy. Màn hình này đang làm.</p>
-    </section>
-  )
-}
+const router = createBrowserRouter([
+  {
+    // Người dùng ví: có thanh điều hướng dưới
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'cases', element: <CasesPage />, handle: h({ title: 'Hồ sơ nghi vấn' }) },
+      { path: 'cases/:id', element: <CaseDetailPage />, handle: h({ title: 'Chi tiết hồ sơ' }) },
+      { path: 'transfer', element: <TransferPage />, handle: h({ title: 'Chuyển tiền' }) },
+      { path: 'help', element: <HelpPage />, handle: h({ title: 'Tôi vừa bị lừa' }) },
+      { path: 'dev/api', element: <DevApiPage />, handle: h({ title: 'Thử API' }) },
+      { path: 'dev/ui', element: <DevUiPage />, handle: h({ title: 'Component dùng chung' }) },
+      { path: '*', element: <NotFoundPage />, handle: h({ title: 'Không tìm thấy trang' }) },
+    ],
+  },
+  {
+    // Người thân và đội vận hành: không có điều hướng của ví
+    element: <AppLayout withNav={false} />,
+    children: [
+      {
+        path: 'share/:token',
+        element: <SharePage />,
+        handle: h({ title: 'Tóm tắt cho người thân', noBack: true }),
+      },
+      { path: 'ops', element: <OpsPage />, handle: h({ title: 'Đội vận hành' }) },
+    ],
+  },
+])
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <div className="mx-auto flex min-h-screen max-w-[480px] flex-col bg-white">
-        <main className="flex-1 p-4">
-          <Routes>
-            {routes.map((r) => (
-              <Route key={r.path} path={r.path} element={<Placeholder title={r.title} />} />
-            ))}
-            <Route path="/cases/:id" element={<Placeholder title="Chi tiết hồ sơ" />} />
-            <Route path="/share/:token" element={<Placeholder title="Tóm tắt cho người thân" />} />
-            <Route path="/dev/api" element={<DevApiPage />} />
-            <Route path="*" element={<Placeholder title="Không tìm thấy trang" />} />
-          </Routes>
-        </main>
-        <nav className="grid grid-cols-5 border-t text-center text-xs">
-          {routes.map((r) => (
-            <Link key={r.path} to={r.path} className="px-1 py-3">
-              {r.title}
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </BrowserRouter>
-  )
+  return <RouterProvider router={router} />
 }

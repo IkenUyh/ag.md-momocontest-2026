@@ -94,12 +94,12 @@ export default function DevApiPage() {
     ['listOpsCases', () => api.listOpsCases()],
   ]
 
-  const input = 'w-full rounded-lg border border-gray-300 px-3 py-2'
+  const input = 'w-full rounded-lg border border-hairline px-3 py-2'
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 px-4 pt-4">
       <h1 className="text-xl font-semibold">Thử API</h1>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-ink-muted">
         Chế độ: {USE_MOCK ? 'dữ liệu giả' : 'gọi backend thật'}. Mã thiết bị: {getDeviceId()}
       </p>
 
@@ -137,7 +137,7 @@ export default function DevApiPage() {
             type="button"
             disabled={busy !== null}
             onClick={() => run(name, fn)}
-            className="min-h-11 rounded-lg bg-gray-900 px-3 text-sm text-white disabled:opacity-40"
+            className="min-h-11 rounded-lg bg-brand px-3 text-md text-on-brand disabled:opacity-40"
           >
             {busy === name ? 'Đang gọi…' : name}
           </button>
@@ -146,8 +146,8 @@ export default function DevApiPage() {
 
       <ol className="space-y-3">
         {results.map((r, i) => (
-          <li key={results.length - i} className="rounded-lg border border-gray-200 bg-white p-3">
-            <p className={r.ok ? 'font-medium text-green-700' : 'font-medium text-red-700'}>
+          <li key={results.length - i} className="rounded-lg border border-hairline bg-surface p-3">
+            <p className={r.ok ? 'font-medium text-safe' : 'font-medium text-danger'}>
               {r.ok ? 'OK' : 'Lỗi'} · {r.name} · {Math.round(r.ms)} ms
             </p>
             <pre className="mt-2 max-h-80 overflow-auto text-xs whitespace-pre-wrap">
