@@ -1,7 +1,13 @@
-// Hook TanStack Query cho hồ sơ nghi vấn. Màn hình chỉ gọi các hook này, không gọi api trực tiếp.
+// Hook TanStack Query cho mọi màn hình. Màn hình chỉ gọi các hook này, không gọi api trực tiếp.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from './client'
-import type { AddEvidenceInput, Case, CreateCaseRequest, TransferCheckRequest } from './types'
+import { api, ApiError } from './client'
+import type {
+  AddEvidenceInput,
+  Case,
+  CreateCaseRequest,
+  ReportRequest,
+  TransferCheckRequest,
+} from './types'
 
 export const caseKeys = {
   all: ['cases'] as const,
@@ -53,4 +59,27 @@ export function useAnswerTransfer() {
     mutationFn: ({ id, answer }: { id: string; answer: string }) =>
       api.answerTransfer(id, { answer }),
   })
+}
+
+export function useReport(caseId: string) {
+  return useMutation({
+    mutationFn: (body: ReportRequest) => api.createReport(caseId, body),
+  })
+}
+
+export function useCreateShare(caseId: string) {
+  return useMutation({ mutationFn: () => api.createShare(caseId) })
+}
+
+export function useShare(token: string) {
+  return useQuery({
+    queryKey: ['share', token],
+    queryFn: () => api.getShare(token),
+    // Link sai hoặc hết hạn thì không thử lại
+    retry: (n, e) => !(e instanceof ApiError && e.status >= 400 && e.status < 500) && n < 1,
+  })
+}
+
+export function useOpsCases() {
+  return useQuery({ queryKey: ['ops', 'cases'], queryFn: api.listOpsCases })
 }

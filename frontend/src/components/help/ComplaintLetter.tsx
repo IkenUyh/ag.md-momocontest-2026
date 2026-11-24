@@ -1,0 +1,72 @@
+import { CheckIcon, CopyIcon, DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react'
+import { useCopy } from '../../lib/useCopy'
+import { Button } from '../ui/Button'
+
+/** Tách chữ thành các đoạn thường và các chỗ cần tự điền dạng [Họ và tên]. */
+function highlightBlanks(text: string) {
+  return text.split(/(\[[^\]]+\])/g).map((part, i) =>
+    /^\[[^\]]+\]$/.test(part) ? (
+      <mark key={i} className="rounded-sm bg-check-soft px-0.5 text-check">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  )
+}
+
+/** Đơn tố giác soạn sẵn từ hồ sơ. Người dùng chép hoặc tải về rồi tự điền chỗ trống. */
+export function ComplaintLetter({ text, fileName }: { text: string; fileName: string }) {
+  const { copied, copy } = useCopy()
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <section aria-labelledby="don-to-giac" className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <h2
+          id="don-to-giac"
+          className="flex items-center gap-2 text-lg font-semibold text-brand-900"
+        >
+          <FileTextIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
+          Đơn tố giác soạn sẵn
+        </h2>
+        <p className="text-md text-ink-muted">
+          Các chỗ tô vàng trong ngoặc vuông là phần bạn tự điền trước khi nộp cho công an.
+        </p>
+      </div>
+      <div className="max-h-96 overflow-y-auto rounded-xl bg-surface p-4 text-md leading-relaxed whitespace-pre-wrap shadow-card">
+        {highlightBlanks(text)}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => copy(text)}
+          icon={
+            copied ? (
+              <CheckIcon aria-hidden className="size-5" weight="bold" />
+            ) : (
+              <CopyIcon aria-hidden className="size-5" weight="bold" />
+            )
+          }
+        >
+          <span aria-live="polite">{copied ? 'Đã chép' : 'Chép đơn'}</span>
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={download}
+          icon={<DownloadSimpleIcon aria-hidden className="size-5" weight="bold" />}
+        >
+          Tải về
+        </Button>
+      </div>
+    </section>
+  )
+}

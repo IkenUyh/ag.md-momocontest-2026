@@ -144,7 +144,11 @@ export default function CaseDetailPage() {
 
       {a && (
         <>
-          <ScenarioProgress analysis={a} />
+          <ScenarioProgress
+            scenario={a.scenario}
+            step={a.current_step}
+            next={a.next_step_prediction}
+          />
           <FlaggedSentences items={a.flagged_sentences} />
           <VerifyCard question={a.verification_question} advice={a.advice} />
           <LinkChecks items={a.link_checks} />

@@ -1,11 +1,18 @@
 import { ArrowBendDownRightIcon, MaskHappyIcon } from '@phosphor-icons/react'
-import type { Analysis } from '../../api/types'
+import type { ScenarioRef, StepRef } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { confidenceText } from '../../lib/labels'
 
 /** Kịch bản lừa đảo AI nhận ra, bước hiện tại trên thanh tiến trình và bước kẻ gian có thể làm tiếp. */
-export function ScenarioProgress({ analysis }: { analysis: Analysis }) {
-  const { scenario, current_step: step, next_step_prediction: next } = analysis
+export function ScenarioProgress({
+  scenario,
+  step,
+  next = null,
+}: {
+  scenario: ScenarioRef | null
+  step: StepRef | null
+  next?: string | null
+}) {
   if (!scenario) return null
 
   return (
