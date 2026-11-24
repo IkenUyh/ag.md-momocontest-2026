@@ -1,7 +1,194 @@
-import { useParams } from 'react-router-dom'
-import { ComingSoon } from '../components/ui/ComingSoon'
+import { useEffect, useRef, useState } from 'react'
+import { CheckCircleIcon, PlusIcon } from '@phosphor-icons/react'
+import { Link, useParams } from 'react-router-dom'
+import { ApiError } from '../api/client'
+import { useCase } from '../api/queries'
+import type { Case, RiskLevel } from '../api/types'
+import { AddEvidence } from '../components/cases/AddEvidence'
+import { EvidenceList } from '../components/cases/EvidenceList'
+import { FlaggedSentences } from '../components/cases/FlaggedSentences'
+import { LinkChecks } from '../components/cases/LinkChecks'
+import { ScenarioProgress } from '../components/cases/ScenarioProgress'
+import { Timeline } from '../components/cases/Timeline'
+import { VerifyCard } from '../components/cases/VerifyCard'
+import { ButtonLink } from '../components/ui/Button'
+import { ErrorState } from '../components/ui/ErrorState'
+import { RiskBadge } from '../components/ui/RiskBadge'
+import { Skeleton, SkeletonList } from '../components/ui/Skeleton'
+import { cn } from '../lib/cn'
+import { formatDateTime } from '../lib/format'
+import { CHANNEL_LABELS } from '../lib/labels'
+
+const VERDICT_TEXT: Record<RiskLevel, string> = {
+  danger: 'Người này rất có thể đang lừa bạn. Đừng chuyển tiền và đừng làm theo yêu cầu của họ.',
+  check: 'Có dấu hiệu đáng ngờ. Bạn kiểm chứng lại trước khi làm theo.',
+  safe: 'Chưa thấy dấu hiệu lừa đảo trong những gì bạn đã gửi. Vẫn nên cẩn thận nếu họ hỏi tiền.',
+}
+
+function Summary({ c }: { c: Case }) {
+  const level = c.analysis?.risk_level
+  return (
+    <section
+      aria-label="Tóm tắt hồ sơ"
+      className={cn(
+        'flex flex-col gap-3 rounded-xl p-4 shadow-raised',
+        level === 'danger'
+          ? 'bg-[linear-gradient(160deg,var(--color-danger-soft),var(--color-surface)_70%)]'
+          : 'bg-surface',
+      )}
+    >
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-xl font-semibold text-brand-900">{c.title}</h2>
+        <p className="text-md text-ink-muted">
+          {CHANNEL_LABELS[c.channel]} · mở lúc {formatDateTime(c.created_at)}
+          {c.is_demo && ' · hồ sơ mẫu'}
+        </p>
+      </div>
+      {level ? (
+        <>
+          <RiskBadge level={level} size="lg" className="self-start" />
+          <p className="font-medium">{VERDICT_TEXT[level]}</p>
+          {level !== 'safe' && (
+            <Link
+              to={`/help?case=${encodeURIComponent(c.id)}`}
+              className="inline-flex min-h-11 items-center self-start font-semibold text-danger underline underline-offset-4"
+            >
+              Tôi đã lỡ chuyển tiền cho người này
+            </Link>
+          )}
+        </>
+      ) : (
+        <p className="text-ink-muted">
+          Hồ sơ chưa có bằng chứng. Bạn thêm ảnh chụp cuộc chat, tin nhắn, đường link hoặc mã QR mà
+          người lạ gửi, AI sẽ đọc và cho bạn biết họ có đang lừa không.
+        </p>
+      )}
+    </section>
+  )
+}
+
+function LoadingDetail() {
+  return (
+    <div className="flex flex-col gap-4 px-4 pt-4" aria-busy>
+      <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-9 w-32" />
+      </div>
+      <SkeletonList count={2} label="Đang tải hồ sơ" />
+    </div>
+  )
+}
 
 export default function CaseDetailPage() {
-  const { id } = useParams()
-  return <ComingSoon note={`Mã hồ sơ: ${id}`} />
+  const { id = '' } = useParams()
+  const { data: c, isPending, isError, error, refetch, isRefetching } = useCase(id)
+  const [justAdded, setJustAdded] = useState(false)
+  const [formVisible, setFormVisible] = useState(true)
+  const formRef = useRef<HTMLElement>(null)
+  const topRef = useRef<HTMLDivElement>(null)
+
+  // Ẩn nút nổi "Thêm bằng chứng" khi form đã nằm trong màn hình
+  useEffect(() => {
+    const el = formRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setFormVisible(e.isIntersecting), {
+      threshold: 0.15,
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [c?.id])
+
+  if (isPending) return <LoadingDetail />
+
+  if (isError) {
+    const notFound = error instanceof ApiError && error.code === 'CASE_NOT_FOUND'
+    return (
+      <div className="flex flex-col gap-4 px-4 pt-6">
+        <ErrorState
+          title={notFound ? 'Không tìm thấy hồ sơ' : undefined}
+          message={error.message}
+          onRetry={notFound ? undefined : () => refetch()}
+          retrying={isRefetching}
+        />
+        {notFound && (
+          <ButtonLink to="/cases" variant="secondary" block>
+            Về danh sách hồ sơ
+          </ButtonLink>
+        )}
+      </div>
+    )
+  }
+
+  const a = c.analysis
+
+  function onAdded() {
+    setJustAdded(true)
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setTimeout(() => setJustAdded(false), 6000)
+  }
+
+  return (
+    <div ref={topRef} className="flex scroll-mt-16 flex-col gap-6 px-4 pt-4 pb-4">
+      {justAdded && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-lg bg-safe-soft px-4 py-3 font-medium text-safe"
+        >
+          <CheckCircleIcon aria-hidden className="size-6 shrink-0" weight="fill" />
+          Đã thêm bằng chứng. Kết quả bên dưới đã cập nhật.
+        </p>
+      )}
+
+      <Summary c={c} />
+
+      {a && (
+        <>
+          <ScenarioProgress analysis={a} />
+          <FlaggedSentences items={a.flagged_sentences} />
+          <VerifyCard question={a.verification_question} advice={a.advice} />
+          <LinkChecks items={a.link_checks} />
+        </>
+      )}
+      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} />
+      <EvidenceList items={c.evidence} />
+
+      <section
+        ref={formRef}
+        id="them-bang-chung"
+        aria-labelledby="them-bang-chung-title"
+        className="flex scroll-mt-16 flex-col gap-3"
+      >
+        <h2 id="them-bang-chung-title" className="text-lg font-semibold text-brand-900">
+          {c.evidence.length ? 'Thêm bằng chứng mới' : 'Thêm bằng chứng đầu tiên'}
+        </h2>
+        {c.is_demo ? (
+          <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
+            <p className="text-ink-muted">
+              Đây là hồ sơ mẫu nên không thêm bằng chứng được. Bạn mở hồ sơ của riêng mình để thử.
+            </p>
+            <ButtonLink to="/cases" variant="secondary" block>
+              Mở hồ sơ của tôi
+            </ButtonLink>
+          </div>
+        ) : (
+          <AddEvidence caseId={c.id} onAdded={onAdded} />
+        )}
+      </section>
+
+      {/* Nút nổi đưa người dùng xuống form khi đang đọc kết quả ở trên */}
+      {!c.is_demo && !formVisible && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-navbar)+env(safe-area-inset-bottom)+12px)] z-10 mx-auto flex max-w-app justify-end px-4">
+          <button
+            type="button"
+            onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="pointer-events-auto inline-flex min-h-13 items-center gap-2 rounded-full bg-brand-800 pr-5 pl-4 font-semibold text-on-brand shadow-[0_8px_20px_-6px_var(--color-brand-900)] transition-[scale,background-color] duration-150 hover:bg-brand-900 active:scale-[0.96]"
+          >
+            <PlusIcon aria-hidden className="size-5" weight="bold" />
+            Thêm bằng chứng
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }

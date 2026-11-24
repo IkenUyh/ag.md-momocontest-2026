@@ -1,5 +1,88 @@
-import { ComingSoon } from '../components/ui/ComingSoon'
+import { useState } from 'react'
+import { FileMagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
+import { useCases } from '../api/queries'
+import { CaseCard } from '../components/cases/CaseCard'
+import { NewCaseForm } from '../components/cases/NewCaseForm'
+import { Button } from '../components/ui/Button'
+import { EmptyState } from '../components/ui/EmptyState'
+import { ErrorState } from '../components/ui/ErrorState'
+import { SkeletonList } from '../components/ui/Skeleton'
 
 export default function CasesPage() {
-  return <ComingSoon note="Danh sách hồ sơ bạn đã mở cho từng người lạ." />
+  const { data, isPending, isError, error, refetch, isRefetching } = useCases()
+  const [creating, setCreating] = useState(false)
+
+  const mine = data?.items.filter((c) => !c.is_demo) ?? []
+  const demos = data?.items.filter((c) => c.is_demo) ?? []
+
+  return (
+    <div className="flex flex-col gap-5 px-4 pt-4">
+      <p className="text-ink-muted">
+        Mỗi hồ sơ dành cho một người lạ. Bạn thêm dần ảnh chụp chat, tin nhắn hay đường link, AI sẽ
+        đọc và cho biết người đó có đang lừa bạn không.
+      </p>
+
+      {creating ? (
+        <NewCaseForm onCancel={() => setCreating(false)} />
+      ) : (
+        <Button
+          size="lg"
+          block
+          onClick={() => setCreating(true)}
+          icon={<PlusIcon aria-hidden className="size-6" weight="bold" />}
+        >
+          Mở hồ sơ mới
+        </Button>
+      )}
+
+      {isPending ? (
+        <SkeletonList count={3} label="Đang tải danh sách hồ sơ" />
+      ) : isError ? (
+        <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
+      ) : (
+        <>
+          <section aria-labelledby="ho-so-cua-ban" className="flex flex-col gap-3">
+            <h2 id="ho-so-cua-ban" className="text-lg font-semibold text-brand-900">
+              Hồ sơ của bạn
+            </h2>
+            {mine.length === 0 ? (
+              <EmptyState
+                icon={FileMagnifyingGlassIcon}
+                title="Bạn chưa mở hồ sơ nào"
+                description="Khi có người lạ nhắn tin hỏi tiền, đòi chuyển khoản hay gửi link, hãy mở một hồ sơ để kiểm tra."
+              />
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {mine.map((c) => (
+                  <li key={c.id}>
+                    <CaseCard item={c} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {demos.length > 0 && (
+            <section aria-labelledby="ho-so-mau" className="flex flex-col gap-3">
+              <div className="flex flex-col gap-0.5">
+                <h2 id="ho-so-mau" className="text-lg font-semibold text-brand-900">
+                  Hồ sơ mẫu
+                </h2>
+                <p className="text-md text-ink-muted">
+                  Các vụ lừa dựng sẵn bằng dữ liệu giả để bạn xem AI làm việc ra sao.
+                </p>
+              </div>
+              <ul className="flex flex-col gap-3">
+                {demos.map((c) => (
+                  <li key={c.id}>
+                    <CaseCard item={c} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  )
 }

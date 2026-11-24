@@ -1,19 +1,16 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import type { RouteHandle } from './layouts/routeHandle'
-import CaseDetailPage from './pages/CaseDetailPage'
-import CasesPage from './pages/CasesPage'
-import DevApiPage from './pages/DevApiPage'
-import DevUiPage from './pages/DevUiPage'
-import HelpPage from './pages/HelpPage'
 import HomePage from './pages/HomePage'
-import NotFoundPage from './pages/NotFoundPage'
-import OpsPage from './pages/OpsPage'
-import SharePage from './pages/SharePage'
-import TransferPage from './pages/TransferPage'
 
 // Tiêu đề trên thanh trên lấy từ handle của route
 const h = (handle: RouteHandle) => handle
+
+// Trang chủ tải ngay, các trang khác tải khi mở để lần đầu vào app nhanh hơn trên điện thoại
+const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+  Component: (await load()).default,
+})
 
 const router = createBrowserRouter([
   {
@@ -21,13 +18,41 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'cases', element: <CasesPage />, handle: h({ title: 'Hồ sơ nghi vấn' }) },
-      { path: 'cases/:id', element: <CaseDetailPage />, handle: h({ title: 'Chi tiết hồ sơ' }) },
-      { path: 'transfer', element: <TransferPage />, handle: h({ title: 'Chuyển tiền' }) },
-      { path: 'help', element: <HelpPage />, handle: h({ title: 'Tôi vừa bị lừa' }) },
-      { path: 'dev/api', element: <DevApiPage />, handle: h({ title: 'Thử API' }) },
-      { path: 'dev/ui', element: <DevUiPage />, handle: h({ title: 'Component dùng chung' }) },
-      { path: '*', element: <NotFoundPage />, handle: h({ title: 'Không tìm thấy trang' }) },
+      {
+        path: 'cases',
+        lazy: page(() => import('./pages/CasesPage')),
+        handle: h({ title: 'Hồ sơ nghi vấn' }),
+      },
+      {
+        path: 'cases/:id',
+        lazy: page(() => import('./pages/CaseDetailPage')),
+        handle: h({ title: 'Chi tiết hồ sơ' }),
+      },
+      {
+        path: 'transfer',
+        lazy: page(() => import('./pages/TransferPage')),
+        handle: h({ title: 'Chuyển tiền' }),
+      },
+      {
+        path: 'help',
+        lazy: page(() => import('./pages/HelpPage')),
+        handle: h({ title: 'Tôi vừa bị lừa' }),
+      },
+      {
+        path: 'dev/api',
+        lazy: page(() => import('./pages/DevApiPage')),
+        handle: h({ title: 'Thử API' }),
+      },
+      {
+        path: 'dev/ui',
+        lazy: page(() => import('./pages/DevUiPage')),
+        handle: h({ title: 'Component dùng chung' }),
+      },
+      {
+        path: '*',
+        lazy: page(() => import('./pages/NotFoundPage')),
+        handle: h({ title: 'Không tìm thấy trang' }),
+      },
     ],
   },
   {
@@ -36,10 +61,14 @@ const router = createBrowserRouter([
     children: [
       {
         path: 'share/:token',
-        element: <SharePage />,
+        lazy: page(() => import('./pages/SharePage')),
         handle: h({ title: 'Tóm tắt cho người thân', noBack: true }),
       },
-      { path: 'ops', element: <OpsPage />, handle: h({ title: 'Đội vận hành' }) },
+      {
+        path: 'ops',
+        lazy: page(() => import('./pages/OpsPage')),
+        handle: h({ title: 'Đội vận hành' }),
+      },
     ],
   },
 ])
