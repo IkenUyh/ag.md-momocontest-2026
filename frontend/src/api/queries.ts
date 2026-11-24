@@ -1,7 +1,7 @@
 // Hook TanStack Query cho hồ sơ nghi vấn. Màn hình chỉ gọi các hook này, không gọi api trực tiếp.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
-import type { AddEvidenceInput, Case, CreateCaseRequest } from './types'
+import type { AddEvidenceInput, Case, CreateCaseRequest, TransferCheckRequest } from './types'
 
 export const caseKeys = {
   all: ['cases'] as const,
@@ -14,7 +14,11 @@ export function useCases() {
 }
 
 export function useCase(id: string) {
-  return useQuery({ queryKey: caseKeys.detail(id), queryFn: () => api.getCase(id) })
+  return useQuery({
+    queryKey: caseKeys.detail(id),
+    queryFn: () => api.getCase(id),
+    enabled: !!id,
+  })
 }
 
 export function useCreateCase() {
@@ -37,5 +41,16 @@ export function useAddEvidence(caseId: string) {
       qc.setQueryData(caseKeys.detail(caseId), res.case)
       void qc.invalidateQueries({ queryKey: caseKeys.list() })
     },
+  })
+}
+
+export function useCheckTransfer() {
+  return useMutation({ mutationFn: (body: TransferCheckRequest) => api.checkTransfer(body) })
+}
+
+export function useAnswerTransfer() {
+  return useMutation({
+    mutationFn: ({ id, answer }: { id: string; answer: string }) =>
+      api.answerTransfer(id, { answer }),
   })
 }
