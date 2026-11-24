@@ -1,0 +1,268 @@
+// Kiểu dữ liệu khớp với docs/api-contract.md. Khi hai bên khác nhau, sửa theo file hợp đồng.
+// Ngày giờ là chuỗi ISO 8601 có múi giờ +07:00. Số tiền là số nguyên, đơn vị đồng.
+
+export type IsoDateTime = string
+
+/** safe: An toàn, check: Cần kiểm tra, danger: Nguy hiểm */
+export type RiskLevel = 'safe' | 'check' | 'danger'
+
+export type Channel = 'zalo' | 'messenger' | 'sms' | 'call' | 'other'
+
+export type EvidenceKind = 'image' | 'text' | 'link' | 'qr'
+
+// ---------- Phân tích của AI (chờ Wuang xác nhận) ----------
+
+export interface ScenarioRef {
+  id: string
+  name: string
+  /** 0 đến 1 */
+  confidence: number
+}
+
+export interface StepRef {
+  /** Bắt đầu từ 1 */
+  index: number
+  total: number
+  name: string
+}
+
+export interface ChatMessage {
+  sender: 'me' | 'other'
+  text: string
+}
+
+export interface Entities {
+  amounts: number[]
+  accounts: string[]
+  links: string[]
+  phones: string[]
+}
+
+export interface FlaggedSentence {
+  quote: string
+  tactic: string
+  explanation: string
+}
+
+export type LinkVerdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown'
+
+export interface LinkCheck {
+  url: string
+  verdict: LinkVerdict
+  reason: string
+}
+
+export interface Analysis {
+  messages: ChatMessage[]
+  entities: Entities
+  scenario: ScenarioRef | null
+  current_step: StepRef | null
+  next_step_prediction: string | null
+  flagged_sentences: FlaggedSentence[]
+  risk_level: RiskLevel
+  advice: string[]
+  verification_question: string | null
+  link_checks: LinkCheck[]
+}
+
+// ---------- Hồ sơ nghi vấn ----------
+
+export interface Evidence {
+  id: string
+  kind: EvidenceKind
+  created_at: IsoDateTime
+  /** Đoạn văn bản ngắn, hoặc URL ảnh khi người dùng đồng ý lưu ảnh. Null khi ảnh không được lưu. */
+  preview: string | null
+  image_stored: boolean
+  analysis: Analysis
+}
+
+export interface TimelineItem {
+  evidence_id: string
+  sender: 'me' | 'other'
+  text: string
+  /** Thời điểm tin nhắn nếu AI đọc được từ ảnh, nếu không thì null */
+  sent_at: IsoDateTime | null
+  /** Bước kịch bản mà tin nhắn này thuộc về, null nếu chưa xếp được */
+  step_index: number | null
+  flagged: boolean
+}
+
+export interface CaseSummary {
+  id: string
+  title: string
+  channel: Channel
+  created_at: IsoDateTime
+  updated_at: IsoDateTime
+  risk_level: RiskLevel
+  scenario: ScenarioRef | null
+  current_step: StepRef | null
+  evidence_count: number
+  is_demo: boolean
+}
+
+export interface Case extends Omit<CaseSummary, 'evidence_count'> {
+  evidence: Evidence[]
+  /** Phân tích tổng hợp trên toàn bộ bằng chứng. Null khi hồ sơ chưa có bằng chứng. */
+  analysis: Analysis | null
+  timeline: TimelineItem[]
+}
+
+export interface CreateCaseRequest {
+  title: string
+  channel: Channel
+}
+
+export interface ListCasesResponse {
+  items: CaseSummary[]
+}
+
+export type AddEvidenceInput =
+  | { kind: 'image'; file: File | Blob; store_image: boolean }
+  | { kind: 'text'; content: string }
+  | { kind: 'link'; content: string }
+  | { kind: 'qr'; content: string }
+
+export interface AddEvidenceResponse {
+  evidence: Evidence
+  case: Case
+}
+
+// ---------- Kiểm tra giao dịch ----------
+
+export interface TransferCheckRequest {
+  amount: number
+  recipient_name: string
+  recipient_account: string
+  note: string
+  case_id?: string
+}
+
+export interface TransferAnswerRequest {
+  answer: string
+}
+
+export interface TransferVerdict {
+  risk_level: RiskLevel
+  scenario: ScenarioRef | null
+  explanation: string
+  request_screenshot: boolean
+  /** Hồ sơ tự mở khi giao dịch đáng ngờ, có thể null */
+  case_id: string | null
+}
+
+interface TransferBase {
+  transfer_id: string
+}
+
+export interface TransferPass extends TransferBase {
+  status: 'pass'
+}
+
+export interface TransferQuestion extends TransferBase {
+  status: 'question'
+  question: string
+  /** Câu thứ mấy, từ 1 đến 3 */
+  question_number: number
+  /** 2 đến 4 câu trả lời gợi ý. Người dùng vẫn được gõ tự do. */
+  suggested_answers: string[]
+}
+
+export interface TransferVerdictResponse extends TransferBase {
+  status: 'verdict'
+  verdict: TransferVerdict
+}
+
+export type TransferStepResponse = TransferPass | TransferQuestion | TransferVerdictResponse
+
+// ---------- Giờ vàng ----------
+
+export interface ReportRequest {
+  /** Số tiền đã mất, nếu người dùng nhập */
+  lost_amount?: number
+  /** Thời điểm chuyển tiền, nếu người dùng nhập */
+  transferred_at?: IsoDateTime
+}
+
+export interface GoldenHourStep {
+  order: number
+  title: string
+  detail: string
+  contact?: string
+}
+
+export interface Report {
+  golden_hour_steps: GoldenHourStep[]
+  complaint_text: string
+  ops_summary: string
+}
+
+// ---------- Chia sẻ cho người thân ----------
+
+export interface ShareLink {
+  token: string
+  url: string
+  expires_at: IsoDateTime
+}
+
+export interface ShareSummary {
+  title: string
+  created_at: IsoDateTime
+  expires_at: IsoDateTime
+  risk_level: RiskLevel
+  scenario: ScenarioRef | null
+  current_step: StepRef | null
+  flagged_sentences: FlaggedSentence[]
+  advice: string[]
+}
+
+// ---------- Đội vận hành ----------
+
+export interface OpsCase {
+  id: string
+  created_at: IsoDateTime
+  updated_at: IsoDateTime
+  channel: Channel
+  risk_level: RiskLevel
+  scenario: ScenarioRef | null
+  current_step: StepRef | null
+  evidence_count: number
+  /** Số tài khoản đã che, ví dụ "******0001" */
+  masked_accounts: string[]
+  /** Số điện thoại đã che, ví dụ "0900 *** 001" */
+  masked_phones: string[]
+  /** Tên miền của link đáng ngờ, không kèm đường dẫn đầy đủ */
+  link_domains: string[]
+  /** Số tiền lớn nhất nhắc tới trong hồ sơ, null nếu chưa có */
+  max_amount: number | null
+  reported: boolean
+}
+
+export interface OpsCasesResponse {
+  items: OpsCase[]
+}
+
+// ---------- Lỗi ----------
+
+export type ErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'MISSING_DEVICE_ID'
+  | 'CASE_NOT_FOUND'
+  | 'TRANSFER_NOT_FOUND'
+  | 'TRANSFER_FINISHED'
+  | 'SHARE_NOT_FOUND'
+  | 'SHARE_EXPIRED'
+  | 'FILE_TOO_LARGE'
+  | 'UNSUPPORTED_FILE'
+  | 'CASE_EMPTY'
+  | 'RATE_LIMITED'
+  | 'AI_UNAVAILABLE'
+  | 'AI_TIMEOUT'
+  | 'INTERNAL_ERROR'
+  // Hai mã dưới do FE tự sinh, BE không trả
+  | 'NETWORK_ERROR'
+  | 'TIMEOUT'
+
+export interface ApiErrorBody {
+  error: { code: ErrorCode; message: string }
+}

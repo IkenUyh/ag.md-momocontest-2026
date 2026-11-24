@@ -1,4 +1,5 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import DevApiPage from './pages/DevApiPage'
 
 const routes = [
   { path: '/', title: 'Trang chủ' },
@@ -28,6 +29,7 @@ export default function App() {
             ))}
             <Route path="/cases/:id" element={<Placeholder title="Chi tiết hồ sơ" />} />
             <Route path="/share/:token" element={<Placeholder title="Tóm tắt cho người thân" />} />
+            <Route path="/dev/api" element={<DevApiPage />} />
             <Route path="*" element={<Placeholder title="Không tìm thấy trang" />} />
           </Routes>
         </main>
