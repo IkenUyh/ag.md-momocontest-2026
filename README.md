@@ -8,7 +8,6 @@ Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho ngư
 - `backend/`: API (Python, FastAPI, SQLite).
 - `ai/`: module phân tích bằng AI và thư viện kịch bản lừa đảo.
 - `docs/`: hợp đồng API, tài liệu deploy.
-- `prompts/`: prompt cho agent viết code, chia theo người.
 
 ## Cách chạy
 
