@@ -1,0 +1,28 @@
+# Node
+node_modules/
+dist/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Môi trường và secret
+.env
+.env.*
+!.env.example
+
+# Cơ sở dữ liệu cục bộ
+*.db
+*.sqlite3
+
+# Editor và công cụ
+.idea/
+.vscode/
+.DS_Store
+.playwright-mcp/
+.vercel/
+.impeccable/
