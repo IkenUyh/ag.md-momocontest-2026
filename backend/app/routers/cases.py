@@ -49,6 +49,7 @@ from app.services.cases_service import (
     compute_max_amount,
     merge_analysis,
 )
+from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
 from app.services.mock_ai import analyze_evidence_mock
 from app.services.report_service import draft_report
 from app.time_utils import now_iso, offset_days_iso
@@ -223,6 +224,20 @@ async def add_evidence(
     except ValidationError as exc:
         logger.warning("AI response failed schema validation (%s)", type(exc).__name__)
         raise AppError(503, "AI_UNAVAILABLE") from exc
+
+    urls = extract_urls(
+        cleaned_content,
+        kind=kind_clean,
+        existing_links=validated_analysis["entities"]["links"],
+    )
+    if urls:
+        hard_checks = await check_links(urls)
+        validated_analysis = apply_link_checks_to_analysis(
+            validated_analysis,
+            hard_checks,
+            extracted_urls=urls,
+        )
+        validated_analysis = Analysis.model_validate(validated_analysis).model_dump()
 
     image_stored = False
     file_path_rel: str | None = None

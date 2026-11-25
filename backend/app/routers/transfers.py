@@ -32,6 +32,7 @@ from app.schemas import (
     TransferVerdictResponse,
 )
 from app.services.mock_ai import transfer_check_mock
+from app.services.transfer_rules import evaluate_transfer_rules
 from app.time_utils import now_iso
 
 router = APIRouter(
@@ -111,22 +112,36 @@ def check_transfer(
     db: Session = Depends(get_db),
 ) -> TransferStepResponse:
     """Bắt đầu kiểm tra giao dịch trên màn hình chuyển tiền giả lập."""
+    linked_case: CaseModel | None = None
     if payload.case_id is not None:
         linked_case = get_case_for_device(db, payload.case_id, device_id)
         if linked_case is None:
             raise AppError(404, "CASE_NOT_FOUND")
 
-    if not config.settings.use_mock_ai:
-        raise AppError(503, "AI_UNAVAILABLE")
-
-    result = transfer_check_mock(
+    should_ask, _reasons = evaluate_transfer_rules(
         amount=payload.amount,
-        recipient_name=payload.recipient_name,
         recipient_account=payload.recipient_account,
         note=payload.note,
+        device_id=device_id,
         case_id=payload.case_id,
-        answered_turns=[],
+        linked_case=linked_case,
+        db=db,
     )
+
+    if not should_ask:
+        result: dict[str, Any] = {"status": "pass"}
+    elif not config.settings.use_mock_ai:
+        raise AppError(503, "AI_UNAVAILABLE")
+    else:
+        result = transfer_check_mock(
+            amount=payload.amount,
+            recipient_name=payload.recipient_name,
+            recipient_account=payload.recipient_account,
+            note=payload.note,
+            case_id=payload.case_id,
+            answered_turns=[],
+            force_ask=True,
+        )
 
     ts = now_iso()
     transfer = TransferModel(

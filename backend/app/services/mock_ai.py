@@ -354,13 +354,14 @@ def transfer_check_mock(
     note: str,
     case_id: str | None,
     answered_turns: list[tuple[str, str]],
+    force_ask: bool = False,
 ) -> dict[str, Any]:
     """Trả về đầu ra giả lập đúng schema schemas/transfer_check.schema.json."""
     _ = (recipient_name, recipient_account, note)
     asked_count = len(answered_turns)
 
     if asked_count == 0:
-        if amount < RISKY_AMOUNT and case_id is None:
+        if not force_ask and amount < RISKY_AMOUNT and case_id is None:
             return {"status": "pass"}
         return {"status": "question", **copy.deepcopy(TRANSFER_QUESTIONS[0])}
 

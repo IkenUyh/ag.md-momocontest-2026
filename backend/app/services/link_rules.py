@@ -1,0 +1,305 @@
+"""Tầng luật cứng kiểm tra link độc hại cục bộ và qua Google Safe Browsing API v4."""
+
+from __future__ import annotations
+
+import copy
+import ipaddress
+import logging
+import re
+from typing import Any
+from urllib.parse import urlparse
+
+import httpx
+
+from app import config
+from app.rules_loader import load_rules_config
+from app.services.cases_service import LINK_VERDICT_ORDER, max_risk
+from app.services.masking import dedupe_preserve_order
+
+SAFE_BROWSING_ENDPOINT = "https://safebrowsing.googleapis.com/v4/threatMatches:find"
+SAFE_BROWSING_TIMEOUT_SECONDS = 4.0
+
+logger = logging.getLogger("backend.link_rules")
+
+_URL_PATTERN = re.compile(r"(?:https?://|www\.)[^\s<>\"']+", re.IGNORECASE)
+_APK_URL_PATTERN = re.compile(r"\.apk(?:$|[/?&#])", re.IGNORECASE)
+_LABEL_SPLIT_PATTERN = re.compile(r"[.\-_]+")
+_TRAILING_PUNCTUATION = ".,;:!?)]}\"'”’"
+
+
+def _strip_trailing_punctuation(raw: str) -> str:
+    return raw.strip().rstrip(_TRAILING_PUNCTUATION)
+
+
+def _looks_like_url_or_host(value: str) -> bool:
+    if not value or any(ch.isspace() for ch in value):
+        return False
+    if "://" in value:
+        return True
+    candidate = value.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    if candidate.startswith("[") and "]" in candidate:
+        return True
+    host_only = candidate.split(":", 1)[0]
+    if "." not in host_only or host_only.startswith(".") or host_only.endswith("."):
+        return False
+    return any(ch.isalpha() for ch in host_only) or _is_ip_literal(host_only)
+
+
+def _is_ip_literal(host: str) -> bool:
+    clean = host.strip("[]")
+    if not clean:
+        return False
+    try:
+        ipaddress.ip_address(clean)
+        return True
+    except ValueError:
+        return False
+
+
+def _matches_domain(host: str, pattern: str) -> bool:
+    target = pattern.strip().lower()
+    if not target or not host:
+        return False
+    if target.startswith("."):
+        bare = target.lstrip(".")
+        return host == bare or host.endswith(target)
+    return host == target or host.endswith(f".{target}")
+
+
+def extract_urls(
+    content: str | None = None,
+    *,
+    kind: str | None = None,
+    existing_links: list[str] | None = None,
+) -> list[str]:
+    """Trích danh sách URL từ nội dung người dùng gửi và từ entities.links của AI."""
+    candidates: list[str] = []
+    if content:
+        cleaned = content.strip()
+        for match in _URL_PATTERN.findall(cleaned):
+            url = _strip_trailing_punctuation(match)
+            if url:
+                candidates.append(url)
+        if kind in {"link", "qr"}:
+            direct = _strip_trailing_punctuation(cleaned)
+            if _looks_like_url_or_host(direct):
+                candidates.append(direct)
+
+    for link in existing_links or []:
+        if isinstance(link, str):
+            trimmed = _strip_trailing_punctuation(link)
+            if trimmed:
+                candidates.append(trimmed)
+
+    return dedupe_preserve_order(candidates)
+
+
+def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dict[str, str]:
+    """Đánh giá một URL theo luật cứng cục bộ trước khi tổng hợp kết quả."""
+    cfg = rules_cfg if rules_cfg is not None else load_rules_config()
+    raw = url.strip()
+    lowered = raw.lower()
+    parsed = urlparse(raw if "://" in raw else f"http://{raw}")
+    host = (parsed.hostname or "").lower().rstrip(".")
+    path = (parsed.path or "").lower()
+
+    if path.endswith(".apk") or _APK_URL_PATTERN.search(lowered):
+        return {
+            "url": raw,
+            "verdict": "dangerous",
+            "reason": "Link trỏ tới tệp cài đặt .apk ngoài kho ứng dụng, dễ chứa mã độc chiếm quyền điện thoại.",
+        }
+
+    if _is_ip_literal(host):
+        return {
+            "url": raw,
+            "verdict": "dangerous",
+            "reason": "Link dùng địa chỉ IP trần thay cho tên miền chính thức, thường gặp ở trang giả mạo.",
+        }
+
+    trusted_domains = [str(d) for d in cfg.get("trusted_official_domains") or []]
+    is_official = any(_matches_domain(host, domain) for domain in trusted_domains)
+
+    if not is_official and host:
+        host_compact = host.replace("-", "")
+        sub_tokens = [str(t).lower() for t in cfg.get("impersonation_substring_tokens") or [] if t]
+        label_tokens = {str(t).lower() for t in cfg.get("impersonation_label_tokens") or [] if t}
+        host_labels = {part for part in _LABEL_SPLIT_PATTERN.split(host) if part}
+
+        matched_sub = any(tok in host or tok in host_compact for tok in sub_tokens)
+        matched_label = bool(label_tokens & host_labels)
+        if matched_sub or matched_label:
+            return {
+                "url": raw,
+                "verdict": "dangerous",
+                "reason": "Tên miền có dấu hiệu nhái ngân hàng, ví điện tử hoặc cơ quan nhà nước, không thuộc tên miền chính thức.",
+            }
+
+    shorteners = [str(d) for d in cfg.get("shortener_domains") or []]
+    if any(_matches_domain(host, domain) for domain in shorteners):
+        return {
+            "url": raw,
+            "verdict": "suspicious",
+            "reason": "Link rút gọn che mất địa chỉ trang đích, cần kiểm tra kỹ trước khi mở.",
+        }
+
+    if is_official:
+        return {
+            "url": raw,
+            "verdict": "safe",
+            "reason": "Tên miền thuộc danh sách trang chính thức của cơ quan nhà nước, ngân hàng hoặc ví.",
+        }
+
+    return {
+        "url": raw,
+        "verdict": "unknown",
+        "reason": "Chưa xác thực được độ tin cậy của trang này. Không nhập mật khẩu hay mã OTP.",
+    }
+
+
+async def check_google_safe_browsing(
+    urls: list[str],
+    *,
+    api_key: str | None = None,
+    timeout_seconds: float = SAFE_BROWSING_TIMEOUT_SECONDS,
+    http_client: httpx.AsyncClient | None = None,
+) -> dict[str, dict[str, str]]:
+    """Tra cứu danh sách URL trên Google Safe Browsing API v4 với timeout 4 giây."""
+    key = (api_key if api_key is not None else config.settings.google_safe_browsing_api_key).strip()
+    clean_urls = dedupe_preserve_order([u.strip() for u in urls if u and u.strip()])
+    if not key or not clean_urls:
+        return {}
+
+    payload = {
+        "client": {"clientId": "momocontest-antiscam", "clientVersion": "1.0"},
+        "threatInfo": {
+            "threatTypes": [
+                "MALWARE",
+                "SOCIAL_ENGINEERING",
+                "UNWANTED_SOFTWARE",
+                "POTENTIALLY_HARMFUL_APPLICATION",
+            ],
+            "platformTypes": ["ANY_PLATFORM"],
+            "threatEntryTypes": ["URL"],
+            "threatEntries": [{"url": url} for url in clean_urls],
+        },
+    }
+
+    try:
+        if http_client is not None:
+            response = await http_client.post(
+                SAFE_BROWSING_ENDPOINT,
+                params={"key": key},
+                json=payload,
+                timeout=timeout_seconds,
+            )
+        else:
+            async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+                response = await client.post(
+                    SAFE_BROWSING_ENDPOINT,
+                    params={"key": key},
+                    json=payload,
+                    timeout=timeout_seconds,
+                )
+        response.raise_for_status()
+        body = response.json()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Google Safe Browsing lookup skipped (%s)", type(exc).__name__)
+        return {}
+
+    results: dict[str, dict[str, str]] = {}
+    for match in body.get("matches") or []:
+        matched_url = str(((match.get("threat") or {}).get("url")) or "").strip()
+        if matched_url:
+            results[matched_url] = {
+                "url": matched_url,
+                "verdict": "dangerous",
+                "reason": "Google Safe Browsing cảnh báo đường link này có dấu hiệu lừa đảo hoặc mã độc.",
+            }
+    return results
+
+
+def _pick_heavier_link_check(first: dict[str, str], second: dict[str, str]) -> dict[str, str]:
+    rank_first = LINK_VERDICT_ORDER.get(first.get("verdict", "unknown"), 0)
+    rank_second = LINK_VERDICT_ORDER.get(second.get("verdict", "unknown"), 0)
+    return second if rank_second > rank_first else first
+
+
+async def check_links(
+    urls: list[str],
+    *,
+    api_key: str | None = None,
+    rules_cfg: dict[str, Any] | None = None,
+    http_client: httpx.AsyncClient | None = None,
+) -> list[dict[str, str]]:
+    """Kiểm tra danh sách URL bằng luật cục bộ kết hợp Google Safe Browsing (giữ mức nặng hơn)."""
+    clean_urls = dedupe_preserve_order([u.strip() for u in urls if u and u.strip()])
+    if not clean_urls:
+        return []
+
+    cfg = rules_cfg if rules_cfg is not None else load_rules_config()
+    local_results = [evaluate_url_local(url, rules_cfg=cfg) for url in clean_urls]
+    gsb_results = await check_google_safe_browsing(
+        clean_urls,
+        api_key=api_key,
+        http_client=http_client,
+    )
+
+    merged: list[dict[str, str]] = []
+    for item in local_results:
+        gsb_item = gsb_results.get(item["url"])
+        merged.append(_pick_heavier_link_check(item, gsb_item) if gsb_item else item)
+    return merged
+
+
+def apply_link_checks_to_analysis(
+    analysis: dict[str, Any],
+    hard_checks: list[dict[str, str]],
+    extracted_urls: list[str] | None = None,
+) -> dict[str, Any]:
+    """Gộp kết quả luật cứng vào analysis.link_checks và nâng risk_level khi có link xấu."""
+    updated = copy.deepcopy(analysis)
+    entities = dict(updated.get("entities") or {})
+    existing_links = [str(u) for u in (entities.get("links") or []) if isinstance(u, str)]
+    entities["links"] = dedupe_preserve_order([*existing_links, *(extracted_urls or [])])
+    updated["entities"] = entities
+
+    index_by_url: dict[str, int] = {}
+    merged_checks: list[dict[str, str]] = []
+    for raw_item in [*(updated.get("link_checks") or []), *hard_checks]:
+        if not isinstance(raw_item, dict):
+            continue
+        url = str(raw_item.get("url") or "").strip()
+        if not url:
+            continue
+        entry = {
+            "url": url,
+            "verdict": str(raw_item.get("verdict") or "unknown"),
+            "reason": str(raw_item.get("reason") or ""),
+        }
+        if url not in index_by_url:
+            index_by_url[url] = len(merged_checks)
+            merged_checks.append(entry)
+        else:
+            pos = index_by_url[url]
+            merged_checks[pos] = _pick_heavier_link_check(merged_checks[pos], entry)
+
+    updated["link_checks"] = merged_checks
+
+    risk = str(updated.get("risk_level") or "safe")
+    has_dangerous = any(item["verdict"] == "dangerous" for item in merged_checks)
+    has_suspicious = any(item["verdict"] == "suspicious" for item in merged_checks)
+    if has_dangerous:
+        risk = max_risk(risk, "danger")
+    elif has_suspicious:
+        risk = max_risk(risk, "check")
+    updated["risk_level"] = risk
+
+    advice = dedupe_preserve_order([str(a) for a in (updated.get("advice") or []) if isinstance(a, str)])
+    if (has_dangerous or has_suspicious) and not advice:
+        advice.append(
+            "Không mở đường link đáng ngờ, không nhập mã OTP và không cài ứng dụng từ file lạ."
+        )
+    updated["advice"] = advice
+
+    return updated
