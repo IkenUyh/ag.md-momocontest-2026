@@ -1,0 +1,115 @@
+{
+  "id": "tinh-cam-qua-mang",
+  "name": "Tình cảm qua mạng",
+  "summary": "Kẻ gian lập tài khoản mạng xã hội với vỏ bọc người thành đạt, tán tỉnh tạo lòng tin sâu sắc rồi giăng bẫy gửi quà từ nước ngoài bắt đóng phí hải quan hoặc rủ đầu tư sàn ảo để chiếm đoạt tiền.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Làm quen, dựng vỏ bọc thành đạt",
+      "signs": [
+        "Người lạ chủ động kết bạn qua Facebook, Zalo hoặc ứng dụng hẹn hò với ảnh đại diện lịch lãm, sang trọng",
+        "Tự giới thiệu là bác sĩ, kỹ sư, quân nhân nước ngoài hoặc Việt kiều thành đạt nhưng có hoàn cảnh độc thân, góa vợ hoặc mới ly hôn",
+        "Thông tin trên trang cá nhân ít tương tác thật từ bạn bè ngoài đời"
+      ],
+      "sample_lines": [
+        "Chào em, anh là David Giả, kỹ sư đang công tác ở nước ngoài. Thấy trang của em rất thiện cảm nên anh muốn kết bạn làm quen.",
+        "Xin chào, mình là Lê Văn Giả, hiện làm quản lý dự án tại nước ngoài, tình cờ thấy bạn gợi ý kết bạn nên gửi lời chào."
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Chăm sóc dồn dập, sớm bày tỏ tình cảm",
+      "signs": [
+        "Nhắn tin hỏi han sáng tối rất đều đặn, tạo cảm giác được quan tâm và thấu hiểu đặc biệt",
+        "Chỉ sau vài ngày hoặc vài tuần đã gọi thân mật, nói yêu thương sâu đậm và hứa hẹn kết hôn, đón sang nước ngoài",
+        "Luôn tìm lý do bận công trình, vùng xa hay bảo mật công việc để né gặp mặt trực tiếp hoặc tránh gọi video rõ mặt kéo dài"
+      ],
+      "sample_lines": [
+        "Hôm nay em ăn cơm chưa, làm việc nhớ nghỉ ngơi sớm nhé, anh thương em nhiều lắm.",
+        "Anh dự định cuối năm về Việt Nam gặp gia đình em để tính chuyện lâu dài, giờ em là người anh tin tưởng nhất.",
+        "Trên giàn khoan không được phép bật camera gọi lâu, em chịu khó nhắn tin với anh thêm ít hôm nhé."
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Gửi quà giá trị lớn hoặc rủ cùng đầu tư",
+      "signs": [
+        "Báo sắp gửi về Việt Nam một thùng quà đắt tiền gồm tiền mặt ngoại tệ, trang sức, điện thoại làm quà đính hôn hoặc nhờ giữ hộ",
+        "Gửi ảnh hóa đơn vận chuyển giả hoặc đường link theo dõi bưu kiện trên trang web lạ",
+        "Hoặc khoe đang đầu tư tiền ảo, ngoại hối, sàn thương mại có lợi nhuận cao rồi rủ góp vốn chung cho tương lai hai người"
+      ],
+      "sample_lines": [
+        "Anh vừa gửi một kiện quà gồm đồng hồ, trang sức và 20.000 USD về cho em làm tin, em vào https://vanchuyen.example-quatang.test/don để xem mã vận đơn nhé.",
+        "Đợt này anh có kênh giao dịch vàng quốc tế lãi đều mỗi ngày, em thử vào 2.000.000đ trên https://dautu.example-san.test/nap cùng anh tích góp tiền cưới."
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Ép đóng phí nhận quà, phí hải quan hoặc nạp thêm vốn",
+      "signs": [
+        "Một người khác tự xưng nhân viên hải quan, sân bay hoặc công ty vận chuyển gọi báo kiện hàng bị giữ vì có tiền mặt và hàng giá trị cao",
+        "Yêu cầu chuyển phí thông quan, thuế hoặc phí chống rửa tiền vào tài khoản ngân hàng cá nhân tại Việt Nam",
+        "Với bẫy đầu tư, nạn nhân rút được lãi nhỏ lúc đầu, nhưng khi nạp lớn thì hệ thống báo lỗi, bắt nộp thêm phí nâng cấp mới cho rút"
+      ],
+      "sample_lines": [
+        "Chào chị, tôi bên bộ phận hải quan sân bay, kiện hàng từ nước ngoài gửi cho chị có ngoại tệ nên cần nộp 12.000.000đ phí thông quan vào tài khoản 0000 2222 3333 Ngân hàng Giả Lập tên TRAN VAN GIA.",
+        "Em cố gắng xoay chuyển giúp anh phí hải quan trong hôm nay nhé, nếu bị tịch thu thì mất cả kiện quà của anh lẫn uy tín của em.",
+        "Tài khoản đầu tư của em đang lãi lớn nhưng hệ thống yêu cầu nạp thêm 30.000.000đ để mở khóa hạn mức rút tiền."
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Dọa mất tiền cũ, vắt kiệt rồi biến mất",
+      "signs": [
+        "Sau mỗi lần nộp phí lại phát sinh thêm phí bảo hiểm, phí kiểm định hoặc tiền phạt chậm nộp",
+        "Dặn giữ bí mật với người thân để tránh bị cản trở, đồng thời đánh vào nỗi sợ mất toàn bộ số tiền đã đóng trước đó",
+        "Khi nạn nhân hết khả năng xoay tiền hoặc nghi ngờ hỏi lại thì chặn liên lạc và xóa sạch tài khoản"
+      ],
+      "sample_lines": [
+        "Chỉ còn một khoản phí xác minh cuối cùng 25.000.000đ nữa thôi, giờ em dừng là mất trắng cả số tiền đã đóng từ tuần trước đấy.",
+        "Đừng kể với người nhà chuyện nhận quà hay đầu tư vội, đợi xong thủ tục mình báo tin vui một thể."
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "name": "Dội bom tình cảm",
+      "explanation": "Quan tâm dồn dập và hứa hẹn tương lai nhanh chóng để nạn nhân tin tưởng tuyệt đối về mặt cảm xúc."
+    },
+    {
+      "name": "Mạo danh nhân vật thành đạt hoặc hải quan",
+      "explanation": "Dựng hồ sơ bác sĩ, kỹ sư nước ngoài giàu có và câu kết giả danh cán bộ hải quan nhằm tăng sức thuyết phục."
+    },
+    {
+      "name": "Mồi nhử quà lớn hoặc lãi nhỏ ban đầu",
+      "explanation": "Dùng kiện quà ngoại tệ giả hoặc cho rút khoản lãi nhỏ lúc đầu để kích thích kỳ vọng trước khi đòi số tiền lớn."
+    },
+    {
+      "name": "Cô lập nạn nhân khỏi người thân",
+      "explanation": "Khuyên giữ bí mật chuyện tình cảm, quà tặng hoặc đầu tư để gia đình và bạn bè không kịp can ngăn."
+    },
+    {
+      "name": "Cái bẫy chi phí chìm",
+      "explanation": "Liên tục vẽ thêm phí hải quan, thuế hoặc phí mở khóa sàn để ép nạn nhân vay mượn nộp tiếp vì tiếc số tiền đã mất."
+    }
+  ],
+  "verification_questions": [
+    "Khi nào anh về nước gặp mặt trực tiếp hoặc gọi video rõ mặt nói chuyện bình thường khoảng 10 phút?",
+    "Vì sao nhân viên hải quan hoặc vận chuyển lại yêu cầu đóng thuế, phí vào tài khoản ngân hàng mang tên cá nhân thay vì kho bạc?",
+    "Tên công ty quản lý sàn đầu tư này là gì và số giấy phép hoạt động do cơ quan nào cấp để tôi tự tra cứu?"
+  ],
+  "advice": [
+    "Cảnh giác với người chỉ quen qua mạng xã hội, chưa từng gặp mặt ngoài đời nhưng sớm bày tỏ tình cảm sâu đậm rồi nhắc đến quà tặng giá trị lớn hoặc rủ đầu tư.",
+    "Tuyệt đối không chuyển tiền vào tài khoản cá nhân để nộp phí hải quan, thuế, phí nhận quà từ nước ngoài hay nạp thêm tiền mở khóa rút lãi.",
+    "Không bấm vào link theo dõi vận đơn lạ, link sàn đầu tư không rõ nguồn gốc và không gửi ảnh căn cước công dân hay mã OTP ngân hàng.",
+    "Kể chuyện với người thân hoặc bạn bè đáng tin cậy để có góc nhìn khách quan trước khi quyết định chuyển bất kỳ khoản tiền nào.",
+    "Nếu đã lỡ chuyển tiền, dừng giao dịch ngay, gọi tổng đài ngân hàng yêu cầu hỗ trợ tra soát, lưu lại tin nhắn cùng biên lai và trình báo cơ quan công an gần nhất."
+  ],
+  "sources": [
+    "https://canhsatquanlyhanhchinh.gov.vn/tin-tuc/canh-bao-canh-giac-thu-doan-lua-dao-lam-quen-qua-mang-xa-hoi-gui-qua-tu-nuoc-ngoai-2640",
+    "https://congan.laichau.gov.vn/thu-doan-pham-toi/canh-bao-thu-doan-lua-dao-tinh-cam-qua-mang-dan-du-dau-tu-chiem-doat-tai-san-2923.html",
+    "https://congan.hatinh.gov.vn/bai-viet/lua-dao-tinh-cam-lua-gui-qua_1705458470.caht",
+    "https://congan.caobang.gov.vn/canh-bao-toi-pham/canh-bao-thu-doan-lua-dao-tinh-cam-lua-lam-nhiem-vu-online-1014858",
+    "https://baolamdong.vn/tuyen-quang-ngan-chan-vu-lua-dao-mao-danh-can-bo-hai-quan-gui-qua-tien-ty-443179.html"
+  ]
+}
