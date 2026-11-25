@@ -39,6 +39,11 @@ const router = createBrowserRouter([
         handle: h({ title: 'Tôi vừa bị lừa' }),
       },
       {
+        path: 'about',
+        lazy: page(() => import('./pages/AboutPage')),
+        handle: h({ title: 'Thông tin ứng dụng' }),
+      },
+      {
         path: 'dev/api',
         lazy: page(() => import('./pages/DevApiPage')),
         handle: h({ title: 'Thử API' }),
