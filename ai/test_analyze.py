@@ -12,7 +12,7 @@ analyze.chat = lambda *a, **k: (next(replies), {}, 0)
 out = analyze.analyze_evidence(text="xin chào")
 assert out["current_step"] == {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"}
 
-planned = {**example, "scenario": {"id": "trung-thuong", "name": "x", "confidence": 0.5}, "current_step": {"index": 1, "total": None, "name": None}}
+planned = {**example, "scenario": {"id": "tinh-cam-qua-mang", "name": "x", "confidence": 0.5}, "current_step": {"index": 1, "total": None, "name": None}}
 analyze.chat = lambda *a, **k: (json.dumps(planned), {}, 0)
 assert analyze.analyze_evidence(text="x")["current_step"] is None
 

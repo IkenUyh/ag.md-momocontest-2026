@@ -1,0 +1,100 @@
+{
+  "id": "trung-thuong",
+  "name": "Trúng thưởng",
+  "summary": "Kẻ gian giả mạo nhãn hàng, siêu thị điện máy hoặc sàn mua sắm báo nạn nhân trúng giải thưởng lớn rồi yêu cầu nộp trước các loại phí, thuế hoặc điền thông tin ngân hàng để nhận quà.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Gửi thông báo trúng thưởng bất ngờ",
+      "signs": [
+        "Nhắn tin, gọi điện hoặc gửi thư báo trúng xe máy, điện thoại đắt tiền, tivi hay phiếu quà tặng dù bạn không tham gia dự thưởng",
+        "Trang mạng xã hội giả mạo nhãn hàng lớn, siêu thị điện máy hoặc sàn mua sắm nhưng mới lập, không có dấu xác thực",
+        "Đính kèm giấy chứng nhận trúng thưởng, mã dự thưởng hoặc hình ảnh trao giải cắt ghép để tạo vẻ uy tín"
+      ],
+      "sample_lines": [
+        "Chúc mừng số điện thoại 0900 000 456 đã may mắn trúng giải Nhất chương trình tri ân khách hàng, phần thưởng là 1 điện thoại đời mới và 20.000.000đ tiền mặt.",
+        "Chào cô Lan, bên con là ban tổ chức sự kiện kỷ niệm 10 năm của siêu thị điện máy. Cô nằm trong danh sách 5 khách hàng trúng xe máy trị giá 45.000.000đ ạ.",
+        "Bạn đã nhận được phiếu trúng thưởng đặc biệt từ chương trình quay số mua sắm. Nhắn tin ngay cho bộ phận trao giải để giữ suất."
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Tạo lòng tin bằng quà nhỏ hoặc link hồ sơ giả",
+      "signs": [
+        "Gửi trước một món quà rẻ tiền qua giao hàng thu hộ hoặc hoàn một khoản tiền nhỏ để nạn nhân tin giải thưởng lớn là thật",
+        "Gửi đường link trang web giả mạo yêu cầu nhập họ tên, số điện thoại, địa chỉ, ảnh căn cước công dân để lập hồ sơ nhận giải",
+        "Khoe ảnh chụp màn hình nhiều người khác đã nhận quà thành công"
+      ],
+      "sample_lines": [
+        "Bên em gửi trước cho chị một phần quà tri ân nhỏ, chị chỉ trả 35.000đ phí giao hàng rồi chụp ảnh phiếu bên trong để kích hoạt giải lớn nhé.",
+        "Anh vào https://trungthuong.example-shop.test/ho-so điền họ tên, địa chỉ và chụp căn cước công dân hai mặt để ban tổ chức làm biên bản trao thưởng.",
+        "Mấy khách trúng cùng đợt sáng nay đã nhận đủ tiền về tài khoản rồi đó cô, cô làm sớm kẻo hết lượt trong ngày."
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Yêu cầu nộp trước phí vận chuyển, làm hồ sơ hoặc thuế",
+      "signs": [
+        "Đòi chuyển khoản trước các khoản như phí vận chuyển, phí làm hồ sơ, phí bảo hiểm quà tặng, lệ phí hải quan hoặc thuế thu nhập cá nhân",
+        "Tài khoản nhận tiền là tài khoản cá nhân của người lạ, không phải tài khoản đứng tên doanh nghiệp hay cơ quan thuế",
+        "Giục chuyển gấp trong ngày với lý do quá hạn sẽ hủy giải thưởng và trao cho người khác"
+      ],
+      "sample_lines": [
+        "Hồ sơ của chị đã duyệt xong. Chị chuyển trước 1.500.000đ phí làm hồ sơ và vận chuyển vào số tài khoản 9999000111222 tên Trần Thị Mẫu để kho xuất quà nhé.",
+        "Theo quy định, giải thưởng trên 10 triệu phải đóng trước 10% thuế thu nhập cá nhân là 2.000.000đ. Anh chuyển xong trong chiều nay thì tối bên em giao quà tận nhà.",
+        "Nếu trước 16h cô chưa đóng phí bảo hiểm quà tặng thì hệ thống sẽ hủy mã trúng thưởng và chuyển sang người dự bị ạ."
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Vẽ thêm nhiều loại phí phát sinh, ép đóng tiếp",
+      "signs": [
+        "Sau lần chuyển đầu tiên, kẻ gian tiếp tục bịa thêm phí xuất kho, phí xác nhận pháp lý, phí đổi quà ra tiền mặt hoặc báo chuyển sai cú pháp",
+        "Hứa sẽ hoàn lại toàn bộ tiền phí cùng tiền thưởng sau khi hoàn tất bước cuối",
+        "Dọa rằng nếu dừng giữa chừng sẽ mất toàn bộ số tiền đã nộp trước đó"
+      ],
+      "sample_lines": [
+        "Quà đã đóng gói xong nhưng bên vận chuyển báo cần đóng thêm 3.000.000đ phí niêm phong giá trị cao, nhận quà xong công ty hoàn lại đủ cho chị.",
+        "Lúc nãy anh chuyển thiếu mã hồ sơ nên kế toán không duyệt được. Anh chuyển lại 4.500.000đ kèm đúng cú pháp để mở lệnh trả luôn cả tiền cũ lẫn giải thưởng.",
+        "Chỉ còn đúng bước tất toán hồ sơ cuối này thôi cô, giờ cô dừng là mất luôn số tiền đã đóng từ sáng đó ạ."
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Chiếm đoạt tiền và chặn liên lạc",
+      "signs": [
+        "Khi nạn nhân hết tiền hoặc nghi ngờ hỏi lại, kẻ gian trì hoãn bằng lý do chờ duyệt, bảo trì hệ thống",
+        "Chặn tài khoản nhắn tin, tắt số điện thoại, xóa bài đăng hoặc khóa trang giả mạo"
+      ],
+      "sample_lines": [
+        "Hồ sơ của chị đang chờ giám đốc ký duyệt, chị vui lòng đợi thêm 72 giờ làm việc nhé.",
+        "Hệ thống trao giải đang nâng cấp nên tạm khóa tra cứu, khi nào xong bên em sẽ tự gọi lại."
+      ]
+    }
+  ],
+  "tactics": [
+    {"name": "Đánh vào tâm lý ham quà giá trị lớn", "explanation": "Dùng phần thưởng đắt tiền như xe máy, điện thoại, tiền mặt để nạn nhân hào hứng và mất cảnh giác."},
+    {"name": "Mạo danh thương hiệu uy tín", "explanation": "Lập trang và giấy chứng nhận giả giống nhãn hàng lớn để tạo cảm giác chính thống."},
+    {"name": "Tạo lòng tin bằng quà nhỏ", "explanation": "Gửi trước quà rẻ tiền hoặc hoàn khoản nhỏ khiến nạn nhân tin giải lớn là thật rồi nộp số tiền lớn hơn."},
+    {"name": "Tạo áp lực thời gian", "explanation": "Dọa hủy kết quả trúng thưởng nếu không chuyển phí ngay trong ngày để nạn nhân không kịp hỏi người thân."},
+    {"name": "Cái bẫy chi phí chìm", "explanation": "Vẽ thêm hết khoản phí này đến khoản thuế khác, dọa mất tiền cũ nếu dừng lại để ép nạn nhân chuyển tiếp."}
+  ],
+  "verification_questions": [
+    "Tôi chưa từng đăng ký tham gia chương trình này, tên chương trình có được công bố trên website chính thức của công ty không?",
+    "Vì sao đóng thuế hay phí nhận thưởng lại phải chuyển vào tài khoản ngân hàng mang tên cá nhân?",
+    "Nếu trúng thưởng thật, công ty có thể khấu trừ thuế trực tiếp vào giá trị giải thưởng thay vì bắt tôi chuyển tiền trước không?"
+  ],
+  "advice": [
+    "Cảnh giác với mọi thông báo trúng thưởng giá trị cao từ chương trình mà bạn không đăng ký tham gia.",
+    "Tuyệt đối không chuyển tiền trước để đóng thuế, phí vận chuyển, phí hồ sơ hay nạp thẻ cào vào tài khoản cá nhân.",
+    "Không bấm vào link lạ, không chụp ảnh căn cước công dân và không cung cấp mật khẩu ngân hàng hay mã OTP.",
+    "Tự tra cứu thông tin chương trình khuyến mại trên website hoặc gọi số tổng đài chính thức của nhãn hàng để kiểm chứng.",
+    "Nếu đã lỡ chuyển tiền hoặc lộ thông tin ngân hàng, báo ngay cho ngân hàng để hỗ trợ khóa tài khoản và trình báo công an gần nhất."
+  ],
+  "sources": [
+    "https://congan.cantho.gov.vn/tuyen-truyen-pho-bien-giao-duc-phap-luat/canh-giac-voi-tin-nhan-trung-thuong-gia-tri-cao-11047.html",
+    "https://congan.daklak.gov.vn/tin-moi/cong-an-xa-xuan-phuoc-canh-bao-thu-doan-lua-dao-nhan-qua-trung-thuong-tren-khong-gian-mang-12781.html",
+    "https://cand.vn/Lan-theo-dau-vet-toi-pham/hon-3-000-nguoi-dinh-bay-lua-dao-trung-thuong-i692583/",
+    "https://chongluadao.vn/"
+  ]
+}

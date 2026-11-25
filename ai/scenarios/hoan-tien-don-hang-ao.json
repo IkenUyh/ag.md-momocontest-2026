@@ -1,0 +1,102 @@
+{
+  "id": "hoan-tien-don-hang-ao",
+  "name": "Hoàn tiền hoặc đơn hàng ảo",
+  "summary": "Kẻ gian giả làm nhân viên sàn thương mại điện tử hoặc người giao hàng, báo đơn bị lỗi, gửi đơn 0 đồng hay dọa trừ phí hội viên để dụ bấm link lạ, đọc mã OTP hoặc chuyển tiền xác minh.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Liên lạc, đọc đúng thông tin đơn hàng",
+      "signs": [
+        "Gọi hoặc nhắn từ số lạ, tự xưng nhân viên chăm sóc khách hàng của sàn thương mại điện tử hoặc người giao hàng",
+        "Đọc đúng họ tên, địa chỉ, số điện thoại hoặc tên món hàng bạn từng đặt nhờ dữ liệu bị lộ",
+        "Gửi bưu phẩm lạ không đặt mua hoặc đơn hàng 0 đồng kèm quà nhỏ để tạo lòng tin"
+      ],
+      "sample_lines": [
+        "Chào chị Minh, em bên chăm sóc khách hàng của sàn thương mại điện tử. Đơn hàng máy xay sinh tố mã DH849201 giao về đường Lê Lợi của chị vừa báo lỗi từ nhà cung cấp ạ.",
+        "Anh Tuấn ơi em là nhân viên giao hàng, có kiện hàng 0 đồng quà tri ân của shop gửi cho anh. Anh xác nhận giúp em địa chỉ này đúng không ạ?",
+        "Alo chị ơi, đơn hàng hôm qua chị nhận bị nhập nhầm sang gói hội viên giao hàng nhanh, bên em gọi báo để hỗ trợ hủy kẻo bị trừ tiền tháng này."
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Báo sự cố hoàn tiền hoặc dọa trừ phí định kỳ",
+      "signs": [
+        "Thông báo đơn hàng bị lỗi, thất lạc, dính hàng cấm hoặc cần thu hồi gấp và hứa hoàn tiền kèm bồi thường",
+        "Dọa nạn nhân đã vô tình đăng ký gói hội viên hoặc tài khoản giao hàng, mỗi tháng sẽ tự trừ vài triệu đồng nếu không hủy ngay",
+        "Hối thúc xử lý trong vài chục phút để nạn nhân hoảng loạn, không kịp tự kiểm tra trên ứng dụng mua sắm"
+      ],
+      "sample_lines": [
+        "Do lỗi từ kho nên bên em hoàn lại 100% tiền hàng kèm 300.000đ tiền bồi thường cho chị. Chị làm thủ tục trong 30 phút tới giúp em kẻo hệ thống khóa lệnh hoàn nhé.",
+        "Hệ thống ghi nhận chị đã kích hoạt gói hội viên VIP, 17h hôm nay sẽ tự động trừ 3.600.000đ mỗi tháng trong tài khoản ngân hàng. Chị cần hủy gấp thì em hướng dẫn ngay.",
+        "Kiện hàng này đang bị giữ vì lỗi vận đơn, nếu không xác nhận hoàn tiền ngay trong hôm nay thì đơn bị hủy và không được trả lại tiền."
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Kéo sang ứng dụng nhắn tin và gửi link giả",
+      "signs": [
+        "Yêu cầu kết bạn qua ứng dụng nhắn tin cá nhân thay vì xử lý ngay trên ứng dụng mua sắm chính thức",
+        "Gửi đường link có tên miền lạ, giả giao diện sàn thương mại điện tử, đơn vị vận chuyển hoặc ngân hàng",
+        "Gửi mã QR hoặc file cài đặt ứng dụng lạ bảo tải về để làm thủ tục hoàn tiền, hủy gói"
+      ],
+      "sample_lines": [
+        "Chị kết bạn với em qua số 0900 000 123 để em gửi biểu mẫu hoàn tiền nhé, trên tổng đài không gửi được link.",
+        "Chị bấm vào https://hoantien.example-shop.test/xac-nhan rồi điền số tài khoản nhận tiền hoàn giúp em.",
+        "Link hủy gói hội viên đây ạ: https://huy-hoivien.example-shop.test/don-hang. Chị đăng nhập tài khoản ngân hàng liên kết để hệ thống gỡ tự động."
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Đòi mã OTP, thông tin bảo mật hoặc phí xác minh",
+      "signs": [
+        "Yêu cầu nhập mật khẩu ngân hàng, mã OTP, ảnh căn cước công dân hoặc quay khuôn mặt trên trang lạ",
+        "Bảo chuyển trước một khoản tiền nhỏ để kích hoạt lệnh hoàn tiền, mở khóa tài khoản hoặc xác minh liên kết",
+        "Dẫn dụ nạn nhân chia sẻ màn hình điện thoại để nhìn trộm mật khẩu và mã xác thực"
+      ],
+      "sample_lines": [
+        "Hệ thống vừa gửi mã 6 số về tin nhắn điện thoại của chị, chị nhập mã đó vào trang https://hoantien.example-shop.test/otp để tiền hoàn về tài khoản nhé.",
+        "Do tài khoản chưa bật nhận hoàn tự động, anh chuyển trước 500.000đ vào số tài khoản 0000123456789 mang tên Nguyễn Văn Giả để xác minh, hệ thống sẽ hoàn lại cả hai khoản sau 5 phút.",
+        "Chị bật chia sẻ màn hình để em hướng dẫn bấm từng bước hủy gói, chậm vài phút là hệ thống tự trừ tiền."
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Báo lỗi giao dịch, ép chuyển thêm rồi chặn liên lạc",
+      "signs": [
+        "Nói nạn nhân nhập sai cú pháp, sai số tiền hoặc hệ thống bị treo nên cần chuyển thêm khoản lớn hơn để lấy lại toàn bộ tiền",
+        "Rút sạch tiền trong tài khoản sau khi lấy được thông tin đăng nhập và mã OTP",
+        "Chặn tin nhắn, tắt số điện thoại hoặc xóa tài khoản liên lạc sau khi chiếm đoạt tiền"
+      ],
+      "sample_lines": [
+        "Chị ghi thiếu mã đơn khi chuyển nên lệnh bị treo rồi. Chị chuyển thêm 2.000.000đ đúng nội dung để hệ thống giải phóng cả 2.500.000đ cùng lúc ạ.",
+        "Tài khoản của anh đang bị khóa tạm do nhập sai mã, cần chuyển đối ứng 5.000.000đ thì bộ phận kế toán mới hoàn về được.",
+        "Hệ thống ngân hàng đang bảo trì, chị chờ 24 tiếng tiền sẽ tự về nhé."
+      ]
+    }
+  ],
+  "tactics": [
+    {"name": "Đánh vào niềm tin bằng dữ liệu lộ", "explanation": "Đọc đúng tên, địa chỉ và món hàng vừa đặt khiến nạn nhân tin là nhân viên thật."},
+    {"name": "Gây hoảng loạn sợ mất tiền", "explanation": "Dọa tự động trừ phí hội viên hằng tháng để nạn nhân vội làm theo mà không kiểm chứng."},
+    {"name": "Tạo áp lực thời gian", "explanation": "Ép hoàn tất thủ tục trong vài chục phút để nạn nhân không kịp mở ứng dụng mua sắm kiểm tra."},
+    {"name": "Đánh lạc hướng khỏi kênh chính thức", "explanation": "Kéo nạn nhân sang ứng dụng nhắn tin cá nhân và link giả để qua mặt cảnh báo của sàn."},
+    {"name": "Cái bẫy chi phí chìm", "explanation": "Báo lệnh bị treo sau lần chuyển đầu để ép nạn nhân chuyển thêm nhiều lần nhằm gỡ lại số cũ."}
+  ],
+  "verification_questions": [
+    "Mã đơn hàng này tôi sẽ tự mở ứng dụng mua sắm chính thức để kiểm tra và yêu cầu hoàn tiền, không bấm link bên ngoài.",
+    "Vì sao việc hoàn tiền hay hủy gói lại phải chuyển sang ứng dụng nhắn tin cá nhân và nhập mã OTP ngân hàng?",
+    "Cho tôi số tổng đài chính thức trên website của sàn, tôi sẽ tự gọi lên để xác minh."
+  ],
+  "advice": [
+    "Dừng ngay việc trò chuyện, không bấm vào đường link lạ, không quét mã QR và không tải ứng dụng do người lạ gửi.",
+    "Mở trực tiếp ứng dụng mua sắm chính thức để kiểm tra trạng thái đơn hàng, chỉ làm thủ tục hoàn tiền ngay trong ứng dụng.",
+    "Tuyệt đối không cung cấp mật khẩu ngân hàng, mã OTP, ảnh căn cước công dân và không chuyển tiền xác minh cho tài khoản cá nhân.",
+    "Nếu đã lỡ nhập thông tin ngân hàng hoặc chuyển tiền, liên hệ ngay ngân hàng để khóa tài khoản, lưu lại tin nhắn và trình báo công an gần nhất."
+  ],
+  "sources": [
+    "https://bocongan.gov.vn/bai-viet/xuat-hien-thu-doan-lua-dao-moi-khi-mua-hang-online-1790562304",
+    "https://congan.khanhhoa.gov.vn/vi/canh-bao-chieu-tro-lua-dao-hoan-tien-don-hang",
+    "https://congan.tayninh.gov.vn/vi/chi-tiet-tin-tuc?Id=268548",
+    "https://congan.nghean.gov.vn/tin-tuc-su-kien/202609/canh-bao-thu-oan-gia-shipper-giao-hang-e-lua-ao-chiem-oat-tai-san-5f50a4a/",
+    "https://tuoitre.vn/video/hoan-tien-don-hang-chieu-lua-dao-dang-khien-nhieu-nguoi-mat-sach-tien-trong-tai-khoan-197749.htm"
+  ]
+}
