@@ -1,0 +1,48 @@
+{
+  "id": "viec-nhe-luong-cao",
+  "name": "Việc nhẹ lương cao",
+  "summary": "Kẻ gian mời làm cộng tác viên online lương cao, cho nhận thưởng nhỏ lúc đầu rồi dụ nạp tiền ngày càng lớn.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Mời làm việc nhẹ lương cao",
+      "signs": ["Nhắn tin hoặc gọi từ người lạ, hứa lương vài trăm nghìn đến vài triệu mỗi ngày", "Không cần kinh nghiệm, làm tại nhà"],
+      "sample_lines": ["Bên mình tuyển cộng tác viên chốt đơn online, lương 500k-1tr/ngày, không cần kinh nghiệm."]
+    },
+    {
+      "index": 2,
+      "name": "Giao nhiệm vụ nhỏ, trả tiền thật",
+      "signs": ["Nhiệm vụ đơn giản như thả tim, đánh giá sản phẩm", "Trả vài chục nghìn thật để tạo lòng tin"],
+      "sample_lines": ["Bạn hoàn thành 3 nhiệm vụ này, mình chuyển ngay 50k hoa hồng."]
+    },
+    {
+      "index": 3,
+      "name": "Mời vào nhóm, đòi nạp tiền làm nhiệm vụ",
+      "signs": ["Kéo vào nhóm chat có nhiều người khoe lãi", "Yêu cầu nạp trước để làm nhiệm vụ rồi hoàn lại kèm hoa hồng"],
+      "sample_lines": ["Bạn nạp trước 2.000.000đ làm nhiệm vụ, xong hoàn lại kèm hoa hồng 30%."]
+    },
+    {
+      "index": 4,
+      "name": "Báo lỗi, đòi nạp thêm mới cho rút",
+      "signs": ["Nói thao tác sai, tài khoản bị khóa", "Đòi nạp thêm để mở khóa hoặc nâng cấp mức"],
+      "sample_lines": ["Bạn làm sai thứ tự nên bị đóng băng, nạp thêm 5.000.000đ để mở khóa rồi rút được cả vốn lẫn lãi."]
+    },
+    {
+      "index": 5,
+      "name": "Chặn liên lạc, biến mất",
+      "signs": ["Không cho rút, chặn tài khoản", "Nhóm chat bị giải tán"],
+      "sample_lines": ["Hệ thống đang bảo trì, vui lòng chờ 48 giờ."]
+    }
+  ],
+  "tactics": [
+    {"name": "Mồi nhử lợi nhuận", "explanation": "Hứa lương cao cho việc nhẹ để nạn nhân mất cảnh giác."},
+    {"name": "Tạo lòng tin bằng khoản nhỏ", "explanation": "Trả tiền thật lúc đầu để nạn nhân tin rồi nạp số lớn."},
+    {"name": "Hiệu ứng đám đông", "explanation": "Nhóm chat đầy người khoe lãi, thật ra phần lớn là kẻ gian dựng."},
+    {"name": "Cái bẫy chi phí chìm", "explanation": "Đã nạp rồi nên nạn nhân nạp thêm để không mất số cũ."}
+  ],
+  "verification_questions": [
+    "Công ty có giấy phép kinh doanh và địa chỉ văn phòng không? Cho tôi mã số thuế để tra.",
+    "Vì sao tôi phải nạp tiền trước khi được trả lương?"
+  ],
+  "sources": ["Cần bổ sung: cảnh báo của Bộ Công an và báo chí (Wuang điền link trước khi chốt)"]
+}

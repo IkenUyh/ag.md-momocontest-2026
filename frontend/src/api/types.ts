@@ -29,6 +29,10 @@ export interface StepRef {
 export interface ChatMessage {
   sender: 'me' | 'other'
   text: string
+  /** Bước của kịch bản mà tin nhắn thuộc về, null nếu không rõ. Có thể vắng ở dữ liệu giả cũ. */
+  step_index?: number | null
+  /** Giờ gửi nếu AI đọc được trên ảnh. Có thể vắng ở dữ liệu giả cũ. */
+  sent_at?: IsoDateTime | null
 }
 
 export interface Entities {
