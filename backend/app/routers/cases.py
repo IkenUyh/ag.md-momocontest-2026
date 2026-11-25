@@ -1,0 +1,351 @@
+"""Router quản lý hồ sơ nghi vấn (Checkpoint 1 và các thao tác report, share ở Checkpoint 3)."""
+
+from __future__ import annotations
+
+import json
+import secrets
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Body, Depends, File, Form, UploadFile, status
+from sqlalchemy.orm import Session
+
+from app import config
+from app.db import get_db
+from app.deps import read_and_validate_image, require_device_id, validate_text_content
+from app.errors import AppError
+from app.models import (
+    CaseModel,
+    EvidenceModel,
+    ReportModel,
+    ShareModel,
+    count_evidences_for_cases,
+    get_case_for_device,
+    list_cases_for_device,
+    list_evidences_for_case,
+)
+from app.schemas import (
+    AddEvidenceResponse,
+    Analysis,
+    Case,
+    CaseSummary,
+    CreateCaseRequest,
+    Evidence,
+    ListCasesResponse,
+    ReportRequest,
+    ReportResponse,
+    ScenarioRef,
+    ShareLinkResponse,
+    StepRef,
+)
+from app.services.ai_bridge import run_analyze_evidence
+from app.services.cases_service import build_timeline, compute_max_amount, merge_analysis
+from app.services.mock_ai import analyze_evidence_mock
+from app.services.report_service import draft_report
+from app.time_utils import now_iso, offset_days_iso
+
+router = APIRouter(
+    prefix="/api/cases",
+    tags=["cases"],
+    dependencies=[Depends(require_device_id)],
+)
+
+ALLOWED_EVIDENCE_KINDS = {"image", "text", "link", "qr"}
+
+
+def _loads_optional(raw: str | None) -> Any:
+    if not raw:
+        return None
+    return json.loads(raw)
+
+
+def _to_case_summary(row: CaseModel, evidence_count: int) -> CaseSummary:
+    scenario_data = _loads_optional(row.scenario_json)
+    step_data = _loads_optional(row.current_step_json)
+    return CaseSummary(
+        id=row.id,
+        title=row.title,
+        channel=row.channel,  # type: ignore[arg-type]
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+        risk_level=row.risk_level,  # type: ignore[arg-type]
+        scenario=ScenarioRef.model_validate(scenario_data) if scenario_data else None,
+        current_step=StepRef.model_validate(step_data) if step_data else None,
+        evidence_count=evidence_count,
+        is_demo=row.is_demo,
+    )
+
+
+def _to_evidence_schema(ev: EvidenceModel) -> Evidence:
+    return Evidence(
+        id=ev.id,
+        kind=ev.kind,  # type: ignore[arg-type]
+        created_at=ev.created_at,
+        preview=ev.preview,
+        image_stored=ev.image_stored,
+        analysis=Analysis.model_validate(json.loads(ev.analysis_json)),
+    )
+
+
+def _to_case_detail(db: Session, row: CaseModel) -> Case:
+    scenario_data = _loads_optional(row.scenario_json)
+    step_data = _loads_optional(row.current_step_json)
+    analysis_data = _loads_optional(row.analysis_json)
+    ev_rows = list_evidences_for_case(db, row.id)
+    evidences = [_to_evidence_schema(ev) for ev in ev_rows]
+    return Case(
+        id=row.id,
+        title=row.title,
+        channel=row.channel,  # type: ignore[arg-type]
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+        risk_level=row.risk_level,  # type: ignore[arg-type]
+        scenario=ScenarioRef.model_validate(scenario_data) if scenario_data else None,
+        current_step=StepRef.model_validate(step_data) if step_data else None,
+        is_demo=row.is_demo,
+        evidence=evidences,
+        analysis=Analysis.model_validate(analysis_data) if analysis_data else None,
+        timeline=build_timeline(ev_rows),
+    )
+
+
+def _build_case_summary_for_ai(row: CaseModel) -> str | None:
+    if not row.analysis_json:
+        return None
+    data = json.loads(row.analysis_json)
+    parts: list[str] = []
+    if data.get("scenario"):
+        parts.append(f"Kịch bản nghi vấn: {data['scenario'].get('name')}")
+    if data.get("current_step"):
+        step = data["current_step"]
+        parts.append(f"Bước hiện tại: {step.get('index')}/{step.get('total')} - {step.get('name')}")
+    for msg in (data.get("messages") or [])[-4:]:
+        parts.append(f"{msg.get('sender')}: {msg.get('text')}")
+    return "\n".join(parts) if parts else None
+
+
+@router.post("", response_model=Case, status_code=status.HTTP_201_CREATED)
+def create_case(
+    payload: CreateCaseRequest,
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> Case:
+    """Tạo hồ sơ nghi vấn mới, chưa có bằng chứng."""
+    ts = now_iso()
+    row = CaseModel(
+        id=f"case-{uuid.uuid4().hex[:12]}",
+        device_id=device_id,
+        title=payload.title,
+        channel=payload.channel,
+        created_at=ts,
+        updated_at=ts,
+        risk_level="safe",
+        reported=False,
+        is_demo=False,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _to_case_detail(db, row)
+
+
+@router.get("", response_model=ListCasesResponse)
+def list_cases(
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> ListCasesResponse:
+    """Danh sách hồ sơ của thiết bị này cộng các hồ sơ demo."""
+    rows = list_cases_for_device(db, device_id)
+    counts = count_evidences_for_cases(db, [row.id for row in rows])
+    items = [_to_case_summary(row, counts.get(row.id, 0)) for row in rows]
+    return ListCasesResponse(items=items)
+
+
+@router.get("/{case_id}", response_model=Case)
+def get_case(
+    case_id: str,
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> Case:
+    """Chi tiết hồ sơ của thiết bị này hoặc hồ sơ demo."""
+    row = get_case_for_device(db, case_id, device_id)
+    if row is None:
+        raise AppError(404, "CASE_NOT_FOUND")
+    return _to_case_detail(db, row)
+
+
+@router.post("/{case_id}/evidence", response_model=AddEvidenceResponse)
+async def add_evidence(
+    case_id: str,
+    kind: str = Form(...),
+    file: UploadFile | None = File(default=None),
+    store_image: str = Form(default="false"),
+    content: str | None = Form(default=None),
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> AddEvidenceResponse:
+    """Thêm một bằng chứng (image/text/link/qr), phân tích đồng bộ và gộp vào hồ sơ."""
+    row = get_case_for_device(db, case_id, device_id)
+    if row is None:
+        raise AppError(404, "CASE_NOT_FOUND")
+
+    kind_clean = kind.strip().lower()
+    if kind_clean not in ALLOWED_EVIDENCE_KINDS:
+        raise AppError(422, "VALIDATION_ERROR", "Loại bằng chứng chưa đúng. Bạn chọn lại giúp mình nhé.")
+
+    image_bytes: bytes | None = None
+    image_ext: str | None = None
+    cleaned_content: str | None = None
+
+    if kind_clean == "image":
+        if file is None:
+            raise AppError(422, "VALIDATION_ERROR", "Vui lòng chọn ảnh để gửi.")
+        image_bytes, image_ext = await read_and_validate_image(file)
+    else:
+        cleaned_content = validate_text_content(content)
+
+    # Phân tích trước, chỉ lưu bằng chứng và ảnh sau khi AI trả về thành công
+    if config.settings.use_mock_ai:
+        raw_analysis = analyze_evidence_mock(
+            kind=kind_clean,
+            content=cleaned_content,
+            image_bytes=image_bytes,
+        )
+    else:
+        raw_analysis = run_analyze_evidence(
+            image_bytes=image_bytes,
+            text=cleaned_content,
+            case_summary=_build_case_summary_for_ai(row),
+            model=config.settings.llm_model or None,
+        )
+
+    validated_analysis = Analysis.model_validate(raw_analysis).model_dump()
+
+    image_stored = False
+    file_path_rel: str | None = None
+    preview: str | None = None
+
+    if kind_clean == "image":
+        if store_image.strip().lower() == "true" and image_bytes is not None and image_ext is not None:
+            upload_dir = config.settings.upload_path
+            upload_dir.mkdir(parents=True, exist_ok=True)
+            filename = f"{secrets.token_urlsafe(18)}{image_ext}"
+            (upload_dir / filename).write_bytes(image_bytes)
+            image_stored = True
+            file_path_rel = filename
+            preview = f"/api/uploads/{filename}"
+    else:
+        assert cleaned_content is not None
+        preview = cleaned_content[:120]
+
+    ts = now_iso()
+    ev_row = EvidenceModel(
+        id=f"ev-{uuid.uuid4().hex[:12]}",
+        case_id=row.id,
+        kind=kind_clean,
+        created_at=ts,
+        preview=preview,
+        image_stored=image_stored,
+        file_path=file_path_rel,
+        analysis_json=json.dumps(validated_analysis, ensure_ascii=False),
+    )
+    db.add(ev_row)
+
+    prev_analysis = _loads_optional(row.analysis_json)
+    merged = merge_analysis(prev_analysis, validated_analysis)
+
+    row.updated_at = ts
+    row.risk_level = merged["risk_level"]
+    row.scenario_json = (
+        json.dumps(merged["scenario"], ensure_ascii=False) if merged.get("scenario") else None
+    )
+    row.current_step_json = (
+        json.dumps(merged["current_step"], ensure_ascii=False)
+        if merged.get("current_step")
+        else None
+    )
+    row.analysis_json = json.dumps(merged, ensure_ascii=False)
+    row.max_amount = compute_max_amount(validated_analysis, row.max_amount)
+
+    db.commit()
+    db.refresh(ev_row)
+    db.refresh(row)
+
+    return AddEvidenceResponse(
+        evidence=_to_evidence_schema(ev_row),
+        case=_to_case_detail(db, row),
+    )
+
+
+@router.post("/{case_id}/report", response_model=ReportResponse)
+def create_case_report(
+    case_id: str,
+    payload: ReportRequest = Body(default_factory=ReportRequest),
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> ReportResponse:
+    """Tạo hướng dẫn giờ vàng và đơn tố giác từ hồ sơ."""
+    row = get_case_for_device(db, case_id, device_id)
+    if row is None:
+        raise AppError(404, "CASE_NOT_FOUND")
+
+    evidences = list_evidences_for_case(db, row.id)
+    if not evidences:
+        raise AppError(422, "CASE_EMPTY")
+
+    report = draft_report(
+        row,
+        evidences,
+        lost_amount=payload.lost_amount,
+        transferred_at=payload.transferred_at,
+    )
+
+    ts = now_iso()
+    db.add(
+        ReportModel(
+            id=f"rep-{uuid.uuid4().hex[:12]}",
+            case_id=row.id,
+            lost_amount=payload.lost_amount,
+            transferred_at=payload.transferred_at,
+            report_json=report.model_dump_json(),
+            created_at=ts,
+        )
+    )
+    row.reported = True
+    if payload.lost_amount is not None:
+        row.max_amount = max(row.max_amount or 0, payload.lost_amount)
+
+    db.commit()
+    return report
+
+
+@router.post("/{case_id}/share", response_model=ShareLinkResponse, status_code=status.HTTP_201_CREATED)
+def create_case_share(
+    case_id: str,
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> ShareLinkResponse:
+    """Tạo link tóm tắt gửi người thân, hết hạn sau 7 ngày."""
+    row = get_case_for_device(db, case_id, device_id)
+    if row is None:
+        raise AppError(404, "CASE_NOT_FOUND")
+
+    token = secrets.token_urlsafe(16)
+    created_at = now_iso()
+    expires_at = offset_days_iso(7)
+
+    db.add(
+        ShareModel(
+            token=token,
+            case_id=row.id,
+            created_at=created_at,
+            expires_at=expires_at,
+        )
+    )
+    db.commit()
+
+    return ShareLinkResponse(
+        token=token,
+        url=f"{config.settings.frontend_url}/share/{token}",
+        expires_at=expires_at,
+    )

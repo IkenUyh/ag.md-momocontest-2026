@@ -1,0 +1,196 @@
+"""Định nghĩa 6 bảng cơ sở dữ liệu và các hàm truy vấn cơ bản."""
+
+from __future__ import annotations
+
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, func, or_, select
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
+
+from app.db import Base
+
+
+class CaseModel(Base):
+    __tablename__ = "cases"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    device_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    channel: Mapped[str] = mapped_column(String(32), nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    updated_at: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    risk_level: Mapped[str] = mapped_column(String(16), nullable=False, default="safe")
+    scenario_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    current_step_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    analysis_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    max_amount: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reported: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+
+    evidences: Mapped[list[EvidenceModel]] = relationship(
+        back_populates="case", cascade="all, delete-orphan", order_by="EvidenceModel.created_at"
+    )
+    shares: Mapped[list[ShareModel]] = relationship(
+        back_populates="case", cascade="all, delete-orphan"
+    )
+    reports: Mapped[list[ReportModel]] = relationship(
+        back_populates="case", cascade="all, delete-orphan"
+    )
+
+
+class EvidenceModel(Base):
+    __tablename__ = "evidences"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    preview: Mapped[str | None] = mapped_column(Text, nullable=True)
+    image_stored: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    file_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    analysis_json: Mapped[str] = mapped_column(Text, nullable=False)
+
+    case: Mapped[CaseModel] = relationship(back_populates="evidences")
+
+
+class TransferModel(Base):
+    __tablename__ = "transfers"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    device_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    case_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="SET NULL"), nullable=True
+    )
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    recipient_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    recipient_account: Mapped[str] = mapped_column(String(100), nullable=False)
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    verdict_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    turns: Mapped[list[TransferTurnModel]] = relationship(
+        back_populates="transfer",
+        cascade="all, delete-orphan",
+        order_by="TransferTurnModel.question_number",
+    )
+
+
+class TransferTurnModel(Base):
+    __tablename__ = "transfer_turns"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    transfer_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("transfers.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    question_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    suggested_answers_json: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    transfer: Mapped[TransferModel] = relationship(back_populates="turns")
+
+
+class ShareModel(Base):
+    __tablename__ = "shares"
+
+    token: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    expires_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    case: Mapped[CaseModel] = relationship(back_populates="shares")
+
+
+class ReportModel(Base):
+    __tablename__ = "reports"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    lost_amount: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    transferred_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    report_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    case: Mapped[CaseModel] = relationship(back_populates="reports")
+
+
+# ---------- Hàm truy vấn cơ bản ----------
+
+
+def list_cases_for_device(db: Session, device_id: str) -> list[CaseModel]:
+    """Lấy danh sách hồ sơ của thiết bị cộng hồ sơ demo, mới cập nhật đứng trước."""
+    stmt = (
+        select(CaseModel)
+        .where(or_(CaseModel.device_id == device_id, CaseModel.is_demo.is_(True)))
+        .order_by(CaseModel.updated_at.desc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def get_case_for_device(db: Session, case_id: str, device_id: str) -> CaseModel | None:
+    """Lấy hồ sơ theo id nếu thuộc thiết bị này hoặc là hồ sơ demo."""
+    stmt = select(CaseModel).where(
+        CaseModel.id == case_id,
+        or_(CaseModel.device_id == device_id, CaseModel.is_demo.is_(True)),
+    )
+    return db.scalar(stmt)
+
+
+def count_evidences_for_cases(db: Session, case_ids: list[str]) -> dict[str, int]:
+    """Đếm số bằng chứng theo từng case_id."""
+    if not case_ids:
+        return {}
+    stmt = (
+        select(EvidenceModel.case_id, func.count(EvidenceModel.id))
+        .where(EvidenceModel.case_id.in_(case_ids))
+        .group_by(EvidenceModel.case_id)
+    )
+    return {case_id: int(count) for case_id, count in db.execute(stmt).all()}
+
+
+def list_evidences_for_case(db: Session, case_id: str) -> list[EvidenceModel]:
+    stmt = (
+        select(EvidenceModel)
+        .where(EvidenceModel.case_id == case_id)
+        .order_by(EvidenceModel.created_at.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def get_transfer_for_device(db: Session, transfer_id: str, device_id: str) -> TransferModel | None:
+    stmt = select(TransferModel).where(
+        TransferModel.id == transfer_id,
+        TransferModel.device_id == device_id,
+    )
+    return db.scalar(stmt)
+
+
+def list_turns_for_transfer(db: Session, transfer_id: str) -> list[TransferTurnModel]:
+    stmt = (
+        select(TransferTurnModel)
+        .where(TransferTurnModel.transfer_id == transfer_id)
+        .order_by(TransferTurnModel.question_number.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def get_share_by_token(db: Session, token: str) -> ShareModel | None:
+    stmt = select(ShareModel).where(ShareModel.token == token)
+    return db.scalar(stmt)
+
+
+def list_ops_cases(db: Session) -> list[CaseModel]:
+    """Lấy các hồ sơ có mức rủi ro check hoặc danger cho đội vận hành, mới cập nhật đứng trước."""
+    stmt = (
+        select(CaseModel)
+        .where(CaseModel.risk_level.in_(["check", "danger"]))
+        .order_by(CaseModel.updated_at.desc())
+    )
+    return list(db.scalars(stmt).all())
+

@@ -1,0 +1,281 @@
+"""Các model Pydantic v2 khớp docs/api-contract.md và frontend/src/api/types.ts."""
+
+from __future__ import annotations
+
+from typing import Literal, Union
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+RiskLevel = Literal["safe", "check", "danger"]
+Channel = Literal["zalo", "messenger", "sms", "call", "other"]
+EvidenceKind = Literal["image", "text", "link", "qr"]
+LinkVerdict = Literal["safe", "suspicious", "dangerous", "unknown"]
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ---------- Hệ thống & Lỗi ----------
+
+
+class HealthResponse(StrictModel):
+    status: Literal["ok"] = "ok"
+
+
+class ErrorDetail(StrictModel):
+    code: str
+    message: str
+
+
+class ErrorResponse(StrictModel):
+    error: ErrorDetail
+
+
+# ---------- Phân tích của AI ----------
+
+
+class ScenarioRef(StrictModel):
+    id: str
+    name: str
+    confidence: float = Field(..., ge=0.0, le=1.0)
+
+
+class StepRef(StrictModel):
+    index: int = Field(..., ge=1)
+    total: int = Field(..., ge=1)
+    name: str
+
+
+class ChatMessage(StrictModel):
+    sender: Literal["me", "other"]
+    text: str
+    step_index: int | None = None
+    sent_at: str | None = None
+
+
+class Entities(StrictModel):
+    amounts: list[int] = Field(default_factory=list)
+    accounts: list[str] = Field(default_factory=list)
+    links: list[str] = Field(default_factory=list)
+    phones: list[str] = Field(default_factory=list)
+
+
+class FlaggedSentence(StrictModel):
+    quote: str
+    tactic: str
+    explanation: str
+
+
+class LinkCheck(StrictModel):
+    url: str
+    verdict: LinkVerdict
+    reason: str
+
+
+class Analysis(StrictModel):
+    messages: list[ChatMessage] = Field(default_factory=list)
+    entities: Entities = Field(default_factory=Entities)
+    scenario: ScenarioRef | None = None
+    current_step: StepRef | None = None
+    next_step_prediction: str | None = None
+    flagged_sentences: list[FlaggedSentence] = Field(default_factory=list)
+    risk_level: RiskLevel = "safe"
+    advice: list[str] = Field(default_factory=list)
+    verification_question: str | None = None
+    link_checks: list[LinkCheck] = Field(default_factory=list)
+
+
+# ---------- Hồ sơ nghi vấn (Checkpoint 1) ----------
+
+
+class Evidence(StrictModel):
+    id: str
+    kind: EvidenceKind
+    created_at: str
+    preview: str | None = None
+    image_stored: bool = False
+    analysis: Analysis
+
+
+class TimelineItem(StrictModel):
+    evidence_id: str
+    sender: Literal["me", "other"]
+    text: str
+    sent_at: str | None = None
+    step_index: int | None = None
+    flagged: bool = False
+
+
+class CaseSummary(StrictModel):
+    id: str
+    title: str
+    channel: Channel
+    created_at: str
+    updated_at: str
+    risk_level: RiskLevel
+    scenario: ScenarioRef | None = None
+    current_step: StepRef | None = None
+    evidence_count: int = 0
+    is_demo: bool = False
+
+
+class Case(StrictModel):
+    id: str
+    title: str
+    channel: Channel
+    created_at: str
+    updated_at: str
+    risk_level: RiskLevel
+    scenario: ScenarioRef | None = None
+    current_step: StepRef | None = None
+    is_demo: bool = False
+    evidence: list[Evidence] = Field(default_factory=list)
+    analysis: Analysis | None = None
+    timeline: list[TimelineItem] = Field(default_factory=list)
+
+
+class CreateCaseRequest(StrictModel):
+    title: str
+    channel: Channel
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned or len(cleaned) > 80:
+            raise ValueError("Tiêu đề hồ sơ phải từ 1 đến 80 ký tự.")
+        return cleaned
+
+
+class ListCasesResponse(StrictModel):
+    items: list[CaseSummary] = Field(default_factory=list)
+
+
+class AddEvidenceResponse(StrictModel):
+    evidence: Evidence
+    case: Case
+
+
+# ---------- Kiểm tra chuyển tiền (Checkpoint 2) ----------
+
+
+class TransferCheckRequest(StrictModel):
+    amount: int = Field(..., gt=0)
+    recipient_name: str
+    recipient_account: str
+    note: str = ""
+    case_id: str | None = None
+
+    @field_validator("recipient_name", "recipient_account")
+    @classmethod
+    def validate_non_empty(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Trường này không được để trống.")
+        return cleaned
+
+
+class TransferAnswerRequest(StrictModel):
+    answer: str
+
+    @field_validator("answer")
+    @classmethod
+    def validate_answer(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned or len(cleaned) > 500:
+            raise ValueError("Câu trả lời phải từ 1 đến 500 ký tự.")
+        return cleaned
+
+
+class TransferVerdict(StrictModel):
+    risk_level: RiskLevel
+    scenario: ScenarioRef | None = None
+    explanation: str
+    request_screenshot: bool = False
+    case_id: str | None = None
+
+
+class TransferPassResponse(StrictModel):
+    transfer_id: str
+    status: Literal["pass"] = "pass"
+
+
+class TransferQuestionResponse(StrictModel):
+    transfer_id: str
+    status: Literal["question"] = "question"
+    question_number: int = Field(..., ge=1, le=3)
+    question: str
+    suggested_answers: list[str] = Field(..., min_length=2, max_length=4)
+
+
+class TransferVerdictResponse(StrictModel):
+    transfer_id: str
+    status: Literal["verdict"] = "verdict"
+    verdict: TransferVerdict
+
+
+TransferStepResponse = Union[
+    TransferPassResponse,
+    TransferQuestionResponse,
+    TransferVerdictResponse,
+]
+
+
+# ---------- Giờ vàng & Chia sẻ & Đội vận hành (Checkpoint 3) ----------
+
+
+class ReportRequest(StrictModel):
+    lost_amount: int | None = Field(default=None, gt=0)
+    transferred_at: str | None = None
+
+
+class GoldenHourStep(StrictModel):
+    order: int
+    title: str
+    detail: str
+    contact: str | None = None
+
+
+class ReportResponse(StrictModel):
+    golden_hour_steps: list[GoldenHourStep]
+    complaint_text: str
+    ops_summary: str
+
+
+class ShareLinkResponse(StrictModel):
+    token: str
+    url: str
+    expires_at: str
+
+
+class ShareSummaryResponse(StrictModel):
+    title: str
+    created_at: str
+    expires_at: str
+    risk_level: RiskLevel
+    scenario: ScenarioRef | None = None
+    current_step: StepRef | None = None
+    flagged_sentences: list[FlaggedSentence] = Field(default_factory=list)
+    advice: list[str] = Field(default_factory=list)
+
+
+class OpsCase(StrictModel):
+    id: str
+    created_at: str
+    updated_at: str
+    channel: Channel
+    risk_level: RiskLevel
+    scenario: ScenarioRef | None = None
+    current_step: StepRef | None = None
+    evidence_count: int = 0
+    masked_accounts: list[str] = Field(default_factory=list)
+    masked_phones: list[str] = Field(default_factory=list)
+    link_domains: list[str] = Field(default_factory=list)
+    max_amount: int | None = None
+    reported: bool = False
+
+
+class OpsCasesResponse(StrictModel):
+    items: list[OpsCase] = Field(default_factory=list)
+
