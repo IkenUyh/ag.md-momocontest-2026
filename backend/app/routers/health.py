@@ -20,6 +20,14 @@ def health_check() -> HealthResponse:
     return HealthResponse(status="ok")
 
 
+ALLOWED_UPLOAD_MEDIA_TYPES: dict[str, str] = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
+
+
 @router.get("/api/uploads/{filename}")
 def get_uploaded_image(filename: str) -> FileResponse:
     """Đọc ảnh người dùng đã đồng ý lưu (miễn kiểm tra X-Device-Id)."""
@@ -33,5 +41,13 @@ def get_uploaded_image(filename: str) -> FileResponse:
     if upload_root not in target.parents or not target.is_file():
         raise AppError(404, "CASE_NOT_FOUND", "Không tìm thấy ảnh yêu cầu.")
 
-    return FileResponse(target)
+    media_type = ALLOWED_UPLOAD_MEDIA_TYPES.get(target.suffix.lower())
+    if media_type is None:
+        raise AppError(404, "CASE_NOT_FOUND", "Không tìm thấy ảnh yêu cầu.")
+
+    return FileResponse(
+        target,
+        media_type=media_type,
+        headers={"X-Content-Type-Options": "nosniff"},
+    )
 

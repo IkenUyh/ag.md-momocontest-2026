@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from typing import Any
 
 from app.config import ensure_repo_root_in_path
 from app.errors import AppError
 
 ensure_repo_root_in_path()
+
+AI_TIMEOUT_SECONDS = 55.0
+logger = logging.getLogger("backend.ai_bridge")
 
 
 def load_ai_analyze_module():
@@ -36,8 +41,36 @@ def run_analyze_evidence(
             case_summary=case_summary,
             model=model,
         )
-    except ai_analyze.AITimeout as exc:
+    except (ai_analyze.AITimeout, TimeoutError) as exc:
+        logger.warning("AI analyze_evidence timed out (%s)", type(exc).__name__)
         raise AppError(504, "AI_TIMEOUT") from exc
     except ai_analyze.AIError as exc:
+        logger.warning("AI analyze_evidence failed (%s)", type(exc).__name__)
         raise AppError(503, "AI_UNAVAILABLE") from exc
+
+
+async def run_analyze_evidence_async(
+    *,
+    image_bytes: bytes | None = None,
+    text: str | None = None,
+    case_summary: str | None = None,
+    model: str | None = None,
+    timeout_seconds: float | None = None,
+) -> dict[str, Any]:
+    """Chạy analyze_evidence trong threadpool kèm giới hạn thời gian 55 giây."""
+    timeout = AI_TIMEOUT_SECONDS if timeout_seconds is None else timeout_seconds
+    try:
+        return await asyncio.wait_for(
+            asyncio.to_thread(
+                run_analyze_evidence,
+                image_bytes=image_bytes,
+                text=text,
+                case_summary=case_summary,
+                model=model,
+            ),
+            timeout=timeout,
+        )
+    except (asyncio.TimeoutError, TimeoutError) as exc:
+        logger.warning("AI analyze_evidence exceeded %.1fs deadline", timeout)
+        raise AppError(504, "AI_TIMEOUT") from exc
 

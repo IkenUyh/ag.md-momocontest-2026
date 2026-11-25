@@ -26,7 +26,9 @@ class CaseModel(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
 
     evidences: Mapped[list[EvidenceModel]] = relationship(
-        back_populates="case", cascade="all, delete-orphan", order_by="EvidenceModel.created_at"
+        back_populates="case",
+        cascade="all, delete-orphan",
+        order_by=lambda: (EvidenceModel.created_at.asc(), EvidenceModel.id.asc()),
     )
     shares: Mapped[list[ShareModel]] = relationship(
         back_populates="case", cascade="all, delete-orphan"
@@ -158,7 +160,7 @@ def list_evidences_for_case(db: Session, case_id: str) -> list[EvidenceModel]:
     stmt = (
         select(EvidenceModel)
         .where(EvidenceModel.case_id == case_id)
-        .order_by(EvidenceModel.created_at.asc())
+        .order_by(EvidenceModel.created_at.asc(), EvidenceModel.id.asc())
     )
     return list(db.scalars(stmt).all())
 

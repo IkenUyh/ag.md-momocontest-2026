@@ -1,98 +1,214 @@
-"""Nghiệp vụ gộp phân tích bằng chứng và dựng dòng thời gian cho hồ sơ."""
+"""Nghiệp vụ gộp phân tích bằng chứng, dựng dòng thời gian và tóm tắt hồ sơ cho AI."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from app.models import EvidenceModel
+from app.models import CaseModel, EvidenceModel
 from app.schemas import TimelineItem
 from app.services.masking import dedupe_preserve_order
 
 RISK_ORDER: dict[str, int] = {"safe": 0, "check": 1, "danger": 2}
+LINK_VERDICT_ORDER: dict[str, int] = {"unknown": 0, "safe": 1, "suspicious": 2, "dangerous": 3}
+
+_RISK_LABELS: dict[str, str] = {
+    "safe": "An toàn",
+    "check": "Cần kiểm tra",
+    "danger": "Nguy hiểm",
+}
 
 
 def max_risk(first: str, second: str) -> str:
     return first if RISK_ORDER.get(first, 0) >= RISK_ORDER.get(second, 0) else second
 
 
+def _is_positive_int(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool) and val > 0
+
+
+def _is_valid_step(step: Any) -> bool:
+    if not isinstance(step, dict):
+        return False
+    index = step.get("index")
+    total = step.get("total")
+    name = step.get("name")
+    if isinstance(index, bool) or not isinstance(index, int):
+        return False
+    if isinstance(total, bool) or not isinstance(total, int):
+        return False
+    if not isinstance(name, str) or not name.strip():
+        return False
+    return 1 <= index <= total
+
+
+def _dedupe_amounts(values: list[Any]) -> list[int]:
+    seen: set[int] = set()
+    result: list[int] = []
+    for val in values:
+        if _is_positive_int(val) and val not in seen:
+            seen.add(val)
+            result.append(val)
+    return result
+
+
+def _dedupe_contact_values(values: list[Any]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for val in values:
+        if not isinstance(val, str):
+            continue
+        cleaned = val.strip()
+        if not cleaned:
+            continue
+        key = "".join(cleaned.split()).casefold()
+        if key not in seen:
+            seen.add(key)
+            result.append(cleaned)
+    return result
+
+
+def _normalize_text(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def _dedupe_flagged_sentences(items: list[Any]) -> list[dict[str, Any]]:
+    seen: set[tuple[str, ...]] = set()
+    result: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        quote = str(item.get("quote") or "").strip()
+        tactic = str(item.get("tactic") or "").strip()
+        explanation = str(item.get("explanation") or "").strip()
+        key = (_normalize_text(quote),) if quote else (_normalize_text(tactic), _normalize_text(explanation))
+        if not any(key) or key in seen:
+            continue
+        seen.add(key)
+        result.append({"quote": quote, "tactic": tactic, "explanation": explanation})
+    return result
+
+
+def _dedupe_link_checks(items: list[Any]) -> list[dict[str, Any]]:
+    index_by_url: dict[str, int] = {}
+    result: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or "").strip()
+        if not url:
+            continue
+        verdict = str(item.get("verdict") or "unknown")
+        reason = str(item.get("reason") or "")
+        entry = {"url": url, "verdict": verdict, "reason": reason}
+        if url not in index_by_url:
+            index_by_url[url] = len(result)
+            result.append(entry)
+            continue
+        pos = index_by_url[url]
+        existing = result[pos]
+        if LINK_VERDICT_ORDER.get(verdict, 0) > LINK_VERDICT_ORDER.get(existing.get("verdict", "unknown"), 0):
+            result[pos] = entry
+    return result
+
+
+def _select_scenario_and_step(
+    prev_scenario: dict[str, Any] | None,
+    prev_step: dict[str, Any] | None,
+    new_scenario: dict[str, Any] | None,
+    new_step: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str]:
+    valid_prev_step = dict(prev_step) if _is_valid_step(prev_step) else None
+    valid_new_step = dict(new_step) if _is_valid_step(new_step) else None
+
+    if new_scenario and not prev_scenario:
+        return dict(new_scenario), valid_new_step, "new"
+    if prev_scenario and not new_scenario:
+        return dict(prev_scenario), valid_prev_step, "prev"
+    if not prev_scenario and not new_scenario:
+        return None, None, "none"
+
+    assert prev_scenario is not None and new_scenario is not None
+    prev_conf = float(prev_scenario.get("confidence", 0.0) or 0.0)
+    new_conf = float(new_scenario.get("confidence", 0.0) or 0.0)
+
+    if prev_scenario.get("id") == new_scenario.get("id"):
+        chosen_scenario = {**new_scenario, "confidence": max(prev_conf, new_conf)}
+        if valid_new_step and (
+            not valid_prev_step or valid_new_step["index"] >= valid_prev_step["index"]
+        ):
+            chosen_step = valid_new_step
+        else:
+            chosen_step = valid_prev_step
+        return chosen_scenario, chosen_step, "same"
+
+    if new_conf >= prev_conf:
+        return dict(new_scenario), valid_new_step, "new"
+    return dict(prev_scenario), valid_prev_step, "prev"
+
+
 def compute_max_amount(analysis: dict[str, Any] | None, current_max: int | None = None) -> int | None:
+    """Tính số tiền lớn nhất (nguyên dương) xuất hiện trong hồ sơ."""
     amounts: list[int] = []
-    if current_max is not None:
-        amounts.append(current_max)
+    if _is_positive_int(current_max):
+        amounts.append(current_max)  # type: ignore[arg-type]
     if analysis:
         for val in (analysis.get("entities") or {}).get("amounts") or []:
-            if isinstance(val, int) and val > 0:
+            if _is_positive_int(val):
                 amounts.append(val)
     return max(amounts) if amounts else None
 
 
 def merge_analysis(prev: dict[str, Any] | None, new: dict[str, Any]) -> dict[str, Any]:
     """Gộp phân tích của bằng chứng mới vào phân tích tổng hợp của hồ sơ."""
-    if not prev:
-        return {
-            "messages": list(new.get("messages") or []),
-            "entities": {
-                "amounts": list((new.get("entities") or {}).get("amounts") or []),
-                "accounts": dedupe_preserve_order(list((new.get("entities") or {}).get("accounts") or [])),
-                "links": dedupe_preserve_order(list((new.get("entities") or {}).get("links") or [])),
-                "phones": dedupe_preserve_order(list((new.get("entities") or {}).get("phones") or [])),
-            },
-            "scenario": new.get("scenario"),
-            "current_step": new.get("current_step"),
-            "next_step_prediction": new.get("next_step_prediction"),
-            "flagged_sentences": list(new.get("flagged_sentences") or []),
-            "risk_level": new.get("risk_level", "safe"),
-            "advice": dedupe_preserve_order(list(new.get("advice") or [])),
-            "verification_question": new.get("verification_question"),
-            "link_checks": list(new.get("link_checks") or []),
-        }
-
-    prev_entities = prev.get("entities") or {}
+    base = prev or {}
+    prev_entities = base.get("entities") or {}
     new_entities = new.get("entities") or {}
 
-    amounts: list[int] = []
-    for amt in [*(prev_entities.get("amounts") or []), *(new_entities.get("amounts") or [])]:
-        if isinstance(amt, int) and amt not in amounts:
-            amounts.append(amt)
-
-    accounts = dedupe_preserve_order(
+    amounts = _dedupe_amounts(
+        [*(prev_entities.get("amounts") or []), *(new_entities.get("amounts") or [])]
+    )
+    accounts = _dedupe_contact_values(
         [*(prev_entities.get("accounts") or []), *(new_entities.get("accounts") or [])]
     )
     links = dedupe_preserve_order(
         [*(prev_entities.get("links") or []), *(new_entities.get("links") or [])]
     )
-    phones = dedupe_preserve_order(
+    phones = _dedupe_contact_values(
         [*(prev_entities.get("phones") or []), *(new_entities.get("phones") or [])]
     )
 
-    risk = max_risk(prev.get("risk_level", "safe"), new.get("risk_level", "safe"))
-    scenario = new.get("scenario") or prev.get("scenario")
+    risk = max_risk(str(base.get("risk_level", "safe")), str(new.get("risk_level", "safe")))
+    scenario, current_step, source = _select_scenario_and_step(
+        base.get("scenario"),
+        base.get("current_step"),
+        new.get("scenario"),
+        new.get("current_step"),
+    )
 
-    prev_step = prev.get("current_step")
-    new_step = new.get("current_step")
-    if new_step and (not prev_step or new_step.get("index", 0) >= prev_step.get("index", 0)):
-        current_step = new_step
+    if source == "prev":
+        next_step_prediction = base.get("next_step_prediction") or new.get("next_step_prediction")
+        verification_question = base.get("verification_question") or new.get("verification_question")
     else:
-        current_step = prev_step
+        next_step_prediction = new.get("next_step_prediction") or base.get("next_step_prediction")
+        verification_question = new.get("verification_question") or base.get("verification_question")
 
-    prev_advice = list(prev.get("advice") or [])
-    new_advice = list(new.get("advice") or [])
-    if new.get("risk_level") == "safe" and prev_advice:
+    prev_advice = dedupe_preserve_order(list(base.get("advice") or []))
+    new_advice = dedupe_preserve_order(list(new.get("advice") or []))
+    if prev_advice and new.get("risk_level") == "safe":
         merged_advice = prev_advice
     else:
         merged_advice = dedupe_preserve_order([*prev_advice, *new_advice])
 
-    seen_links: set[str] = set()
-    merged_link_checks: list[dict[str, Any]] = []
-    for lc in [*(prev.get("link_checks") or []), *(new.get("link_checks") or [])]:
-        url = lc.get("url", "")
-        if url and url not in seen_links:
-            seen_links.add(url)
-            merged_link_checks.append(lc)
+    flagged_sentences = _dedupe_flagged_sentences(
+        [*(base.get("flagged_sentences") or []), *(new.get("flagged_sentences") or [])]
+    )
+    link_checks = _dedupe_link_checks(
+        [*(base.get("link_checks") or []), *(new.get("link_checks") or [])]
+    )
 
     return {
-        "messages": [*(prev.get("messages") or []), *(new.get("messages") or [])],
+        "messages": [*(base.get("messages") or []), *(new.get("messages") or [])],
         "entities": {
             "amounts": amounts,
             "accounts": accounts,
@@ -101,44 +217,125 @@ def merge_analysis(prev: dict[str, Any] | None, new: dict[str, Any]) -> dict[str
         },
         "scenario": scenario,
         "current_step": current_step,
-        "next_step_prediction": new.get("next_step_prediction") or prev.get("next_step_prediction"),
-        "flagged_sentences": [
-            *(prev.get("flagged_sentences") or []),
-            *(new.get("flagged_sentences") or []),
-        ],
+        "next_step_prediction": next_step_prediction,
+        "flagged_sentences": flagged_sentences,
         "risk_level": risk,
         "advice": merged_advice,
-        "verification_question": new.get("verification_question")
-        or prev.get("verification_question"),
-        "link_checks": merged_link_checks,
+        "verification_question": verification_question,
+        "link_checks": link_checks,
     }
 
 
 def build_timeline(evidences: list[EvidenceModel]) -> list[TimelineItem]:
-    """Dựng dòng thời gian từ danh sách bằng chứng của hồ sơ."""
-    items: list[TimelineItem] = []
+    """Dựng dòng thời gian từ danh sách bằng chứng của hồ sơ theo đúng thứ tự thêm vào."""
+    parsed_evidences: list[tuple[str, dict[str, Any]]] = []
+    all_quotes: list[str] = []
     for ev in evidences:
         data = json.loads(ev.analysis_json)
-        quotes = [
-            str(f.get("quote", ""))
-            for f in (data.get("flagged_sentences") or [])
-            if f.get("quote")
-        ]
-        fallback_step = (data.get("current_step") or {}).get("index")
+        parsed_evidences.append((ev.id, data))
+        for item in data.get("flagged_sentences") or []:
+            quote = str(item.get("quote") or "").strip()
+            if quote:
+                all_quotes.append(quote)
+
+    normalized_quotes = [_normalize_text(q) for q in all_quotes if _normalize_text(q)]
+
+    items: list[TimelineItem] = []
+    for ev_id, data in parsed_evidences:
         for msg in data.get("messages") or []:
-            text = str(msg.get("text", ""))
-            step_index = msg.get("step_index")
-            if step_index is None:
-                step_index = fallback_step
+            text = str(msg.get("text") or "")
+            norm_text = _normalize_text(text)
+            is_flagged = any(q in text for q in all_quotes) or any(
+                nq in norm_text for nq in normalized_quotes
+            )
             items.append(
                 TimelineItem(
-                    evidence_id=ev.id,
+                    evidence_id=ev_id,
                     sender=msg.get("sender", "other"),
                     text=text,
                     sent_at=msg.get("sent_at"),
-                    step_index=step_index,
-                    flagged=any(q in text for q in quotes),
+                    step_index=msg.get("step_index"),
+                    flagged=is_flagged,
                 )
             )
     return items
 
+
+def build_case_summary(
+    case: CaseModel,
+    evidences: list[EvidenceModel] | None = None,
+    *,
+    max_messages: int = 6,
+    max_chars: int = 1500,
+) -> str | None:
+    """Dựng tóm tắt ngắn gọn của hồ sơ từ các bằng chứng trước đó để truyền cho AI."""
+    analysis: dict[str, Any] = json.loads(case.analysis_json) if case.analysis_json else {}
+    scenario = analysis.get("scenario") or (
+        json.loads(case.scenario_json) if case.scenario_json else None
+    )
+    current_step = analysis.get("current_step") or (
+        json.loads(case.current_step_json) if case.current_step_json else None
+    )
+
+    ev_messages: list[dict[str, Any]] = []
+    if evidences:
+        for ev in evidences:
+            ev_data = json.loads(ev.analysis_json)
+            ev_messages.extend(ev_data.get("messages") or [])
+    else:
+        ev_messages = list(analysis.get("messages") or [])
+
+    if not analysis and not scenario and not current_step and not ev_messages:
+        return None
+
+    parts: list[str] = []
+    if scenario:
+        conf = scenario.get("confidence")
+        conf_note = f", độ tin cậy {conf:.2f}" if isinstance(conf, (int, float)) else ""
+        parts.append(
+            f"Kịch bản hiện tại: {scenario.get('name')} ({scenario.get('id')}{conf_note})"
+        )
+    if current_step:
+        parts.append(
+            f"Bước hiện tại: {current_step.get('index')}/{current_step.get('total')} - {current_step.get('name')}"
+        )
+
+    risk_level = analysis.get("risk_level") or case.risk_level
+    if risk_level in {"check", "danger"}:
+        parts.append(f"Mức rủi ro đã ghi nhận: {_RISK_LABELS.get(risk_level, risk_level)}")
+
+    entities = analysis.get("entities") or {}
+    entity_notes: list[str] = []
+    amounts = [a for a in (entities.get("amounts") or []) if _is_positive_int(a)][:5]
+    if amounts:
+        entity_notes.append("Số tiền: " + ", ".join(f"{a:,}đ".replace(",", ".") for a in amounts))
+    accounts = list(entities.get("accounts") or [])[:5]
+    if accounts:
+        entity_notes.append("Tài khoản: " + ", ".join(str(x) for x in accounts))
+    phones = list(entities.get("phones") or [])[:5]
+    if phones:
+        entity_notes.append("SĐT: " + ", ".join(str(x) for x in phones))
+    links = list(entities.get("links") or [])[:5]
+    if links:
+        entity_notes.append("Link: " + ", ".join(str(x) for x in links))
+    if entity_notes:
+        parts.append("Thực thể đã gặp: " + "; ".join(entity_notes))
+
+    if ev_messages:
+        recent_lines: list[str] = []
+        for msg in ev_messages[-max_messages:]:
+            sender_label = "Người dùng" if msg.get("sender") == "me" else "Đối phương"
+            text_clean = " ".join(str(msg.get("text") or "").split())
+            if len(text_clean) > 160:
+                text_clean = text_clean[:157] + "..."
+            if text_clean:
+                recent_lines.append(f"- {sender_label}: {text_clean}")
+        if recent_lines:
+            parts.append("Tin nhắn gần nhất:\n" + "\n".join(recent_lines))
+
+    if not parts:
+        return None
+    summary = "\n".join(parts)
+    if len(summary) > max_chars:
+        summary = summary[: max_chars - 3] + "..."
+    return summary

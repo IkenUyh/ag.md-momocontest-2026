@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import secrets
+import time
 import uuid
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, File, Form, UploadFile, status
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app import config
@@ -38,11 +42,18 @@ from app.schemas import (
     ShareLinkResponse,
     StepRef,
 )
-from app.services.ai_bridge import run_analyze_evidence
-from app.services.cases_service import build_timeline, compute_max_amount, merge_analysis
+from app.services.ai_bridge import run_analyze_evidence_async
+from app.services.cases_service import (
+    build_case_summary,
+    build_timeline,
+    compute_max_amount,
+    merge_analysis,
+)
 from app.services.mock_ai import analyze_evidence_mock
 from app.services.report_service import draft_report
 from app.time_utils import now_iso, offset_days_iso
+
+logger = logging.getLogger("backend.cases")
 
 router = APIRouter(
     prefix="/api/cases",
@@ -107,21 +118,6 @@ def _to_case_detail(db: Session, row: CaseModel) -> Case:
         analysis=Analysis.model_validate(analysis_data) if analysis_data else None,
         timeline=build_timeline(ev_rows),
     )
-
-
-def _build_case_summary_for_ai(row: CaseModel) -> str | None:
-    if not row.analysis_json:
-        return None
-    data = json.loads(row.analysis_json)
-    parts: list[str] = []
-    if data.get("scenario"):
-        parts.append(f"Kịch bản nghi vấn: {data['scenario'].get('name')}")
-    if data.get("current_step"):
-        step = data["current_step"]
-        parts.append(f"Bước hiện tại: {step.get('index')}/{step.get('total')} - {step.get('name')}")
-    for msg in (data.get("messages") or [])[-4:]:
-        parts.append(f"{msg.get('sender')}: {msg.get('text')}")
-    return "\n".join(parts) if parts else None
 
 
 @router.post("", response_model=Case, status_code=status.HTTP_201_CREATED)
@@ -204,6 +200,9 @@ async def add_evidence(
     else:
         cleaned_content = validate_text_content(content)
 
+    prior_evidences = list_evidences_for_case(db, row.id)
+    case_summary = build_case_summary(row, prior_evidences)
+
     # Phân tích trước, chỉ lưu bằng chứng và ảnh sau khi AI trả về thành công
     if config.settings.use_mock_ai:
         raw_analysis = analyze_evidence_mock(
@@ -212,25 +211,31 @@ async def add_evidence(
             image_bytes=image_bytes,
         )
     else:
-        raw_analysis = run_analyze_evidence(
+        raw_analysis = await run_analyze_evidence_async(
             image_bytes=image_bytes,
             text=cleaned_content,
-            case_summary=_build_case_summary_for_ai(row),
+            case_summary=case_summary,
             model=config.settings.llm_model or None,
         )
 
-    validated_analysis = Analysis.model_validate(raw_analysis).model_dump()
+    try:
+        validated_analysis = Analysis.model_validate(raw_analysis).model_dump()
+    except ValidationError as exc:
+        logger.warning("AI response failed schema validation (%s)", type(exc).__name__)
+        raise AppError(503, "AI_UNAVAILABLE") from exc
 
     image_stored = False
     file_path_rel: str | None = None
     preview: str | None = None
+    written_file: Path | None = None
 
     if kind_clean == "image":
         if store_image.strip().lower() == "true" and image_bytes is not None and image_ext is not None:
             upload_dir = config.settings.upload_path
             upload_dir.mkdir(parents=True, exist_ok=True)
             filename = f"{secrets.token_urlsafe(18)}{image_ext}"
-            (upload_dir / filename).write_bytes(image_bytes)
+            written_file = upload_dir / filename
+            written_file.write_bytes(image_bytes)
             image_stored = True
             file_path_rel = filename
             preview = f"/api/uploads/{filename}"
@@ -240,7 +245,7 @@ async def add_evidence(
 
     ts = now_iso()
     ev_row = EvidenceModel(
-        id=f"ev-{uuid.uuid4().hex[:12]}",
+        id=f"ev-{time.time_ns():019d}-{secrets.token_hex(4)}",
         case_id=row.id,
         kind=kind_clean,
         created_at=ts,
@@ -265,9 +270,16 @@ async def add_evidence(
         else None
     )
     row.analysis_json = json.dumps(merged, ensure_ascii=False)
-    row.max_amount = compute_max_amount(validated_analysis, row.max_amount)
+    row.max_amount = compute_max_amount(merged, row.max_amount)
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        if written_file is not None:
+            written_file.unlink(missing_ok=True)
+        raise
+
     db.refresh(ev_row)
     db.refresh(row)
 
