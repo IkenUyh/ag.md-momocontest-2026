@@ -1,0 +1,15 @@
+{
+  "messages": [
+    {"sender": "other", "text": "Con ơi chiều nay mẹ nấu canh chua, về ăn cơm nha.", "step_index": null, "sent_at": null},
+    {"sender": "me", "text": "Dạ con về sớm mẹ ạ.", "step_index": null, "sent_at": null}
+  ],
+  "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+  "scenario": null,
+  "current_step": null,
+  "next_step_prediction": null,
+  "flagged_sentences": [],
+  "risk_level": "safe",
+  "advice": [],
+  "verification_question": null,
+  "link_checks": []
+}

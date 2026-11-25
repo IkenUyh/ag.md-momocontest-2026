@@ -1,0 +1,7 @@
+{
+  "status": "verdict",
+  "risk_level": "danger",
+  "scenario": {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.64},
+  "explanation": "Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.",
+  "request_screenshot": true
+}

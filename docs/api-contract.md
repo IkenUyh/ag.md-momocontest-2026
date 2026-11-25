@@ -42,7 +42,7 @@ Các mục dưới chưa ai chốt. Ai thấy không ổn thì ghi vào cuối f
 
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
-| `messages` | `{sender: "me" \| "other", text}[]` | Các tin nhắn AI đọc ra, theo thứ tự |
+| `messages` | `{sender: "me" \| "other", text, step_index, sent_at}[]` | Các tin nhắn AI đọc ra, theo thứ tự. `step_index` là bước kịch bản (số hoặc `null`), `sent_at` là giờ đọc được trên ảnh (hoặc `null`). BE dùng hai trường này dựng `timeline` |
 | `entities` | `{amounts: number[], accounts: string[], links: string[], phones: string[]}` | Số tiền, số tài khoản, link, số điện thoại tìm thấy |
 | `scenario` | `{id, name, confidence}` hoặc `null` | Kịch bản lừa đảo khớp nhất. `id` trùng tên file trong `ai/scenarios/`, `confidence` từ 0 đến 1 |
 | `current_step` | `{index, total, name}` hoặc `null` | Bước hiện tại trong kịch bản, `index` đếm từ 1 |
