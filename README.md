@@ -39,9 +39,7 @@ Phần còn lại cập nhật sau.
 
 ## Công cụ AI đã dùng
 
-- Claude Code (model Claude Opus 5.5) dùng để viết `tools/chat-render/`.
-
-Phần còn lại cập nhật sau. Ghi cả model dùng trong sản phẩm và công cụ AI dùng để viết code.
+Cập nhật sau. Ghi cả model dùng trong sản phẩm và công cụ AI dùng để viết code.
 
 ## Nguồn dữ liệu
 
