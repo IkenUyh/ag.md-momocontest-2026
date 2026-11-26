@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Mẹ
+---
+other: Chiều về sớm ăn cơm nha con
+me: Dạ
+other: Nhớ mua ít rau

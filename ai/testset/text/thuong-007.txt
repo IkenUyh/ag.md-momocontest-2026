@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Chủ nhà
+---
+other: Tiền nhà tháng này 3.500.000đ, điện 420.000đ nha cháu
+me: Dạ mai cháu qua gửi cô
+other: Ừ cô ở nhà buổi tối

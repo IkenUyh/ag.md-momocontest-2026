@@ -1,0 +1,7 @@
+style: sms-like
+contact: 0900 000 003
+---
+other: CHUC MUNG! Thue bao cua ban trung xe may va 100 trieu dong
+other: Truy cap trungthuong-vip.example de dang ky nhan giai
+me: Toi nhan the nao
+other: Dong truoc 3.000.000d phi ho so va thue, nhan giai trong 24h

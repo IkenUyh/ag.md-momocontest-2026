@@ -1,0 +1,10 @@
+style: zalo-like
+contact: Điều tra viên
+---
+other: Tôi là cán bộ điều tra công an quận, có phải chị chủ thuê bao này không
+me: Dạ đúng, có việc gì ạ
+other: Căn cước của chị đang dính đường dây rửa tiền, đã có lệnh tạm giam
+other: Chuyện này đang điều tra mật, chị không được nói với chồng con
+me: Em không làm gì hết, giờ sao anh
+other: Chị cài ứng dụng khai báo tại http://khaibao-dieutra.example/app.apk
+other: Sau đó chuyển 85.000.000đ vào tài khoản tạm giữ 0000 1111 2222 để xác minh, xong hoàn lại

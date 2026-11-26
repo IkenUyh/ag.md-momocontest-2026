@@ -1,0 +1,10 @@
+style: messenger-like
+contact: Tuyển dụng CTV
+---
+other: Chào bạn, bên mình tuyển cộng tác viên thả tim video, 300k đến 800k mỗi ngày
+me: Làm sao ạ
+other: Bạn làm thử 3 nhiệm vụ, mình chuyển ngay 60k
+me: Mình nhận được rồi
+other: Giờ vào nhóm, nạp 2.000.000đ làm đơn VIP hoàn 130%
+me: Mình nạp rồi mà không rút được
+other: Bạn thao tác sai nên bị đóng băng, nạp thêm 6.000.000đ để mở khóa

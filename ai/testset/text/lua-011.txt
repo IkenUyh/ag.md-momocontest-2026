@@ -1,0 +1,8 @@
+style: messenger-like
+contact: David Kỹ sư
+---
+other: Anh là kỹ sư dầu khí đang làm ngoài khơi, thấy ảnh em dễ thương quá
+me: Dạ chào anh
+other: Mấy tuần nay nói chuyện với em anh thấy thương em thật sự
+other: Anh gửi tặng em thùng quà có tiền và trang sức
+other: Hải quan đang giữ, em đóng giúp anh 15.000.000đ phí, nhận quà anh trả lại

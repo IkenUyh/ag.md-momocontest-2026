@@ -1,0 +1,5 @@
+style: sms-like
+contact: 0900 000 002
+---
+other: Anh co don hang bi nham sang goi hoi vien, moi thang se tru 3.500.000d
+other: Neu muon huy anh phan hoi tin nay de duoc ho tro

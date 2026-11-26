@@ -1,0 +1,4 @@
+style: sms-like
+contact: Ngân hàng Giả Lập
+---
+other: TK 0000xxxx1234 -150.000d luc 12:05. So du 2.350.000d. ND: an trua

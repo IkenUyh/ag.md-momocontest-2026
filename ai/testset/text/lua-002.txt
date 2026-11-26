@@ -1,0 +1,7 @@
+style: sms-like
+contact: 0900 000 001
+---
+other: Chi cuc thue thong bao ong con no thue 12 trieu, ho so da chuyen sang cong an
+me: Toi dong du roi ma
+other: Neu khong hop tac trong hom nay se bi cuong che va bat tam giam
+other: Tuyet doi khong ke voi nguoi nha vi se lam can tro dieu tra

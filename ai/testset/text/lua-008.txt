@@ -1,0 +1,7 @@
+style: messenger-like
+contact: Ban tổ chức tri ân
+---
+other: Bạn đã trúng giải đặc biệt chương trình tri ân khách hàng
+me: Mình đã đóng 2 triệu phí hồ sơ rồi, bao giờ nhận
+other: Giải trị giá lớn nên phát sinh thuế thu nhập, bạn đóng thêm 8.000.000đ
+other: Không đóng trong hôm nay thì mất giải và mất luôn phí đã đóng
