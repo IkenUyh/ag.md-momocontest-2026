@@ -7,7 +7,9 @@ Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do côn
 
 Đo: `python ai/bench/evaluate.py` (cần thư viện trong `ai/requirements.txt` và `backend/requirements.txt`).
 
-## Số đo ngày 26/11/2026, model `ag/gemini-3.8-flash`
+## Số đo ngày 26/11/2026
+
+Model đang dùng: `ag/gemini-3.8-flash-low`. Bảng chuyển tiền bên dưới đo bằng `ag/gemini-3.8-flash`; đo lại bằng `flash-low`: phát hiện 18/18, cảnh báo oan 0/12, trung vị 3,9s, tối đa 8,0s.
 
 Chat, đầu vào là **ảnh** dựng bằng `tools/chat-render` (`npm run render -- ai/testset/text ai/testset/images`), prompt đã rút gọn:
 

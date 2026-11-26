@@ -10,7 +10,7 @@ Thư viện kịch bản lừa đảo nằm trong `ai/scenarios/`, mỗi kịch 
 
 ## Model và cách gọi
 
-- Model: `ag/gemini-3.8-flash` (đa phương thức), đổi bằng biến `LLM_MODEL`.
+- Model: `ag/gemini-3.8-flash-low` (đa phương thức), đổi bằng biến `LLM_MODEL`.
 - Gọi qua dịch vụ trung gian bên thứ ba (`LLM_BASE_URL`), API kiểu OpenAI `POST /v1/chat/completions`. Ảnh và chữ người dùng gửi đi qua dịch vụ này.
 - Cấu hình trong `ai/.env` (xem `.env.example`). Mỗi lượt gọi ghi số token và thời gian vào log `ai`, không ghi nội dung.
 - Không tự train. Thư viện kịch bản được đưa vào prompt.
