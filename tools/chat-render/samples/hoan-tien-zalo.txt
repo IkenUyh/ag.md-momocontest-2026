@@ -1,0 +1,27 @@
+style: zalo-like
+contact: Anh Minh
+subtitle: Truy cập 5 phút trước
+time: 09:32
+battery: 64
+---
+date: 09:14 Hôm nay
+other 09:14: Chào em, anh bên bộ phận chăm sóc khách hàng của sàn thương mại điện tử
+me 09:15: Dạ anh cần gì ạ
+other: Đơn hàng mã DH-20481 của em bị lỗi kho, không giao được
+other 09:15: Bên anh hoàn tiền cho em 489.000đ, cộng thêm 100k bồi thường nhé
+other: [Hình ảnh: phiếu hoàn tiền]
+me 09:17: Em có đặt đơn đó thật. Giờ em phải làm gì ạ?
+other: Em bấm vào link này điền thông tin để nhận tiền hoàn nha
+other 09:18: http://hoantien-nhanh.example/nhan-tien?ma=DH20481
+me 09:20: Em điền rồi mà nó báo lỗi
+other: Do tài khoản em chưa liên kết. Em cài ứng dụng hỗ trợ này giúp anh
+other 09:21: hotro-hoantien.example/app.apk
+other: Cài xong em đọc cho anh mã OTP 6 số vừa gửi về máy
+other: Mã chỉ có hiệu lực 2 phút thôi, em làm nhanh giúp anh
+me 09:24: Sao lại cần OTP ạ? Em sợ lắm
+other 09:25: Em yên tâm, OTP chỉ để xác nhận em là chủ tài khoản thôi.
+Bên anh làm cho hàng nghìn khách mỗi ngày rồi.
+Nếu quá 30 phút không xác nhận, đơn hoàn tiền sẽ bị hủy và em mất 489.000đ.
+me 09:28: Để em hỏi lại người nhà đã
+other 09:29: Không được nói cho ai đâu em, lộ mã thì tiền hoàn bị khóa
+other: Em gửi nhanh giúp anh nhé
