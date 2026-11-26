@@ -19,10 +19,6 @@ Thư viện kịch bản lừa đảo nằm trong `ai/scenarios/`, mỗi kịch 
 
 `jsonschema` (kiểm tra đầu ra), `pillow` (chỉ dùng cho `bench/bench.py`).
 
-## Công cụ AI dùng để viết
-
-Claude Code (Anthropic) soạn code trong `ai/`, 2 kịch bản giả công an và việc nhẹ lương cao, và nháp bộ test.
-
 ## Nguồn dữ liệu
 
 Link nguồn nằm trong trường `sources` của từng file kịch bản (chưa kiểm tra nội dung từng link). Bộ test: xem `testset/README.md`.

@@ -1,7 +1,5 @@
 """Adapter AI cho Checkpoint 2 kiểm tra chuyển tiền theo ai/schemas/transfer_check.schema.json."""
 
-# TODO: Thay adapter tạm này bằng hàm transfer_check của Wuang trong ai/ khi merge.
-
 from __future__ import annotations
 
 import asyncio

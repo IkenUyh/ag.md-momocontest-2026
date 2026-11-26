@@ -1,6 +1,6 @@
 # Bộ test
 
-Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do công cụ AI (Claude) soạn nháp, cần người trong đội đọc lại nhãn. Tên, số điện thoại, số tài khoản, link đều bịa.
+Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do công cụ AI soạn nháp, cần người trong đội đọc lại nhãn. Tên, số điện thoại, số tài khoản, link đều bịa.
 
 - `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 8 hội thoại bình thường. Nhãn theo `../labeling.md`.
 - `transfers.json`: 30 tình huống chuyển tiền (18 đáng ngờ, 12 bình thường).
