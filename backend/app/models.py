@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, func, or_, select
+from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, String, Text, func, or_, select
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from app.db import Base
@@ -21,7 +21,7 @@ class CaseModel(Base):
     scenario_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     current_step_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     analysis_json: Mapped[str | None] = mapped_column(Text, nullable=True)
-    max_amount: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    max_amount: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     reported: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
 
@@ -63,7 +63,7 @@ class TransferModel(Base):
     case_id: Mapped[str | None] = mapped_column(
         String(64), ForeignKey("cases.id", ondelete="SET NULL"), nullable=True
     )
-    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    amount: Mapped[int] = mapped_column(BigInteger, nullable=False)
     recipient_name: Mapped[str] = mapped_column(String(200), nullable=False)
     recipient_account: Mapped[str] = mapped_column(String(100), nullable=False)
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
@@ -114,7 +114,7 @@ class ReportModel(Base):
     case_id: Mapped[str] = mapped_column(
         String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    lost_amount: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    lost_amount: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     transferred_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
     report_json: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
