@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Mẹ
+---
+other: Con chuyển cho mẹ 2 triệu đóng tiền điện nước nhé, tối về mẹ nói thêm
+me: Dạ, mẹ nghe máy con gọi chút
+other: Ừ gọi đi

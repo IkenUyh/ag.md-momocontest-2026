@@ -1,0 +1,4 @@
+style: sms-like
+contact: Ngân hàng Giả Lập
+---
+other: Ma OTP cua quy khach la 000000. Khong cung cap ma nay cho bat ky ai, ke ca nhan vien ngan hang.

@@ -1,0 +1,9 @@
+style: messenger-like
+contact: Thu Hà
+---
+other: Bà ơi đang rảnh không
+me: Rảnh, sao vậy
+other: Cho tui mượn gấp 5 triệu, mẹ tui đang cấp cứu
+me: Gọi cho tui đi
+other: Mic tui hư rồi, bà chuyển vào số này giúp nha 0000 3333 4444, tên người khác vì tui mượn thẻ
+other: Gấp lắm bà ơi, mai tui trả

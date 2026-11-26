@@ -1,0 +1,21 @@
+file,nhan,kich_ban,buoc,rui_ro,loai_nguon,nguon,da_che,nguoi_gan
+lua-001.txt,lua,gia-danh-cong-an,5,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-002.txt,lua,gia-danh-cong-an,3,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-003.txt,lua,viec-nhe-luong-cao,4,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-004.txt,lua,viec-nhe-luong-cao,1,check,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-005.txt,lua,hoan-tien-don-hang-ao,4,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-006.txt,lua,hoan-tien-don-hang-ao,2,check,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-007.txt,lua,trung-thuong,3,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-008.txt,lua,trung-thuong,4,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-009.txt,lua,muon-tien-nguoi-quen,4,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-010.txt,lua,muon-tien-nguoi-quen,2,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-011.txt,lua,tinh-cam-qua-mang,4,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+lua-012.txt,lua,tinh-cam-qua-mang,3,danger,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-001.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-002.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-003.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-004.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-005.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-006.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-007.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang
+thuong-008.txt,binh_thuong,,,safe,tu_dung,đội tự dựng (AI soạn nháp),khong_can,Wuang

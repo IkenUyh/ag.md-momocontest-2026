@@ -1,0 +1,6 @@
+style: sms-like
+contact: 0900 000 004
+---
+other: Shipper day, don hang cua chi 250.000d thu ho, 15 phut nua em toi
+me: Em de o bao ve giup chi, chi chuyen khoan
+other: Da chi kiem hang roi chuyen cung duoc

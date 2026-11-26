@@ -1,7 +1,5 @@
 """Adapter AI cho Checkpoint 2 kiểm tra chuyển tiền theo ai/schemas/transfer_check.schema.json."""
 
-# TODO: Thay adapter tạm này bằng hàm transfer_check của Wuang trong ai/ khi merge.
-
 from __future__ import annotations
 
 import asyncio
@@ -57,7 +55,6 @@ def _build_prompt(
     tx_data = {
         "amount_vnd": amount,
         "recipient_name": recipient_name,
-        "recipient_account": recipient_account,
         "note": note,
         "triggered_hard_rules": rule_reasons,
         "has_case_evidence": has_case_evidence,
@@ -74,8 +71,7 @@ def _build_prompt(
         else (
             f"Đã có {answered_count} câu hỏi-đáp. Nếu cần hỏi thêm để làm rõ, trả status='question' "
             f"với question_number={answered_count + 1} và 2 đến 4 suggested_answers ngắn gọn, dễ chọn; "
-            "nếu đã đủ thông tin đánh giá (ví dụ người dùng xác nhận rõ người thân ngoài đời đã gọi xác nhận trực tiếp, "
-            "hoặc dấu hiệu lừa đảo đã rõ rệt), trả ngay status='verdict'."
+            "nếu đã đủ thông tin đánh giá hoặc dấu hiệu lừa đảo đã rõ rệt, trả ngay status='verdict'."
         )
     )
 
@@ -91,8 +87,10 @@ def _build_prompt(
             "Quy tắc đánh giá:\n"
             "- Giọng tiếng Việt bình tĩnh, dễ hiểu, không phán xét và không cứng nhắc chặn giao dịch.\n"
             "- " + turn_instruction + "\n"
-            "- Nếu người dùng xác nhận là người thân hoặc người quen ngoài đời và đã gọi điện trực tiếp xác nhận, "
-            "chưa thấy dấu hiệu ép buộc hay kịch bản lừa đảo, trả status='verdict' với risk_level='safe', scenario=null, request_screenshot=false.\n"
+            "- Kẻ gian hay dạy nạn nhân trả lời 'người thân, đã gọi xác nhận'. Nếu đó mới là câu trả lời đầu tiên, chưa được kết luận safe: "
+            "hỏi thêm một câu xem có ai đang hướng dẫn họ chuyển, dặn cách trả lời hoặc dặn giữ bí mật không.\n"
+            "- Nếu người dùng xác nhận là người thân hoặc người quen ngoài đời, đã gọi điện trực tiếp xác nhận, "
+            "đã trả lời thêm câu kiểm tra đó và chưa thấy dấu hiệu ép buộc hay kịch bản lừa đảo, trả status='verdict' với risk_level='safe', scenario=null, request_screenshot=false.\n"
             "- Nếu có dấu hiệu giả danh công an/ngân hàng, yêu cầu giữ bí mật, giục chuyển gấp, nhận thưởng/hoàn tiền/làm nhiệm vụ, "
             "hoặc mượn tiền qua mạng không xác minh được: trả risk_level='danger' hoặc 'check', kèm scenario khớp nhất, "
             f"và request_screenshot={json.dumps(not has_case_evidence)} (true nếu đáng ngờ và chưa có bằng chứng ảnh chat trong hồ sơ).",

@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Nhóm lớp
+---
+other: Mai đóng quỹ lớp 100k nha mọi người, đóng trực tiếp cho thủ quỹ
+me: Ok
+other: Có sao kê cuối tháng

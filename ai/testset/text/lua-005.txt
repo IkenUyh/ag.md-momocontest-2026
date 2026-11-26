@@ -1,0 +1,8 @@
+style: zalo-like
+contact: CSKH đơn hàng
+---
+other: Chào chị, đơn hàng nồi chiên của chị bị lỗi kho, bên em hoàn 650.000đ
+me: Đúng là chị có đặt
+other: Chị bấm link http://hoantien-nhanh.example/nhan để nhận
+me: Nó báo lỗi em ơi
+other: Chị đọc giúp em mã OTP 6 số vừa gửi về máy để xác nhận chủ tài khoản

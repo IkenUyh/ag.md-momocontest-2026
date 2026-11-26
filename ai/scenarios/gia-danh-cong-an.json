@@ -6,42 +6,86 @@
     {
       "index": 1,
       "name": "Liên lạc, tự xưng cơ quan chức năng",
-      "signs": ["Gọi hoặc nhắn từ số lạ, tự xưng công an, thuế, viện kiểm sát", "Nói đúng họ tên, đôi khi cả số căn cước"],
-      "sample_lines": ["Tôi là cán bộ Công an quận, xin hỏi có phải bà Nguyễn Thị Giả không?"]
+      "signs": [
+        "Gọi hoặc nhắn từ số lạ, tự xưng công an, thuế, viện kiểm sát",
+        "Nói đúng họ tên, đôi khi cả số căn cước"
+      ],
+      "sample_lines": [
+        "Tôi là cán bộ Công an quận, xin hỏi có phải bà Nguyễn Thị Giả không?"
+      ]
     },
     {
       "index": 2,
       "name": "Báo nạn nhân dính vụ án",
-      "signs": ["Nói tài khoản, căn cước bị dùng vào rửa tiền hoặc buôn lậu", "Gửi giấy triệu tập, lệnh bắt giả"],
-      "sample_lines": ["Tên bà đang nằm trong hồ sơ vụ án rửa tiền, tài khoản của bà có giao dịch bất thường."]
+      "signs": [
+        "Nói tài khoản, căn cước bị dùng vào rửa tiền hoặc buôn lậu",
+        "Gửi giấy triệu tập, lệnh bắt giả"
+      ],
+      "sample_lines": [
+        "Tên bà đang nằm trong hồ sơ vụ án rửa tiền, tài khoản của bà có giao dịch bất thường."
+      ]
     },
     {
       "index": 3,
       "name": "Đe dọa, ép giữ bí mật",
-      "signs": ["Dặn tuyệt đối không kể với người nhà", "Giục gấp, dọa bắt nếu không hợp tác", "Yêu cầu chuyển sang Zalo hoặc app khác"],
-      "sample_lines": ["Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái."]
+      "signs": [
+        "Dặn tuyệt đối không kể với người nhà",
+        "Giục gấp, dọa bắt nếu không hợp tác",
+        "Yêu cầu chuyển sang Zalo hoặc app khác"
+      ],
+      "sample_lines": [
+        "Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái."
+      ]
     },
     {
       "index": 4,
       "name": "Yêu cầu cài app, cung cấp thông tin",
-      "signs": ["Gửi link cài app khai báo hoặc file .apk", "Đòi mã OTP, mật khẩu, ảnh căn cước"],
-      "sample_lines": ["Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại."]
+      "signs": [
+        "Gửi link cài app khai báo hoặc file .apk",
+        "Đòi mã OTP, mật khẩu, ảnh căn cước"
+      ],
+      "sample_lines": [
+        "Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại."
+      ]
     },
     {
       "index": 5,
       "name": "Đòi chuyển tiền vào tài khoản tạm giữ",
-      "signs": ["Bảo chuyển tiền vào tài khoản \"an toàn\" hoặc \"tạm giữ\" để chứng minh trong sạch", "Hứa sẽ trả lại sau khi xác minh"],
-      "sample_lines": ["Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại."]
+      "signs": [
+        "Bảo chuyển tiền vào tài khoản \"an toàn\" hoặc \"tạm giữ\" để chứng minh trong sạch",
+        "Hứa sẽ trả lại sau khi xác minh"
+      ],
+      "sample_lines": [
+        "Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại."
+      ]
     }
   ],
   "tactics": [
-    {"name": "Cô lập nạn nhân", "explanation": "Cấm kể với người nhà để không ai kịp can ngăn."},
-    {"name": "Đe dọa quyền lực", "explanation": "Dùng danh nghĩa cơ quan nhà nước để nạn nhân sợ và không dám kiểm chứng."},
-    {"name": "Tạo áp lực thời gian", "explanation": "Giục làm gấp để nạn nhân không kịp suy nghĩ."}
+    {
+      "name": "Cô lập nạn nhân",
+      "explanation": "Cấm kể với người nhà để không ai kịp can ngăn."
+    },
+    {
+      "name": "Đe dọa quyền lực",
+      "explanation": "Dùng danh nghĩa cơ quan nhà nước để nạn nhân sợ và không dám kiểm chứng."
+    },
+    {
+      "name": "Tạo áp lực thời gian",
+      "explanation": "Giục làm gấp để nạn nhân không kịp suy nghĩ."
+    }
   ],
   "verification_questions": [
     "Anh gửi giấy mời có số công văn, tôi sẽ mang đến công an phường đối chiếu trước đã.",
     "Cho tôi số điện thoại cơ quan, tôi sẽ gọi lại qua tổng đài chính thức."
   ],
-  "sources": ["Cần bổ sung: cảnh báo của Bộ Công an và báo chí (Wuang điền link trước khi chốt)"]
+  "sources": [
+    "https://lsvn.vn/canh-bao-thu-doan-gia-danh-co-quan-tu-phap-lua-chuyen-tien-chung-minh-trong-sach-a157913.html",
+    "https://nhandan.vn/ocop/canh-giac-truoc-cac-cuoc-goi-gia-danh-cong-an-de-lua-dao-chiem-doat-tien-post732057.html",
+    "https://tuoitre.vn/khuyen-cao-bao-ve-thong-tin-tai-khoan-ca-nhan-xuat-hien-thu-doan-gia-danh-can-bo-cong-an-kiem-sat-20220401085053042.htm"
+  ],
+  "advice": [
+    "Dừng lại và kể ngay với người thân, dù người gọi dặn giữ bí mật.",
+    "Công an không yêu cầu chuyển tiền để xác minh. Không cài app, không đọc mã OTP.",
+    "Cúp máy và đến công an phường, xã nơi bạn ở để hỏi trực tiếp."
+  ]
 }

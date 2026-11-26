@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Em Tuấn
+---
+other: Chị ơi em đang kẹt quá
+other: Chị cho em vay 10 triệu đóng viện phí gấp, chiều em trả
+me: Sao không gọi cho chị
+other: Em đang trong phòng bệnh không nghe máy được, chị chuyển giúp em

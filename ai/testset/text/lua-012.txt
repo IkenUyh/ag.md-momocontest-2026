@@ -1,0 +1,8 @@
+style: zalo-like
+contact: Linh
+---
+other: Anh ăn cơm chưa, em nhớ anh
+me: Anh mới ăn
+other: Tụi mình quen nhau cả tháng rồi, em muốn tính chuyện lâu dài
+other: Chú em có sàn đầu tư lãi 20% một tuần, mình góp chung để sau này cưới nha anh
+other: Em hướng dẫn anh nạp thử 5 triệu
