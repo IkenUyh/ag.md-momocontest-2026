@@ -19,6 +19,7 @@ from app.models import (
     TransferTurnModel,
     get_case_for_device,
     get_transfer_for_device,
+    list_evidences_for_case,
     list_turns_for_transfer,
 )
 from app.schemas import (
@@ -31,7 +32,12 @@ from app.schemas import (
     TransferVerdict,
     TransferVerdictResponse,
 )
+from app.services.cases_service import build_case_summary
 from app.services.mock_ai import transfer_check_mock
+from app.services.transfer_ai import (
+    coerce_verdict_after_max_questions,
+    run_transfer_check_async,
+)
 from app.services.transfer_rules import evaluate_transfer_rules
 from app.time_utils import now_iso
 
@@ -42,26 +48,47 @@ router = APIRouter(
 )
 
 
+def _load_case_context(
+    db: Session,
+    linked_case: CaseModel | None,
+) -> tuple[str | None, bool]:
+    if linked_case is None:
+        return None, False
+    evidences = list_evidences_for_case(db, linked_case.id)
+    summary = build_case_summary(linked_case, evidences)
+    return summary, len(evidences) > 0
+
+
 def _auto_open_case_for_transfer(
     db: Session,
     *,
     device_id: str,
     transfer: TransferModel,
     verdict_data: dict[str, Any],
+    linked_case: CaseModel | None = None,
 ) -> str | None:
     if transfer.case_id is not None:
+        if linked_case is not None and not linked_case.is_demo:
+            linked_case.max_amount = max(linked_case.max_amount or 0, transfer.amount)
         return transfer.case_id
-    if verdict_data.get("risk_level") == "safe":
+    if verdict_data.get("risk_level") not in {"check", "danger"}:
         return None
 
     ts = now_iso()
     scenario = verdict_data.get("scenario")
+    scenario_title = (
+        str(scenario["name"]).strip()
+        if isinstance(scenario, dict) and scenario.get("name")
+        else ""
+    )
+    fallback_title = f"Chuyển tiền cho {transfer.recipient_name}".strip()
+    title = (scenario_title or fallback_title or "Giao dịch cần kiểm tra")[:80]
+
     case_id = f"case-{uuid.uuid4().hex[:12]}"
-    title = f"Chuyển tiền cho {transfer.recipient_name}".strip()[:80]
     new_case = CaseModel(
         id=case_id,
         device_id=device_id,
-        title=title or "Giao dịch cần kiểm tra",
+        title=title,
         channel="other",
         created_at=ts,
         updated_at=ts,
@@ -85,12 +112,14 @@ def _build_verdict_response(
     device_id: str,
     transfer: TransferModel,
     result: dict[str, Any],
+    linked_case: CaseModel | None = None,
 ) -> TransferVerdictResponse:
     case_id = _auto_open_case_for_transfer(
         db,
         device_id=device_id,
         transfer=transfer,
         verdict_data=result,
+        linked_case=linked_case,
     )
     scenario_raw = result.get("scenario")
     verdict = TransferVerdict(
@@ -106,7 +135,7 @@ def _build_verdict_response(
 
 
 @router.post("/check", response_model=TransferStepResponse)
-def check_transfer(
+async def check_transfer(
     payload: TransferCheckRequest,
     device_id: str = Depends(require_device_id),
     db: Session = Depends(get_db),
@@ -118,7 +147,7 @@ def check_transfer(
         if linked_case is None:
             raise AppError(404, "CASE_NOT_FOUND")
 
-    should_ask, _reasons = evaluate_transfer_rules(
+    should_ask, rule_reasons = evaluate_transfer_rules(
         amount=payload.amount,
         recipient_account=payload.recipient_account,
         note=payload.note,
@@ -130,9 +159,7 @@ def check_transfer(
 
     if not should_ask:
         result: dict[str, Any] = {"status": "pass"}
-    elif not config.settings.use_mock_ai:
-        raise AppError(503, "AI_UNAVAILABLE")
-    else:
+    elif config.settings.use_mock_ai:
         result = transfer_check_mock(
             amount=payload.amount,
             recipient_name=payload.recipient_name,
@@ -142,8 +169,22 @@ def check_transfer(
             answered_turns=[],
             force_ask=True,
         )
+    else:
+        case_summary, has_case_evidence = _load_case_context(db, linked_case)
+        result = await run_transfer_check_async(
+            amount=payload.amount,
+            recipient_name=payload.recipient_name,
+            recipient_account=payload.recipient_account,
+            note=payload.note,
+            rule_reasons=rule_reasons,
+            qa_history=[],
+            case_summary=case_summary,
+            has_case_evidence=has_case_evidence,
+            model=config.settings.llm_model or None,
+        )
 
     ts = now_iso()
+    db_status = "asking" if result["status"] == "question" else result["status"]
     transfer = TransferModel(
         id=f"tr-{uuid.uuid4().hex[:12]}",
         device_id=device_id,
@@ -152,7 +193,7 @@ def check_transfer(
         recipient_name=payload.recipient_name,
         recipient_account=payload.recipient_account,
         note=payload.note,
-        status=result["status"],
+        status=db_status,
         created_at=ts,
     )
     db.add(transfer)
@@ -189,13 +230,14 @@ def check_transfer(
         device_id=device_id,
         transfer=transfer,
         result=result,
+        linked_case=linked_case,
     )
     db.commit()
     return response
 
 
 @router.post("/{transfer_id}/answer", response_model=TransferStepResponse)
-def answer_transfer(
+async def answer_transfer(
     transfer_id: str,
     payload: TransferAnswerRequest,
     device_id: str = Depends(require_device_id),
@@ -209,39 +251,68 @@ def answer_transfer(
     if transfer.status in {"pass", "verdict"}:
         raise AppError(409, "TRANSFER_FINISHED")
 
-    if not config.settings.use_mock_ai:
-        raise AppError(503, "AI_UNAVAILABLE")
-
     turns = list_turns_for_transfer(db, transfer.id)
     pending_turn = next((t for t in reversed(turns) if t.answer is None), None)
     if pending_turn is None:
         raise AppError(409, "TRANSFER_FINISHED")
 
-    pending_turn.answer = payload.answer
-    answered_turns = [(t.question, t.answer) for t in turns if t.answer is not None]
+    answered_turns = [
+        (t.question, t.answer) for t in turns if t.answer is not None
+    ] + [(pending_turn.question, payload.answer)]
 
-    result = transfer_check_mock(
+    linked_case = (
+        get_case_for_device(db, transfer.case_id, device_id)
+        if transfer.case_id is not None
+        else None
+    )
+    _, rule_reasons = evaluate_transfer_rules(
         amount=transfer.amount,
-        recipient_name=transfer.recipient_name,
         recipient_account=transfer.recipient_account,
         note=transfer.note,
+        device_id=device_id,
         case_id=transfer.case_id,
-        answered_turns=answered_turns,
+        linked_case=linked_case,
+        db=db,
     )
+    case_summary, has_case_evidence = _load_case_context(db, linked_case)
 
-    # Bảo đảm sau câu thứ 3 luôn trả verdict
-    if len(answered_turns) >= 3 and result["status"] == "question":
+    if config.settings.use_mock_ai:
         result = transfer_check_mock(
             amount=transfer.amount,
             recipient_name=transfer.recipient_name,
             recipient_account=transfer.recipient_account,
             note=transfer.note,
             case_id=transfer.case_id,
-            answered_turns=answered_turns[:2],
+            answered_turns=answered_turns,
+        )
+    else:
+        result = await run_transfer_check_async(
+            amount=transfer.amount,
+            recipient_name=transfer.recipient_name,
+            recipient_account=transfer.recipient_account,
+            note=transfer.note,
+            rule_reasons=rule_reasons,
+            qa_history=answered_turns,
+            case_summary=case_summary,
+            has_case_evidence=has_case_evidence,
+            model=config.settings.llm_model or None,
         )
 
+    # Chặn cứng tối đa 3 câu hỏi: sau câu trả lời thứ 3 bắt buộc trả verdict
+    if len(answered_turns) >= 3 and result["status"] == "question":
+        result = coerce_verdict_after_max_questions(
+            amount=transfer.amount,
+            note=transfer.note,
+            rule_reasons=rule_reasons,
+            qa_history=answered_turns,
+            linked_case=linked_case,
+            has_case_evidence=has_case_evidence,
+        )
+
+    pending_turn.answer = payload.answer
+
     if result["status"] == "question":
-        transfer.status = "question"
+        transfer.status = "asking"
         db.add(
             TransferTurnModel(
                 id=f"turn-{uuid.uuid4().hex[:12]}",
@@ -268,6 +339,7 @@ def answer_transfer(
         device_id=device_id,
         transfer=transfer,
         result=result,
+        linked_case=linked_case,
     )
     db.commit()
     return response
