@@ -5,7 +5,7 @@ Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho ngư
 ## Cấu trúc
 
 - `frontend/`: giao diện web cho điện thoại (React, Vite, TypeScript, Tailwind CSS).
-- `backend/`: API (Python, FastAPI, SQLite).
+- `backend/`: API (Python, FastAPI, PostgreSQL hoặc SQLite).
 - `ai/`: module phân tích bằng AI và thư viện kịch bản lừa đảo.
 - `docs/`: hợp đồng API, tài liệu deploy.
 - `tools/chat-render/`: script dựng file văn bản đoạn chat thành ảnh chụp màn hình giả để làm bộ test.
@@ -14,18 +14,36 @@ Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho ngư
 
 Frontend:
 
-```
+```bash
 cd frontend
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-Backend và AI: cập nhật sau.
+Backend:
+
+```bash
+cd backend
+cp .env.example .env
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+docker compose up -d
+USE_MOCK_AI=true .venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+Nếu không bật Docker Postgres khi chạy thử nhanh, đặt `DATABASE_URL=sqlite:///./data/app.db` trong `backend/.env`. Để nối AI thật, đặt `USE_MOCK_AI=false` cùng `LLM_API_KEY`, `LLM_BASE_URL` và `LLM_MODEL` trong `backend/.env`. Chi tiết chạy kiểm thử xem thêm tại [backend/README.md](backend/README.md).
+
+Kiểm tra thư viện AI từ gốc repo:
+
+```bash
+backend/.venv/bin/python ai/test_analyze.py
+```
 
 ## Công nghệ sử dụng
 
-Cập nhật sau.
+- Frontend: React, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query.
+- Backend: Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, PostgreSQL qua `psycopg` (hỗ trợ SQLite cho môi trường thử nghiệm), HTTPX.
+- Phân tích AI và luật cứng: mô hình AI đa phương thức đọc ảnh chụp và văn bản tiếng Việt qua giao thức OpenAI API, kiểm tra đầu ra bằng JSON Schema (`jsonschema`), kết hợp luật kiểm tra link độc hại cục bộ và Google Safe Browsing v4.
 
 ## Tài sản có sẵn
 
@@ -35,7 +53,17 @@ Cập nhật sau.
 
 - Playwright (Apache-2.0) và font Roboto qua `@fontsource/roboto` (SIL Open Font License 1.1), dùng trong `tools/chat-render/`.
 
-Phần còn lại cập nhật sau.
+Thư viện phía backend khai báo trong [backend/requirements.txt](backend/requirements.txt):
+
+- `fastapi` (MIT)
+- `uvicorn[standard]` (BSD-3-Clause)
+- `pydantic` (MIT)
+- `sqlalchemy` (MIT)
+- `python-multipart` (Apache-2.0)
+- `httpx` (BSD-3-Clause)
+- `jsonschema` (MIT)
+- `psycopg[binary]` (LGPL-3.0-or-later)
+- `pytest` (MIT)
 
 ## Công cụ AI đã dùng
 
@@ -43,4 +71,4 @@ Cập nhật sau. Ghi cả model dùng trong sản phẩm và công cụ AI dùn
 
 ## Nguồn dữ liệu
 
-Cập nhật sau. Ghi nguồn của từng phần bộ test và những thông tin đã che.
+Dữ liệu mẫu và 6 kịch bản lừa đảo trong `ai/scenarios/` tham khảo mô tả chiêu thức từ cảnh báo công khai của Bộ Công an, Cục An toàn thông tin và báo chí chính thống. Toàn bộ tên người, số điện thoại (`0900 000 00x`), số tài khoản (`0000 1111 2222`) và tên miền (`.example`, `.test`) trong dữ liệu demo và bộ test đều được tạo giả hoàn toàn.

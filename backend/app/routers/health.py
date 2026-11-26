@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app import config
+from app.db import get_db
 from app.errors import AppError
 from app.schemas import HealthResponse
 
@@ -15,8 +19,12 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/api/health", response_model=HealthResponse)
-def health_check() -> HealthResponse:
-    """Endpoint kiểm tra trạng thái cho Render và frontend."""
+def health_check(db: Session = Depends(get_db)) -> HealthResponse:
+    """Endpoint kiểm tra trạng thái cho Render, frontend và kết nối cơ sở dữ liệu."""
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        raise AppError(500, "INTERNAL_ERROR", "Không kết nối được cơ sở dữ liệu.") from exc
     return HealthResponse(status="ok")
 
 

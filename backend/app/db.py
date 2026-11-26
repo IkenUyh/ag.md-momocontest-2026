@@ -1,4 +1,4 @@
-"""Kết nối cơ sở dữ liệu SQLAlchemy theo DATABASE_URL (mặc định SQLite, hỗ trợ PostgreSQL)."""
+"""Kết nối cơ sở dữ liệu SQLAlchemy theo DATABASE_URL (dùng PostgreSQL, vẫn hỗ trợ SQLite khi test)."""
 
 from __future__ import annotations
 
@@ -16,9 +16,13 @@ class Base(DeclarativeBase):
 
 
 def _normalize_database_url(raw_url: str) -> str:
-    """Chuẩn hóa DATABASE_URL cho Render PostgreSQL và đường dẫn SQLite tương đối."""
+    """Chuẩn hóa DATABASE_URL sang driver psycopg cho PostgreSQL và đường dẫn tuyệt đối cho SQLite."""
     if raw_url.startswith("postgres://"):
-        return "postgresql://" + raw_url[len("postgres://") :]
+        return "postgresql+psycopg://" + raw_url[len("postgres://") :]
+    if raw_url.startswith("postgresql+psycopg2://"):
+        return "postgresql+psycopg://" + raw_url[len("postgresql+psycopg2://") :]
+    if raw_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + raw_url[len("postgresql://") :]
 
     if raw_url.startswith("sqlite:///") and not raw_url.startswith("sqlite:///:memory:"):
         db_path_str = raw_url[len("sqlite:///") :]
@@ -34,10 +38,12 @@ def _normalize_database_url(raw_url: str) -> str:
 def build_engine(database_url: str | None = None) -> Engine:
     url = _normalize_database_url(database_url or settings.database_url)
     is_sqlite = url.startswith("sqlite")
-    connect_args = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
-
     if is_sqlite:
+        engine = create_engine(
+            url,
+            connect_args={"check_same_thread": False},
+            pool_pre_ping=True,
+        )
 
         @event.listens_for(engine, "connect")
         def _enable_sqlite_fk(dbapi_connection, _connection_record) -> None:
@@ -45,7 +51,15 @@ def build_engine(database_url: str | None = None) -> Engine:
             cursor.execute("PRAGMA foreign_keys=ON")
             cursor.close()
 
-    return engine
+        return engine
+
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_size=5,
+        max_overflow=10,
+    )
 
 
 engine = build_engine()

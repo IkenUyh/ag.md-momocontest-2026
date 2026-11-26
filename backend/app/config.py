@@ -57,6 +57,16 @@ def _parse_bool(raw: str, default: bool = False) -> bool:
     return val in {"1", "true", "yes", "on"}
 
 
+def _parse_int(raw: str, default: int) -> int:
+    val = raw.strip()
+    if not val:
+        return default
+    try:
+        return int(val)
+    except ValueError:
+        return default
+
+
 @dataclass(frozen=True)
 class Settings:
     allowed_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173"])
@@ -68,6 +78,8 @@ class Settings:
     google_safe_browsing_api_key: str = ""
     use_mock_ai: bool = False
     upload_dir: str = "./data/uploads"
+    rate_limit_ai_per_minute: int = 20
+    rate_limit_window_seconds: int = 60
 
     @property
     def upload_path(self) -> Path:
@@ -89,6 +101,8 @@ def load_settings() -> Settings:
         google_safe_browsing_api_key=os.getenv("GOOGLE_SAFE_BROWSING_API_KEY", "").strip(),
         use_mock_ai=_parse_bool(os.getenv("USE_MOCK_AI", ""), default=False),
         upload_dir=os.getenv("UPLOAD_DIR", "./data/uploads").strip() or "./data/uploads",
+        rate_limit_ai_per_minute=_parse_int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", ""), default=20),
+        rate_limit_window_seconds=_parse_int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", ""), default=60),
     )
 
 

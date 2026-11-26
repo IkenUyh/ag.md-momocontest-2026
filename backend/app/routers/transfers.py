@@ -13,6 +13,7 @@ from app import config
 from app.db import get_db
 from app.deps import require_device_id
 from app.errors import AppError
+from app.rate_limit import require_ai_rate_limit
 from app.models import (
     CaseModel,
     TransferModel,
@@ -134,7 +135,11 @@ def _build_verdict_response(
     return TransferVerdictResponse(transfer_id=transfer.id, verdict=verdict)
 
 
-@router.post("/check", response_model=TransferStepResponse)
+@router.post(
+    "/check",
+    response_model=TransferStepResponse,
+    dependencies=[Depends(require_ai_rate_limit)],
+)
 async def check_transfer(
     payload: TransferCheckRequest,
     device_id: str = Depends(require_device_id),
@@ -236,7 +241,11 @@ async def check_transfer(
     return response
 
 
-@router.post("/{transfer_id}/answer", response_model=TransferStepResponse)
+@router.post(
+    "/{transfer_id}/answer",
+    response_model=TransferStepResponse,
+    dependencies=[Depends(require_ai_rate_limit)],
+)
 async def answer_transfer(
     transfer_id: str,
     payload: TransferAnswerRequest,
