@@ -1,0 +1,10 @@
+style: sms-like
+contact: 0123 456 789
+time: 14:47
+battery: 91
+---
+date: Tin nhắn văn bản · Hôm nay 14:02
+other 14:02: CHUC MUNG! So thue bao cua quy khach da trung thuong 1 xe may va 25.000.000 VND trong chuong trinh tri an khach hang.
+other 14:02: De nhan giai, quy khach truy cap qua-tang-tri-an.example va nop phi ho so 1.500.000d truoc 17h hom nay.
+me 14:30: Tôi có tham gia chương trình nào đâu?
+other 14:31: Day la chuong trinh quay so ngau nhien. Qua 17h giai thuong se chuyen cho nguoi khac.

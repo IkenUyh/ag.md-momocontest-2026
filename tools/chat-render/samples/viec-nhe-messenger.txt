@@ -1,0 +1,18 @@
+style: messenger-like
+contact: Tuyển dụng Online 24h
+avatar: T
+time: 21:05
+battery: 38
+---
+date: Hôm qua lúc 20:10
+other: Chào bạn, bên mình đang tuyển cộng tác viên chốt đơn tại nhà nha
+other: Việc nhẹ, mỗi ngày 1–2 tiếng, lương 500k đến 1 triệu/ngày
+me: Cụ thể làm gì vậy bạn?
+other: Bạn chỉ cần thả tim sản phẩm rồi gửi ảnh chụp màn hình cho mình
+other: [Hình ảnh: bảng hoa hồng nhiệm vụ]
+date: 20:58
+other: Nhiệm vụ đầu tiên bạn nạp 2.000.000đ, xong hoàn lại kèm hoa hồng 30% trong 5 phút
+me: [Chuyển khoản: 2.000.000đ | Nạp nhiệm vụ số 1]
+me: Mình chuyển rồi nha
+other: Hệ thống báo bạn thao tác sai bước, cần nạp thêm 5.000.000đ để rút được cả gốc lẫn lãi
+me: Sao kỳ vậy? Mình muốn rút số đã nạp về trước

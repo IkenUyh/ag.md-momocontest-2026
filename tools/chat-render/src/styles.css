@@ -1,0 +1,235 @@
+/* Bố cục chung cho 3 kiểu. Màu chọn trung tính, không chép màu nhận diện của ứng dụng thật. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 390px; background: #fff; }
+body {
+  font-family: 'Roboto', sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #111;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.phone {
+  width: 390px;
+  min-height: 844px;
+  display: flex;
+  flex-direction: column;
+  background: var(--thread-bg);
+}
+
+/* Thanh trạng thái */
+.statusbar {
+  height: 44px;
+  padding: 0 22px 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  font-weight: 500;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-right { display: flex; align-items: center; gap: 6px; }
+.sb-signal { width: 17px; height: 11px; fill: currentColor; }
+.sb-wifi { width: 16px; height: 12px; fill: currentColor; }
+.sb-battery {
+  position: relative;
+  width: 24px; height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 3.5px;
+  padding: 1.5px;
+  opacity: .9;
+}
+.sb-battery::after {
+  content: ''; position: absolute; right: -4px; top: 3px;
+  width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor;
+}
+.sb-level { display: block; height: 100%; border-radius: 1.5px; background: currentColor; }
+.sb-pct { font-size: 12px; }
+
+/* Icon */
+.icon { display: inline-flex; width: 26px; height: 26px; flex: none; color: var(--icon); }
+.icon.accent { color: var(--accent); }
+.icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Thanh trên */
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px 10px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+}
+.hd-text { flex: 1; min-width: 0; }
+.hd-name { font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-sub { font-size: 12.5px; opacity: .8; }
+
+.avatar {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  border-radius: 50%;
+  color: #fff; font-weight: 500;
+  background: hsl(var(--hue) 45% 52%);
+}
+.avatar-person { width: 62%; height: 62%; fill: currentColor; }
+.avatar.sm { width: 30px; height: 30px; font-size: 13px; }
+.avatar.lg { width: 38px; height: 38px; font-size: 16px; }
+.avatar-gap { width: 30px; flex: none; }
+
+/* Khung tin */
+.thread { flex: 1; padding: 10px 10px 14px; display: flex; flex-direction: column; }
+.row { display: flex; align-items: flex-end; gap: 8px; margin-top: 2px; }
+.row.first { margin-top: 10px; }
+.row.me { justify-content: flex-end; }
+.bubble {
+  max-width: 76%;
+  padding: 8px 12px;
+  background: var(--other-bg);
+  color: var(--other-fg);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.row.me .bubble { background: var(--me-bg); color: var(--me-fg); }
+.bubble.media { padding: 4px; }
+.link { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.row.me .link { color: var(--me-link, var(--link)); }
+.amount { white-space: nowrap; }
+
+.photo {
+  width: 220px; height: 160px;
+  border-radius: 12px;
+  background: #b9bfc7;
+  color: #2b3440;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  text-align: center; padding: 10px;
+}
+.photo span { font-weight: 500; }
+.photo small { font-size: 12.5px; }
+
+.transfer {
+  width: 230px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a1a1a;
+}
+.tf-label { font-size: 12.5px; color: #66707c; }
+.tf-amount { font-size: 22px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tf-note { font-size: 13.5px; color: #39424d; }
+.tf-status {
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid #e3e6ea;
+  font-size: 13px; color: #2f8a4f;
+}
+.tf-status .icon { width: 16px; height: 16px; color: #2f8a4f; }
+
+.divider { display: flex; justify-content: center; margin: 14px 0 6px; text-align: center; }
+.divider span { font-size: 12.5px; color: var(--divider-fg); }
+.divider.system span { font-style: normal; }
+
+.msg-time { font-size: 11.5px; color: var(--time-fg); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.bubble.media .msg-time { padding: 0 6px 2px; }
+.row-meta { display: flex; margin-top: 3px; }
+.row-meta.me { justify-content: flex-end; }
+.msg-time-below { font-size: 11.5px; color: var(--time-fg); padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+/* Ô nhập tin */
+.composer {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px 26px;
+  background: var(--composer-bg);
+  border-top: 1px solid var(--composer-line);
+}
+.cp-input { flex: 1; color: #8a929c; font-size: 15.5px; }
+
+/* ---------- zalo-like: thanh trên màu xanh, nền xám xanh, giờ nằm trong bong bóng ---------- */
+.style-zalo-like {
+  --bar-bg: #2a6fdb;
+  --bar-fg: #fff;
+  --icon: #fff;
+  --accent: #2a6fdb;
+  --thread-bg: #e3e8ef;
+  --other-bg: #fff;
+  --other-fg: #13202f;
+  --me-bg: #d6e7fc;
+  --me-fg: #13202f;
+  --link: #1d5fc4;
+  --time-fg: #7b8796;
+  --divider-fg: #fff;
+  --composer-bg: #fff;
+  --composer-line: #dde2e8;
+}
+.style-zalo-like .bubble { border-radius: 10px; box-shadow: 0 1px 1px rgb(0 0 0 / .06); }
+.style-zalo-like .row.other { align-items: flex-start; }
+.style-zalo-like .divider span { background: rgb(80 95 115 / .45); padding: 3px 12px; border-radius: 999px; }
+.style-zalo-like .composer .icon { color: #67717d; }
+
+/* ---------- messenger-like: thanh trên trắng, bong bóng tròn, tin mình màu đậm chữ trắng ---------- */
+.style-messenger-like {
+  --bar-bg: #fff;
+  --bar-fg: #111;
+  --icon: #111;
+  --accent: #5a50e6;
+  --thread-bg: #fff;
+  --other-bg: #eff0f3;
+  --other-fg: #111;
+  --me-bg: #5a50e6;
+  --me-fg: #fff;
+  --link: #3d35b8;
+  --me-link: #fff;
+  --time-fg: #8a8f98;
+  --divider-fg: #8a8f98;
+  --composer-bg: #fff;
+  --composer-line: transparent;
+}
+.style-messenger-like .chat-header { gap: 10px; box-shadow: 0 1px 0 #ececef; }
+.style-messenger-like .hd-avatar { position: relative; }
+.style-messenger-like .online-dot {
+  position: absolute; right: 0; bottom: 0;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #35b34a; border: 2px solid #fff;
+}
+.style-messenger-like .hd-sub { opacity: .6; }
+.style-messenger-like .bubble { border-radius: 18px; }
+.style-messenger-like .row.other:not(.first) .bubble { border-top-left-radius: 5px; }
+.style-messenger-like .row.other:not(.last) .bubble { border-bottom-left-radius: 5px; }
+.style-messenger-like .row.me:not(.first) .bubble { border-top-right-radius: 5px; }
+.style-messenger-like .row.me:not(.last) .bubble { border-bottom-right-radius: 5px; }
+.style-messenger-like .bubble.media { background: none; padding: 0; }
+.style-messenger-like .transfer { border: 1px solid #e3e4e8; }
+.style-messenger-like .cp-input { background: #eff0f3; border-radius: 999px; padding: 8px 14px; color: #8a8f98; }
+.style-messenger-like .composer { gap: 10px; }
+.style-messenger-like .composer .icon { width: 24px; height: 24px; }
+
+/* ---------- sms-like: thanh trên xám nhạt căn giữa, không ảnh đại diện trong khung tin ---------- */
+.style-sms-like {
+  --bar-bg: #f4f4f6;
+  --bar-fg: #111;
+  --icon: #6d7480;
+  --accent: #2f8f5b;
+  --thread-bg: #fff;
+  --other-bg: #e8e9ec;
+  --other-fg: #111;
+  --me-bg: #2f8f5b;
+  --me-fg: #fff;
+  --link: #1f5fb8;
+  --me-link: #fff;
+  --time-fg: #8a8f98;
+  --divider-fg: #7c828c;
+  --composer-bg: #fff;
+  --composer-line: #ececef;
+}
+.style-sms-like .chat-header { position: relative; justify-content: center; padding: 6px 14px 12px; border-bottom: 1px solid #e3e4e8; }
+.style-sms-like .hd-back { position: absolute; left: 12px; top: 14px; }
+.style-sms-like .hd-center { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 75%; }
+.style-sms-like .hd-center .avatar { width: 48px; height: 48px; font-size: 20px; }
+.style-sms-like .hd-name { font-size: 14px; font-weight: 400; }
+.style-sms-like .hd-sub { font-size: 12px; }
+.style-sms-like .bubble { border-radius: 18px; max-width: 78%; }
+.style-sms-like .row.other:not(.last) .bubble { border-bottom-left-radius: 6px; }
+.style-sms-like .row.me:not(.last) .bubble { border-bottom-right-radius: 6px; }
+.style-sms-like .divider span { white-space: pre-line; }
+.style-sms-like .cp-input { border: 1px solid #d8dade; border-radius: 999px; padding: 8px 14px; }
