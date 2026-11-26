@@ -1,0 +1,15 @@
+"""Fixture dùng chung cho toàn bộ bộ test backend."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.rate_limit import ai_rate_limiter
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter():
+    ai_rate_limiter.reset()
+    yield
+    ai_rate_limiter.reset()
+

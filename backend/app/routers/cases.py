@@ -18,6 +18,7 @@ from app import config
 from app.db import get_db
 from app.deps import read_and_validate_image, require_device_id, validate_text_content
 from app.errors import AppError
+from app.rate_limit import require_ai_rate_limit
 from app.models import (
     CaseModel,
     EvidenceModel,
@@ -171,7 +172,11 @@ def get_case(
     return _to_case_detail(db, row)
 
 
-@router.post("/{case_id}/evidence", response_model=AddEvidenceResponse)
+@router.post(
+    "/{case_id}/evidence",
+    response_model=AddEvidenceResponse,
+    dependencies=[Depends(require_ai_rate_limit)],
+)
 async def add_evidence(
     case_id: str,
     kind: str = Form(...),
@@ -185,6 +190,12 @@ async def add_evidence(
     row = get_case_for_device(db, case_id, device_id)
     if row is None:
         raise AppError(404, "CASE_NOT_FOUND")
+    if row.is_demo:
+        raise AppError(
+            422,
+            "VALIDATION_ERROR",
+            "Đây là hồ sơ mẫu nên không thêm bằng chứng được. Bạn tạo hồ sơ mới để thử nhé.",
+        )
 
     kind_clean = kind.strip().lower()
     if kind_clean not in ALLOWED_EVIDENCE_KINDS:
@@ -304,7 +315,11 @@ async def add_evidence(
     )
 
 
-@router.post("/{case_id}/report", response_model=ReportResponse)
+@router.post(
+    "/{case_id}/report",
+    response_model=ReportResponse,
+    dependencies=[Depends(require_ai_rate_limit)],
+)
 async def create_case_report(
     case_id: str,
     payload: ReportRequest = Body(default_factory=ReportRequest),
@@ -327,22 +342,23 @@ async def create_case_report(
         evidences=evidences,
     )
 
-    ts = now_iso()
-    db.add(
-        ReportModel(
-            id=f"rep-{uuid.uuid4().hex[:12]}",
-            case_id=row.id,
-            lost_amount=payload.lost_amount,
-            transferred_at=payload.transferred_at,
-            report_json=report.model_dump_json(),
-            created_at=ts,
+    if not row.is_demo:
+        ts = now_iso()
+        db.add(
+            ReportModel(
+                id=f"rep-{uuid.uuid4().hex[:12]}",
+                case_id=row.id,
+                lost_amount=payload.lost_amount,
+                transferred_at=payload.transferred_at,
+                report_json=report.model_dump_json(),
+                created_at=ts,
+            )
         )
-    )
-    row.reported = True
-    if payload.lost_amount is not None:
-        row.max_amount = max(row.max_amount or 0, payload.lost_amount)
+        row.reported = True
+        if payload.lost_amount is not None:
+            row.max_amount = max(row.max_amount or 0, payload.lost_amount)
 
-    db.commit()
+        db.commit()
     return report
 
 
