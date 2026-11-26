@@ -110,7 +110,7 @@ _IMAGE_MOCK_ANALYSIS: dict[str, Any] = {
 }
 
 _URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
-_PHONE_RE = re.compile(r"\b0\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}\b")
+_PHONE_RE = re.compile(r"(?:(?:\+?84[\s.-]?|0)\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4})\b")
 _ACCOUNT_RE = re.compile(r"\b\d{4}(?:[\s-]\d{4}){1,3}\b|\b\d{9,16}\b")
 _MILLION_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:triệu|tr)\b", re.IGNORECASE)
 _VND_RE = re.compile(r"(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|vnd|đồng)?\b", re.IGNORECASE)

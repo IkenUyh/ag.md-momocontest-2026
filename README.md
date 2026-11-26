@@ -8,6 +8,7 @@ Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho ngư
 - `backend/`: API (Python, FastAPI, SQLite).
 - `ai/`: module phân tích bằng AI và thư viện kịch bản lừa đảo.
 - `docs/`: hợp đồng API, tài liệu deploy.
+- `tools/chat-render/`: script dựng file văn bản đoạn chat thành ảnh chụp màn hình giả để làm bộ test.
 
 ## Cách chạy
 
@@ -32,7 +33,9 @@ Cập nhật sau.
 
 ## Thư viện mã nguồn mở
 
-Cập nhật sau.
+- Playwright (Apache-2.0) và font Roboto qua `@fontsource/roboto` (SIL Open Font License 1.1), dùng trong `tools/chat-render/`.
+
+Phần còn lại cập nhật sau.
 
 ## Công cụ AI đã dùng
 

@@ -28,6 +28,8 @@ def mask_account(value: str) -> str:
 def mask_phone(value: str) -> str:
     """Che số điện thoại, giữ 4 số đầu và 3 số cuối theo dạng 0900 *** 001."""
     digits = re.sub(r"\D", "", value)
+    if len(digits) == 11 and digits.startswith("84"):
+        digits = "0" + digits[2:]
     if len(digits) < 7:
         return "***"
     return f"{digits[:4]} *** {digits[-3:]}"

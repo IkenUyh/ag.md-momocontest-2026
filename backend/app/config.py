@@ -61,7 +61,7 @@ def _parse_bool(raw: str, default: bool = False) -> bool:
 class Settings:
     allowed_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173"])
     database_url: str = "sqlite:///./data/app.db"
-    frontend_url: str = "http://localhost:5173"
+    frontend_url: str = ""
     llm_api_key: str = ""
     llm_base_url: str = ""
     llm_model: str = ""
@@ -82,8 +82,7 @@ def load_settings() -> Settings:
         allowed_origins=_parse_origins(os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")),
         database_url=os.getenv("DATABASE_URL", "sqlite:///./data/app.db").strip()
         or "sqlite:///./data/app.db",
-        frontend_url=os.getenv("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
-        or "http://localhost:5173",
+        frontend_url=os.getenv("FRONTEND_URL", "").strip().rstrip("/"),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
         llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "").strip(),

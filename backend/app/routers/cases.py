@@ -51,7 +51,7 @@ from app.services.cases_service import (
 )
 from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
 from app.services.mock_ai import analyze_evidence_mock
-from app.services.report_service import draft_report
+from app.services.report import draft_report_async
 from app.time_utils import now_iso, offset_days_iso
 
 logger = logging.getLogger("backend.cases")
@@ -305,7 +305,7 @@ async def add_evidence(
 
 
 @router.post("/{case_id}/report", response_model=ReportResponse)
-def create_case_report(
+async def create_case_report(
     case_id: str,
     payload: ReportRequest = Body(default_factory=ReportRequest),
     device_id: str = Depends(require_device_id),
@@ -317,14 +317,14 @@ def create_case_report(
         raise AppError(404, "CASE_NOT_FOUND")
 
     evidences = list_evidences_for_case(db, row.id)
-    if not evidences:
+    if not evidences and not row.scenario_json:
         raise AppError(422, "CASE_EMPTY")
 
-    report = draft_report(
+    report = await draft_report_async(
         row,
-        evidences,
         lost_amount=payload.lost_amount,
         transferred_at=payload.transferred_at,
+        evidences=evidences,
     )
 
     ts = now_iso()
@@ -371,8 +371,11 @@ def create_case_share(
     )
     db.commit()
 
+    base_url = config.settings.frontend_url.strip().rstrip("/")
+    share_url = f"{base_url}/share/{token}" if base_url else f"/share/{token}"
+
     return ShareLinkResponse(
         token=token,
-        url=f"{config.settings.frontend_url}/share/{token}",
+        url=share_url,
         expires_at=expires_at,
     )

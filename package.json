@@ -1,0 +1,9 @@
+{
+  "name": "ag-md-momocontest-2026",
+  "private": true,
+  "description": "Lệnh tiện ích chạy từ gốc repo. Mã ứng dụng nằm ở frontend/, backend/ và ai/.",
+  "scripts": {
+    "render:setup": "npm --prefix tools/chat-render install && npm --prefix tools/chat-render exec -- playwright install --only-shell chromium",
+    "render": "npm --prefix tools/chat-render run render --"
+  }
+}
