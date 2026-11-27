@@ -18,6 +18,13 @@ def test_health_endpoint() -> None:
     assert res.json() == {"status": "ok"}
 
 
+def test_root_endpoint_returns_service_info() -> None:
+    with TestClient(app) as client:
+        res = client.get("/")
+    assert res.status_code == 200
+    assert res.json()["status"] == "ok"
+
+
 def test_missing_device_id_returns_400() -> None:
     with TestClient(app) as client:
         res = client.get("/api/cases")
