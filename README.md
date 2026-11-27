@@ -54,6 +54,8 @@ Cập nhật sau.
 
 - Playwright (Apache-2.0) và font Roboto qua `@fontsource/roboto` (SIL Open Font License 1.1), dùng trong `tools/chat-render/`.
 
+- `pillow` (MIT-CMU), chỉ dùng trong `ai/bench/`.
+
 Thư viện phía backend khai báo trong [backend/requirements.txt](backend/requirements.txt):
 
 - `fastapi` (MIT)
@@ -68,7 +70,11 @@ Thư viện phía backend khai báo trong [backend/requirements.txt](backend/req
 
 ## Công cụ AI đã dùng
 
-Cập nhật sau. Ghi cả model dùng trong sản phẩm và công cụ AI dùng để viết code.
+Model dùng trong sản phẩm: `gemini-3.8-flash-low` (đa phương thức), gọi qua dịch vụ trung gian bên thứ ba (trammay.xyz) theo API kiểu OpenAI. Đội không tự train. Ảnh chụp và văn bản người dùng gửi để phân tích đi qua dịch vụ này. Kết quả so với các model khác: [ai/bench/KET_QUA.md](ai/bench/KET_QUA.md).
+
+Công cụ AI dùng để viết code và tài liệu: Claude Code (Anthropic), dùng cho module `ai/`, bộ test tự dựng và một phần backend, frontend.
+
+<!-- TODO cả đội: bổ sung công cụ AI mỗi người đã dùng. -->
 
 ## Nguồn dữ liệu
 

@@ -46,7 +46,7 @@ export function VerdictPanel({ verdict, onCancel, onProceed }: Props) {
             <span className="font-semibold text-ink">{verdict.scenario.name}</span>
           </p>
         )}
-        <p>{verdict.explanation}</p>
+        <p className="whitespace-pre-line">{verdict.explanation}</p>
         {risky && (
           <p className="flex gap-2 rounded-lg bg-brand-50 p-3 text-md text-brand-900">
             <PhoneCallIcon

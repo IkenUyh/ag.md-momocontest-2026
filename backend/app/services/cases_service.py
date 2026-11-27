@@ -300,6 +300,11 @@ def build_case_summary(
             f"Bước hiện tại: {current_step.get('index')}/{current_step.get('total')} - {current_step.get('name')}"
         )
 
+    if analysis.get("next_step_prediction"):
+        parts.append(f"Dự đoán bước tiếp theo đã báo cho người dùng: {analysis['next_step_prediction']}")
+    if analysis.get("verification_question"):
+        parts.append(f"Câu kiểm chứng đã gợi ý: {analysis['verification_question']}")
+
     risk_level = analysis.get("risk_level") or case.risk_level
     if risk_level in {"check", "danger"}:
         parts.append(f"Mức rủi ro đã ghi nhận: {_RISK_LABELS.get(risk_level, risk_level)}")

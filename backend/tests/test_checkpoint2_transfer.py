@@ -301,7 +301,7 @@ def test_transfer_linked_case_preserves_id_passes_summary_and_raises_max_amount(
                         "entities": {"amounts": [10_000_000], "accounts": ["0000 1111 2222"], "links": [], "phones": []},
                         "scenario": {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.75},
                         "current_step": {"index": 3, "total": 5, "name": "Đe dọa, ép giữ bí mật"},
-                        "next_step_prediction": None,
+                        "next_step_prediction": "Yêu cầu cài app.",
                         "flagged_sentences": [],
                         "risk_level": "check",
                         "advice": [],
@@ -355,6 +355,11 @@ def test_transfer_linked_case_preserves_id_passes_summary_and_raises_max_amount(
     assert body["verdict"]["case_id"] == "case-linked-1"
     assert "Giả danh công an điều tra" in captured_prompts[0]
     assert "Chuyển tiền tạm giữ nhanh" in captured_prompts[0]
+    assert "Yêu cầu cài app." in captured_prompts[0]
+    # Kết luận nhắc lại dự đoán kèm giờ cập nhật hồ sơ
+    assert body["verdict"]["explanation"].startswith(
+        "Lúc 09:05 ngày 26/11, hồ sơ này đã báo trước: Yêu cầu cài app."
+    )
 
     with session_local() as session:
         refreshed = session.get(CaseModel, "case-linked-1")

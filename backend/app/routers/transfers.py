@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -107,6 +108,17 @@ def _auto_open_case_for_transfer(
     return case_id
 
 
+def _recall_prediction(linked_case: CaseModel | None) -> str:
+    """Nhắc lại dự đoán hồ sơ đã báo trước đó. Ghép bằng code để model không bịa giờ hay nội dung."""
+    if linked_case is None or not linked_case.analysis_json:
+        return ""
+    prediction = json.loads(linked_case.analysis_json).get("next_step_prediction")
+    if not prediction:
+        return ""
+    at = datetime.fromisoformat(linked_case.updated_at)
+    return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {prediction}\n\n"
+
+
 def _build_verdict_response(
     db: Session,
     *,
@@ -123,10 +135,13 @@ def _build_verdict_response(
         linked_case=linked_case,
     )
     scenario_raw = result.get("scenario")
+    explanation = result["explanation"]
+    if result["risk_level"] != "safe":
+        explanation = _recall_prediction(linked_case) + explanation
     verdict = TransferVerdict(
         risk_level=result["risk_level"],
         scenario=ScenarioRef.model_validate(scenario_raw) if scenario_raw else None,
-        explanation=result["explanation"],
+        explanation=explanation,
         request_screenshot=bool(result.get("request_screenshot", False)),
         case_id=case_id,
     )
