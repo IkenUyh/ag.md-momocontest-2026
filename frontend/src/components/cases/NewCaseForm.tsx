@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Channel } from '../../api/types'
+import { isClientError } from '../../api/client'
 import { useCreateCase } from '../../api/queries'
 import { cn } from '../../lib/cn'
 import { CHANNEL_LABELS, CHANNELS } from '../../lib/labels'
 import { Button } from '../ui/Button'
+import { InlineError } from '../ui/InlineError'
 import { inputClasses, labelClasses } from '../ui/fieldClasses'
 
 const TITLE_MAX = 80
@@ -23,6 +25,10 @@ export function NewCaseForm({ onCancel }: { onCancel: () => void }) {
     e.preventDefault()
     setTouched(true)
     if (!title.trim()) return
+    send()
+  }
+
+  function send() {
     create.mutate(
       { title: title.trim(), channel },
       { onSuccess: (c) => navigate(`/cases/${c.id}`) },
@@ -86,10 +92,11 @@ export function NewCaseForm({ onCancel }: { onCancel: () => void }) {
         </div>
       </fieldset>
 
-      {create.isError && (
-        <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-md text-danger">
-          {create.error.message}
-        </p>
+      {create.isError && !create.isPending && (
+        <InlineError
+          error={create.error}
+          onRetry={isClientError(create.error) ? undefined : send}
+        />
       )}
 
       <div className="flex flex-col gap-2">

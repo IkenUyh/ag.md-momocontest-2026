@@ -59,7 +59,7 @@ export default function AboutPage() {
           <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
             <dt className="text-ink-muted">Chế độ dữ liệu</dt>
             <dd className="font-medium text-ink">
-              {USE_MOCK ? 'Dữ liệu giả (mock)' : 'Máy chủ thật'}
+              {USE_MOCK ? 'Dữ liệu giả lập trên trình duyệt' : 'Máy chủ thật'}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4">

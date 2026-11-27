@@ -9,6 +9,7 @@ import { GoldenSteps } from '../components/help/GoldenSteps'
 import { SharePanel } from '../components/help/SharePanel'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { inputClasses, labelClasses } from '../components/ui/fieldClasses'
+import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
 import { CHANNEL_LABELS } from '../lib/labels'
@@ -17,8 +18,11 @@ const vnd = new Intl.NumberFormat('vi-VN')
 
 /** Chọn hồ sơ của người đã lừa mình. Hồ sơ rủi ro đứng trước. */
 function CasePicker({ onPick }: { onPick: (id: string) => void }) {
-  const { data, isPending } = useCases()
+  const { data, isPending, isError, error, refetch, isRefetching } = useCases()
   if (isPending) return <SkeletonList count={2} label="Đang tải hồ sơ" />
+  if (isError) {
+    return <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
+  }
   const order = { danger: 0, check: 1, safe: 2 }
   const items = [...(data?.items ?? [])]
     .filter((c) => c.evidence_count > 0 || c.scenario)
@@ -73,6 +77,7 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (report.isPending) return
     const amount = Number(lost.replace(/\D/g, ''))
     report.mutate({
       lost_amount: amount > 0 ? amount : undefined,
@@ -86,7 +91,9 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
       <div className="flex items-center gap-3 rounded-xl bg-surface p-4 shadow-card">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-md text-ink-muted">Hồ sơ</span>
-          <span className="font-semibold text-brand-900">{c.data?.title ?? 'Đang tải...'}</span>
+          <span className="font-semibold text-brand-900">
+            {c.data?.title ?? (c.isError ? 'Không tải được hồ sơ' : 'Đang tải...')}
+          </span>
           {c.data && <RiskBadge level={c.data.risk_level} className="self-start" />}
         </div>
         <button

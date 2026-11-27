@@ -8,11 +8,14 @@ import {
   UploadSimpleIcon,
   type Icon as PhIcon,
 } from '@phosphor-icons/react'
+import { isClientError } from '../../api/client'
 import { useAddEvidence } from '../../api/queries'
 import type { AddEvidenceInput, EvidenceKind } from '../../api/types'
 import { cn } from '../../lib/cn'
+import { compressImage } from '../../lib/image'
 import { decodeQr } from '../../lib/qr'
 import { Button } from '../ui/Button'
+import { InlineError } from '../ui/InlineError'
 import { inputClasses, labelClasses } from '../ui/fieldClasses'
 
 const KINDS: { kind: EvidenceKind; label: string; Icon: PhIcon }[] = [
@@ -23,14 +26,6 @@ const KINDS: { kind: EvidenceKind; label: string; Icon: PhIcon }[] = [
 ]
 
 const MAX_BYTES = 10 * 1024 * 1024
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-
-/** Kiểm tra ảnh phía trình duyệt, lời nhắn khớp mã lỗi của BE. */
-function imageProblem(file: File): string | null {
-  if (!IMAGE_TYPES.includes(file.type)) return 'Mình chỉ đọc được ảnh JPG, PNG hoặc WebP.'
-  if (file.size > MAX_BYTES) return 'Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.'
-  return null
-}
 
 type Props = { caseId: string; onAdded: () => void }
 
@@ -44,6 +39,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
   const [link, setLink] = useState('')
   const [qr, setQr] = useState('')
   const [qrReading, setQrReading] = useState(false)
+  const [preparing, setPreparing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const qrFileRef = useRef<HTMLInputElement>(null)
@@ -63,16 +59,25 @@ export function AddEvidence({ caseId, onAdded }: Props) {
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  function pickImage(f: File | undefined) {
+  async function pickImage(f: File | undefined) {
     setProblem(null)
     if (!f) return
-    const p = imageProblem(f)
-    if (p) {
-      setProblem(p)
-      return
+    // Thu nhỏ ảnh trước khi gửi. Ảnh HEIC hay định dạng khác cũng được đổi sang JPEG ở đây.
+    setPreparing(true)
+    try {
+      const small = await compressImage(f)
+      if (small.size > MAX_BYTES) {
+        setProblem('Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.')
+        return
+      }
+      setFile(small)
+      setPreview(URL.createObjectURL(small))
+    } catch {
+      setProblem('Không mở được ảnh này. Bạn chọn ảnh chụp màn hình dạng JPG hoặc PNG nhé.')
+    } finally {
+      setPreparing(false)
+      if (fileRef.current) fileRef.current.value = ''
     }
-    setFile(f)
-    setPreview(URL.createObjectURL(f))
   }
 
   async function pickQrImage(f: File | undefined) {
@@ -112,12 +117,18 @@ export function AddEvidence({ caseId, onAdded }: Props) {
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (add.isPending || preparing || qrReading) return
     const input = buildInput()
     if (typeof input === 'string') {
       setProblem(input)
       return
     }
     setProblem(null)
+    send(input)
+  }
+
+  // Lỗi thì form giữ nguyên ảnh, chữ, link đã nhập. "Thử lại" gửi lại đúng bằng chứng đó.
+  function send(input: AddEvidenceInput) {
     add.mutate(input, {
       onSuccess: () => {
         reset()
@@ -169,10 +180,10 @@ export function AddEvidence({ caseId, onAdded }: Props) {
             ref={fileRef}
             id={`${ids}-file`}
             type="file"
-            accept={IMAGE_TYPES.join(',')}
+            accept="image/*"
             className="sr-only"
-            onChange={(e) => pickImage(e.target.files?.[0])}
-            disabled={busy}
+            onChange={(e) => void pickImage(e.target.files?.[0])}
+            disabled={busy || preparing}
           />
           {preview ? (
             <div className="flex items-center gap-3 rounded-lg bg-ground p-3">
@@ -183,6 +194,14 @@ export function AddEvidence({ caseId, onAdded }: Props) {
               />
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="truncate text-md font-medium">{file?.name}</p>
+                {file && (
+                  <p className="text-md text-ink-muted tabular-nums">
+                    {new Intl.NumberFormat('vi-VN').format(
+                      Math.max(1, Math.round(file.size / 1024)),
+                    )}{' '}
+                    KB
+                  </p>
+                )}
                 <label
                   htmlFor={`${ids}-file`}
                   className="inline-flex min-h-11 cursor-pointer items-center self-start font-semibold text-brand-strong underline underline-offset-4"
@@ -197,8 +216,12 @@ export function AddEvidence({ caseId, onAdded }: Props) {
               className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-brand-200 bg-brand-50 p-4 text-center transition-[background-color] duration-150 hover:bg-brand-100 has-focus-visible:outline-3 has-focus-visible:outline-brand"
             >
               <UploadSimpleIcon aria-hidden className="size-8 text-brand-strong" weight="duotone" />
-              <span className="font-semibold text-brand-900">Chọn ảnh chụp màn hình cuộc chat</span>
-              <span className="text-md text-ink-muted">Ảnh JPG, PNG hoặc WebP, tối đa 10 MB</span>
+              <span className="font-semibold text-brand-900">
+                {preparing ? 'Đang chuẩn bị ảnh...' : 'Chọn ảnh chụp màn hình cuộc chat'}
+              </span>
+              <span className="text-md text-ink-muted">
+                Ảnh được thu nhỏ trên máy bạn trước khi gửi
+              </span>
             </label>
           )}
 
@@ -323,9 +346,13 @@ export function AddEvidence({ caseId, onAdded }: Props) {
         </p>
       )}
       {add.isError && !busy && (
-        <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-md text-danger">
-          {add.error.message}
-        </p>
+        <InlineError
+          error={add.error}
+          onRetry={
+            isClientError(add.error) || !add.variables ? undefined : () => send(add.variables!)
+          }
+          retryLabel="Gửi lại"
+        />
       )}
 
       {busy ? (
@@ -341,7 +368,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
           </span>
         </div>
       ) : (
-        <Button type="submit" size="lg" block>
+        <Button type="submit" size="lg" block disabled={preparing || qrReading}>
           Gửi cho AI đọc
         </Button>
       )}

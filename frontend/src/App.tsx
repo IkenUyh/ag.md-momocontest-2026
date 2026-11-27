@@ -43,16 +43,21 @@ const router = createBrowserRouter([
         lazy: page(() => import('./pages/AboutPage')),
         handle: h({ title: 'Thông tin ứng dụng' }),
       },
-      {
-        path: 'dev/api',
-        lazy: page(() => import('./pages/DevApiPage')),
-        handle: h({ title: 'Thử API' }),
-      },
-      {
-        path: 'dev/ui',
-        lazy: page(() => import('./pages/DevUiPage')),
-        handle: h({ title: 'Component dùng chung' }),
-      },
+      // Trang thử API và component chỉ có khi chạy dev, bản build thật không chứa chúng
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'dev/api',
+              lazy: page(() => import('./pages/DevApiPage')),
+              handle: h({ title: 'Thử API' }),
+            },
+            {
+              path: 'dev/ui',
+              lazy: page(() => import('./pages/DevUiPage')),
+              handle: h({ title: 'Component dùng chung' }),
+            },
+          ]
+        : []),
       {
         path: '*',
         lazy: page(() => import('./pages/NotFoundPage')),
