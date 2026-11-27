@@ -4,7 +4,8 @@ Frontend và backend chạy trên AWS bằng tài khoản sandbox BTC cấp, vù
 
 ## Đường dẫn
 
-- Sản phẩm: `https://d9mogp2662kwg.cloudfront.net`
+- Sản phẩm: `https://vi-an-tam.kienhuy-dev.name.vn`. Tên miền này trỏ CNAME về CloudFront `d9mogp2662kwg.cloudfront.net`, link CloudFront vẫn mở được và dùng làm dự phòng.
+- Máy chủ đặt `PUBLIC_URL` và `FRONTEND_URL` theo tên miền riêng, nên link chia sẻ cho người thân cũng dùng tên miền này. `ALLOWED_ORIGINS` có cả hai tên miền.
 - Trang thông tin bản dựng và nút kiểm tra máy chủ: `<link sản phẩm>/about`
 - Kiểm tra backend: `<link sản phẩm>/api/health`, trả `{"status":"ok"}` với HTTP 200
 

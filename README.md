@@ -2,7 +2,7 @@
 
 Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho người dùng ví điện tử, gồm 3 checkpoint dọc hành trình một vụ lừa đảo (hồ sơ nghi vấn, lúc chuyển tiền, giờ vàng sau khi bị lừa), nối với nhau bằng một hồ sơ nghi vấn đi xuyên suốt.
 
-Link sản phẩm: https://d9mogp2662kwg.cloudfront.net (mở bằng điện thoại, chạy đến hết ngày 11/12/2026). Muốn xem AI làm việc ngay mà không cần chuẩn bị ảnh, bấm "Xem hồ sơ mẫu" trên trang chủ.
+Link sản phẩm: https://vi-an-tam.kienhuy-dev.name.vn (mở bằng điện thoại, chạy đến hết ngày 11/12/2026). Link dự phòng của CloudFront: https://d9mogp2662kwg.cloudfront.net. Muốn xem AI làm việc ngay mà không cần chuẩn bị ảnh, bấm "Xem hồ sơ mẫu" trên trang chủ.
 
 ## Cấu trúc
 
