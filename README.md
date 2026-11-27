@@ -43,6 +43,7 @@ backend/.venv/bin/python ai/test_analyze.py
 
 - Frontend: React, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query.
 - Backend: Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, PostgreSQL qua `psycopg` (hỗ trợ SQLite cho môi trường thử nghiệm), HTTPX.
+- Hạ tầng: AWS (EC2 `t4g.small` chạy Docker Compose gồm PostgreSQL 16, backend và nginx, CloudFront cấp HTTPS). Cách deploy xem [docs/deploy.md](docs/deploy.md).
 - Phân tích AI và luật cứng: mô hình AI đa phương thức đọc ảnh chụp và văn bản tiếng Việt qua giao thức OpenAI API, kiểm tra đầu ra bằng JSON Schema (`jsonschema`), kết hợp luật kiểm tra link độc hại cục bộ và Google Safe Browsing v4.
 
 ## Tài sản có sẵn

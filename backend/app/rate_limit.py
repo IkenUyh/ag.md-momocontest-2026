@@ -69,7 +69,8 @@ ai_rate_limiter = SlidingWindowRateLimiter()
 def get_client_ip(request: Request) -> str:
     """Lấy địa chỉ IP nguồn, ưu tiên phần tử cuối của X-Forwarded-For để tránh client tự giả mạo đầu header.
 
-    Lưu ý: Sau khi deploy lên Render, nên kiểm tra lại header thực tế một lần để xác nhận vị trí IP proxy gắn vào.
+    Trên AWS, CloudFront nối IP người dùng vào cuối X-Forwarded-For và nginx (deploy/nginx.conf)
+    chuyển nguyên header đó sang backend, nên phần tử cuối là IP người dùng.
     """
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:

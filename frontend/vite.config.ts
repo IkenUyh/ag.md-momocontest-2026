@@ -4,8 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 function getBuildCommit(): string {
-  const fromVercel = process.env.VERCEL_GIT_COMMIT_SHA?.trim()
-  if (fromVercel) return fromVercel.slice(0, 7)
+  // Khi build trong Docker không có thư mục .git, deploy/deploy.sh truyền mã commit qua BUILD_COMMIT
+  const fromEnv = process.env.BUILD_COMMIT?.trim()
+  if (fromEnv && fromEnv !== 'dev') return fromEnv.slice(0, 7)
   try {
     return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString()

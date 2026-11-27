@@ -1,99 +1,213 @@
-# Tài liệu triển khai (Deploy)
+# Triển khai trên AWS
 
-Tài liệu này mô tả cách đưa frontend lên Vercel và backend lên Render để cả đội kiểm thử trực tuyến từ ngày 26/11/2026. Mọi đường dẫn môi trường bên dưới cần được cập nhật ngay sau khi tạo dịch vụ trên dashboard.
+Frontend và backend chạy trên AWS bằng tài khoản sandbox BTC cấp, vùng `us-east-1` (N. Virginia). Tài khoản có 20$ cho cả máy chủ lẫn gọi model, phải chạy liên tục đến hết 11/12/2026.
 
-## Đường dẫn môi trường
+## Đường dẫn
 
-- Frontend trên Vercel: cập nhật sau khi tạo project trên Vercel (ví dụ `https://ag-md-momocontest.vercel.app`)
-- Trang thông tin bản dựng: `<URL_VERCEL>/about`
-- Backend trên Render: cập nhật sau khi tạo Web Service trên Render (ví dụ `https://ag-md-momocontest-backend.onrender.com`)
-- Kiểm tra trạng thái backend: `<URL_RENDER>/api/health`
+- Sản phẩm: `https://<điền sau khi tạo CloudFront>.cloudfront.net`
+- Trang thông tin bản dựng và nút kiểm tra máy chủ: `<link sản phẩm>/about`
+- Kiểm tra backend: `<link sản phẩm>/api/health`, trả `{"status":"ok"}` với HTTP 200
 
-## Quyền quản trị dashboard
+## Kiến trúc
 
-- Kiến Huy (FE, DevOps) giữ quyền quản trị trên Vercel và Render, chịu trách nhiệm nối repo, nhập biến môi trường và kiểm tra domain.
-- Nguyễn Huy (BE) phối hợp chốt lệnh khởi động backend, danh sách biến môi trường của BE và phương án lưu cơ sở dữ liệu.
-- Wuang (AI) cung cấp tên biến môi trường cho model AI (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`), không gửi key lên git.
+Một máy EC2 `t4g.small` (ARM, 2 GB RAM, thêm 2 GB swap) chạy Docker Compose với ba container:
 
-## Triển khai Frontend trên Vercel
+- `postgres`: PostgreSQL 16, dữ liệu nằm trong Docker volume trên ổ EBS nên khởi động lại máy không mất.
+- `backend`: FastAPI kèm module `ai/`, ảnh người dùng đồng ý lưu nằm trong volume `uploads`.
+- `web`: nginx phục vụ bản build frontend và chuyển `/api/` sang backend.
 
-Frontend nằm trong thư mục `frontend/`, dựng bằng Vite và xuất file tĩnh ra `dist/`.
+CloudFront đứng trước máy EC2 và cấp HTTPS với tên miền `*.cloudfront.net`. Frontend và API cùng một tên miền, nên trình duyệt không chặn CORS. Cổng 80 của máy chỉ mở cho dải IP của CloudFront.
 
-- Root Directory: `frontend`
-- Framework Preset: `Vite`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Nhánh triển khai mặc định: `main`
+Máy gắn instance profile `hackathon-bedrock-ec2` do BTC tạo sẵn, nên backend gọi được Amazon Bedrock mà không cần access key. Tài khoản sandbox không tạo được access key và CloudShell bị chặn, vì vậy mọi thao tác chạy qua giao diện AWS và SSH vào máy.
 
-File `frontend/vercel.json` đã được cấu hình rewrite mọi đường dẫn về `/index.html` để khi người dùng mở trực tiếp hoặc tải lại trang con (như `/cases/123` hoặc `/about`) không gặp lỗi 404.
+Các file nằm trong `deploy/`:
 
-Trang `/about` hiển thị mã commit ngắn của bản dựng (lấy từ `VERCEL_GIT_COMMIT_SHA` khi build trên Vercel, hoặc `git rev-parse --short HEAD` khi build ở máy cá nhân) và có nút kiểm tra nhanh `GET /api/health`.
+- `docker-compose.yml`: ba container và hai volume.
+- `backend.Dockerfile`, `web.Dockerfile`, `nginx.conf`: cách dựng image.
+- `.env.example`: mẫu biến môi trường. Bản thật là `deploy/.env` trên máy chủ, đã nằm trong `.gitignore`.
+- `setup-server.sh`: cài một lần trên máy mới (swap, Docker, múi giờ, deploy key cho GitHub).
+- `deploy.sh`: kéo code và dựng lại container, tự chặn sau hạn nộp 03/12.
+- `backup-db.sh`: sao lưu Postgres ra `~/backups`, giữ 7 bản.
 
-## Triển khai Backend trên Render
+## Chi phí ước tính
 
-Backend nằm trong thư mục `backend/`, viết bằng Python và FastAPI. File `render.yaml` ở gốc repo là cấu hình triển khai chuẩn cho Render.
+Theo giá niêm yết của `us-east-1`:
 
-- Root Directory: `backend` (`app/config.py` tự đưa thư mục gốc repo vào `sys.path` nên import trực tiếp được module `ai/` mà không cần đặt `PYTHONPATH`)
-- Runtime: `Python 3` (khuyến nghị Python `3.12.7`)
-- Region: `Singapore` (gần Việt Nam để giảm độ trễ)
-- Build Command: `pip install -r requirements.txt` (`backend/requirements.txt` đã gồm sẵn `jsonschema>=4.18` và `psycopg[binary]>=3.2`)
-- Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health Check Path: `/api/health`
+- EC2 `t4g.small`: 0,0168$/giờ, khoảng 0,40$/ngày
+- Elastic IP: 0,005$/giờ, khoảng 0,12$/ngày
+- Ổ gp3 16 GB và bản sao lưu: khoảng 0,05$/ngày
+- CloudFront, AWS Budgets: khoảng 0$ ở lưu lượng của cuộc thi
 
-Nếu ban tổ chức cấp hạ tầng AWS thì giữ nguyên danh sách biến môi trường, cấu hình CORS và endpoint `/api/health` như tài liệu này.
+Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/11 đến hết 12/12. Phần còn lại dành cho Bedrock. Theo giá Anthropic niêm yết, một lần phân tích ảnh tốn khoảng 0,001$ với Claude Haiku 5.5 và khoảng 0,026$ với Claude Sonnet 5.5. Model qua trammay.xyz không trừ vào 20$.
 
 ## Biến môi trường
 
-Không ghi giá trị thật vào repo và không commit file `.env`. Chỉ nhập giá trị trực tiếp trên dashboard của Vercel và Render.
+Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit file này và không dán key vào nhóm chat.
 
-Frontend trên Vercel:
+- `PUBLIC_URL`: link CloudFront, không có dấu `/` ở cuối. Được đưa vào bản build frontend thành `VITE_API_BASE_URL`.
+- `ALLOWED_ORIGINS`: các domain được gọi API qua CORS, thường giống `PUBLIC_URL`.
+- `FRONTEND_URL`: domain dùng để ghép link chia sẻ `/share/{token}`, thường giống `PUBLIC_URL`.
+- `POSTGRES_PASSWORD`: mật khẩu Postgres trong Docker. `docker-compose.yml` ghép nó thành `DATABASE_URL` cho backend.
+- `USE_MOCK_AI`: `true` để chạy AI giả, `false` để gọi model thật.
+- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: model AI kiểu API OpenAI (hiện là trammay.xyz).
+- `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1`.
+- `GOOGLE_SAFE_BROWSING_API_KEY`: tùy chọn.
+- `RATE_LIMIT_AI_PER_MINUTE`, `RATE_LIMIT_WINDOW_SECONDS`: giới hạn lượt gọi endpoint AI theo IP người dùng, mặc định 20 lượt mỗi 60 giây.
 
-- `VITE_API_BASE_URL`: địa chỉ gốc của backend trên Render, không có dấu `/` ở cuối (ví dụ `https://ag-md-momocontest-backend.onrender.com`)
-- `VITE_USE_MOCK`: đặt là `false` trên môi trường thật để frontend gọi backend thay vì dùng dữ liệu giả
+`DATABASE_URL` và `UPLOAD_DIR` do `docker-compose.yml` đặt, không cần điền.
 
-Backend và AI trên Render:
+## Dựng lần đầu
 
-- `ALLOWED_ORIGINS`: danh sách domain được phép gọi API qua CORS, phân tách bằng dấu phẩy, gồm domain Vercel của dự án và `http://localhost:5173`
-- `FRONTEND_URL`: địa chỉ gốc của frontend trên Vercel, dùng để ghép đường dẫn đầy đủ cho link chia sẻ 7 ngày (`/share/{token}`)
-- `LLM_API_KEY`: khóa API của model AI
-- `LLM_BASE_URL`: địa chỉ endpoint gọi model AI
-- `LLM_MODEL`: tên model AI sử dụng
-- `GOOGLE_SAFE_BROWSING_API_KEY`: khóa Google Safe Browsing v4 (tùy chọn, có thể để trống)
-- `USE_MOCK_AI`: đặt `false` khi chạy AI thật, hoặc `true` nếu cần chạy bản thử không gọi model
-- `UPLOAD_DIR`: thư mục lưu ảnh người dùng đồng ý lưu, mặc định `./data/uploads`
-- `RATE_LIMIT_AI_PER_MINUTE`: ngưỡng số lượt gọi các endpoint AI mỗi phút theo địa chỉ IP, mặc định `20`
-- `RATE_LIMIT_WINDOW_SECONDS`: thời gian cửa sổ đếm giới hạn tần suất (giây), mặc định `60`
-- `DATABASE_URL`: chuỗi kết nối PostgreSQL trên Neon, Supabase hoặc Render Postgres (backend tự chuẩn hóa sang driver `psycopg`)
+Làm theo thứ tự. Đăng nhập console bằng user `Hackathon-042` và chọn vùng `us-east-1` ở góc phải trên trước mọi bước.
 
-## Ghi chú vận hành Backend trên Render
+### 1. Tạo máy EC2
 
-### 1. Endpoint kiểm tra trạng thái `GET /api/health`
+Vào EC2, chọn Launch instances rồi điền:
 
-Backend mở `GET /api/health` trả về HTTP 200 với JSON `{"status": "ok"}`. Render dùng đường dẫn này làm health check, còn frontend dùng để kiểm tra kết nối và CORS từ điện thoại.
+- Name: `momo-antiscam`
+- Application and OS Images: Ubuntu Server 24.04 LTS, kiến trúc `64-bit (Arm)`
+- Instance type: `t4g.small`
+- Key pair: Create new key pair, loại ED25519, định dạng `.pem`, tên `momo-antiscam`. File tải về để ở `~/.ssh/momo-antiscam.pem` trên máy mình, chạy `chmod 600` và không gửi cho ai.
+- Network settings: Create security group, chỉ giữ quy tắc SSH với nguồn là My IP. Quy tắc cổng 80 thêm ở bước 3.
+- Configure storage: 16 GiB, loại gp3.
+- Advanced details:
+  - IAM instance profile: `hackathon-bedrock-ec2`
+  - Credit specification: Standard. Để Unlimited thì chạy CPU cao lâu sẽ bị tính thêm tiền.
+  - Metadata version: V2 only, Metadata response hop limit: 2. Hop limit 2 để container Docker lấy được quyền Bedrock của máy.
 
-### 2. Cấu hình CORS
+Bấm Launch instance. Nếu AWS báo bị chặn loại máy `t4g.small`, đổi sang `t3.small` và chọn Ubuntu bản `64-bit (x86)`.
 
-Backend đọc biến `ALLOWED_ORIGINS`, chỉ cho phép các nguồn đã khai báo cùng header `X-Device-Id`, `Content-Type`, `Accept` và các phương thức `GET`, `POST`, `OPTIONS`.
+### 2. Gắn Elastic IP
 
-### 3. Cơ sở dữ liệu PostgreSQL và dữ liệu mẫu trên Render
+Vào EC2, Elastic IPs, Allocate Elastic IP address, rồi Associate với máy `momo-antiscam`. Địa chỉ này không đổi khi máy khởi động lại.
 
-Ổ đĩa mặc định của Render ở gói miễn phí bị xóa mỗi lần deploy lại hoặc khi dịch vụ khởi động lại. Vì vậy backend dùng PostgreSQL qua biến `DATABASE_URL` (Neon, Supabase hoặc Render Postgres) để giữ nguyên hồ sơ người dùng qua các lần khởi động lại. Riêng ảnh người dùng đồng ý lưu trong `UPLOAD_DIR` trên gói miễn phí Render chỉ tồn tại trong vòng đời container hiện tại.
+Mở trang chi tiết máy và ghi lại Public IPv4 DNS (dạng `ec2-1-2-3-4.compute-1.amazonaws.com`). CloudFront dùng tên này làm origin, vì CloudFront không nhận địa chỉ IP trần.
 
-- Khi khởi động, backend tự tạo bảng nếu chưa có và nạp sẵn 3 hồ sơ demo (`demo-cong-an`, `demo-dau-tu`, `demo-an-toan`) cùng 2 link chia sẻ mẫu (`demo-share-cong-an`, `demo-share-het-han`) một cách an toàn, không ghi đè dữ liệu đã tồn tại.
-- Hồ sơ mẫu (`is_demo = true`) từ chối thêm bằng chứng mới để tránh người dùng thử làm hỏng dữ liệu mẫu, nhưng vẫn cho phép tạo báo cáo giờ vàng và tạo link chia sẻ mới mà không sửa đổi trạng thái gốc.
-- Nếu chạy thử nhanh ở máy cá nhân không bật Postgres, đặt `DATABASE_URL=sqlite:///./data/app.db` để dùng SQLite cục bộ.
-- Một số gói Render Postgres miễn phí hết hạn sau 30 ngày, còn đợt chấm kết thúc ngày 11/12/2026 nên dùng Render Postgres mới tạo hoặc Neon và Supabase đều ổn định suốt kỳ thi.
+### 3. Mở cổng 80 cho CloudFront
 
-### 4. Giới hạn tần suất theo IP
+Vào security group của máy, Edit inbound rules, Add rule:
 
-Các endpoint gọi AI (`POST /api/cases/{id}/evidence`, `POST /api/transfers/check`, `POST /api/transfers/{id}/answer`, `POST /api/cases/{id}/report`) được giới hạn mặc định 20 lượt mỗi phút trên một địa chỉ IP để tránh cạn hạn mức API key khi mở công khai cho giám khảo. Backend ưu tiên đọc `X-Forwarded-For` sau proxy của Render và trả `429 RATE_LIMITED` khi vượt ngưỡng.
+- Type: HTTP, port 80
+- Source: Custom, chọn prefix list `com.amazonaws.global.cloudfront.origin-facing`
 
-## Kiểm tra sau khi deploy và mốc khóa code
+Prefix list này chiếm khoảng 55 trong giới hạn 60 quy tắc của security group, vẫn đủ chỗ cho quy tắc SSH.
 
-Sau khi nối xong Vercel và Render, cần kiểm tra ba điều kiện trên điện thoại thật:
+### 4. Cài máy chủ
 
-- Mở link Vercel thấy trang chủ hiển thị đúng, tải lại đường dẫn con như `/cases` hoặc `/about` không bị 404.
-- Vào `/about` thấy đúng mã commit ngắn của bản dựng và bấm kiểm tra `/api/health` nhận HTTP 200 không lỗi CORS.
-- Chạy `git log -p` kiểm tra lại lịch sử commit để chắc chắn không lọt API key hay mật khẩu.
+Từ máy của mình:
 
-Khóa code lúc 23:59 ngày 01/12/2026. Sau hạn nộp 23:59 ngày 03/12/2026 không sửa code và không deploy lại bản đang chạy ở link đã nộp. Giữ link hoạt động liên tục đến hết ngày 11/12/2026.
+```bash
+scp -i ~/.ssh/momo-antiscam.pem deploy/setup-server.sh ubuntu@<Elastic IP>:~
+ssh -i ~/.ssh/momo-antiscam.pem ubuntu@<Elastic IP>
+bash setup-server.sh
+```
+
+Script in ra một khóa công khai. Người quản trị repo thêm khóa đó vào GitHub: repo `ag.md-momocontest-2026`, Settings, Deploy keys, Add deploy key, để trống ô Allow write access. Sau đó đăng xuất SSH, đăng nhập lại và clone:
+
+```bash
+git clone git@github.com:IkenUyh/ag.md-momocontest-2026.git ~/app
+```
+
+### 5. Tạo CloudFront
+
+Vào CloudFront, Create distribution:
+
+- Nếu console hỏi chọn gói giá, chọn gói miễn phí hoặc trả theo dung lượng dùng. Không chọn gói trả phí hằng tháng.
+- Origin domain: Public IPv4 DNS ở bước 2. Protocol: HTTP only, port 80.
+- Origin response timeout: 60 giây. Mặc định là 30 giây, trong khi phân tích bằng chứng có thể mất gần 60 giây.
+- Default cache behavior: Viewer protocol policy là Redirect HTTP to HTTPS, Allowed HTTP methods là GET, HEAD, Cache policy là `CachingOptimized`.
+- Web Application Firewall: chọn không bật. WAF tính phí riêng.
+
+Sau khi tạo xong, vào tab Behaviors, Create behavior cho API:
+
+- Path pattern: `/api/*`
+- Viewer protocol policy: Redirect HTTP to HTTPS
+- Allowed HTTP methods: GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE
+- Cache policy: `CachingDisabled`
+- Origin request policy: `AllViewerExceptHostHeader`, để header `X-Device-Id` và các header khác tới được backend
+
+Ghi lại Distribution domain name (dạng `d1234abcd.cloudfront.net`). Đây là link sản phẩm. CloudFront mất vài phút để chuyển sang trạng thái Deployed.
+
+### 6. Điền biến môi trường và deploy
+
+Trên máy chủ:
+
+```bash
+cd ~/app
+cp deploy/.env.example deploy/.env
+openssl rand -hex 24   # dán kết quả vào POSTGRES_PASSWORD
+nano deploy/.env       # điền PUBLIC_URL, ALLOWED_ORIGINS, FRONTEND_URL bằng https://<domain CloudFront>
+chmod 600 deploy/.env
+./deploy/deploy.sh
+```
+
+Lần đầu nên để `USE_MOCK_AI=true` để kiểm tra luồng trước. Khi đã có key model thì điền `LLM_*`, đổi `USE_MOCK_AI=false` rồi chạy lại `./deploy/deploy.sh`.
+
+### 7. Cảnh báo chi tiêu
+
+Vào Billing and Cost Management, Budgets, Create budget, chọn Customize (advanced), Cost budget:
+
+- Period: Annually. Chọn theo năm để chi phí tháng 11 và tháng 12 cộng dồn vào một budget. Nếu chọn Monthly, budget về 0 vào ngày 01/12.
+- Budget amount: 20 USD
+- Alert thresholds: ba ngưỡng theo Absolute value với Actual cost là 5, 10 và 15 USD
+- Email recipients: email của cả ba thành viên
+
+Dữ liệu chi phí của AWS trễ vài giờ, nên cảnh báo cũng đến chậm tương ứng.
+
+### 8. Sao lưu và theo dõi
+
+- Thêm cron sao lưu Postgres mỗi ngày lúc 03:15 bằng `crontab -e`:
+
+  ```text
+  15 3 * * * /home/ubuntu/app/deploy/backup-db.sh >> /home/ubuntu/backups/backup.log 2>&1
+  ```
+
+- Trước 23:59 ngày 03/12, tạo một snapshot cho ổ EBS của máy (EC2, Volumes, Create snapshot) để có bản dự phòng của đúng bản đã nộp.
+- Đăng ký theo dõi uptime miễn phí (ví dụ UptimeRobot) cho `<link sản phẩm>/api/health`, gửi cảnh báo về email cả đội.
+
+## Deploy lại
+
+Sau khi pull request đã merge vào `main`:
+
+```bash
+ssh -i ~/.ssh/momo-antiscam.pem ubuntu@<Elastic IP>
+~/app/deploy/deploy.sh
+```
+
+Script kéo `main`, dựng lại image với mã commit mới, chạy container và đợi `/api/health` trả 200. Muốn thử một nhánh khác thì chạy `~/app/deploy/deploy.sh ten-nhanh`. Trang `/about` hiện mã commit của bản đang chạy.
+
+Chỉ đổi biến môi trường (ví dụ đổi model hoặc bật `USE_MOCK_AI`) thì không cần dựng lại frontend:
+
+```bash
+cd ~/app
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d backend
+```
+
+Riêng `PUBLIC_URL` được đưa vào bản build frontend, nên đổi nó thì phải chạy lại `deploy.sh`.
+
+## Vận hành
+
+- Xem log: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs --tail=100 backend`
+- Khởi động lại khi máy treo: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d`. Container tự chạy lại khi máy khởi động lại.
+- Chi phí chạm mốc 15$: đổi `LLM_*` về trammay.xyz hoặc đặt `USE_MOCK_AI=true`, rồi khởi động lại container `backend` như trên. Link vẫn chạy.
+- Khôi phục dữ liệu từ bản sao lưu: `gunzip -c ~/backups/<file>.sql.gz | docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T postgres psql -U momo -d momo_antiscam`
+
+Khi khởi động, backend tự tạo bảng nếu chưa có và nạp 3 hồ sơ demo (`demo-cong-an`, `demo-dau-tu`, `demo-an-toan`) cùng 2 link chia sẻ mẫu, không ghi đè dữ liệu đã có. Hồ sơ demo không nhận thêm bằng chứng, để người dùng thử không làm hỏng dữ liệu mẫu.
+
+Backend giới hạn các endpoint gọi AI theo IP người dùng. CloudFront ghi IP người dùng vào cuối header `X-Forwarded-For`, nginx chuyển nguyên header đó sang backend, và backend đọc phần tử cuối. Vượt ngưỡng thì API trả `429 RATE_LIMITED`.
+
+## Kiểm tra sau khi deploy
+
+Trên điện thoại thật:
+
+- Mở link sản phẩm thấy trang chủ. Tải lại các trang con như `/cases` hoặc `/about` không bị 404.
+- Vào `/about` thấy đúng mã commit, bấm kiểm tra máy chủ nhận HTTP 200, không lỗi CORS.
+- Tạo được một hồ sơ và thêm được bằng chứng ở chế độ AI giả.
+
+Trên máy của mình, chạy `git log -p` và kiểm tra không có key, mật khẩu hay file `.env` nào trong lịch sử commit.
+
+## Mốc thời gian
+
+- 23:59 ngày 01/12/2026: khóa code.
+- 23:59 ngày 03/12/2026: hạn nộp. Sau mốc này không sửa code và không deploy lại bản đang chạy ở link đã nộp. `deploy.sh` tự từ chối chạy sau mốc này. Máy sập thì chỉ khởi động lại container, không kéo code mới.
+- Hết ngày 11/12/2026: link phải chạy liên tục. Giữ máy chạy đến hết 12/12 cho chắc, sau đó mới tắt.
