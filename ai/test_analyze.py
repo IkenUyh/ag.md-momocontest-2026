@@ -11,10 +11,16 @@ replies = iter(["không phải JSON", "```json\n" + json.dumps(example) + "\n```
 analyze.chat = lambda *a, **k: (next(replies), {}, 0)
 out = analyze.analyze_evidence(text="xin chào")
 assert out["current_step"] == {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"}
+assert out["next_step_prediction"].startswith("Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ")
+
+last_step = {**example, "current_step": {"index": 5, "total": 5, "name": "x"}}
+analyze.chat = lambda *a, **k: (json.dumps(last_step), {}, 0)
+assert analyze.analyze_evidence(text="x")["next_step_prediction"].startswith("Đây là bước cuối")
 
 no_scenario = {**example, "scenario": None, "current_step": {"index": 1, "total": None, "name": None}}
 analyze.chat = lambda *a, **k: (json.dumps(no_scenario), {}, 0)
-assert analyze.analyze_evidence(text="x")["current_step"] is None
+out = analyze.analyze_evidence(text="x")
+assert out["current_step"] is None and out["next_step_prediction"] is None
 
 analyze.chat = lambda *a, **k: ("{}", {}, 0)
 try:

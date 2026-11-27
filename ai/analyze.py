@@ -63,7 +63,21 @@ def _parse(raw):
             step.update(total=len(lib["steps"]), name=lib["steps"][step["index"] - 1]["name"])
         else:
             out["current_step"] = None
+    out["next_step_prediction"] = _next_step(out)
     return out
+
+
+def _next_step(out):
+    """Dự đoán lấy từ thư viện kịch bản, không để model tự viết."""
+    step = out["current_step"]
+    if not step:
+        return None
+    steps = SCENARIOS[out["scenario"]["id"]]["steps"]
+    if step["index"] >= len(steps):
+        # Không trả null: khi gộp hồ sơ, backend sẽ lấy lại dự đoán của bước sớm hơn
+        return "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay."
+    nxt = steps[step["index"]]  # index đếm từ 1 nên đây là bước kế tiếp
+    return f"{nxt['name']}. Ví dụ họ có thể nói: “{nxt['sample_lines'][0]}”"
 
 
 def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None):
