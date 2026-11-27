@@ -2,6 +2,8 @@
 
 Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho người dùng ví điện tử, gồm 3 checkpoint dọc hành trình một vụ lừa đảo (hồ sơ nghi vấn, lúc chuyển tiền, giờ vàng sau khi bị lừa), nối với nhau bằng một hồ sơ nghi vấn đi xuyên suốt.
 
+Link sản phẩm: https://d9mogp2662kwg.cloudfront.net (mở bằng điện thoại, chạy đến hết ngày 11/12/2026). Muốn xem AI làm việc ngay mà không cần chuẩn bị ảnh, bấm "Xem hồ sơ mẫu" trên trang chủ.
+
 ## Cấu trúc
 
 - `frontend/`: giao diện web cho điện thoại (React, Vite, TypeScript, Tailwind CSS).
@@ -19,6 +21,16 @@ cd frontend
 cp .env.example .env
 npm install
 npm run dev
+```
+
+File `.env.example` đặt `VITE_USE_MOCK=true`, nên giao diện chạy bằng dữ liệu giả trên trình duyệt và không cần backend. Để nối backend chạy ở cổng 8000, đặt `VITE_USE_MOCK=false` và `VITE_API_BASE_URL=http://localhost:8000`. Các trang thử nội bộ `/dev/api` và `/dev/ui` chỉ có khi chạy `npm run dev`, bản build không chứa chúng.
+
+Build bản chạy thật (kết quả nằm ở `frontend/dist`), kiểm tra lỗi và định dạng code:
+
+```bash
+npm run build
+npm run lint
+npm run format
 ```
 
 Backend:
@@ -48,9 +60,24 @@ backend/.venv/bin/python ai/test_analyze.py
 
 ## Tài sản có sẵn
 
-Cập nhật sau.
+- Font Be Vietnam Pro (SIL Open Font License 1.1), lấy qua gói `@fontsource/be-vietnam-pro`.
+- Bộ icon Phosphor (MIT), lấy qua gói `@phosphor-icons/react`.
+- Font Roboto (SIL Open Font License 1.1), chỉ dùng trong `tools/chat-render/` để dựng ảnh chat giả.
+- Logo, hình minh họa ở trang chủ và ảnh chat mẫu `frontend/public/mock/chat-cong-an.svg` do đội tự vẽ bằng SVG. Giao diện ví là ví giả lập của đội, không dùng logo hay giao diện của ví điện tử, ngân hàng hoặc ứng dụng chat thật.
 
 ## Thư viện mã nguồn mở
+
+Thư viện phía frontend khai báo trong [frontend/package.json](frontend/package.json):
+
+- `react`, `react-dom` (MIT)
+- `react-router-dom` (MIT)
+- `@tanstack/react-query` (MIT)
+- `@phosphor-icons/react` (MIT)
+- `@fontsource/be-vietnam-pro` (SIL Open Font License 1.1)
+- `jsqr` (Apache-2.0), đọc mã QR trong ảnh ngay trên điện thoại khi trình duyệt không có sẵn `BarcodeDetector`
+- Công cụ dựng và kiểm tra code: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`, `oxlint`, `prettier` (MIT) và `typescript` (Apache-2.0)
+
+Công cụ dựng ảnh chat giả:
 
 - Playwright (Apache-2.0) và font Roboto qua `@fontsource/roboto` (SIL Open Font License 1.1), dùng trong `tools/chat-render/`.
 
