@@ -2,6 +2,8 @@
 
 Bài dự thi MoMo Tech Contest 2026. Hệ thống chống lừa đảo cho người dùng ví điện tử, gồm 3 checkpoint dọc hành trình một vụ lừa đảo (hồ sơ nghi vấn, lúc chuyển tiền, giờ vàng sau khi bị lừa), nối với nhau bằng một hồ sơ nghi vấn đi xuyên suốt.
 
+Link sản phẩm: https://vi-an-tam.kienhuy-dev.name.vn (link dự phòng: https://d9mogp2662kwg.cloudfront.net).
+
 ## Cấu trúc
 
 - `frontend/`: giao diện web cho điện thoại (React, Vite, TypeScript, Tailwind CSS).
@@ -43,7 +45,7 @@ backend/.venv/bin/python ai/test_analyze.py
 
 - Frontend: React, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query.
 - Backend: Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, PostgreSQL qua `psycopg` (hỗ trợ SQLite cho môi trường thử nghiệm), HTTPX.
-- Hạ tầng: AWS (EC2 `t4g.small` chạy Docker Compose gồm PostgreSQL 16, backend và nginx, CloudFront cấp HTTPS). Cách deploy xem [docs/deploy.md](docs/deploy.md).
+- Hạ tầng: AWS (EC2 `t4g.small` chạy Docker Compose gồm PostgreSQL 16, backend và nginx, CloudFront cấp HTTPS cho tên miền riêng, chứng chỉ từ AWS Certificate Manager). Cách deploy xem [docs/deploy.md](docs/deploy.md).
 - Phân tích AI và luật cứng: mô hình AI đa phương thức đọc ảnh chụp và văn bản tiếng Việt qua giao thức OpenAI API, kiểm tra đầu ra bằng JSON Schema (`jsonschema`), kết hợp luật kiểm tra link độc hại cục bộ và Google Safe Browsing v4.
 
 ## Tài sản có sẵn
