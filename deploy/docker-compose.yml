@@ -1,0 +1,72 @@
+# Toàn bộ hệ thống chạy trên một máy EC2: Postgres, backend FastAPI và nginx (frontend + /api).
+# Chạy từ gốc repo:
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+# Giá trị thật nằm trong deploy/.env (không commit). Mẫu: deploy/.env.example.
+
+name: momo-antiscam
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: momo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chưa đặt POSTGRES_PASSWORD trong deploy/.env}
+      POSTGRES_DB: momo_antiscam
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U momo -d momo_antiscam"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 384m
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://momo:${POSTGRES_PASSWORD}@postgres:5432/momo_antiscam
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?Chưa đặt ALLOWED_ORIGINS trong deploy/.env}
+      FRONTEND_URL: ${FRONTEND_URL:?Chưa đặt FRONTEND_URL trong deploy/.env}
+      USE_MOCK_AI: ${USE_MOCK_AI:-true}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      GOOGLE_SAFE_BROWSING_API_KEY: ${GOOGLE_SAFE_BROWSING_API_KEY:-}
+      RATE_LIMIT_AI_PER_MINUTE: ${RATE_LIMIT_AI_PER_MINUTE:-20}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      UPLOAD_DIR: /data/uploads
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    volumes:
+      - uploads:/data/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    mem_limit: 768m
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        PUBLIC_URL: ${PUBLIC_URL:?Chưa đặt PUBLIC_URL trong deploy/.env}
+        BUILD_COMMIT: ${BUILD_COMMIT:-dev}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    mem_limit: 128m
+
+volumes:
+  pgdata:
+  uploads:
