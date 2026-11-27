@@ -27,8 +27,8 @@ def test_psycopg_driver_installed() -> None:
 
 def test_normalize_database_url_variants(tmp_path: Path) -> None:
     assert (
-        _normalize_database_url("postgres://u:p@ep-demo.neon.tech/neondb?sslmode=require")
-        == "postgresql+psycopg://u:p@ep-demo.neon.tech/neondb?sslmode=require"
+        _normalize_database_url("postgres://u:p@db.example.com:5432/momo_antiscam?sslmode=require")
+        == "postgresql+psycopg://u:p@db.example.com:5432/momo_antiscam?sslmode=require"
     )
     assert (
         _normalize_database_url("postgresql://u:p@localhost:5432/momo_antiscam")

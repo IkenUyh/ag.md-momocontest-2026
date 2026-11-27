@@ -20,7 +20,7 @@ router = APIRouter(tags=["health"])
 
 @router.get("/api/health", response_model=HealthResponse)
 def health_check(db: Session = Depends(get_db)) -> HealthResponse:
-    """Endpoint kiểm tra trạng thái cho Render, frontend và kết nối cơ sở dữ liệu."""
+    """Endpoint kiểm tra trạng thái cho Docker healthcheck, frontend và kết nối cơ sở dữ liệu."""
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:
