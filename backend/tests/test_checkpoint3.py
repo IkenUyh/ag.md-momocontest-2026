@@ -134,7 +134,9 @@ def test_draft_report_scenario_customization_and_complaint_fields() -> None:
         assert placeholder in rep.complaint_text
     for expected_val in (
         "45.000.000đ",
-        "2026-11-26T10:00:00+07:00",
+        "10:00 ngày 26/11/2026",
+        "Kênh liên lạc: Zalo",
+        "(09:10 ngày 26/11/2026) Đối tượng",
         "0000 1111 2222",
         "0900 000 001",
         "http://bocongan-xacminh.example/app.apk",
