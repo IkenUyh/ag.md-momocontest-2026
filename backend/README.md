@@ -59,6 +59,6 @@ Mỗi lần khởi động, `seed_demo_data()` tự kiểm tra và nạp sẵn k
 
 Bốn endpoint có gọi AI hoặc xử lý suy luận gồm `POST /api/cases/{id}/evidence`, `POST /api/transfers/check`, `POST /api/transfers/{id}/answer` và `POST /api/cases/{id}/report` được gắn bộ đếm cửa sổ trượt theo địa chỉ IP (`X-Forwarded-For`, `X-Real-IP` hoặc địa chỉ kết nối trực tiếp). Khi vượt ngưỡng `RATE_LIMIT_AI_PER_MINUTE`, API trả HTTP `429` với mã `RATE_LIMITED`.
 
-## Triển khai trên Render
+## Triển khai trên AWS
 
-Cấu hình chuẩn nằm trong [render.yaml](../render.yaml) và [docs/deploy.md](../docs/deploy.md) với `rootDir: backend`, `buildCommand: pip install -r requirements.txt`, `startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT` và đường dẫn kiểm tra sức khỏe `/api/health`. Hàm `ensure_repo_root_in_path()` trong [app/config.py](app/config.py) tự đưa thư mục gốc repo vào `sys.path` nên import module `ai/` chạy ổn định từ cả `backend/` lẫn gốc repo.
+Backend chạy trong Docker trên một máy EC2, cùng Postgres và nginx, theo cấu hình trong [deploy/](../deploy/) và hướng dẫn ở [docs/deploy.md](../docs/deploy.md). Image dựng từ [deploy/backend.Dockerfile](../deploy/backend.Dockerfile), chạy `uvicorn app.main:app --host 0.0.0.0 --port 8000` với một worker và dùng `/api/health` làm healthcheck. Hàm `ensure_repo_root_in_path()` trong [app/config.py](app/config.py) tự đưa thư mục gốc repo vào `sys.path` nên import module `ai/` chạy ổn định từ cả `backend/` lẫn gốc repo.
