@@ -18,6 +18,17 @@ from app.schemas import HealthResponse
 router = APIRouter(tags=["health"])
 
 
+@router.get("/", include_in_schema=False)
+def root() -> dict[str, str]:
+    """Trang gốc để mở thẳng địa chỉ backend không gặp lỗi 404 khó hiểu."""
+    return {
+        "service": "Ví An Tâm API",
+        "status": "ok",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
 @router.get("/api/health", response_model=HealthResponse)
 def health_check(db: Session = Depends(get_db)) -> HealthResponse:
     """Endpoint kiểm tra trạng thái cho Docker healthcheck, frontend và kết nối cơ sở dữ liệu."""
