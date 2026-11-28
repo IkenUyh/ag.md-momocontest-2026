@@ -1,60 +1,112 @@
 import {
-  ArrowsLeftRightIcon,
   FileMagnifyingGlassIcon,
   HouseSimpleIcon,
-  ShieldWarningIcon,
+  ReceiptIcon,
+  ScanIcon,
+  UserCircleIcon,
   type Icon as PhIcon,
 } from '@phosphor-icons/react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useMatch } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 
-type NavItem = { to: string; label: string; Icon: PhIcon; end?: boolean; urgent?: boolean }
+type NavItem = { to: string; label: string; Icon: PhIcon; end?: boolean }
 
-const ITEMS: NavItem[] = [
+const LEFT: NavItem[] = [
   { to: '/', label: 'Trang chủ', Icon: HouseSimpleIcon, end: true },
   { to: '/cases', label: 'Hồ sơ', Icon: FileMagnifyingGlassIcon },
-  { to: '/transfer', label: 'Chuyển tiền', Icon: ArrowsLeftRightIcon },
-  { to: '/help', label: 'Bị lừa?', Icon: ShieldWarningIcon, urgent: true },
+]
+const RIGHT: NavItem[] = [
+  { to: '/transactions', label: 'Giao dịch', Icon: ReceiptIcon },
+  { to: '/me', label: 'Tôi', Icon: UserCircleIcon },
 ]
 
+function Tab({ to, label, Icon, end }: NavItem) {
+  return (
+    <li className="flex">
+      <NavLink
+        to={to}
+        end={end}
+        className={({ isActive }) =>
+          cn(
+            'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium',
+            'transition-[color] duration-150',
+            isActive ? 'text-brand' : 'text-ink-muted hover:text-ink',
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            {/* Vạch hồng phía trên tab đang mở */}
+            <span
+              aria-hidden
+              className={cn(
+                'absolute top-0 h-[3px] w-9 rounded-b-full bg-brand transition-[opacity,scale] duration-200',
+                isActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0',
+              )}
+            />
+            <Icon
+              aria-hidden
+              className="size-[1.625rem]"
+              weight={isActive ? 'duotone' : 'regular'}
+            />
+            <span className="max-w-full truncate">{label}</span>
+          </>
+        )}
+      </NavLink>
+    </li>
+  )
+}
+
+/*
+  Thanh điều hướng 5 tab theo bố cục ví: nút Quét QR tròn màu hồng nổi lên ở giữa,
+  nền thanh phồng lên một vòm trắng quanh nút.
+*/
 export function BottomNav() {
+  const scanActive = useMatch('/scan') !== null
+
   return (
     <nav
       aria-label="Điều hướng chính"
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-app bg-surface pb-[env(safe-area-inset-bottom)] shadow-bar"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-app [filter:drop-shadow(0_-2px_10px_rgb(61_10_36/0.08))]"
     >
-      <ul className="grid h-navbar grid-cols-4">
-        {ITEMS.map(({ to, label, Icon, end, urgent }) => (
-          <li key={to} className="flex">
-            <NavLink
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-sm font-medium',
-                  'transition-[color] duration-150',
-                  isActive ? 'text-brand-strong' : urgent ? 'text-danger' : 'text-ink-muted',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {/* Viên nền xanh nhạt sau biểu tượng đang mở, biểu tượng đổi sang dạng đặc */}
-                  <span
-                    className={cn(
-                      'grid h-8 w-14 place-items-center rounded-full transition-[background-color] duration-150',
-                      isActive && 'bg-brand-100',
-                    )}
-                  >
-                    <Icon aria-hidden className="size-6" weight={isActive ? 'fill' : 'regular'} />
-                  </span>
-                  <span className="max-w-full truncate">{label}</span>
-                </>
-              )}
-            </NavLink>
+      {/* Vòm trắng phồng lên ôm nút tròn, cùng nền với thanh để bóng drop-shadow đi theo cả hai */}
+      <span
+        aria-hidden
+        className="absolute -top-7 left-1/2 size-[4.75rem] -translate-x-1/2 rounded-full bg-surface"
+      />
+      <div className="relative bg-surface pb-[env(safe-area-inset-bottom)]">
+        <ul className="grid h-navbar grid-cols-5">
+          {LEFT.map((item) => (
+            <Tab key={item.to} {...item} />
+          ))}
+          {/* Nhãn của nút tròn. Chỉ nút tròn là link, để bàn phím và trình đọc màn hình không gặp hai lần */}
+          <li
+            aria-hidden
+            className={cn(
+              'flex flex-col items-center justify-end pb-2.5 text-xs font-semibold',
+              scanActive ? 'text-brand' : 'text-ink-muted',
+            )}
+          >
+            Quét QR
           </li>
-        ))}
-      </ul>
+          {RIGHT.map((item) => (
+            <Tab key={item.to} {...item} />
+          ))}
+        </ul>
+      </div>
+
+      {/* Nút tròn nằm ngoài lớp khoét để không bị cắt. Nhãn chữ nằm ở ô giữa bên dưới */}
+      <NavLink
+        to="/scan"
+        aria-label="Quét mã QR"
+        className={cn(
+          'absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full text-on-brand',
+          'bg-[linear-gradient(150deg,var(--color-brand-400),var(--color-brand)_55%,var(--color-brand-strong))]',
+          'shadow-fab transition-[scale] duration-150 active:scale-[0.92]',
+        )}
+      >
+        <ScanIcon aria-hidden className="size-7" weight="bold" />
+      </NavLink>
     </nav>
   )
 }

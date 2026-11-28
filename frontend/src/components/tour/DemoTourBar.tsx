@@ -14,10 +14,11 @@ export function DemoTourBar({ withNav = true }: { withNav?: boolean }) {
     <aside
       aria-label="Hướng dẫn dùng thử"
       className={cn(
-        'on-dark sticky z-20 border-t border-brand-800 bg-brand-900 px-3 py-2.5 text-on-brand shadow-[0_-4px_16px_rgb(6_48_43/0.18)]',
+        'on-dark sticky z-20 mx-3 rounded-xl bg-brand-900 px-3 py-2.5 text-on-brand shadow-[0_8px_24px_rgb(61_10_36/0.28)]',
+        // Có thanh điều hướng thì nổi cao hơn nút Quét QR tròn đang nhô lên giữa thanh
         withNav
-          ? 'bottom-[calc(var(--spacing-navbar)+env(safe-area-inset-bottom))]'
-          : 'bottom-0 pb-[calc(0.625rem+env(safe-area-inset-bottom))]',
+          ? 'bottom-[calc(var(--spacing-navbar)+env(safe-area-inset-bottom)+2.75rem)]'
+          : 'bottom-3 mb-[env(safe-area-inset-bottom)]',
       )}
     >
       <p className="text-md leading-snug text-brand-50">

@@ -18,7 +18,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     'on-dark bg-brand text-on-brand hover:bg-brand-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_4px_12px_-4px_var(--color-brand-strong)] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_4px_-2px_var(--color-brand-strong)]',
   secondary:
-    'bg-surface text-brand-strong shadow-[inset_0_0_0_1.5px_var(--color-brand),0_1px_2px_rgb(26_35_33/0.06)] hover:bg-brand-soft',
+    'bg-surface text-brand-strong shadow-[inset_0_0_0_1.5px_var(--color-brand),0_1px_2px_rgb(61_10_36/0.06)] hover:bg-brand-soft',
   danger:
     'on-dark bg-danger text-on-danger hover:bg-danger-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_4px_12px_-4px_var(--color-danger-strong)] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_4px_-2px_var(--color-danger-strong)]',
   ghost: 'bg-transparent text-brand-strong hover:bg-brand-soft',
@@ -32,7 +32,7 @@ const SIZES: Record<ButtonSize, string> = {
 /** Class dùng chung cho <button> và <Link> trông như nút. */
 export function buttonClasses({ variant = 'primary', size = 'md', block }: StyleProps = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold select-none',
+    'inline-flex items-center justify-center gap-2 rounded-md font-semibold select-none',
     'transition-[background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.96]',
     'disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none',
     VARIANTS[variant],

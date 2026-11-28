@@ -3,11 +3,8 @@ import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
 import { DemoTourProvider } from './components/tour/DemoTourContext'
 import { AppLayout } from './layouts/AppLayout'
 import { AppShellFallback } from './layouts/AppShellFallback'
-import type { RouteHandle } from './layouts/routeHandle'
+import { ROUTE_META } from './layouts/routeMeta'
 import HomePage from './pages/HomePage'
-
-// Tiêu đề trên thanh trên lấy từ handle của route
-const h = (handle: RouteHandle) => handle
 
 // Trang chủ tải ngay, các trang khác tải khi mở để lần đầu vào app nhanh hơn trên điện thoại
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
@@ -31,31 +28,46 @@ const router = createBrowserRouter([
         // Người dùng ví: có thanh điều hướng dưới
         element: <AppLayout />,
         children: [
-          { index: true, element: <HomePage /> },
+          { index: true, element: <HomePage />, handle: { tone: 'home' } },
           {
             path: 'cases',
             lazy: page(() => import('./pages/CasesPage')),
-            handle: h({ title: 'Hồ sơ nghi vấn' }),
+            handle: ROUTE_META['cases'],
           },
           {
             path: 'cases/:id',
             lazy: page(() => import('./pages/CaseDetailPage')),
-            handle: h({ title: 'Chi tiết hồ sơ' }),
+            handle: ROUTE_META['cases/:id'],
           },
           {
             path: 'transfer',
             lazy: page(() => import('./pages/TransferPage')),
-            handle: h({ title: 'Chuyển tiền' }),
+            handle: ROUTE_META['transfer'],
           },
           {
             path: 'help',
             lazy: page(() => import('./pages/HelpPage')),
-            handle: h({ title: 'Tôi vừa bị lừa' }),
+            handle: ROUTE_META['help'],
+          },
+          {
+            path: 'scan',
+            lazy: page(() => import('./pages/ScanPage')),
+            handle: ROUTE_META['scan'],
+          },
+          {
+            path: 'transactions',
+            lazy: page(() => import('./pages/TransactionsPage')),
+            handle: ROUTE_META['transactions'],
+          },
+          {
+            path: 'me',
+            lazy: page(() => import('./pages/MePage')),
+            handle: ROUTE_META['me'],
           },
           {
             path: 'about',
             lazy: page(() => import('./pages/AboutPage')),
-            handle: h({ title: 'Thông tin ứng dụng' }),
+            handle: ROUTE_META['about'],
           },
           // Trang thử API và component chỉ có khi chạy dev, bản build thật không chứa chúng
           ...(import.meta.env.DEV
@@ -63,19 +75,19 @@ const router = createBrowserRouter([
                 {
                   path: 'dev/api',
                   lazy: page(() => import('./pages/DevApiPage')),
-                  handle: h({ title: 'Thử API' }),
+                  handle: ROUTE_META['dev/api'],
                 },
                 {
                   path: 'dev/ui',
                   lazy: page(() => import('./pages/DevUiPage')),
-                  handle: h({ title: 'Component dùng chung' }),
+                  handle: ROUTE_META['dev/ui'],
                 },
               ]
             : []),
           {
             path: '*',
             lazy: page(() => import('./pages/NotFoundPage')),
-            handle: h({ title: 'Không tìm thấy trang' }),
+            handle: ROUTE_META['*'],
           },
         ],
       },
@@ -86,22 +98,22 @@ const router = createBrowserRouter([
           {
             path: 'share/:token',
             lazy: page(() => import('./pages/SharePage')),
-            handle: h({ title: 'Tóm tắt cho người thân', noBack: true }),
+            handle: ROUTE_META['share/:token'],
           },
           {
             path: 'ops',
             lazy: page(() => import('./pages/OpsPage')),
-            handle: h({ title: 'Đội vận hành' }),
+            handle: ROUTE_META['ops'],
           },
           {
             path: 'tai-hien',
             lazy: page(() => import('./pages/ReplayListPage')),
-            handle: h({ title: 'Tái hiện vụ thật' }),
+            handle: ROUTE_META['tai-hien'],
           },
           {
             path: 'tai-hien/:id',
             lazy: page(() => import('./pages/ReplayPage')),
-            handle: h({ title: 'Tái hiện vụ thật' }),
+            handle: ROUTE_META['tai-hien/:id'],
           },
         ],
       },

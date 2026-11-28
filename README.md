@@ -63,7 +63,8 @@ backend/.venv/bin/python ai/test_analyze.py
 - Font Be Vietnam Pro (SIL Open Font License 1.1), lấy qua gói `@fontsource/be-vietnam-pro`.
 - Bộ icon Phosphor (MIT), lấy qua gói `@phosphor-icons/react`.
 - Font Roboto (SIL Open Font License 1.1), chỉ dùng trong `tools/chat-render/` để dựng ảnh chat giả.
-- Logo, hình minh họa ở trang chủ và ảnh chat mẫu `frontend/public/mock/chat-cong-an.svg` do đội tự vẽ bằng SVG. Giao diện ví là ví giả lập của đội, không dùng logo hay giao diện của ví điện tử, ngân hàng hoặc ứng dụng chat thật.
+- Font Dancing Script (SIL Open Font License 1.1), lấy qua gói `@fontsource/dancing-script`, chỉ dùng cho vài từ nhấn trong tiêu đề lớn.
+- Bố cục giao diện tham khảo ứng dụng MoMo. Đội không dùng logo, linh vật hay tài sản thương hiệu của MoMo hoặc ngân hàng. Icon và hình minh họa do đội tự vẽ, gồm icon app `frontend/public/icon.svg`, hình minh họa ở trang chủ và ảnh chat mẫu `frontend/public/mock/chat-cong-an.svg`.
 
 ## Thư viện mã nguồn mở
 
@@ -74,6 +75,7 @@ Thư viện phía frontend khai báo trong [frontend/package.json](frontend/pack
 - `@tanstack/react-query` (MIT)
 - `@phosphor-icons/react` (MIT)
 - `@fontsource/be-vietnam-pro` (SIL Open Font License 1.1)
+- `@fontsource/dancing-script` (SIL Open Font License 1.1)
 - `jsqr` (Apache-2.0), đọc mã QR trong ảnh ngay trên điện thoại khi trình duyệt không có sẵn `BarcodeDetector`
 - Công cụ dựng và kiểm tra code: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`, `oxlint`, `prettier` (MIT) và `typescript` (Apache-2.0)
 

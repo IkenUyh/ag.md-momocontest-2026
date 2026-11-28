@@ -1,16 +1,15 @@
-import { SkeletonList } from '../components/ui/Skeleton'
+import { metaForPath } from './routeMeta'
+import { SplashContent } from './RouteSplash'
 
 /**
-  Khung tạm khi mở thẳng một trang con (ví dụ link chia sẻ) và mã của trang đó còn đang tải.
-  Giữ thanh trên cùng màu thương hiệu để người dùng không thấy màn hình trắng.
+  Màn chờ khi mở thẳng một trang con (ví dụ link chia sẻ) mà mã của trang đó còn đang tải.
+  Hiện tên và biểu tượng của đúng trang sắp mở, để người dùng không thấy màn hình trắng.
 */
 export function AppShellFallback() {
+  const pathname = typeof window === 'undefined' ? '/' : window.location.pathname
   return (
     <div className="mx-auto flex min-h-dvh max-w-app flex-col bg-ground">
-      <div aria-hidden className="h-topbar bg-brand-strong" />
-      <div className="px-4 pt-4">
-        <SkeletonList count={3} label="Đang mở trang" />
-      </div>
+      <SplashContent meta={metaForPath(pathname)} />
     </div>
   )
 }

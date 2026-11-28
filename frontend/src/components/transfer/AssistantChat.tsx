@@ -125,7 +125,7 @@ export function AssistantChat({
                 key={a}
                 type="button"
                 onClick={() => onAnswer(a)}
-                className="min-h-12 rounded-lg bg-surface px-4 py-3 text-left font-medium text-brand-900 shadow-[inset_0_0_0_1.5px_var(--color-brand-200),0_1px_2px_rgb(26_35_33/0.05)] transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
+                className="min-h-12 rounded-lg bg-surface px-4 py-3 text-left font-medium text-brand-900 shadow-[inset_0_0_0_1.5px_var(--color-brand-200),0_1px_2px_rgb(61_10_36/0.05)] transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
               >
                 {a}
               </button>
