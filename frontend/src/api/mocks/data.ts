@@ -24,14 +24,14 @@ export function analysis(partial: Partial<Analysis>): Analysis {
   return { ...emptyAnalysis(), ...partial }
 }
 
-// ---------- Kịch bản (khớp tên với ai/scenarios khi Wuang có file) ----------
+// ---------- Kịch bản (tên bước khớp ai/scenarios/*.json) ----------
 
 export const POLICE_STEPS = [
-  'Gọi điện báo dính vào vụ án',
-  'Kết bạn, gửi giấy tờ giả',
+  'Liên lạc, tự xưng cơ quan chức năng',
+  'Báo nạn nhân dính vụ án',
   'Đe dọa, ép giữ bí mật',
-  'Đòi chuyển tiền để "xác minh"',
-  'Cắt liên lạc',
+  'Yêu cầu cài app, cung cấp thông tin',
+  'Đòi chuyển tiền vào tài khoản tạm giữ',
 ]
 
 export const INVEST_STEPS = [
@@ -39,7 +39,7 @@ export const INVEST_STEPS = [
   'Mời vào nhóm đầu tư',
   'Cho thắng nhỏ, rút được tiền',
   'Đòi nạp thêm mới cho rút',
-  'Chặn liên lạc',
+  'Chặn liên lạc, biến mất',
 ]
 
 export function policeScenario(confidence: number): ScenarioRef {
@@ -54,7 +54,7 @@ function step(steps: string[], index: number): StepRef {
   return { index, total: steps.length, name: steps[index - 1] }
 }
 
-// ---------- Hồ sơ 1: giả công an, đang ở bước 3/5, có 2 bằng chứng ----------
+// ---------- Hồ sơ 1: giả công an, đang ở bước 4/5, có 2 bằng chứng ----------
 
 const police1 = analysis({
   messages: [
@@ -117,7 +117,7 @@ const police2 = analysis({
     phones: [],
   },
   scenario: policeScenario(0.91),
-  current_step: step(POLICE_STEPS, 3),
+  current_step: step(POLICE_STEPS, 4),
   next_step_prediction:
     'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch, hứa trả lại sau khi điều tra xong.',
   flagged_sentences: [
@@ -160,7 +160,7 @@ const policeAggregate = analysis({
     phones: police1.entities.phones,
   },
   scenario: policeScenario(0.91),
-  current_step: step(POLICE_STEPS, 3),
+  current_step: step(POLICE_STEPS, 4),
   next_step_prediction: police2.next_step_prediction,
   flagged_sentences: [...police1.flagged_sentences, ...police2.flagged_sentences],
   risk_level: 'danger',
@@ -174,7 +174,7 @@ const policeAggregate = analysis({
   link_checks: police2.link_checks,
 })
 
-const policeStepByMessage = [1, null, 2, 2, 3, null, 3]
+const policeStepByMessage = [1, null, 2, 2, 3, null, 4]
 
 function timelineOf(
   evidenceIds: string[],
@@ -208,7 +208,7 @@ export const casePolice: Case = {
   updated_at: '2026-11-23T10:06:00+07:00',
   risk_level: 'danger',
   scenario: policeScenario(0.91),
-  current_step: step(POLICE_STEPS, 3),
+  current_step: step(POLICE_STEPS, 4),
   is_demo: true,
   evidence: [
     {

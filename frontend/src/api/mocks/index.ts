@@ -110,7 +110,7 @@ function fakeAnalyze(input: AddEvidenceInput): Analysis {
       ],
       entities: { amounts: [45000000], accounts: ['0000 1111 2222'], links: [], phones: [] },
       scenario: policeScenario(0.93),
-      current_step: { index: 4, total: POLICE_STEPS.length, name: POLICE_STEPS[3] },
+      current_step: { index: 5, total: POLICE_STEPS.length, name: POLICE_STEPS[4] },
       next_step_prediction: 'Sau khi nhận tiền, kẻ gian sẽ cắt liên lạc hoặc đòi chuyển thêm.',
       flagged_sentences: [
         {
@@ -576,7 +576,7 @@ export const mockApi: Api = {
         updated_at: now,
         risk_level: 'danger',
         scenario: policeScenario(0.64),
-        current_step: { index: 4, total: POLICE_STEPS.length, name: POLICE_STEPS[3] },
+        current_step: { index: 5, total: POLICE_STEPS.length, name: POLICE_STEPS[4] },
         is_demo: false,
         evidence: [],
         analysis: null,
