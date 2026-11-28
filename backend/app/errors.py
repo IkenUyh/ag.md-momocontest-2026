@@ -40,6 +40,8 @@ _FIELD_VALIDATION_MESSAGES: dict[str, str] = {
     "answer": "Câu trả lời không được để trống và tối đa 500 ký tự.",
     "kind": "Loại bằng chứng chưa đúng. Bạn chọn lại giúp mình nhé.",
     "content": "Nội dung bằng chứng không được để trống.",
+    "outcome": "Quyết định giao dịch chưa hợp lệ. Chỉ nhận 'sent' hoặc 'cancelled'.",
+    "limit": "Số lượng giao dịch mỗi trang phải từ 1 đến 100.",
 }
 
 

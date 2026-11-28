@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Generator
 from pathlib import Path
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import BACKEND_DIR, settings
@@ -66,12 +66,32 @@ engine = build_engine()
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 
+def _ensure_schema_migrations(target_engine: Engine) -> None:
+    """Bổ sung các cột mới cho bảng đã tồn tại từ bản trước (an toàn với cả Postgres và SQLite)."""
+    inspector = inspect(target_engine)
+    if "transfers" not in inspector.get_table_names():
+        return
+    columns = {col["name"] for col in inspector.get_columns("transfers")}
+    if "outcome" in columns:
+        return
+
+    ddl = (
+        "ALTER TABLE transfers ADD COLUMN IF NOT EXISTS outcome VARCHAR(16)"
+        if target_engine.dialect.name == "postgresql"
+        else "ALTER TABLE transfers ADD COLUMN outcome VARCHAR(16)"
+    )
+    with target_engine.begin() as conn:
+        conn.execute(text(ddl))
+
+
 def init_db(target_engine: Engine | None = None) -> None:
-    """Tạo các bảng trong cơ sở dữ liệu nếu chưa tồn tại."""
+    """Tạo các bảng trong cơ sở dữ liệu nếu chưa tồn tại và cập nhật cột mới."""
     # Import models để đăng ký metadata trước khi create_all
     import app.models  # noqa: F401
 
-    Base.metadata.create_all(bind=target_engine or engine)
+    eng = target_engine or engine
+    Base.metadata.create_all(bind=eng)
+    _ensure_schema_migrations(eng)
 
 
 def get_db() -> Generator[Session, None, None]:

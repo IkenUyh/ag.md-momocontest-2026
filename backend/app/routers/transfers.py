@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import time
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app import config
@@ -24,14 +25,18 @@ from app.models import (
     get_latest_prediction_for_case,
     get_transfer_for_device,
     list_evidences_for_case,
+    list_transfers_for_device,
     list_turns_for_transfer,
 )
 from app.schemas import (
-    ScenarioCount,
     IsolationAlert,
+    ListTransfersResponse,
+    ScenarioCount,
     ScenarioRef,
     TransferAnswerRequest,
     TransferCheckRequest,
+    TransferHistoryItem,
+    TransferOutcomeRequest,
     TransferPassResponse,
     TransferQuestionResponse,
     TransferStepResponse,
@@ -45,6 +50,7 @@ from app.services.entities import (
     count_other_risky_cases_for_account,
     record_account_for_case,
 )
+from app.services.masking import mask_account
 from app.services.mock_ai import transfer_check_mock
 from app.services.transfer_ai import (
     build_fallback_verdict,
@@ -512,3 +518,96 @@ async def answer_transfer(
     )
     db.commit()
     return response
+
+
+def _encode_cursor(created_at: str, transfer_id: str) -> str:
+    raw = json.dumps([created_at, transfer_id], separators=(",", ":")).encode("utf-8")
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def _decode_cursor(raw: str) -> tuple[str, str]:
+    try:
+        padded = raw + "=" * (-len(raw) % 4)
+        decoded = base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
+        data = json.loads(decoded)
+        if (
+            isinstance(data, list)
+            and len(data) == 2
+            and isinstance(data[0], str)
+            and isinstance(data[1], str)
+            and data[0]
+            and data[1]
+        ):
+            return data[0], data[1]
+    except (ValueError, UnicodeDecodeError):
+        pass
+    raise AppError(422, "VALIDATION_ERROR", "Con trỏ phân trang không hợp lệ.")
+
+
+def _to_history_item(transfer: TransferModel) -> TransferHistoryItem:
+    risk_level: str | None = None
+    scenario: ScenarioRef | None = None
+    if transfer.verdict_json:
+        try:
+            verdict_data = json.loads(transfer.verdict_json)
+            if isinstance(verdict_data, dict):
+                raw_risk = verdict_data.get("risk_level")
+                if raw_risk in {"safe", "check", "danger"}:
+                    risk_level = raw_risk
+                raw_scenario = verdict_data.get("scenario")
+                if isinstance(raw_scenario, dict):
+                    scenario = ScenarioRef.model_validate(raw_scenario)
+        except (ValueError, TypeError):
+            pass
+
+    outcome = transfer.outcome if transfer.outcome in {"sent", "cancelled"} else None
+    status = transfer.status if transfer.status in {"pass", "asking", "verdict"} else "verdict"
+
+    return TransferHistoryItem(
+        id=transfer.id,
+        created_at=transfer.created_at,
+        amount=transfer.amount,
+        recipient_name=transfer.recipient_name,
+        recipient_account=mask_account(transfer.recipient_account),
+        status=status,  # type: ignore[arg-type]
+        risk_level=risk_level,  # type: ignore[arg-type]
+        scenario=scenario,
+        case_id=transfer.case_id,
+        outcome=outcome,  # type: ignore[arg-type]
+    )
+
+
+@router.get("", response_model=ListTransfersResponse)
+def list_transfers(
+    limit: int = Query(default=20, ge=1, le=100),
+    cursor: str | None = Query(default=None),
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> ListTransfersResponse:
+    """Lấy danh sách giao dịch của thiết bị, mới nhất đứng trước."""
+    decoded_cursor = _decode_cursor(cursor) if cursor else None
+    rows = list_transfers_for_device(db, device_id, limit=limit, cursor=decoded_cursor)
+    has_more = len(rows) > limit
+    page = rows[:limit]
+    next_cursor = _encode_cursor(page[-1].created_at, page[-1].id) if has_more else None
+    return ListTransfersResponse(
+        items=[_to_history_item(row) for row in page],
+        next_cursor=next_cursor,
+    )
+
+
+@router.post("/{transfer_id}/outcome", response_model=TransferHistoryItem)
+def record_transfer_outcome(
+    transfer_id: str,
+    payload: TransferOutcomeRequest,
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> TransferHistoryItem:
+    """Ghi nhận quyết định chuyển hoặc hủy của người dùng cho giao dịch."""
+    transfer = get_transfer_for_device(db, transfer_id, device_id)
+    if transfer is None:
+        raise AppError(404, "TRANSFER_NOT_FOUND")
+    transfer.outcome = payload.outcome
+    db.commit()
+    db.refresh(transfer)
+    return _to_history_item(transfer)

@@ -256,6 +256,31 @@ TransferStepResponse = Union[
     TransferVerdictResponse,
 ]
 
+TransferStatus = Literal["pass", "asking", "verdict"]
+TransferOutcome = Literal["sent", "cancelled"]
+
+
+class TransferOutcomeRequest(StrictModel):
+    outcome: TransferOutcome
+
+
+class TransferHistoryItem(StrictModel):
+    id: str
+    created_at: str
+    amount: int
+    recipient_name: str
+    recipient_account: str
+    status: TransferStatus
+    risk_level: RiskLevel | None = None
+    scenario: ScenarioRef | None = None
+    case_id: str | None = None
+    outcome: TransferOutcome | None = None
+
+
+class ListTransfersResponse(StrictModel):
+    items: list[TransferHistoryItem] = Field(default_factory=list)
+    next_cursor: str | None = None
+
 
 # ---------- Giờ vàng & Chia sẻ & Đội vận hành (Checkpoint 3) ----------
 
