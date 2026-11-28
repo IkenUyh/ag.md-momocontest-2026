@@ -4,10 +4,10 @@ Frontend và backend chạy trên AWS bằng tài khoản sandbox BTC cấp, vù
 
 ## Đường dẫn
 
-- Sản phẩm: `https://vi-an-tam.kienhuy-dev.name.vn`. Tên miền này trỏ CNAME về CloudFront `d9mogp2662kwg.cloudfront.net`, link CloudFront vẫn mở được và dùng làm dự phòng.
-- Máy chủ đặt `PUBLIC_URL` và `FRONTEND_URL` theo tên miền riêng, nên link chia sẻ cho người thân cũng dùng tên miền này. `ALLOWED_ORIGINS` có cả hai tên miền.
-- Trang thông tin bản dựng và nút kiểm tra máy chủ: `<link sản phẩm>/about`
-- Kiểm tra backend: `<link sản phẩm>/api/health`, trả `{"status":"ok"}` với HTTP 200
+- Sản phẩm: https://vi-an-tam.kienhuy-dev.name.vn
+- Link dự phòng của CloudFront, chạy song song với link chính: https://d9mogp2662kwg.cloudfront.net
+- Trang thông tin bản dựng và nút kiểm tra máy chủ: https://vi-an-tam.kienhuy-dev.name.vn/about
+- Kiểm tra backend: https://vi-an-tam.kienhuy-dev.name.vn/api/health, trả `{"status":"ok"}` với HTTP 200
 
 ## Kiến trúc
 
@@ -17,7 +17,9 @@ Một máy EC2 `t4g.small` (ARM, 2 GB RAM, thêm 2 GB swap) chạy Docker Compos
 - `backend`: FastAPI kèm module `ai/`, ảnh người dùng đồng ý lưu nằm trong volume `uploads`.
 - `web`: nginx phục vụ bản build frontend và chuyển `/api/` sang backend.
 
-CloudFront đứng trước máy EC2 và cấp HTTPS với tên miền `*.cloudfront.net`. Frontend và API cùng một tên miền, nên trình duyệt không chặn CORS. Cổng 80 của máy chỉ mở cho dải IP của CloudFront.
+CloudFront (distribution `E141GN1R2PJROB`) đứng trước máy EC2 và cấp HTTPS cho cả tên miền riêng `vi-an-tam.kienhuy-dev.name.vn` lẫn `d9mogp2662kwg.cloudfront.net`. Chứng chỉ của tên miền riêng do AWS Certificate Manager (ACM) cấp miễn phí. Frontend và API chạy chung một tên miền nên trình duyệt không chặn CORS. Cổng 80 của máy chỉ mở cho dải IP của CloudFront, gọi thẳng vào IP máy sẽ bị timeout.
+
+Đoạn từ người dùng tới CloudFront luôn là HTTPS. Đoạn từ CloudFront tới EC2 dùng HTTP, vì không xin được chứng chỉ cho tên `ec2-...compute-1.amazonaws.com` của AWS.
 
 Máy gắn instance profile `hackathon-bedrock-ec2` do BTC tạo sẵn, nên backend gọi được Amazon Bedrock mà không cần access key. Tài khoản sandbox không tạo được access key và CloudShell bị chặn, vì vậy mọi thao tác chạy qua giao diện AWS và SSH vào máy.
 
@@ -37,7 +39,7 @@ Theo giá niêm yết của `us-east-1`:
 - EC2 `t4g.small`: 0,0168$/giờ, khoảng 0,40$/ngày
 - Elastic IP: 0,005$/giờ, khoảng 0,12$/ngày
 - Ổ gp3 16 GB và bản sao lưu: khoảng 0,05$/ngày
-- CloudFront, AWS Budgets: khoảng 0$ ở lưu lượng của cuộc thi
+- CloudFront (gói Pay as you go), chứng chỉ ACM, AWS Budgets: khoảng 0$ ở lưu lượng của cuộc thi. Mức miễn phí của CloudFront là 1 TB và 10 triệu request mỗi tháng, tính riêng cho tài khoản.
 
 Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/11 đến hết 12/12. Phần còn lại dành cho Bedrock. Theo giá Anthropic niêm yết, một lần phân tích ảnh tốn khoảng 0,001$ với Claude Haiku 5.5 và khoảng 0,026$ với Claude Sonnet 5.5. Model qua trammay.xyz không trừ vào 20$.
 
@@ -45,9 +47,9 @@ Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/1
 
 Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit file này và không dán key vào nhóm chat.
 
-- `PUBLIC_URL`: link CloudFront, không có dấu `/` ở cuối. Được đưa vào bản build frontend thành `VITE_API_BASE_URL`.
-- `ALLOWED_ORIGINS`: các domain được gọi API qua CORS, thường giống `PUBLIC_URL`.
-- `FRONTEND_URL`: domain dùng để ghép link chia sẻ `/share/{token}`, thường giống `PUBLIC_URL`.
+- `PUBLIC_URL`: link sản phẩm, hiện là `https://vi-an-tam.kienhuy-dev.name.vn`, không có dấu `/` ở cuối. Được đưa vào bản build frontend thành `VITE_API_BASE_URL`.
+- `ALLOWED_ORIGINS`: các domain được gọi API qua CORS, phân tách bằng dấu phẩy. Hiện gồm cả tên miền riêng và link cloudfront.net, để mở bằng link nào cũng gọi được API.
+- `FRONTEND_URL`: domain dùng để ghép link chia sẻ `/share/{token}`, hiện giống `PUBLIC_URL`.
 - `POSTGRES_PASSWORD`: mật khẩu Postgres trong Docker. `docker-compose.yml` ghép nó thành `DATABASE_URL` cho backend.
 - `USE_MOCK_AI`: `true` để chạy AI giả, `false` để gọi model thật.
 - `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: model AI kiểu API OpenAI (hiện là trammay.xyz).
@@ -69,7 +71,7 @@ Vào EC2, chọn Launch instances rồi điền:
 - Application and OS Images: Ubuntu Server 24.04 LTS, kiến trúc `64-bit (Arm)`
 - Instance type: `t4g.small`
 - Key pair: Create new key pair, loại ED25519, định dạng `.pem`, tên `momo-antiscam`. File tải về để ở `~/.ssh/momo-antiscam.pem` trên máy mình, chạy `chmod 600` và không gửi cho ai.
-- Network settings: Create security group, chỉ giữ quy tắc SSH với nguồn là My IP. Quy tắc cổng 80 thêm ở bước 3.
+- Network settings: Create security group, chỉ giữ quy tắc SSH với nguồn là My IP. Bỏ tick hai ô Allow HTTP và Allow HTTPS from the internet. Quy tắc cổng 80 thêm ở bước 3. Nếu IP mạng nhà hay đổi thì để SSH từ Anywhere cũng tạm được, vì Ubuntu trên EC2 chỉ cho đăng nhập bằng file key. Máy hiện tại đang để Anywhere.
 - Configure storage: 16 GiB, loại gp3.
 - Advanced details:
   - IAM instance profile: `hackathon-bedrock-ec2`
@@ -89,7 +91,9 @@ Mở trang chi tiết máy và ghi lại Public IPv4 DNS (dạng `ec2-1-2-3-4.co
 Vào security group của máy, Edit inbound rules, Add rule:
 
 - Type: HTTP, port 80
-- Source: Custom, chọn prefix list `com.amazonaws.global.cloudfront.origin-facing`
+- Source: Custom, chọn prefix list `com.amazonaws.global.cloudfront.origin-facing` (mã `pl-3b927c52` ở `us-east-1`). Không chọn bản có chữ `ipv6`, vì máy chỉ có IPv4.
+
+Bấm Add rule để có dòng mới, không sửa dòng SSH có sẵn. Nếu đổi Type của dòng SSH thành HTTP rồi lưu thì sẽ mất quyền SSH vào máy.
 
 Prefix list này chiếm khoảng 55 trong giới hạn 60 quy tắc của security group, vẫn đủ chỗ cho quy tắc SSH.
 
@@ -111,13 +115,15 @@ git clone git@github.com:IkenUyh/ag.md-momocontest-2026.git ~/app
 
 ### 5. Tạo CloudFront
 
-Vào CloudFront, Create distribution:
+Vào CloudFront, Create distribution. Console đi qua 5 bước:
 
-- Nếu console hỏi chọn gói giá, chọn gói miễn phí hoặc trả theo dung lượng dùng. Không chọn gói trả phí hằng tháng.
-- Origin domain: Public IPv4 DNS ở bước 2. Protocol: HTTP only, port 80.
-- Origin response timeout: 60 giây. Mặc định là 30 giây, trong khi phân tích bằng chứng có thể mất gần 60 giây.
-- Default cache behavior: Viewer protocol policy là Redirect HTTP to HTTPS, Allowed HTTP methods là GET, HEAD, Cache policy là `CachingOptimized`.
-- Web Application Firewall: chọn không bật. WAF tính phí riêng.
+- Choose a plan: chọn Pay as you go rồi bấm Choose pay-as-you-go. Không chọn các gói Flat-rate, kể cả gói Free, vì các gói này tự bật WAF (có thể chặn ảnh bằng chứng 10 MB) và giới hạn một số cài đặt bên dưới.
+- Get started: Distribution name là `momo-antiscam`, Distribution type là Single website configuration, để trống ô Route 53 managed domain.
+- Specify origin: Origin type là Other, Custom origin là Public IPv4 DNS ở bước 2. Chọn Customize origin settings rồi đặt Protocol là HTTP only, HTTP port 80, Response timeout 60 giây. Mặc định là 30 giây, trong khi phân tích bằng chứng có thể mất gần 60 giây. Chọn Customize cache settings rồi đặt Viewer protocol policy là Redirect HTTP to HTTPS, Allowed HTTP methods là GET, HEAD, Cache policy là `CachingOptimized`. Console tự chọn Origin request policy là `AllViewer`, giữ nguyên được.
+- Enable security: chọn Do not enable security protections. WAF tính phí riêng, console ước tính khoảng 14$ cho 10 triệu request mỗi tháng.
+- Review and create: kiểm tra lại rồi bấm Create distribution.
+
+Ô Billing ở trang distribution báo Missing permissions vì SCP của BTC chặn phần thanh toán. Bỏ qua, không bấm Fix this.
 
 Sau khi tạo xong, vào tab Behaviors, Create behavior cho API:
 
@@ -127,9 +133,34 @@ Sau khi tạo xong, vào tab Behaviors, Create behavior cho API:
 - Cache policy: `CachingDisabled`
 - Origin request policy: `AllViewerExceptHostHeader`, để header `X-Device-Id` và các header khác tới được backend
 
-Ghi lại Distribution domain name (dạng `d1234abcd.cloudfront.net`). Đây là link sản phẩm. CloudFront mất vài phút để chuyển sang trạng thái Deployed.
+Thiếu behavior này thì mọi request POST tới API bị CloudFront trả 403, vì behavior mặc định chỉ cho GET và HEAD.
 
-### 6. Điền biến môi trường và deploy
+Ghi lại Distribution domain name (dạng `d1234abcd.cloudfront.net`). Đây là link dự phòng, và là link sản phẩm nếu không gắn tên miền riêng. CloudFront mất vài phút để chuyển sang trạng thái Deployed.
+
+### 6. Gắn tên miền riêng
+
+Tên miền `kienhuy-dev.name.vn` mua ở Vietnix, DNS quản lý trong portal Vietnix (Quản lý tên miền, tab Quản lý DNS). Sản phẩm dùng tên miền con `vi-an-tam`, không đụng tới các bản ghi khác của tên miền.
+
+1. Trong distribution, tab General, mục Alternate domain names, bấm Add domain và điền `vi-an-tam.kienhuy-dev.name.vn`.
+2. Ở bước Get TLS certificate, không tích Create a wildcard certificate, bấm Create certificate. Console tạo chứng chỉ trong ACM vùng `us-east-1` và hiện một bản ghi CNAME để xác thực.
+3. Trong Vietnix, bấm nút dấu cộng màu xanh để thêm hai bản ghi CNAME, TTL 5 phút. Bỏ dấu chấm ở cuối các giá trị AWS hiển thị.
+   - Bản ghi xác thực: NAME và CONTENT chép bằng nút copy trên màn hình AWS, dạng `_xxxx.vi-an-tam.kienhuy-dev.name.vn` và `_yyyy.acm-validations.aws`.
+   - Bản ghi trỏ tên miền: NAME là `vi-an-tam.kienhuy-dev.name.vn`, CONTENT là `d9mogp2662kwg.cloudfront.net`.
+
+   Mỗi dòng phải bấm nút dấu tích xanh mới được lưu. Nút bút chì chỉ mở chế độ sửa.
+4. Bấm Validate certificate rồi chờ ACM chuyển sang Issued. Lần dựng đầu mất khoảng 30 phút. Trang wizard hay đứng yên, nên xem trạng thái ở Certificate Manager, List certificates, rồi quay lại bấm Refresh certificates. Không bấm Create certificate lần nữa, vì sẽ sinh chứng chỉ thứ hai với bản ghi xác thực khác.
+5. Khi chứng chỉ đã Issued, chọn nó, bấm Next rồi Add domains. Nút Route domains to CloudFront chỉ dành cho Route 53, bỏ qua.
+
+Kiểm tra từ máy mình:
+
+```bash
+dig +short vi-an-tam.kienhuy-dev.name.vn      # phải có d9mogp2662kwg.cloudfront.net.
+curl -s https://vi-an-tam.kienhuy-dev.name.vn/api/health
+```
+
+Chứng chỉ hết hạn tháng 06/2027, tên miền hết hạn ngày 09/05/2027, đều sau mốc 11/12/2026. Không xóa bản ghi xác thực trên DNS.
+
+### 7. Điền biến môi trường và deploy
 
 Trên máy chủ:
 
@@ -137,14 +168,14 @@ Trên máy chủ:
 cd ~/app
 cp deploy/.env.example deploy/.env
 openssl rand -hex 24   # dán kết quả vào POSTGRES_PASSWORD
-nano deploy/.env       # điền PUBLIC_URL, ALLOWED_ORIGINS, FRONTEND_URL bằng https://<domain CloudFront>
+nano deploy/.env       # PUBLIC_URL, FRONTEND_URL là https://<tên miền>, ALLOWED_ORIGINS gồm tên miền và link cloudfront.net
 chmod 600 deploy/.env
 ./deploy/deploy.sh
 ```
 
 Lần đầu nên để `USE_MOCK_AI=true` để kiểm tra luồng trước. Khi đã có key model thì điền `LLM_*`, đổi `USE_MOCK_AI=false` rồi chạy lại `./deploy/deploy.sh`.
 
-### 7. Cảnh báo chi tiêu
+### 8. Cảnh báo chi tiêu
 
 Vào Billing and Cost Management, Budgets, Create budget, chọn Customize (advanced), Cost budget:
 
@@ -155,7 +186,7 @@ Vào Billing and Cost Management, Budgets, Create budget, chọn Customize (adva
 
 Dữ liệu chi phí của AWS trễ vài giờ, nên cảnh báo cũng đến chậm tương ứng.
 
-### 8. Sao lưu và theo dõi
+### 9. Sao lưu và theo dõi
 
 - Thêm cron sao lưu Postgres mỗi ngày lúc 03:15 bằng `crontab -e`:
 
@@ -185,6 +216,8 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d backend
 ```
 
 Riêng `PUBLIC_URL` được đưa vào bản build frontend, nên đổi nó thì phải chạy lại `deploy.sh`.
+
+Nếu bước build lỗi, `docker compose` dừng trước khi thay container nên bản cũ vẫn chạy. Nếu bản mới chạy lên mà lỗi, bấm Revert trong pull request vừa merge trên GitHub, merge pull request revert đó vào `main`, rồi chạy lại `deploy.sh`.
 
 ## Vận hành
 
