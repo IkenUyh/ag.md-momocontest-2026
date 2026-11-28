@@ -104,3 +104,11 @@ Công cụ AI dùng để viết code: Claude Code (Anthropic), dùng khi viết
 ## Nguồn dữ liệu
 
 Dữ liệu mẫu và 7 kịch bản lừa đảo trong `ai/scenarios/` tham khảo mô tả chiêu thức từ cảnh báo công khai của Bộ Công an, Cục An toàn thông tin và báo chí chính thống. Toàn bộ tên người, số điện thoại (`0900 000 00x`), số tài khoản (`0000 1111 2222`) và tên miền (`.example`, `.test`) trong dữ liệu demo và bộ test đều được tạo giả hoàn toàn.
+
+## Quyền riêng tư và lưu trữ dữ liệu
+
+- Sản phẩm không yêu cầu đăng nhập. Trình duyệt tự sinh một mã thiết bị ngẫu nhiên gửi qua header `X-Device-Id`, máy chủ chỉ trả danh sách và chi tiết các hồ sơ thuộc mã thiết bị đó cùng các hồ sơ demo công khai.
+- Mặc định ảnh chụp màn hình cuộc trò chuyện không được lưu lại. Máy chủ chỉ lưu ảnh lên đĩa khi người dùng đánh dấu vào ô đồng ý lưu ảnh trong lúc thêm bằng chứng.
+- Ảnh đã lưu được tự động xóa khỏi đĩa sau 30 ngày nhờ tác vụ nền chạy khi máy chủ khởi động và lặp lại mỗi ngày một lần. Sau khi dọn, bản ghi bằng chứng đặt `image_stored` về `false` và `preview` về `null`.
+- Người dùng xóa hồ sơ bất cứ lúc nào từ nút "Xóa hồ sơ" ở trang chi tiết hoặc gọi `DELETE /api/cases/{id}` với `X-Device-Id` của thiết bị chủ hồ sơ. Hệ thống xóa file ảnh trên đĩa cùng bằng chứng, link chia sẻ, báo cáo và dữ liệu phân tích gắn với hồ sơ. Lịch sử kiểm tra giao dịch được giữ lại nhưng bỏ liên kết tới hồ sơ đã xóa. Hồ sơ demo không xóa được.
+- Khi người dùng gửi ảnh chụp màn hình, tin nhắn hoặc yêu cầu kiểm tra giao dịch và soạn đơn, dữ liệu phân tích được gửi tới mô hình `gemini-3.8-flash-low` qua dịch vụ trung gian bên thứ ba (trammay.xyz) theo giao thức OpenAI API. Nhật ký lỗi của backend không ghi lại nội dung tin nhắn hay ảnh chụp của người dùng.
