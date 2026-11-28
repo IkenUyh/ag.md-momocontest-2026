@@ -317,6 +317,27 @@ export interface OpsClustersResponse {
   items: OpsCluster[]
 }
 
+// ---------- Thư viện kịch bản lừa đảo ----------
+
+export interface ScenarioStepInfo {
+  index: number
+  name: string
+  signs: string[]
+}
+
+export interface ScenarioInfo {
+  id: string
+  name: string
+  summary: string
+  steps: ScenarioStepInfo[]
+  verification_questions: string[]
+  advice: string[]
+}
+
+export interface ScenariosResponse {
+  items: ScenarioInfo[]
+}
+
 // ---------- Lỗi ----------
 
 export type ErrorCode =

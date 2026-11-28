@@ -99,3 +99,11 @@ export function useOpsCases() {
 export function useOpsClusters() {
   return useQuery({ queryKey: ['ops', 'clusters'], queryFn: api.listOpsClusters })
 }
+
+export function useScenarios() {
+  return useQuery({
+    queryKey: ['scenarios'],
+    queryFn: api.listScenarios,
+    staleTime: 10 * 60 * 1000,
+  })
+}
