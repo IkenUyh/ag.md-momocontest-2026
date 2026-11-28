@@ -19,7 +19,7 @@ from app.rules_loader import normalize_vietnamese
 
 ensure_repo_root_in_path()
 
-TRANSFER_AI_TIMEOUT_SECONDS = 55.0
+TRANSFER_AI_TIMEOUT_SECONDS = 25.0
 logger = logging.getLogger("backend.transfer_ai")
 
 _TRANSFER_SCHEMA = json.loads(
@@ -133,6 +133,8 @@ def _parse_and_validate(
     return out
 
 
+
+
 def run_transfer_check(
     *,
     amount: int,
@@ -160,7 +162,7 @@ def run_transfer_check(
         scenario_names=scenario_names,
     )
 
-    from ai import llm as ai_llm  # type: ignore[import-not-found]
+    from ai import analyze as ai_analyze, llm as ai_llm  # type: ignore[import-not-found]
 
     end = time.monotonic() + deadline_seconds
     last: Exception | None = None
@@ -180,13 +182,16 @@ def run_transfer_check(
                 answered_count=len(qa_history),
                 scenario_names=scenario_names,
             )
-        except TimeoutError as exc:
+        except (ai_analyze.AITimeout, TimeoutError) as exc:
             logger.warning("AI transfer_check timed out (%s)", type(exc).__name__)
             raise AppError(504, "AI_TIMEOUT") from exc
         except urllib.error.URLError as exc:
             if isinstance(exc.reason, TimeoutError):
                 logger.warning("AI transfer_check timed out (%s)", type(exc).__name__)
                 raise AppError(504, "AI_TIMEOUT") from exc
+            logger.warning("AI transfer_check failed (%s)", type(exc).__name__)
+            raise AppError(503, "AI_UNAVAILABLE") from exc
+        except (ai_analyze.AIError, ai_llm.LLMError) as exc:
             logger.warning("AI transfer_check failed (%s)", type(exc).__name__)
             raise AppError(503, "AI_UNAVAILABLE") from exc
         except (ValueError, KeyError, IndexError, jsonschema.ValidationError) as exc:
@@ -244,7 +249,7 @@ def _infer_scenario_from_text(
     scenario_names: dict[str, str],
 ) -> dict[str, Any] | None:
     patterns: list[tuple[str, tuple[str, ...]]] = [
-        ("gia-danh-cong-an", ("cong an", "vien kiem sat", "tam giu", "lenh bat", "dieu tra", "vneid")),
+        ("gia-danh-cong-an", ("cong an", "vien kiem sat", "tam giu", "lenh bat", "dieu tra", "vneid", "xac minh", "giu bi mat", "khong duoc ke")),
         ("viec-nhe-luong-cao", ("nhiem vu", "ctv", "cong tac vien", "chot don", "hoa hong")),
         ("hoan-tien-don-hang-ao", ("hoan tien", "don hang", "san thuong mai")),
         ("trung-thuong", ("trung thuong", "nhan thuong", "phi hai quan", "qua tang")),
@@ -351,5 +356,119 @@ def coerce_verdict_after_max_questions(
         }
 
     jsonschema.validate(out, _TRANSFER_SCHEMA)
+    return out
+
+
+def build_fallback_verdict(
+    *,
+    amount: int,
+    note: str,
+    rule_reasons: list[str],
+    qa_history: list[tuple[str, str]],
+    linked_case: CaseModel | None = None,
+    has_case_evidence: bool = False,
+) -> dict[str, Any]:
+    """Kết luận dự phòng bằng luật cứng và từ khóa khi AI lỗi hoặc quá giờ."""
+    _ = amount
+    scenario_names = _load_scenario_names()
+    combined_norm = normalize_vietnamese(
+        " ".join([note, *[ans for _q, ans in qa_history]])
+    )
+
+    danger_tokens = (
+        "cong an",
+        "vien kiem sat",
+        "giu bi mat",
+        "khong duoc ke",
+        "chuyen gap",
+        "chuyen ngay",
+        "chi quen qua mang",
+        "nhiem vu",
+        "mo khoa",
+        "phi nhan thuong",
+        "dong thue",
+        "xac minh",
+        "tam giu",
+        "ngan hang yeu cau",
+        "phi hai quan",
+        "lenh bat",
+        "phi rut tien",
+        "chot don",
+        "bao lanh",
+        "giai ngan",
+    )
+    safe_tokens = (
+        "nguoi than",
+        "da goi dien",
+        "da xac nhan",
+        "quen ngoai doi",
+        "gap truc tiep",
+    )
+
+    linked_risk = linked_case.risk_level if linked_case is not None else "safe"
+    linked_scenario = None
+    if linked_case is not None and linked_case.scenario_json:
+        try:
+            linked_scenario = json.loads(linked_case.scenario_json)
+        except ValueError:
+            linked_scenario = None
+
+    inferred_scenario = _infer_scenario_from_text(combined_norm, scenario_names)
+    has_danger = linked_risk == "danger" or any(tok in combined_norm for tok in danger_tokens)
+    looks_safe = (
+        bool(qa_history)
+        and not has_danger
+        and linked_risk == "safe"
+        and inferred_scenario is None
+        and any(tok in combined_norm for tok in safe_tokens)
+        and "khong muon tra loi" not in combined_norm
+    )
+
+    reason_summary = " ".join(r.strip() for r in rule_reasons[:2] if r.strip())
+
+    if has_danger:
+        scenario = inferred_scenario or linked_scenario
+        explanation = "Giao dịch có dấu hiệu rủi ro cao thường gặp trong kịch bản lừa đảo."
+        if reason_summary:
+            explanation += f" {reason_summary}"
+        explanation += (
+            " Bạn nên dừng giao dịch và gọi trực tiếp cho người thân để đối chiếu trước khi quyết định."
+        )
+        out: dict[str, Any] = {
+            "status": "verdict",
+            "risk_level": "danger",
+            "scenario": scenario,
+            "explanation": explanation,
+            "request_screenshot": not has_case_evidence,
+        }
+    elif looks_safe:
+        out = {
+            "status": "verdict",
+            "risk_level": "safe",
+            "scenario": None,
+            "explanation": (
+                "Bạn đã xác nhận quen biết ngoài đời và đã gọi điện trực tiếp với người nhận. "
+                "Chưa thấy dấu hiệu lừa đảo trong thông tin hiện có, bạn hãy kiểm tra kỹ tên người nhận trước khi chuyển."
+            ),
+            "request_screenshot": False,
+        }
+    else:
+        scenario = inferred_scenario or linked_scenario
+        explanation = "Giao dịch cần kiểm tra thêm."
+        if reason_summary:
+            explanation += f" {reason_summary}"
+        explanation += (
+            " Bạn nên tạm dừng, gọi điện theo số cũ của người nhận hoặc gửi ảnh chụp đoạn chat để kiểm tra kỹ hơn."
+        )
+        out = {
+            "status": "verdict",
+            "risk_level": "check",
+            "scenario": scenario,
+            "explanation": explanation,
+            "request_screenshot": not has_case_evidence,
+        }
+
+    jsonschema.validate(out, _TRANSFER_SCHEMA)
+    out["fallback"] = True
     return out
 
