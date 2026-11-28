@@ -90,6 +90,7 @@ class TransferModel(Base):
     recipient_account: Mapped[str] = mapped_column(String(100), nullable=False)
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(32), nullable=False)
+    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True, default=None)
     verdict_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
 
@@ -261,6 +262,30 @@ def get_transfer_for_device(db: Session, transfer_id: str, device_id: str) -> Tr
         TransferModel.device_id == device_id,
     )
     return db.scalar(stmt)
+
+
+def list_transfers_for_device(
+    db: Session,
+    device_id: str,
+    *,
+    limit: int = 20,
+    cursor: tuple[str, str] | None = None,
+) -> list[TransferModel]:
+    """Lấy danh sách giao dịch của thiết bị, mới nhất đứng trước, phân trang theo con trỏ."""
+    stmt = select(TransferModel).where(TransferModel.device_id == device_id)
+    if cursor is not None:
+        cursor_created_at, cursor_id = cursor
+        stmt = stmt.where(
+            or_(
+                TransferModel.created_at < cursor_created_at,
+                and_(
+                    TransferModel.created_at == cursor_created_at,
+                    TransferModel.id < cursor_id,
+                ),
+            )
+        )
+    stmt = stmt.order_by(TransferModel.created_at.desc(), TransferModel.id.desc()).limit(limit + 1)
+    return list(db.scalars(stmt).all())
 
 
 def list_turns_for_transfer(db: Session, transfer_id: str) -> list[TransferTurnModel]:

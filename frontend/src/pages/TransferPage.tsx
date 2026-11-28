@@ -1,9 +1,15 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { isClientError } from '../api/client'
-import { useAnswerTransfer, useCase, useCheckTransfer } from '../api/queries'
+import {
+  useAnswerTransfer,
+  useCase,
+  useCheckTransfer,
+  useRecordTransferOutcome,
+} from '../api/queries'
 import type {
   TransferCheckRequest,
+  TransferOutcome,
   TransferQuestion,
   TransferStepResponse,
   TransferVerdict,
@@ -34,7 +40,7 @@ type Pending = { kind: 'answer'; text: string } | { kind: 'skip' }
 type Stage =
   | { step: 'form' }
   | { step: 'asking'; transferId: string; current: TransferQuestion | null }
-  | { step: 'verdict'; verdict: TransferVerdict }
+  | { step: 'verdict'; transferId: string; verdict: TransferVerdict }
   | { step: 'result'; outcome: 'sent' | 'cancelled'; caseId: string | null; passed?: boolean }
 
 /*
@@ -51,6 +57,7 @@ export default function TransferPage() {
 
   const check = useCheckTransfer()
   const answer = useAnswerTransfer()
+  const recordOutcome = useRecordTransferOutcome()
   const [stage, setStage] = useState<Stage>({ step: 'form' })
   const [body, setBody] = useState<Body | null>(null)
   const [turns, setTurns] = useState<ChatTurn[]>([])
@@ -60,16 +67,31 @@ export default function TransferPage() {
 
   const isDemoTransfer = Boolean(demo) || Boolean(linkedCase.data?.is_demo) || sampleUsed
 
+  async function finishTransfer(
+    transferId: string,
+    outcome: TransferOutcome,
+    caseId: string | null,
+    passed?: boolean,
+  ) {
+    try {
+      await recordOutcome.mutateAsync({ id: transferId, outcome })
+    } catch {
+      // Không chặn người dùng xem biên nhận giả lập nếu lưu quyết định gặp lỗi mạng
+    } finally {
+      setStage({ step: 'result', outcome, caseId, passed })
+    }
+  }
+
   function handleStep(res: TransferStepResponse, sent: Body) {
+    setBody(sent)
     if (res.status === 'pass') {
-      setStage({ step: 'result', outcome: 'sent', caseId: linkedCaseId || null, passed: true })
+      void finishTransfer(res.transfer_id, 'sent', linkedCaseId || null, true)
     } else if (res.status === 'question') {
       setTurns((t) => [...t, { from: 'assistant', text: res.question }])
       setStage({ step: 'asking', transferId: res.transfer_id, current: res })
     } else {
-      setStage({ step: 'verdict', verdict: res.verdict })
+      setStage({ step: 'verdict', transferId: res.transfer_id, verdict: res.verdict })
     }
-    setBody(sent)
   }
 
   function start(b: Body) {
@@ -143,6 +165,7 @@ export default function TransferPage() {
   function restart() {
     check.reset()
     answer.reset()
+    recordOutcome.reset()
     setTurns([])
     setBody(null)
     setPending(null)
@@ -178,7 +201,7 @@ export default function TransferPage() {
       {stage.step === 'form' && (
         <TransferForm
           key={demoKey || 'blank'}
-          busy={check.isPending}
+          busy={check.isPending || recordOutcome.isPending}
           error={check.isError ? check.error : null}
           onRetry={
             check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
@@ -205,8 +228,10 @@ export default function TransferPage() {
           <Button
             variant="ghost"
             block
-            disabled={answer.isPending || skipping}
-            onClick={() => setStage({ step: 'result', outcome: 'cancelled', caseId: null })}
+            disabled={answer.isPending || skipping || recordOutcome.isPending}
+            onClick={() =>
+              void finishTransfer(stage.transferId, 'cancelled', linkedCaseId || null)
+            }
           >
             Hủy giao dịch
           </Button>
@@ -228,8 +253,9 @@ export default function TransferPage() {
             verdict={stage.verdict}
             amount={body?.amount ?? 0}
             recipientName={body?.recipient_name ?? ''}
-            onCancel={() => setStage({ step: 'result', outcome: 'cancelled', caseId: verdictCase })}
-            onProceed={() => setStage({ step: 'result', outcome: 'sent', caseId: verdictCase })}
+            busy={recordOutcome.isPending}
+            onCancel={() => void finishTransfer(stage.transferId, 'cancelled', verdictCase)}
+            onProceed={() => void finishTransfer(stage.transferId, 'sent', verdictCase)}
           />
         </>
       )}

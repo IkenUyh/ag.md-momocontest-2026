@@ -226,6 +226,14 @@ Nếu bước build lỗi, `docker compose` dừng trước khi thay container n
 - Khởi động lại khi máy treo: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d`. Container tự chạy lại khi máy khởi động lại.
 - Chi phí chạm mốc 15$: đổi `LLM_*` về trammay.xyz hoặc đặt `USE_MOCK_AI=true`, rồi khởi động lại container `backend` như trên. Link vẫn chạy.
 - Khôi phục dữ liệu từ bản sao lưu: `gunzip -c ~/backups/<file>.sql.gz | docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T postgres psql -U momo -d momo_antiscam`
+- Migration cột `outcome` trên bảng `transfers`: khi khởi động, `init_db()` kiểm tra cột `outcome` trên `transfers` và tự chạy `ALTER TABLE transfers ADD COLUMN IF NOT EXISTS outcome VARCHAR(16)` trên PostgreSQL (hoặc `ALTER TABLE transfers ADD COLUMN outcome VARCHAR(16)` trên SQLite) nếu cột chưa có. Cột cho phép `NULL` nên dữ liệu cũ giữ nguyên và bản backend trước vẫn chạy bình thường nếu cần hạ phiên bản.
+- Rollback khi có sự cố với cột `outcome`: sao lưu trước bằng `./deploy/backup-db.sh`, revert pull request rồi chạy lại `./deploy/deploy.sh` để hạ code về bản cũ trước. Nếu muốn xóa hẳn cột trên PostgreSQL, chạy lệnh dưới (cảnh báo: xóa toàn bộ dữ liệu quyết định chuyển hoặc hủy đã lưu):
+
+  ```bash
+  docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T postgres psql -U momo -d momo_antiscam -c "ALTER TABLE transfers DROP COLUMN IF EXISTS outcome;"
+  ```
+
+  Trên SQLite (từ bản 3.35 trở lên), dùng `ALTER TABLE transfers DROP COLUMN outcome;`.
 - Nạp lại bảng thực thể sau khi deploy bản có `case_entities` (chỉ cần chạy một lần trên máy chủ):
 
   ```bash

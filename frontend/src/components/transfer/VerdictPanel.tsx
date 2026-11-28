@@ -14,6 +14,7 @@ type Props = {
   verdict: TransferVerdict
   amount: number
   recipientName: string
+  busy?: boolean
   onCancel: () => void
   onProceed: () => void
 }
@@ -25,7 +26,14 @@ const HEADLINE = {
 }
 
 /** Kết luận của trợ lý. Không chặn cứng: người dùng luôn được chọn hủy hoặc vẫn chuyển. */
-export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProceed }: Props) {
+export function VerdictPanel({
+  verdict,
+  amount,
+  recipientName,
+  busy = false,
+  onCancel,
+  onProceed,
+}: Props) {
   const [confirming, setConfirming] = useState(false)
   const [screenshotSent, setScreenshotSent] = useState(false)
   const risky = verdict.risk_level !== 'safe'
@@ -98,28 +106,28 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
                 ? 'Bạn đã gọi người thân chưa? Họ dặn bạn giữ bí mật chính là để không ai kịp cản. Tiền đã chuyển cho kẻ gian rất khó lấy lại.'
                 : 'Bạn chắc chắn muốn chuyển? Tiền đã chuyển cho kẻ gian rất khó lấy lại.'}
             </p>
-            <Button variant="danger" block onClick={onProceed}>
+            <Button variant="danger" block disabled={busy} onClick={onProceed}>
               Tôi chắc chắn, chuyển tiền
             </Button>
-            <Button variant="secondary" block onClick={onCancel}>
+            <Button variant="secondary" block disabled={busy} onClick={onCancel}>
               Thôi, hủy giao dịch
             </Button>
           </>
         ) : risky ? (
           <>
-            <Button block size="lg" onClick={onCancel}>
+            <Button block size="lg" disabled={busy} onClick={onCancel}>
               Hủy giao dịch
             </Button>
-            <Button variant="ghost" block onClick={() => setConfirming(true)}>
+            <Button variant="ghost" block disabled={busy} onClick={() => setConfirming(true)}>
               Tôi vẫn muốn chuyển
             </Button>
           </>
         ) : (
           <>
-            <Button block size="lg" onClick={onProceed}>
+            <Button block size="lg" disabled={busy} onClick={onProceed}>
               Chuyển tiền
             </Button>
-            <Button variant="ghost" block onClick={onCancel}>
+            <Button variant="ghost" block disabled={busy} onClick={onCancel}>
               Hủy giao dịch
             </Button>
           </>

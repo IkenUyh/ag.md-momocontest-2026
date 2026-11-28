@@ -1,5 +1,5 @@
 // Hook TanStack Query cho mọi màn hình. Màn hình chỉ gọi các hook này, không gọi api trực tiếp.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from './client'
 import type {
   AddEvidenceInput,
@@ -7,6 +7,7 @@ import type {
   CreateCaseRequest,
   ReportRequest,
   TransferCheckRequest,
+  TransferOutcome,
 } from './types'
 
 export const caseKeys = {
@@ -62,14 +63,55 @@ export function useAddEvidence(caseId: string) {
   })
 }
 
+export const transferKeys = {
+  all: ['transfers'] as const,
+  list: () => [...transferKeys.all, 'list'] as const,
+}
+
+export function useTransfers(limit = 50) {
+  return useInfiniteQuery({
+    queryKey: transferKeys.list(),
+    queryFn: ({ pageParam }) => api.listTransfers({ limit, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  })
+}
+
 export function useCheckTransfer() {
-  return useMutation({ mutationFn: (body: TransferCheckRequest) => api.checkTransfer(body) })
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: TransferCheckRequest) => api.checkTransfer(body),
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: transferKeys.all })
+      if (res.status === 'verdict' && res.verdict.case_id) {
+        void qc.invalidateQueries({ queryKey: caseKeys.list() })
+      }
+    },
+  })
 }
 
 export function useAnswerTransfer() {
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, answer }: { id: string; answer: string }) =>
       api.answerTransfer(id, { answer }),
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: transferKeys.all })
+      if (res.status === 'verdict' && res.verdict.case_id) {
+        void qc.invalidateQueries({ queryKey: caseKeys.list() })
+      }
+    },
+  })
+}
+
+export function useRecordTransferOutcome() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, outcome }: { id: string; outcome: TransferOutcome }) =>
+      api.recordTransferOutcome(id, { outcome }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: transferKeys.all })
+    },
   })
 }
 

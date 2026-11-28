@@ -219,6 +219,31 @@ export interface TransferVerdictResponse extends TransferBase {
 
 export type TransferStepResponse = TransferPass | TransferQuestion | TransferVerdictResponse
 
+export type TransferStatus = 'pass' | 'asking' | 'verdict'
+export type TransferOutcome = 'sent' | 'cancelled'
+
+export interface TransferOutcomeRequest {
+  outcome: TransferOutcome
+}
+
+export interface TransferHistoryItem {
+  id: string
+  created_at: IsoDateTime
+  amount: number
+  recipient_name: string
+  recipient_account: string
+  status: TransferStatus
+  risk_level: RiskLevel | null
+  scenario: ScenarioRef | null
+  case_id: string | null
+  outcome: TransferOutcome | null
+}
+
+export interface ListTransfersResponse {
+  items: TransferHistoryItem[]
+  next_cursor: string | null
+}
+
 // ---------- Giờ vàng ----------
 
 export interface ReportRequest {

@@ -11,7 +11,11 @@ import type {
   OpsCase,
   Prediction,
   RiskLevel,
+  ScenarioRef,
   ShareSummary,
+  TransferHistoryItem,
+  TransferOutcome,
+  TransferStatus,
   TransferStepResponse,
 } from '../types'
 import {
@@ -288,14 +292,36 @@ function mergeIntoCase(c: Case, ev: Evidence) {
 // ---------- Kiểm tra giao dịch ----------
 
 interface TransferState {
+  id: string
+  created_at: string
+  amount: number
   asked: number
   recipient_name: string
   recipient_account: string
+  status: TransferStatus
+  risk_level: RiskLevel | null
+  scenario: ScenarioRef | null
   case_id: string | null
+  outcome: TransferOutcome | null
   done: boolean
 }
 const transfers = new Map<string, TransferState>()
 const caseTransferAccounts = new Map<string, string[]>()
+
+function toHistoryItem(t: TransferState): TransferHistoryItem {
+  return {
+    id: t.id,
+    created_at: t.created_at,
+    amount: t.amount,
+    recipient_name: t.recipient_name,
+    recipient_account: maskAccount(t.recipient_account),
+    status: t.status,
+    risk_level: t.risk_level,
+    scenario: t.scenario,
+    case_id: t.case_id,
+    outcome: t.outcome,
+  }
+}
 
 function question(id: string, n: number): TransferStepResponse {
   return {
@@ -511,21 +537,36 @@ export const mockApi: Api = {
       }
     }
     const seenBefore = countSeenInCasesForAccount(body.recipient_account, resolvedCaseId)
+    const now = nowVn()
     if (body.amount < RISKY_AMOUNT && !resolvedCaseId && seenBefore === 0) {
       transfers.set(id, {
+        id,
+        created_at: now,
+        amount: body.amount,
         asked: 0,
         recipient_name: body.recipient_name,
         recipient_account: body.recipient_account,
+        status: 'pass',
+        risk_level: null,
+        scenario: null,
         case_id: null,
+        outcome: null,
         done: true,
       })
       return { transfer_id: id, status: 'pass' }
     }
     transfers.set(id, {
+      id,
+      created_at: now,
+      amount: body.amount,
       asked: 1,
       recipient_name: body.recipient_name,
       recipient_account: body.recipient_account,
+      status: 'asking',
+      risk_level: null,
+      scenario: null,
       case_id: resolvedCaseId,
+      outcome: null,
       done: false,
     })
     return question(id, 0)
@@ -545,11 +586,15 @@ export const mockApi: Api = {
     if (t.asked === 1 && body.answer.trim() === SAFE_FIRST_ANSWER) {
       t.done = true
       const seenInCases = countSeenInCasesForAccount(t.recipient_account, t.case_id)
+      const riskLevel: RiskLevel = seenInCases >= 1 ? 'check' : 'safe'
+      t.status = 'verdict'
+      t.risk_level = riskLevel
+      t.scenario = null
       return {
         transfer_id: id,
         status: 'verdict',
         verdict: {
-          risk_level: seenInCases >= 1 ? 'check' : 'safe',
+          risk_level: riskLevel,
           scenario: null,
           explanation:
             'Bạn đã gọi điện xác nhận với người nhận. Chưa thấy dấu hiệu lừa đảo, bạn có thể tiếp tục.',
@@ -592,6 +637,11 @@ export const mockApi: Api = {
     accList.push(t.recipient_account)
     caseTransferAccounts.set(t.case_id, accList)
 
+    const scenario = policeScenario(0.64)
+    t.status = 'verdict'
+    t.risk_level = 'danger'
+    t.scenario = scenario
+
     const linked = cases.get(t.case_id)
     const latestPred = linked?.predictions[0]
     const recall = latestPred
@@ -604,7 +654,7 @@ export const mockApi: Api = {
       status: 'verdict',
       verdict: {
         risk_level: 'danger',
-        scenario: policeScenario(0.64),
+        scenario,
         explanation:
           recall +
           'Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.',
@@ -614,6 +664,40 @@ export const mockApi: Api = {
         seen_in_cases: seenInCases,
       },
     }
+  },
+
+  async listTransfers(params = {}) {
+    await delay()
+    const limit = Math.min(Math.max(params.limit ?? 20, 1), 100)
+    const sorted = [...transfers.values()].sort(
+      (a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id),
+    )
+    let start = 0
+    if (params.cursor) {
+      const idx = sorted.findIndex((item) => item.id === params.cursor)
+      start = idx >= 0 ? idx + 1 : 0
+    }
+    const page = sorted.slice(start, start + limit)
+    const hasMore = start + limit < sorted.length
+    return {
+      items: clone(page.map(toHistoryItem)),
+      next_cursor: hasMore && page.length > 0 ? page[page.length - 1].id : null,
+    }
+  },
+
+  async recordTransferOutcome(id, body) {
+    await delay()
+    const t = transfers.get(id)
+    if (!t) throw new ApiError('TRANSFER_NOT_FOUND', 'Không tìm thấy giao dịch này.', 404)
+    if (body.outcome !== 'sent' && body.outcome !== 'cancelled') {
+      throw new ApiError(
+        'VALIDATION_ERROR',
+        "Quyết định giao dịch chưa hợp lệ. Chỉ nhận 'sent' hoặc 'cancelled'.",
+        422,
+      )
+    }
+    t.outcome = body.outcome
+    return clone(toHistoryItem(t))
   },
 
   async createReport(caseId, body = {}) {

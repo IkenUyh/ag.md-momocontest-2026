@@ -408,6 +408,57 @@ Response 200: cùng dạng với `POST /api/transfers/check`, tức là câu h�
 
 Lỗi: 404 `TRANSFER_NOT_FOUND`. 409 `TRANSFER_FINISHED` khi giao dịch đã có kết luận hoặc đã `pass`. 422 `VALIDATION_ERROR` khi `answer` rỗng hoặc dài quá 500 ký tự.
 
+### GET /api/transfers
+
+Danh sách giao dịch đã kiểm tra của thiết bị gửi header `X-Device-Id`, mới nhất đứng trước, phân trang theo con trỏ `limit` và `cursor`.
+
+Tham số query:
+
+- `limit`: số dòng mỗi trang, từ 1 đến 100, mặc định 20.
+- `cursor`: chuỗi con trỏ lấy từ `next_cursor` của trang trước. Bỏ trống ở trang đầu.
+
+Response 200:
+
+```json
+{
+  "items": [
+    {
+      "id": "tr-02",
+      "created_at": "2026-11-28T17:15:00+07:00",
+      "amount": 45000000,
+      "recipient_name": "TRAN VAN GIA",
+      "recipient_account": "******2222",
+      "status": "verdict",
+      "risk_level": "danger",
+      "scenario": { "id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.64 },
+      "case_id": "case-07",
+      "outcome": "cancelled"
+    }
+  ],
+  "next_cursor": null
+}
+```
+
+`recipient_account` luôn được che thành 4 chữ số cuối (`******2222`). `risk_level` và `scenario` lấy từ kết luận nếu giao dịch đã tới bước kết luận, nếu chưa thì là `null`. `outcome` nhận `"sent"`, `"cancelled"` hoặc `null` khi người dùng chưa chọn.
+
+Lỗi: 422 `VALIDATION_ERROR` khi `limit` ngoài khoảng 1 đến 100 hoặc `cursor` không hợp lệ.
+
+### POST /api/transfers/{id}/outcome
+
+Lưu quyết định cuối cùng của người dùng sau khi kiểm tra giao dịch (chuyển hoặc hủy).
+
+Request:
+
+```json
+{ "outcome": "cancelled" }
+```
+
+`outcome` chỉ nhận `"sent"` hoặc `"cancelled"`.
+
+Response 200: một phần tử giao dịch giống một dòng trong `GET /api/transfers`.
+
+Lỗi: 404 `TRANSFER_NOT_FOUND` khi không có giao dịch hoặc giao dịch thuộc thiết bị khác. 422 `VALIDATION_ERROR` khi `outcome` sai giá trị.
+
 ### POST /api/cases/{id}/report
 
 Hướng dẫn giờ vàng và đơn tố giác soạn sẵn từ hồ sơ.
@@ -692,7 +743,7 @@ Nguyễn Huy:
 - Ảnh được lưu thì `preview` là URL công khai hay URL có hạn? Ai có URL là xem được ảnh, nên cần đường dẫn khó đoán.
 - `url` trong link chia sẻ: BE cần biết domain FE (biến môi trường `FRONTEND_URL`). Nếu không muốn, FE tự ghép từ `token` và BE bỏ trường `url`.
 - `reported` và `max_amount` trong danh sách đội vận hành có lưu được không.
-- Có cần endpoint ghi lại người dùng đã chọn chuyển hay hủy sau kết luận không (để đội vận hành thống kê)? Bản này chưa có.
+- Đã thêm cột `outcome` cùng hai endpoint `GET /api/transfers` và `POST /api/transfers/{id}/outcome` để lưu quyết định chuyển hay hủy.
 - Ngưỡng luật cứng cho checkpoint 2 (dữ liệu giả đang dùng 5.000.000đ) và giới hạn tần suất cho `RATE_LIMITED`.
 - Thời gian AI tối đa 55 giây phía BE, lỗi AI thì không lưu bằng chứng.
 

@@ -35,6 +35,34 @@ export function formatTimeAndDate(iso: string): string {
   return `${p.hour}:${p.minute} ngày ${p.day}/${p.month}`
 }
 
+/** "17:15 - 28/11" cho từng dòng lịch sử giao dịch */
+export function formatTransferTime(iso: string): string {
+  const p = dateParts(iso)
+  return `${p.hour}:${p.minute} - ${p.day}/${p.month}`
+}
+
+const vnYearMonthFmt = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: '2-digit',
+  timeZone: 'Asia/Ho_Chi_Minh',
+})
+
+/** Trích năm, tháng và khóa "YYYY-MM" theo giờ Việt Nam (+07:00). */
+export function vnYearMonth(input: string | Date): { year: number; month: number; key: string } {
+  const date = typeof input === 'string' ? new Date(input) : input
+  const parts = Object.fromEntries(
+    vnYearMonthFmt.formatToParts(date).map((p) => [p.type, p.value]),
+  )
+  const year = Number(parts.year)
+  const month = Number(parts.month)
+  return { year, month, key: `${parts.year}-${parts.month}` }
+}
+
+/** "Tháng 11/2026" cho dải tiêu đề nhóm giao dịch */
+export function formatMonthHeading(year: number, month: number): string {
+  return `Tháng ${month}/${year}`
+}
+
 /** "5 phút trước", "Hôm qua"... cho danh sách. */
 export function formatRelative(iso: string, now = Date.now()): string {
   const diff = Math.max(0, now - new Date(iso).getTime())
