@@ -93,6 +93,16 @@ const router = createBrowserRouter([
             lazy: page(() => import('./pages/OpsPage')),
             handle: h({ title: 'Đội vận hành' }),
           },
+          {
+            path: 'tai-hien',
+            lazy: page(() => import('./pages/ReplayListPage')),
+            handle: h({ title: 'Tái hiện vụ thật' }),
+          },
+          {
+            path: 'tai-hien/:id',
+            lazy: page(() => import('./pages/ReplayPage')),
+            handle: h({ title: 'Tái hiện vụ thật' }),
+          },
         ],
       },
     ],

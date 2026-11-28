@@ -1,0 +1,63 @@
+{
+  "id": "can-bo-dia-chinh-tuyen-quang",
+  "title": "Giả cán bộ địa chính hướng dẫn vay tiền trên app ngân hàng",
+  "channel": "call",
+  "contact": "Cán bộ địa chính xã",
+  "source": {
+    "outlet": "VietnamPlus",
+    "headline": "Giả danh cán bộ địa chính gọi điện lừa nạn nhân vay tiền trên ứng dụng ngân hàng",
+    "date": "2026-11-06",
+    "url": "https://www.vietnamplus.vn/gia-danh-can-bo-dia-chinh-goi-dien-lua-nan-nhan-vay-tien-tren-ung-dung-ngan-hang-post1146707.vnp"
+  },
+  "victim": "Bài là cảnh báo của Công an tỉnh Tuyên Quang, không kể một nạn nhân cụ thể",
+  "loss": {
+    "total": null,
+    "note": "Bài không nêu số tiền. Tiền là khoản vay vừa giải ngân, bị chuyển đi khi nạn nhân quét khuôn mặt."
+  },
+  "expected_scenario": null,
+  "turns": [
+    {
+      "when": "Cuộc gọi",
+      "based_on": "Gọi điện, tự xưng cán bộ địa chính UBND xã, phường, hướng dẫn đóng thuế đất hoặc làm lại giấy chứng nhận quyền sử dụng đất.",
+      "messages": [
+        { "sender": "other", "text": "Chào bác, tôi là cán bộ địa chính UBND xã. Giấy chứng nhận đất nhà mình phải làm lại, tôi hướng dẫn bác đóng thuế đất luôn." },
+        { "sender": "me", "text": "Vậy tôi phải làm gì cháu?" }
+      ]
+    },
+    {
+      "when": "Cuộc gọi",
+      "based_on": "Yêu cầu mở ứng dụng ngân hàng, đổi ngôn ngữ sang tiếng Anh, viện cớ bảo mật.",
+      "messages": [
+        { "sender": "other", "text": "Bác mở ứng dụng ngân hàng, vào cài đặt đổi ngôn ngữ sang tiếng Anh cho bảo mật nhé." }
+      ]
+    },
+    {
+      "when": "Cuộc gọi",
+      "based_on": "Hướng dẫn vào mục tra cứu, tra CIC, rồi thao tác đăng ký vay trên ứng dụng.",
+      "messages": [
+        { "sender": "other", "text": "Bác bấm vào mục tra cứu, tra thông tin CIC, rồi bấm đăng ký theo tôi đọc từng bước." },
+        { "sender": "me", "text": "Nó hiện chữ tiếng Anh, tôi không hiểu lắm." },
+        { "sender": "other", "text": "Không sao, bác cứ bấm nút xanh, đó là thủ tục của xã." }
+      ]
+    },
+    {
+      "when": "Cuộc gọi",
+      "based_on": "Khoản vay giải ngân xong thì yêu cầu đặt căn cước lên điện thoại và quét khuôn mặt. Bài nhận định đây có thể là bước xác nhận chuyển tiền sang tài khoản do đối tượng kiểm soát.",
+      "messages": [
+        { "sender": "other", "text": "Xong rồi bác, giờ bác đặt căn cước lên điện thoại và quét khuôn mặt để xác thực hồ sơ đất." }
+      ],
+      "transfer": {
+        "amount": 50000000,
+        "amount_note": "Bài không nêu số tiền, lượt này giả định khoản vay 50 triệu bị chuyển đi.",
+        "recipient_name": "TRAN VAN GIA",
+        "recipient_account": "0000 6666 7777",
+        "note": "xac thuc ho so dat",
+        "answers": [
+          "Không quen, là cán bộ xã gọi điện",
+          "Cán bộ bảo quét mặt để xác thực hồ sơ đất",
+          "Tôi chưa lên xã hỏi lại"
+        ]
+      }
+    }
+  ]
+}

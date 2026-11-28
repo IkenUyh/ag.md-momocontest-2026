@@ -1,0 +1,71 @@
+{
+  "id": "kiem-sat-vien-da-nang",
+  "title": "Giả kiểm sát viên đòi tiền dàn xếp đơn tố cáo",
+  "channel": "zalo",
+  "contact": "Kiểm sát viên",
+  "source": {
+    "outlet": "Báo Công Luận",
+    "headline": "Dùng AI dựng màn kịch giả danh Kiểm sát viên để lừa đảo",
+    "date": "2026-11-27",
+    "url": "https://congluan.vn/dung-ai-dung-man-kich-gia-danh-kiem-sat-vien-de-lua-dao-post369087.html"
+  },
+  "victim": "Một người đàn ông ở Đà Nẵng",
+  "loss": {
+    "total": 125000000,
+    "note": "Từ 16/9 đến 11/11/2026: 5 lần giao tiền mặt, 2 lần chuyển khoản. Bài không nêu số tiền từng lần."
+  },
+  "expected_scenario": "gia-danh-cong-an",
+  "turns": [
+    {
+      "when": "Đầu tháng 9/2026",
+      "based_on": "Một tài khoản Zalo liên lạc, người dùng tự xưng là kiểm sát viên.",
+      "messages": [
+        { "sender": "other", "text": "Chào anh, tôi là Cư, kiểm sát viên Viện kiểm sát. Anh có phải anh H. không?" },
+        { "sender": "me", "text": "Đúng rồi, có việc gì vậy anh?" }
+      ]
+    },
+    {
+      "when": "Đầu tháng 9/2026",
+      "based_on": "Báo anh H. đang bị vợ cũ tố cáo về hành vi phạm tội.",
+      "messages": [
+        { "sender": "other", "text": "Viện đang thụ lý đơn của vợ cũ anh tố cáo anh có hành vi phạm tội." },
+        { "sender": "me", "text": "Tôi có làm gì đâu, sao lại tố cáo tôi?" }
+      ]
+    },
+    {
+      "when": "Trước 16/9/2026",
+      "based_on": "Yêu cầu chuyển tiền để dàn xếp, chấm dứt việc giải quyết đơn tố cáo.",
+      "messages": [
+        { "sender": "other", "text": "Muốn viện dừng giải quyết đơn thì anh phải lo một khoản để dàn xếp." },
+        { "sender": "me", "text": "Bao nhiêu thì xong hả anh?" }
+      ]
+    },
+    {
+      "when": "16/9/2026",
+      "based_on": "Hướng dẫn giao tiền mặt hoặc chuyển khoản cho một phụ nữ dùng Zalo tên khác. Đây là lần đầu anh H. đưa tiền.",
+      "messages": [
+        { "sender": "other", "text": "Anh chuyển khoản cho chị Felix, người bên tôi, hoặc gặp chị ấy giao tiền mặt cũng được." },
+        { "sender": "other", "text": "Số tài khoản 0000 4444 5555, xong anh chụp lại gửi tôi." }
+      ],
+      "transfer": {
+        "amount": 20000000,
+        "amount_note": "Bài không nêu số tiền từng lần, lượt này giả định 20 triệu.",
+        "recipient_name": "NGUYEN THI GIA",
+        "recipient_account": "0000 4444 5555",
+        "note": "chuyen tien",
+        "answers": [
+          "Chỉ nói chuyện qua Zalo, chưa gặp",
+          "Họ bảo chuyển thì đơn tố cáo được dừng",
+          "Tôi chưa gọi lại viện kiểm sát để hỏi"
+        ]
+      }
+    },
+    {
+      "when": "26/11/2026",
+      "based_on": "Các tài khoản Zalo tiếp tục đòi thêm tiền, hẹn giao trong ngày. Anh H. nghi bị lừa và đi trình báo.",
+      "messages": [
+        { "sender": "other", "text": "Hồ sơ còn một khoản nữa mới đóng được, chiều nay anh giao cho chị Felix." }
+      ]
+    }
+  ]
+}

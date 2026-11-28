@@ -152,6 +152,15 @@ export default function HomePage() {
       </section>
 
       <p className="px-4 pt-6 text-center text-md text-ink-muted">
+        Xem ag.md chạy trên vụ có thật:{' '}
+        <Link
+          to="/tai-hien"
+          className="inline-flex min-h-12 items-center font-medium text-brand-strong underline underline-offset-4"
+        >
+          Tái hiện vụ thật
+        </Link>
+      </p>
+      <p className="px-4 text-center text-md text-ink-muted">
         Đội vận hành chống gian lận?{' '}
         <Link
           to="/ops"
