@@ -115,9 +115,12 @@ export function TransactionRow({ item }: { item: TransferHistoryItem }) {
             className={cn(
               'shrink-0 text-md leading-snug font-bold whitespace-nowrap tabular-nums',
               meta.amountClass,
+              item.outcome === 'cancelled' && 'line-through decoration-1',
             )}
           >
-            -{formatVnd(item.amount)}
+            {/* Giao dịch đã hủy thì tiền chưa rời ví, nên không có dấu trừ */}
+            {item.outcome === 'cancelled' ? '' : '-'}
+            {formatVnd(item.amount)}
           </span>
         </div>
 
