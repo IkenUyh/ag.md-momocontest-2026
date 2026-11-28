@@ -1,0 +1,4 @@
+style: sms-like
+contact: Siêu thị Giả
+---
+other: Ban co voucher 50.000d sinh nhat, dung khi thanh toan tai quay den 30/12. Khong can dang ky hay dong phi.

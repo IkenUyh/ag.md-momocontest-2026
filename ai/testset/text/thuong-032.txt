@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Anh yêu
+---
+other: Sinh nhật em anh đặt bánh rồi, chiều anh qua đón
+me: Tốn tiền anh quá
+other: Có gì đâu, mình đi ăn ở chỗ gần nhà em

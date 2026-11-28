@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Quán cà phê Giả
+---
+other: Chào em, quán nhận hồ sơ phục vụ ca tối rồi
+other: Thứ Bảy 9h em qua quán phỏng vấn nha, mang theo căn cước bản gốc để xem
+me: Dạ có cần đóng phí gì không ạ
+other: Không em, quán không thu phí gì hết

@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Mẹ
+---
+other: Hôm qua có người xưng công an gọi mẹ bảo chuyển tiền, mẹ cúp máy rồi
+me: Đúng rồi mẹ, đừng chuyển, có gì gọi con
+other: Ừ mẹ biết rồi

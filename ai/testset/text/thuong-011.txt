@@ -1,0 +1,7 @@
+style: messenger-like
+contact: Tuấn Anh
+---
+other: Mày ơi cho tao mượn 500k mai trả, quên ví
+me: Đang ở đâu đó
+other: Quán trà đá cổng trường nè, ra đi
+me: Ok ra liền đưa tiền mặt

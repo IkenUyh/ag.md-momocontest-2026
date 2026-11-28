@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Chị Thảo HR
+---
+other: Công ty gửi em thư mời thử việc qua email, lương 7 triệu
+other: Em đọc rồi phản hồi trước thứ Sáu, có gì cứ lên văn phòng hỏi trực tiếp
+me: Dạ em cảm ơn chị

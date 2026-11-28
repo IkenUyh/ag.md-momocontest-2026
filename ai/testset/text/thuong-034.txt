@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Cô chủ nhà
+---
+other: Cháu ơi tiền nhà tháng này quá 3 ngày rồi, mai gửi cô nha
+me: Dạ cháu xin lỗi, tối cháu đưa
+other: Ừ không sao, cô ở nhà
