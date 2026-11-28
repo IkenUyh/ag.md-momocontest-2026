@@ -99,7 +99,7 @@ Thư viện phía backend khai báo trong [backend/requirements.txt](backend/req
 
 Model dùng trong sản phẩm: `gemini-3.8-flash-low` (đa phương thức), gọi qua dịch vụ trung gian bên thứ ba (trammay.xyz) theo API kiểu OpenAI. Đội không tự train. Ảnh chụp và văn bản người dùng gửi để phân tích đi qua dịch vụ này. Kết quả so với các model khác: [ai/bench/KET_QUA.md](ai/bench/KET_QUA.md).
 
-Công cụ AI dùng để viết code: cập nhật sau.
+Công cụ AI dùng để viết code: Claude Code (Anthropic), dùng khi viết frontend, backend, module `ai/`, bộ test và tài liệu.
 
 ## Nguồn dữ liệu
 
