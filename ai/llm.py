@@ -1,15 +1,20 @@
-"""Client gọi model: API kiểu OpenAI, hoặc Amazon Bedrock khi tên model bắt đầu bằng "bedrock:".
+"""Client gọi model: API kiểu OpenAI, hoặc Amazon Bedrock qua botocore (instance profile EC2).
 
-Chỉ dùng thư viện chuẩn. Key đọc từ biến môi trường hoặc ai/.env.
+Key và cấu hình đọc từ biến môi trường hoặc ai/.env.
 """
 import base64
+import http.client
 import json
 import logging
 import os
 import time
-import urllib.parse
+import urllib.error
 import urllib.request
 from pathlib import Path
+
+
+class LLMError(RuntimeError):
+    """Lỗi gọi model hoặc cấu hình thiếu/sai, không kèm nội dung người dùng."""
 
 
 def _load_env():
@@ -28,44 +33,91 @@ def _image_format(data):
     return "jpeg" if data.startswith(bytes([0xFF, 0xD8])) else "webp" if data[8:12] == b"WEBP" else "png"
 
 
+def _bedrock_client(region, timeout):
+    """Tạo client bedrock-runtime dùng IAM instance profile (EC2 IMDSv2) hoặc AWS credential chuẩn."""
+    from botocore.config import Config
+    from botocore.session import get_session
+
+    t = max(1.0, float(timeout))
+    cfg = Config(
+        connect_timeout=min(10.0, t),
+        read_timeout=t,
+        retries={"max_attempts": 1},
+    )
+    return get_session().create_client("bedrock-runtime", region_name=region, config=cfg)
+
+
 def _bedrock(model, prompt, image_bytes, timeout):
-    """Converse API, xác thực bằng Bedrock API key (tối đa 12 giờ)."""
+    """Converse API qua botocore (SigV4), tự làm mới credential trên EC2."""
+    from botocore.exceptions import BotoCoreError, ClientError, ConnectTimeoutError, ReadTimeoutError
+
     content = [{"text": prompt}]
     if image_bytes:
-        content.insert(0, {"image": {"format": _image_format(image_bytes), "source": {"bytes": base64.b64encode(image_bytes).decode()}}})
-    region = os.environ.get("BEDROCK_REGION", "us-east-1")
-    req = urllib.request.Request(
-        f"https://bedrock-runtime.{region}.amazonaws.com/model/{urllib.parse.quote(model, safe='')}/converse",
-        json.dumps({"messages": [{"role": "user", "content": content}], "inferenceConfig": {"maxTokens": 8000}}).encode(),
-        {"Authorization": "Bearer " + os.environ["AWS_BEARER_TOKEN_BEDROCK"], "Content-Type": "application/json"},
-    )
-    d = json.load(urllib.request.urlopen(req, timeout=timeout))
+        # Converse SDK nhận raw bytes, không mã hóa base64
+        content.insert(0, {"image": {"format": _image_format(image_bytes), "source": {"bytes": image_bytes}}})
+    region = (os.environ.get("AWS_REGION") or os.environ.get("BEDROCK_REGION") or "us-east-1").strip()
+    try:
+        client = _bedrock_client(region, timeout)
+        d = client.converse(
+            modelId=model,
+            messages=[{"role": "user", "content": content}],
+            inferenceConfig={"maxTokens": 8000},
+        )
+    except (ConnectTimeoutError, ReadTimeoutError) as e:
+        raise TimeoutError(f"bedrock timeout: {type(e).__name__}") from e
+    except (ClientError, BotoCoreError) as e:
+        raise LLMError(f"bedrock error: {type(e).__name__}") from e
+
     u = d.get("usage", {})
-    usage = {"prompt_tokens": u.get("inputTokens", 0), "completion_tokens": u.get("outputTokens", 0), "total_tokens": u.get("totalTokens", 0)}
+    usage = {
+        "prompt_tokens": u.get("inputTokens", 0),
+        "completion_tokens": u.get("outputTokens", 0),
+        "total_tokens": u.get("totalTokens", 0),
+    }
     # Bỏ khối suy luận, chỉ lấy chữ trả lời
     return "".join(c.get("text", "") for c in d["output"]["message"]["content"]), usage
 
 
 def chat(prompt, image_bytes=None, model=None, timeout=55):
     """Trả về (text, usage, giây). Ảnh JPEG, PNG hoặc WebP."""
-    model = model or os.environ["LLM_MODEL"]
+    model = (model or os.environ.get("LLM_MODEL", "")).strip()
+    if not model:
+        raise LLMError("chưa đặt LLM_MODEL")
     if model.startswith("bedrock:"):
         t = time.time()
         text, usage = _bedrock(model.removeprefix("bedrock:"), prompt, image_bytes, timeout)
         logging.getLogger("ai").info("model=%s tokens=%s secs=%.1f", model, usage, time.time() - t)
         return text, usage, time.time() - t
+
+    base_url = os.environ.get("LLM_BASE_URL", "").strip().rstrip("/")
+    api_key = os.environ.get("LLM_API_KEY", "").strip()
+    if not base_url or not api_key:
+        raise LLMError("chưa đặt LLM_BASE_URL hoặc LLM_API_KEY")
+
     content = [{"type": "text", "text": prompt}]
     if image_bytes:
         b64 = base64.b64encode(image_bytes).decode()
         content.append({"type": "image_url", "image_url": {"url": f"data:image/{_image_format(image_bytes)};base64,{b64}"}})
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": content}]}).encode()
-    req = urllib.request.Request(
-        os.environ["LLM_BASE_URL"] + "/v1/chat/completions",
-        body,
-        # User-Agent riêng vì Cloudflare chặn mặc định của Python (lỗi 1010)
-        {"Authorization": "Bearer " + os.environ["LLM_API_KEY"], "Content-Type": "application/json", "User-Agent": "momo-contest/0.1"},
-    )
+    try:
+        req = urllib.request.Request(
+            base_url + "/v1/chat/completions",
+            body,
+            # User-Agent riêng vì Cloudflare chặn mặc định của Python (lỗi 1010)
+            {"Authorization": "Bearer " + api_key, "Content-Type": "application/json", "User-Agent": "momo-contest/0.1"},
+        )
+    except ValueError as e:
+        raise LLMError("LLM_BASE_URL không hợp lệ") from e
+
     t = time.time()
-    d = json.load(urllib.request.urlopen(req, timeout=timeout))
+    try:
+        d = json.load(urllib.request.urlopen(req, timeout=timeout))
+    except TimeoutError:
+        raise
+    except urllib.error.URLError:
+        raise
+    except (http.client.HTTPException, ConnectionError, ValueError) as e:
+        raise LLMError(type(e).__name__) from e
+
     logging.getLogger("ai").info("model=%s tokens=%s secs=%.1f", model, d.get("usage"), time.time() - t)
     return d["choices"][0]["message"]["content"], d.get("usage", {}), time.time() - t

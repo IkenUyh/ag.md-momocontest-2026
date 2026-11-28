@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
 import uuid
 from typing import Any
 
@@ -37,12 +39,15 @@ from app.schemas import (
 from app.services.cases_service import build_case_summary, find_case_by_account_for_device
 from app.services.mock_ai import transfer_check_mock
 from app.services.transfer_ai import (
+    build_fallback_verdict,
     coerce_verdict_after_max_questions,
     load_scenario_verification_questions,
     run_transfer_check_async,
 )
 from app.services.transfer_rules import evaluate_transfer_rules
 from app.time_utils import now_iso, parse_iso_vn
+
+logger = logging.getLogger("backend.transfers")
 
 router = APIRouter(
     prefix="/api/transfers",
@@ -178,6 +183,7 @@ def _build_verdict_response(
         explanation=explanation,
         request_screenshot=bool(result.get("request_screenshot", False)),
         case_id=case_id,
+        fallback=bool(result.get("fallback", False)),
     )
     transfer.status = "verdict"
     transfer.verdict_json = verdict.model_dump_json()
@@ -232,18 +238,35 @@ async def check_transfer(
         scenario_vqs = load_scenario_verification_questions(
             _extract_case_scenario_id(linked_case)
         )
-        result = await run_transfer_check_async(
-            amount=payload.amount,
-            recipient_name=payload.recipient_name,
-            recipient_account=payload.recipient_account,
-            note=payload.note,
-            rule_reasons=rule_reasons,
-            qa_history=[],
-            case_summary=case_summary,
-            has_case_evidence=has_case_evidence,
-            scenario_verification_questions=scenario_vqs,
-            model=config.settings.llm_model or None,
-        )
+        started = time.monotonic()
+        try:
+            result = await run_transfer_check_async(
+                amount=payload.amount,
+                recipient_name=payload.recipient_name,
+                recipient_account=payload.recipient_account,
+                note=payload.note,
+                rule_reasons=rule_reasons,
+                qa_history=[],
+                case_summary=case_summary,
+                has_case_evidence=has_case_evidence,
+                scenario_verification_questions=scenario_vqs,
+                model=config.settings.llm_model or None,
+            )
+        except Exception as exc:  # noqa: BLE001
+            reason = exc.code if isinstance(exc, AppError) else type(exc).__name__
+            logger.warning(
+                "fallback checkpoint=cp2 type=hard_rules reason=%s secs=%.2f",
+                reason,
+                time.monotonic() - started,
+            )
+            result = build_fallback_verdict(
+                amount=payload.amount,
+                note=payload.note,
+                rule_reasons=rule_reasons,
+                qa_history=[],
+                linked_case=linked_case,
+                has_case_evidence=has_case_evidence,
+            )
 
     ts = now_iso()
     db_status = "asking" if result["status"] == "question" else result["status"]
@@ -355,18 +378,35 @@ async def answer_transfer(
         scenario_vqs = load_scenario_verification_questions(
             _extract_case_scenario_id(linked_case)
         )
-        result = await run_transfer_check_async(
-            amount=transfer.amount,
-            recipient_name=transfer.recipient_name,
-            recipient_account=transfer.recipient_account,
-            note=transfer.note,
-            rule_reasons=rule_reasons,
-            qa_history=answered_turns,
-            case_summary=case_summary,
-            has_case_evidence=has_case_evidence,
-            scenario_verification_questions=scenario_vqs,
-            model=config.settings.llm_model or None,
-        )
+        started = time.monotonic()
+        try:
+            result = await run_transfer_check_async(
+                amount=transfer.amount,
+                recipient_name=transfer.recipient_name,
+                recipient_account=transfer.recipient_account,
+                note=transfer.note,
+                rule_reasons=rule_reasons,
+                qa_history=answered_turns,
+                case_summary=case_summary,
+                has_case_evidence=has_case_evidence,
+                scenario_verification_questions=scenario_vqs,
+                model=config.settings.llm_model or None,
+            )
+        except Exception as exc:  # noqa: BLE001
+            reason = exc.code if isinstance(exc, AppError) else type(exc).__name__
+            logger.warning(
+                "fallback checkpoint=cp2 type=hard_rules reason=%s secs=%.2f",
+                reason,
+                time.monotonic() - started,
+            )
+            result = build_fallback_verdict(
+                amount=transfer.amount,
+                note=transfer.note,
+                rule_reasons=rule_reasons,
+                qa_history=answered_turns,
+                linked_case=linked_case,
+                has_case_evidence=has_case_evidence,
+            )
 
     # Chặn cứng tối đa 3 câu hỏi: sau câu trả lời thứ 3 bắt buộc trả verdict
     if len(answered_turns) >= 3 and result["status"] == "question":

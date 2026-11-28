@@ -481,6 +481,7 @@ export const mockApi: Api = {
             'Bạn đã gọi điện xác nhận với người nhận. Chưa thấy dấu hiệu lừa đảo, bạn có thể tiếp tục.',
           request_screenshot: false,
           case_id: t.case_id,
+          fallback: false,
         },
       }
     }
@@ -529,6 +530,7 @@ export const mockApi: Api = {
           'Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.',
         request_screenshot: true,
         case_id: t.case_id,
+        fallback: false,
       },
     }
   },

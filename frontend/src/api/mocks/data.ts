@@ -16,6 +16,7 @@ export function emptyAnalysis(): Analysis {
     advice: [],
     verification_question: null,
     link_checks: [],
+    analysis_source: 'primary',
   }
 }
 

@@ -1,5 +1,7 @@
 """Kiểm tra không gọi mạng: python ai/test_analyze.py"""
 import json
+import os
+import urllib.error
 from pathlib import Path
 
 import analyze
@@ -7,11 +9,14 @@ import analyze
 example = json.loads((Path(__file__).parent / "schemas/examples/analyze_evidence.cong-an.json").read_text(encoding="utf-8"))
 example["current_step"]["name"] = "tên model tự bịa"
 
+os.environ["LLM_FALLBACK_MODEL"] = ""
+
 replies = iter(["không phải JSON", "```json\n" + json.dumps(example) + "\n```"])
 analyze.chat = lambda *a, **k: (next(replies), {}, 0)
 out = analyze.analyze_evidence(text="xin chào")
 assert out["current_step"] == {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"}
 assert out["next_step_prediction"].startswith("Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ")
+assert out["analysis_source"] == "primary"
 
 last_step = {**example, "current_step": {"index": 5, "total": 5, "name": "x"}}
 analyze.chat = lambda *a, **k: (json.dumps(last_step), {}, 0)
@@ -51,4 +56,88 @@ try:
     raise SystemExit("phải ném ValueError")
 except ValueError:
     pass
+
+# Test fallback model khi LLM_FALLBACK_MODEL được đặt
+seen_models = []
+
+
+def fallback_on_error(prompt, image_bytes=None, model=None, timeout=55):
+    seen_models.append((model, timeout))
+    if model == "ag/gemini-3.8-flash-low":
+        raise urllib.error.URLError("upstream 521")
+    return json.dumps(example, ensure_ascii=False), {}, 0.5
+
+
+analyze.chat = fallback_on_error
+out = analyze.analyze_evidence(
+    text="xin chào",
+    model="ag/gemini-3.8-flash-low",
+    fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+)
+assert [m for m, _ in seen_models] == ["ag/gemini-3.8-flash-low", "bedrock:us.amazon.nova-pro-v1:0"]
+assert out["analysis_source"] == "fallback"
+assert out["flagged_sentences"] == []
+assert out["scenario"]["id"] == "gia-danh-cong-an"
+assert out["current_step"]["index"] == 4
+assert out["next_step_prediction"].startswith("Đòi chuyển tiền")
+assert out["risk_level"] == "danger"
+assert len(out["advice"]) > 0
+
+# Primary timeout -> fallback thành công
+seen_models.clear()
+
+
+def fallback_on_timeout(prompt, image_bytes=None, model=None, timeout=55):
+    seen_models.append(model)
+    if model == "ag/gemini-3.8-flash-low":
+        raise TimeoutError("timeout")
+    return json.dumps(example, ensure_ascii=False), {}, 0.5
+
+
+analyze.chat = fallback_on_timeout
+out = analyze.analyze_evidence(
+    text="xin chào",
+    model="ag/gemini-3.8-flash-low",
+    fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+)
+assert seen_models == ["ag/gemini-3.8-flash-low", "bedrock:us.amazon.nova-pro-v1:0"]
+assert out["analysis_source"] == "fallback"
+assert out["flagged_sentences"] == []
+
+# Primary tốn quá nhiều thời gian (còn < 10s) -> bỏ qua fallback, ném AITimeout
+orig_deadline = analyze.DEADLINE
+orig_primary_timeout = analyze.PRIMARY_TIMEOUT_WITH_FALLBACK
+orig_monotonic = analyze.time.monotonic
+ticks = iter([100.0, 100.0, 100.0, 150.0, 150.0])  # tổng 55s -> tại lúc fallback chỉ còn 5s
+analyze.time.monotonic = lambda: next(ticks)
+seen_models.clear()
+try:
+    analyze.chat = fallback_on_timeout
+    try:
+        analyze.analyze_evidence(
+            text="xin chào",
+            model="ag/gemini-3.8-flash-low",
+            fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+        )
+        raise SystemExit("phải ném AITimeout khi không đủ thời gian dự phòng")
+    except analyze.AITimeout:
+        pass
+    assert seen_models == ["ag/gemini-3.8-flash-low"]
+finally:
+    analyze.time.monotonic = orig_monotonic
+    analyze.DEADLINE = orig_deadline
+    analyze.PRIMARY_TIMEOUT_WITH_FALLBACK = orig_primary_timeout
+
+# Cả hai cùng lỗi -> ném AIError
+analyze.chat = lambda *a, **k: (_ for _ in ()).throw(urllib.error.URLError("down"))
+try:
+    analyze.analyze_evidence(
+        text="xin chào",
+        model="ag/gemini-3.8-flash-low",
+        fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+    )
+    raise SystemExit("phải ném AIError")
+except analyze.AIError:
+    pass
+
 print("ok")

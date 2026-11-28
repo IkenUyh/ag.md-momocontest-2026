@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
-from ai import llm as ai_llm
+from ai import analyze as ai_analyze, llm as ai_llm
 from app import config, db, main
 from app.models import CaseModel, ShareModel
 from app.services.masking import extract_domain, mask_account, mask_phone
@@ -213,19 +213,36 @@ def test_draft_report_ai_refinement_and_graceful_fallback(
     assert "Ngày 26/11/2026, đối tượng tự xưng công an" in body_ok["complaint_text"]
     assert "[Họ và tên]" in body_ok["complaint_text"]
     assert body_ok["ops_summary"].startswith(f"Hồ sơ {case_id}")
+    assert body_ok["fallback"] is False
 
-    # 2. AI quá giờ hoặc lỗi -> tự động fallback mẫu cố định, vẫn trả HTTP 200
-    def fail_chat(*_args: Any, **_kwargs: Any):
-        raise TimeoutError("AI timeout TIN_NHAN_BI_MAT")
+    # 2. AI quá giờ (AITimeout) hoặc lỗi (AIError) -> tự động fallback mẫu cố định, vẫn trả HTTP 200
+    def fail_timeout(*_args: Any, **_kwargs: Any):
+        raise ai_analyze.AITimeout("AI timeout TIN_NHAN_BI_MAT")
 
-    monkeypatch.setattr(ai_llm, "chat", fail_chat)
-    with caplog.at_level(logging.INFO, logger="backend"):
+    monkeypatch.setattr(ai_llm, "chat", fail_timeout)
+    with caplog.at_level(logging.WARNING, logger="backend"):
         res_fallback = client.post(f"/api/cases/{case_id}/report", headers=headers, json={})
     assert res_fallback.status_code == 200
     body_fb = res_fallback.json()
+    assert body_fb["fallback"] is True
     assert "ĐƠN TỐ GIÁC TỘI PHẠM" in body_fb["complaint_text"]
     assert len(body_fb["golden_hour_steps"]) >= 4
+    assert "checkpoint=cp3" in caplog.text
+    assert "type=template" in caplog.text
     assert "TIN_NHAN_BI_MAT" not in caplog.text
+
+    caplog.clear()
+    monkeypatch.setattr(
+        ai_llm,
+        "chat",
+        lambda *_a, **_k: (_ for _ in ()).throw(ai_analyze.AIError("AI down TIN_NHAN_BI_MAT_2")),
+    )
+    with caplog.at_level(logging.WARNING, logger="backend"):
+        res_err_fb = client.post(f"/api/cases/{case_id}/report", headers=headers, json={})
+    assert res_err_fb.status_code == 200
+    assert res_err_fb.json()["fallback"] is True
+    assert "checkpoint=cp3" in caplog.text
+    assert "TIN_NHAN_BI_MAT_2" not in caplog.text
 
 
 def test_report_allows_checkpoint2_case_without_evidence_and_rejects_empty_case(env_setup) -> None:

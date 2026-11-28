@@ -236,6 +236,7 @@ def merge_analysis(prev: dict[str, Any] | None, new: dict[str, Any]) -> dict[str
         "advice": merged_advice,
         "verification_question": verification_question,
         "link_checks": link_checks,
+        "analysis_source": new.get("analysis_source", "primary"),
     }
 
 

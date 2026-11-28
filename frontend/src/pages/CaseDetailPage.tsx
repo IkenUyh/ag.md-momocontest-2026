@@ -145,6 +145,12 @@ export default function CaseDetailPage() {
 
       <Summary c={c} />
 
+      {a?.analysis_source === 'fallback' && (
+        <p role="status" className="rounded-lg bg-check-soft px-4 py-3 text-md text-check">
+          Phân tích dự phòng, có thể kém chính xác hơn. Bạn thử lại sau để có kết quả đầy đủ.
+        </p>
+      )}
+
       {a && (
         <>
           <ScenarioProgress
