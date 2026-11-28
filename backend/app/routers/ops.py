@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import count_evidences_for_cases, list_ops_cases
+from app.models import count_evidences_for_cases, list_ops_cases, transfer_accounts_for_cases
 from app.schemas import OpsCase, OpsCasesResponse, ScenarioRef, StepRef
 from app.services.cases_service import compute_max_amount
 from app.services.masking import (
@@ -26,6 +26,7 @@ def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
     """Trả danh sách hồ sơ mức check hoặc danger đã che thông tin nhạy cảm."""
     rows = list_ops_cases(db)
     counts = count_evidences_for_cases(db, [row.id for row in rows])
+    transfer_accounts = transfer_accounts_for_cases(db, [row.id for row in rows])
     items: list[OpsCase] = []
     for row in rows:
         scenario_data = json.loads(row.scenario_json) if row.scenario_json else None
@@ -34,7 +35,10 @@ def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
         entities = analysis_data.get("entities") or {}
 
         masked_accounts = dedupe_preserve_order(
-            [mask_account(str(a)) for a in (entities.get("accounts") or [])]
+            [
+                mask_account(str(a))
+                for a in [*(entities.get("accounts") or []), *transfer_accounts.get(row.id, [])]
+            ]
         )
         masked_phones = dedupe_preserve_order(
             [mask_phone(str(p)) for p in (entities.get("phones") or [])]

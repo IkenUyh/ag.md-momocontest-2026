@@ -156,6 +156,22 @@ def count_evidences_for_cases(db: Session, case_ids: list[str]) -> dict[str, int
     return {case_id: int(count) for case_id, count in db.execute(stmt).all()}
 
 
+def transfer_accounts_for_cases(db: Session, case_ids: list[str]) -> dict[str, list[str]]:
+    """Số tài khoản người nhận của các giao dịch gắn với từng hồ sơ, cũ trước mới sau."""
+    if not case_ids:
+        return {}
+    stmt = (
+        select(TransferModel.case_id, TransferModel.recipient_account)
+        .where(TransferModel.case_id.in_(case_ids))
+        .order_by(TransferModel.created_at)
+    )
+    result: dict[str, list[str]] = {}
+    for case_id, account in db.execute(stmt).all():
+        if case_id and account and account.strip():
+            result.setdefault(case_id, []).append(account.strip())
+    return result
+
+
 def list_evidences_for_case(db: Session, case_id: str) -> list[EvidenceModel]:
     stmt = (
         select(EvidenceModel)
