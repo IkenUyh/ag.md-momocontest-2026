@@ -2,11 +2,29 @@
 
 Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do công cụ AI soạn nháp, cần người trong đội đọc lại nhãn. Tên, số điện thoại, số tài khoản, link đều bịa.
 
-- `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 38 hội thoại bình thường (30 mẫu `thuong-009` trở đi thuộc loại dễ nhầm, thêm ngày 28/11, **chưa đo** và nhãn chưa được người khác đọc lại). Các số đo bên dưới chỉ gồm 20 mẫu đầu. Nhãn theo `../labeling.md`.
-- Thêm ngày 28/11, **chưa đo**, nhãn chưa được người khác đọc lại: 4 mẫu đầu tư (`lua-013`–`016`) và 8 mẫu lừa đảo ngoài thư viện, nhãn `khac` (`lua-017`–`024`).
+- `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 38 hội thoại bình thường (30 mẫu `thuong-009` trở đi thuộc loại dễ nhầm, thêm ngày 28/11, nhãn chưa được người khác đọc lại). Số đo cả bộ ở mục ngày 28/11. Nhãn theo `../labeling.md`.
+- Thêm ngày 28/11, nhãn chưa được người khác đọc lại: 4 mẫu đầu tư (`lua-013`–`016`) và 8 mẫu lừa đảo ngoài thư viện, nhãn `khac` (`lua-017`–`024`).
 - `transfers.json`: 30 tình huống chuyển tiền (18 đáng ngờ, 12 bình thường).
 
 Đo: `python ai/bench/evaluate.py` (cần thư viện trong `ai/requirements.txt` và `backend/requirements.txt`).
+
+## Số đo ngày 28/11/2026, `ag/gemini-3.8-flash-low`, cả bộ
+
+| Hội thoại (62 ảnh dựng) | |
+|---|---|
+| Phát hiện lừa đảo | 24/24 |
+| Báo nhầm tin bình thường | 1/38 |
+| Đúng kịch bản (16 mẫu trong thư viện) | 16/16 |
+| Đúng bước | 15/16 |
+| Ngoài thư viện (8 mẫu): vẫn phát hiện / không gán nhầm kịch bản | 8/8, 7/8 |
+| Đúng mức rủi ro | 58/62 |
+| Thời gian trung vị / tối đa | 7,1s / 26,2s |
+
+Chuyển tiền (30 tình huống): phát hiện 18/18, cảnh báo oan 0/12, trung vị 3,9s, tối đa 7,7s.
+
+Chỗ lệch nhãn, để nguyên không sửa prompt: `lua-010` (nhãn bước 2 nhiều khả năng sai, đúng là bước 3), `thuong-038` (tin nhầm số bị xếp "check"), `lua-024` (xếp vào việc nhẹ lương cao).
+
+Toàn bộ mẫu do AI soạn, ảnh dựng sạch, chưa đo trên tin thật. Phần chuyển tiền: prompt từng được chỉnh theo chính bộ này.
 
 ## Số đo ngày 26/11/2026
 
