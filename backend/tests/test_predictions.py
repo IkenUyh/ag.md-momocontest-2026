@@ -459,6 +459,12 @@ def test_cp2_recall_uses_prediction_created_at_confirmed_phrase_auto_link_and_vq
         },
     )
     assert r_other.status_code == 200
+    assert r_other.json()["status"] == "question"
+    r_other = client.post(
+        f"/api/transfers/{r_other.json()['transfer_id']}/answer",
+        headers={"X-Device-Id": "dev-other-device"},
+        json={"answer": "Không"},
+    )
     other_verdict = r_other.json()["verdict"]
     assert other_verdict["case_id"] not in {"case-cp2-rec", "demo-dau-tu"}
     assert "hồ sơ này đã báo trước" not in other_verdict["explanation"]

@@ -81,15 +81,23 @@ def _build_prompt(
     ]
     answered_count = len(turns_data)
 
-    turn_instruction = (
-        f"Đã hỏi và nhận đủ {answered_count}/3 câu. Lần này BẮT BUỘC trả status='verdict', không được hỏi thêm."
-        if answered_count >= 3
-        else (
+    if answered_count >= 3:
+        turn_instruction = (
+            f"Đã hỏi và nhận đủ {answered_count}/3 câu. Lần này BẮT BUỘC trả status='verdict', không được hỏi thêm."
+        )
+    elif answered_count == 0:
+        turn_instruction = (
+            "Đây là lượt đầu, chưa hỏi câu nào. BẮT BUỘC trả status='question' với question_number=1 "
+            "và 2 đến 4 suggested_answers ngắn gọn, kể cả khi dấu hiệu lừa đảo đã rõ: người dùng cần tự trả lời "
+            "ít nhất một câu để chính họ nhận ra điểm bất thường trước khi xem kết luận. "
+            "Hỏi thẳng vào dấu hiệu đáng ngờ nhất của giao dịch này."
+        )
+    else:
+        turn_instruction = (
             f"Đã có {answered_count} câu hỏi-đáp. Nếu cần hỏi thêm để làm rõ, trả status='question' "
             f"với question_number={answered_count + 1} và 2 đến 4 suggested_answers ngắn gọn, dễ chọn; "
             "nếu đã đủ thông tin đánh giá hoặc dấu hiệu lừa đảo đã rõ rệt, trả ngay status='verdict'."
         )
-    )
 
     return "\n\n".join(
         [
@@ -296,6 +304,66 @@ def _infer_scenario_from_text(
         if sc_id in scenario_names and any(tok in norm_text for tok in tokens):
             return {"id": sc_id, "name": scenario_names[sc_id], "confidence": 0.65}
     return None
+
+
+# Câu hỏi đầu dự phòng theo kịch bản, dùng khi model bỏ qua yêu cầu hỏi ở lượt đầu
+_FIRST_QUESTIONS: dict[str, tuple[str, list[str]]] = {
+    "gia-danh-cong-an": (
+        "Người bảo bạn chuyển khoản này có tự xưng là công an, viện kiểm sát hay cán bộ nhà nước không?",
+        ["Có, họ nói là công an", "Không, là người quen của tôi", "Tôi không chắc"],
+    ),
+    "viec-nhe-luong-cao": (
+        "Khoản tiền này có phải để làm nhiệm vụ, chốt đơn hoặc nhận hoa hồng cho một công việc online không?",
+        ["Đúng, để làm nhiệm vụ", "Không phải", "Tôi không chắc"],
+    ),
+    "hoan-tien-don-hang-ao": (
+        "Có ai liên hệ nói sẽ hoàn tiền đơn hàng nhưng lại bảo bạn chuyển tiền trước không?",
+        ["Có", "Không", "Tôi không chắc"],
+    ),
+    "trung-thuong": (
+        "Bạn chuyển khoản này để nhận quà, giải thưởng hoặc đóng phí nhận thưởng phải không?",
+        ["Đúng, để nhận thưởng", "Không phải", "Tôi không chắc"],
+    ),
+    "muon-tien-nguoi-quen": (
+        "Bạn đã gọi điện thoại thường (không qua Zalo hay Messenger) cho người mượn tiền để xác nhận chưa?",
+        ["Đã gọi và nghe đúng giọng", "Chỉ nhắn tin", "Chưa gọi"],
+    ),
+    "tinh-cam-qua-mang": (
+        "Bạn đã từng gặp người nhận ngoài đời chưa?",
+        ["Đã gặp ngoài đời", "Chỉ quen qua mạng", "Chưa gặp nhưng đã gọi video"],
+    ),
+    "dau-tu-sinh-loi": (
+        "Khoản tiền này có phải để nạp vào gói đầu tư, nâng cấp tài khoản hoặc mở khóa tiền lãi không?",
+        ["Đúng", "Không phải", "Tôi không chắc"],
+    ),
+}
+_GENERIC_FIRST_QUESTION: tuple[str, list[str]] = (
+    "Ai đang yêu cầu bạn chuyển khoản này, và bạn đã gặp người đó ngoài đời chưa?",
+    [
+        "Người thân, đã gọi điện xác nhận",
+        "Người quen qua mạng, chưa gặp",
+        "Người tự xưng cơ quan nhà nước hoặc ngân hàng",
+        "Tôi tự chuyển, không ai yêu cầu",
+    ],
+)
+
+
+def build_first_question(*, note: str, scenario_id: str | None = None) -> dict[str, Any]:
+    """Câu hỏi đầu tiên khi model trả kết luận ngay mà chưa hỏi người dùng câu nào."""
+    if scenario_id not in _FIRST_QUESTIONS:
+        inferred = _infer_scenario_from_text(
+            normalize_vietnamese(note or ""), _load_scenario_names()
+        )
+        scenario_id = inferred["id"] if inferred else None
+    question, answers = _FIRST_QUESTIONS.get(scenario_id or "", _GENERIC_FIRST_QUESTION)
+    out: dict[str, Any] = {
+        "status": "question",
+        "question_number": 1,
+        "question": question,
+        "suggested_answers": list(answers),
+    }
+    jsonschema.validate(out, _TRANSFER_SCHEMA)
+    return out
 
 
 def coerce_verdict_after_max_questions(
