@@ -65,6 +65,11 @@ const router = createBrowserRouter([
             handle: ROUTE_META['me'],
           },
           {
+            path: 'lookup',
+            lazy: page(() => import('./pages/LookupPage')),
+            handle: ROUTE_META['lookup'],
+          },
+          {
             path: 'about',
             lazy: page(() => import('./pages/AboutPage')),
             handle: ROUTE_META['about'],

@@ -317,6 +317,50 @@ export interface OpsClustersResponse {
   items: OpsCluster[]
 }
 
+// ---------- Thư viện kịch bản lừa đảo ----------
+
+export interface ScenarioStepInfo {
+  index: number
+  name: string
+  signs: string[]
+}
+
+export interface ScenarioInfo {
+  id: string
+  name: string
+  summary: string
+  steps: ScenarioStepInfo[]
+  verification_questions: string[]
+  advice: string[]
+}
+
+export interface ScenariosResponse {
+  items: ScenarioInfo[]
+}
+
+// ---------- Tra cứu nhanh thực thể ----------
+
+export type LookupKind = 'phone' | 'account' | 'link'
+export type LinkCheckSource = 'google_safe_browsing' | 'local_rules'
+
+export interface LookupLinkCheck {
+  url: string
+  verdict: LinkVerdict
+  reason: string
+  source: LinkCheckSource
+  threat_type?: string | null
+}
+
+export interface LookupResponse {
+  kind: LookupKind
+  normalized: string
+  seen_in_cases: number
+  risk_level: RiskLevel
+  scenarios: ScenarioCount[]
+  last_seen_at: IsoDateTime | null
+  link_check: LookupLinkCheck | null
+}
+
 // ---------- Lỗi ----------
 
 export type ErrorCode =

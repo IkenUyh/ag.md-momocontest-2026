@@ -12,6 +12,8 @@ export type RouteHandle = {
   noBack?: boolean
   /** Ẩn cụm nút hỗ trợ và về trang chủ, cho trang người ngoài ví mở (người thân) */
   bare?: boolean
+  /** Đầu trang dùng nền đậm (chữ và nút trên thanh trên chuyển sang trắng khi chưa cuộn) */
+  darkTop?: boolean
   /** Nền gradient đầu trang */
   tone?: RouteTone
   /** Biểu tượng lớn trên màn chờ khi trang đang tải */

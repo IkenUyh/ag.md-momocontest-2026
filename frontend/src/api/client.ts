@@ -6,10 +6,12 @@ import type {
   CreateCaseRequest,
   ErrorCode,
   ListCasesResponse,
+  LookupResponse,
   OpsCasesResponse,
   OpsClustersResponse,
   Report,
   ReportRequest,
+  ScenariosResponse,
   ShareLink,
   ShareSummary,
   TransferAnswerRequest,
@@ -253,6 +255,10 @@ const http = {
   listOpsCases: () => request<OpsCasesResponse>('/api/ops/cases'),
 
   listOpsClusters: () => request<OpsClustersResponse>('/api/ops/clusters'),
+
+  listScenarios: () => request<ScenariosResponse>('/api/scenarios'),
+
+  lookup: (q: string) => request<LookupResponse>(`/api/lookup?q=${encodeURIComponent(q)}`),
 }
 
 export type Api = typeof http
@@ -286,4 +292,6 @@ export const api: Api = {
   getShare: pick('getShare'),
   listOpsCases: pick('listOpsCases'),
   listOpsClusters: pick('listOpsClusters'),
+  listScenarios: pick('listScenarios'),
+  lookup: pick('lookup'),
 }

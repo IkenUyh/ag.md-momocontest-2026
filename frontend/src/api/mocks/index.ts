@@ -23,6 +23,8 @@ import {
   POLICE_STEPS,
 } from './data'
 import { buildReport } from './report'
+import { buildMockLookup } from './lookup'
+import { MOCK_SCENARIOS } from './scenarios'
 import { QUESTIONS, RISKY_AMOUNT, SAFE_FIRST_ANSWER } from './transfers'
 import { formatTimeAndDate } from '../../lib/format'
 
@@ -703,5 +705,15 @@ export const mockApi: Api = {
   async listOpsClusters() {
     await delay()
     return { items: [] }
+  },
+
+  async listScenarios() {
+    await delay()
+    return { items: clone(MOCK_SCENARIOS) }
+  },
+
+  async lookup(q) {
+    await delay()
+    return clone(buildMockLookup(q, cases.values(), caseTransferAccounts))
   },
 }
