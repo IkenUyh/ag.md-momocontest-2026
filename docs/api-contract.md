@@ -565,6 +565,47 @@ Response `200`:
 
 `shared_*` chỉ gồm thực thể xuất hiện ở từ 2 hồ sơ trong cụm, đã che theo quy tắc trên. `total_amount` cộng số tiền lớn nhất nhắc tới của từng hồ sơ, `null` nếu chưa hồ sơ nào có. `id` đổi khi thành viên cụm đổi. `is_demo` là `true` khi mọi hồ sơ trong cụm đều là demo. Hồ sơ `ops-mau-*` là hồ sơ mẫu của "người dùng khác", chỉ hiện ở trang vận hành, không hiện trong `GET /api/cases`.
 
+### GET /api/scenarios
+
+Danh sách 7 kịch bản lừa đảo đọc từ `ai/scenarios/*.json`. Endpoint công khai, không cần header `X-Device-Id`.
+
+Response `200`:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `items` | `ScenarioInfo[]` | Danh sách kịch bản sắp theo tên file |
+| `id` | chuỗi | Mã kịch bản trùng tên file |
+| `name` | chuỗi | Tên kịch bản |
+| `summary` | chuỗi | Tóm tắt ngắn |
+| `steps` | `{index, name, signs}[]` | Các bước của kịch bản, `index` từ 1, kèm danh sách dấu hiệu nhận biết |
+| `verification_questions` | `string[]` | Câu gợi ý để người dùng tự kiểm chứng |
+| `advice` | `string[]` | Lời khuyên phòng tránh |
+
+```json
+{
+  "items": [
+    {
+      "id": "gia-danh-cong-an",
+      "name": "Giả danh công an điều tra",
+      "summary": "Kẻ gian tự xưng công an, viện kiểm sát hoặc cơ quan thuế...",
+      "steps": [
+        {
+          "index": 1,
+          "name": "Liên lạc, tự xưng cơ quan chức năng",
+          "signs": ["Gọi hoặc nhắn từ số lạ, tự xưng công an, thuế, viện kiểm sát"]
+        }
+      ],
+      "verification_questions": [
+        "Anh gửi giấy mời có số công văn, tôi sẽ mang đến công an phường đối chiếu trước đã."
+      ],
+      "advice": [
+        "Dừng lại và kể ngay với người thân, dù người gọi dặn giữ bí mật."
+      ]
+    }
+  ]
+}
+```
+
 ## Mã lỗi
 
 | HTTP | `code` | Khi nào | Ví dụ `message` |

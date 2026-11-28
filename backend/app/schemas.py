@@ -341,3 +341,25 @@ class OpsCluster(StrictModel):
 class OpsClustersResponse(StrictModel):
     items: list[OpsCluster] = Field(default_factory=list)
 
+
+# ---------- Thư viện kịch bản lừa đảo ----------
+
+
+class ScenarioStepInfo(StrictModel):
+    index: int = Field(..., ge=1)
+    name: str
+    signs: list[str] = Field(default_factory=list)
+
+
+class ScenarioInfo(StrictModel):
+    id: str
+    name: str
+    summary: str
+    steps: list[ScenarioStepInfo] = Field(default_factory=list)
+    verification_questions: list[str] = Field(default_factory=list)
+    advice: list[str] = Field(default_factory=list)
+
+
+class ScenariosResponse(StrictModel):
+    items: list[ScenarioInfo] = Field(default_factory=list)
+
