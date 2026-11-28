@@ -3,6 +3,7 @@ import { CheckCircleIcon, ClockIcon, EyeSlashIcon } from '@phosphor-icons/react'
 import { useOpsCases } from '../api/queries'
 import type { OpsCase } from '../api/types'
 import { EmptyState } from '../components/ui/EmptyState'
+import { DemoBadge } from '../components/ui/DemoMark'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
@@ -36,9 +37,11 @@ function Chips({ label, items }: { label: string; items: string[] }) {
 }
 
 function OpsCard({ c }: { c: OpsCase }) {
+  const isDemo = Boolean(c.is_demo) || c.id.startsWith('demo-') || c.id.startsWith('ops-mau-')
   return (
     <li className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
+        {isDemo && <DemoBadge />}
         <RiskBadge level={c.risk_level} />
         {c.reported ? (
           <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-safe-soft px-2.5 text-md font-semibold text-safe">

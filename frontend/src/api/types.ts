@@ -234,6 +234,7 @@ export interface ShareSummary {
   current_step: StepRef | null
   flagged_sentences: FlaggedSentence[]
   advice: string[]
+  is_demo?: boolean
 }
 
 // ---------- Đội vận hành ----------
@@ -256,6 +257,7 @@ export interface OpsCase {
   /** Số tiền lớn nhất nhắc tới trong hồ sơ, null nếu chưa có */
   max_amount: number | null
   reported: boolean
+  is_demo?: boolean
 }
 
 export interface OpsCasesResponse {

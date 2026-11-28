@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { FileMagnifyingGlassIcon } from '@phosphor-icons/react'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { DemoBadge, DemoBanner } from '../components/ui/DemoMark'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
@@ -45,6 +46,14 @@ export default function DevUiPage() {
           <RiskBadge level="danger" />
         </div>
         <RiskBadge level="danger" size="lg" label="Nguy hiểm: giả danh công an" />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Nhãn mẫu mô phỏng</h2>
+        <div>
+          <DemoBadge />
+        </div>
+        <DemoBanner />
       </section>
 
       <section className="flex flex-col gap-3">

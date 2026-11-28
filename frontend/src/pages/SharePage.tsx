@@ -4,6 +4,7 @@ import { ApiError } from '../api/client'
 import { useShare } from '../api/queries'
 import { FlaggedSentences } from '../components/cases/FlaggedSentences'
 import { ScenarioProgress } from '../components/cases/ScenarioProgress'
+import { DemoBanner } from '../components/ui/DemoMark'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
@@ -45,8 +46,13 @@ export default function SharePage() {
     )
   }
 
+  const isDemo = Boolean(data.is_demo) || token.startsWith('demo-')
+
   return (
     <div className="flex flex-col gap-5 px-4 pt-4 pb-4">
+      {isDemo && (
+        <DemoBanner message="Link chia sẻ mẫu từ dữ liệu giả, không phải sự việc thật." />
+      )}
       <div className="flex gap-3 rounded-xl bg-brand-900 p-4 text-on-brand">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-800 text-brand-300">
           <HandHeartIcon aria-hidden className="size-6" weight="duotone" />

@@ -520,7 +520,7 @@ export const caseSafe: Case = {
   risk_level: 'safe',
   scenario: null,
   current_step: null,
-  is_demo: false,
+  is_demo: true,
   evidence: [
     {
       id: 'ev-an-toan-1',

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { CaseSummary } from '../../api/types'
 import { CHANNEL_LABELS } from '../../lib/labels'
 import { formatRelative } from '../../lib/format'
+import { DemoBadge } from '../ui/DemoMark'
 import { RiskBadge } from '../ui/RiskBadge'
 
 export function CaseCard({ item }: { item: CaseSummary }) {
@@ -13,6 +14,7 @@ export function CaseCard({ item }: { item: CaseSummary }) {
       to={`/cases/${item.id}`}
       className="group flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
     >
+      {item.is_demo && <DemoBadge className="self-start" />}
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-lg leading-snug font-semibold text-brand-900">{item.title}</span>
@@ -50,12 +52,6 @@ export function CaseCard({ item }: { item: CaseSummary }) {
             </span>
           </div>
         </>
-      )}
-
-      {item.is_demo && (
-        <span className="self-start rounded-full bg-brand-100 px-2.5 py-0.5 text-md font-medium text-brand-strong">
-          Hồ sơ mẫu
-        </span>
       )}
     </Link>
   )

@@ -13,6 +13,7 @@ import { Timeline } from '../components/cases/Timeline'
 import { VerifyCard } from '../components/cases/VerifyCard'
 import { SharePanel } from '../components/help/SharePanel'
 import { ButtonLink } from '../components/ui/Button'
+import { DemoBanner } from '../components/ui/DemoMark'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { Skeleton, SkeletonList } from '../components/ui/Skeleton'
@@ -43,7 +44,6 @@ function Summary({ c }: { c: Case }) {
         <h2 className="text-xl font-semibold text-brand-900">{c.title}</h2>
         <p className="text-md text-ink-muted">
           {CHANNEL_LABELS[c.channel]} · mở lúc {formatDateTime(c.created_at)}
-          {c.is_demo && ' · hồ sơ mẫu'}
         </p>
       </div>
       {level ? (
@@ -143,6 +143,10 @@ export default function CaseDetailPage() {
         </p>
       )}
 
+      {c.is_demo && (
+        <DemoBanner message="Hồ sơ dựng sẵn bằng tên và số giả để bạn xem AI phân tích ra sao." />
+      )}
+
       <Summary c={c} />
 
       {a?.analysis_source === 'fallback' && (
@@ -169,7 +173,7 @@ export default function CaseDetailPage() {
           )}
         </>
       )}
-      {(a || c.scenario) && <SharePanel caseId={c.id} />}
+      {(a || c.scenario) && <SharePanel caseId={c.id} isDemo={c.is_demo} />}
       <Timeline items={c.timeline} currentStep={a?.current_step ?? null} predictions={c.predictions} />
       <EvidenceList items={c.evidence} />
 

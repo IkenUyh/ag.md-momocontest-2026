@@ -14,6 +14,7 @@ import { TransferForm } from '../components/transfer/TransferForm'
 import { TransferResult } from '../components/transfer/TransferResult'
 import { VerdictPanel } from '../components/transfer/VerdictPanel'
 import { Button } from '../components/ui/Button'
+import { DemoBanner } from '../components/ui/DemoMark'
 import { formatVnd } from '../lib/format'
 
 type Body = Omit<TransferCheckRequest, 'case_id'>
@@ -55,6 +56,9 @@ export default function TransferPage() {
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [skipping, setSkipping] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
+  const [sampleUsed, setSampleUsed] = useState(false)
+
+  const isDemoTransfer = Boolean(demo) || Boolean(linkedCase.data?.is_demo) || sampleUsed
 
   function handleStep(res: TransferStepResponse, sent: Body) {
     if (res.status === 'pass') {
@@ -142,6 +146,7 @@ export default function TransferPage() {
     setTurns([])
     setBody(null)
     setPending(null)
+    setSampleUsed(false)
     setStage({ step: 'form' })
   }
 
@@ -149,6 +154,14 @@ export default function TransferPage() {
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-4 pb-4">
+      {isDemoTransfer && (
+        <DemoBanner
+          message={
+            demo?.notice ?? 'Giao dịch mẫu bằng tên và số tài khoản giả, không có tiền thật.'
+          }
+        />
+      )}
+
       {stage.step !== 'form' && stage.step !== 'result' && body && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-surface p-4 shadow-card">
           <div className="flex min-w-0 flex-col">
@@ -164,6 +177,7 @@ export default function TransferPage() {
 
       {stage.step === 'form' && (
         <TransferForm
+          key={demoKey || 'blank'}
           busy={check.isPending}
           error={check.isError ? check.error : null}
           onRetry={
@@ -171,7 +185,7 @@ export default function TransferPage() {
           }
           caseTitle={linkedCase.data?.title}
           initial={demo?.value}
-          notice={demo?.notice}
+          onUseSample={() => setSampleUsed(true)}
           onSubmit={start}
         />
       )}

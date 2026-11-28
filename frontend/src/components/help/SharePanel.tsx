@@ -9,6 +9,7 @@ import { useCreateShare } from '../../api/queries'
 import { formatDateTime } from '../../lib/format'
 import { useCopy } from '../../lib/useCopy'
 import { Button } from '../ui/Button'
+import { DemoBadge } from '../ui/DemoMark'
 import { InlineError } from '../ui/InlineError'
 
 type Props = {
@@ -21,6 +22,8 @@ type Props = {
   shareText?: string
   /** Tắt biểu tượng trên nút tạo link khi nhãn dài, để nút giữ một dòng ở màn 360 px */
   ctaIcon?: boolean
+  /** Đánh dấu link chia sẻ tạo từ hồ sơ mẫu */
+  isDemo?: boolean
 }
 
 /** Tạo link tóm tắt gửi người thân. Link không có ảnh, số tài khoản hay số điện thoại. */
@@ -31,6 +34,7 @@ export function SharePanel({
   ctaLabel = 'Tạo link cho người thân',
   shareText = 'Mình vừa gặp chuyện đáng ngờ, bạn xem giúp mình tóm tắt này nhé.',
   ctaIcon = true,
+  isDemo = false,
 }: Props) {
   const share = useCreateShare(caseId)
   const { copied, failed, copy } = useCopy()
@@ -64,6 +68,7 @@ export function SharePanel({
 
       {link ? (
         <>
+          {isDemo && <DemoBadge className="self-start" />}
           <p className="rounded-lg bg-surface p-3 text-md font-medium break-all shadow-card">
             {link.url}
           </p>

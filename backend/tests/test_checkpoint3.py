@@ -348,11 +348,17 @@ def test_share_relative_and_absolute_url_expiry_410_and_privacy(
         "current_step",
         "flagged_sentences",
         "advice",
+        "is_demo",
     }
+    assert summary["is_demo"] is False
     for forbidden_key in ("evidence", "entities", "preview", "accounts", "phones", "timeline"):
         assert forbidden_key not in summary
     raw_json = json.dumps(summary, ensure_ascii=False)
     assert "/api/uploads/" not in raw_json
+
+    demo_share_res = client.get("/api/share/demo-share-cong-an")
+    assert demo_share_res.status_code == 200
+    assert demo_share_res.json()["is_demo"] is True
 
     # 4. Hết hạn sau 7 ngày -> 410 SHARE_EXPIRED; sai mã -> 404 SHARE_NOT_FOUND
     with session_local() as session:
@@ -427,9 +433,13 @@ def test_ops_cases_filtering_sorting_and_masking(env_setup) -> None:
     target = next(item for item in items if item["id"] == danger_id)
     assert target["risk_level"] == "danger"
     assert target["reported"] is True
+    assert target["is_demo"] is False
     assert target["max_amount"] == 35_000_000
     assert target["masked_accounts"] == ["******2222"]
     assert target["masked_phones"] == ["0900 *** 008"]
     assert target["link_domains"] == ["bocongan-xacminh.example"]
     assert "title" not in target
     assert "messages" not in target
+
+    demo_target = next(item for item in items if item["id"] == "demo-cong-an")
+    assert demo_target["is_demo"] is True
