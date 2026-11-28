@@ -565,6 +565,87 @@ Response `200`:
 
 `shared_*` chỉ gồm thực thể xuất hiện ở từ 2 hồ sơ trong cụm, đã che theo quy tắc trên. `total_amount` cộng số tiền lớn nhất nhắc tới của từng hồ sơ, `null` nếu chưa hồ sơ nào có. `id` đổi khi thành viên cụm đổi. `is_demo` là `true` khi mọi hồ sơ trong cụm đều là demo. Hồ sơ `ops-mau-*` là hồ sơ mẫu của "người dùng khác", chỉ hiện ở trang vận hành, không hiện trong `GET /api/cases`.
 
+### GET /api/scenarios
+
+Danh sách 7 kịch bản lừa đảo đọc từ `ai/scenarios/*.json`. Endpoint công khai, không cần header `X-Device-Id`.
+
+Response `200`:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `items` | `ScenarioInfo[]` | Danh sách kịch bản sắp theo tên file |
+| `id` | chuỗi | Mã kịch bản trùng tên file |
+| `name` | chuỗi | Tên kịch bản |
+| `summary` | chuỗi | Tóm tắt ngắn |
+| `steps` | `{index, name, signs}[]` | Các bước của kịch bản, `index` từ 1, kèm danh sách dấu hiệu nhận biết |
+| `verification_questions` | `string[]` | Câu gợi ý để người dùng tự kiểm chứng |
+| `advice` | `string[]` | Lời khuyên phòng tránh |
+
+```json
+{
+  "items": [
+    {
+      "id": "gia-danh-cong-an",
+      "name": "Giả danh công an điều tra",
+      "summary": "Kẻ gian tự xưng công an, viện kiểm sát hoặc cơ quan thuế...",
+      "steps": [
+        {
+          "index": 1,
+          "name": "Liên lạc, tự xưng cơ quan chức năng",
+          "signs": ["Gọi hoặc nhắn từ số lạ, tự xưng công an, thuế, viện kiểm sát"]
+        }
+      ],
+      "verification_questions": [
+        "Anh gửi giấy mời có số công văn, tôi sẽ mang đến công an phường đối chiếu trước đã."
+      ],
+      "advice": [
+        "Dừng lại và kể ngay với người thân, dù người gọi dặn giữ bí mật."
+      ]
+    }
+  ]
+}
+```
+
+### GET /api/lookup
+
+Tra cứu nhanh một số điện thoại, số tài khoản hoặc đường link/tên miền. Endpoint công khai, miễn header `X-Device-Id`, có giới hạn tần suất theo IP (mặc định 30 lượt mỗi phút) để chống dò hàng loạt.
+
+Tham số query: `q` (chuỗi cần tra cứu, hệ thống tự nhận diện loại).
+
+Response `200`:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `kind` | `"phone" \| "account" \| "link"` | Loại thực thể hệ thống nhận diện được |
+| `normalized` | chuỗi | Giá trị đã chuẩn hóa và che bớt (`0900 *** 001`, `******2222`, hoặc chỉ tên miền) |
+| `seen_in_cases` | số nguyên `>= 0` | Số hồ sơ mức `check` hoặc `danger` trên mọi thiết bị chứa thực thể này, không tính hồ sơ demo |
+| `risk_level` | `RiskLevel` | Mức rủi ro tổng hợp từ các hồ sơ liên quan và kết quả kiểm tra link |
+| `scenarios` | `ScenarioCount[]` | Thống kê số hồ sơ theo từng kịch bản và bước xa nhất đã tới |
+| `last_seen_at` | `IsoDateTime \| null` | Thời điểm cập nhật gần nhất trong các hồ sơ liên quan |
+| `link_check` | `LookupLinkCheck \| null` | Chỉ có khi `kind` là `"link"`, gồm `url`, `verdict`, `reason`, `source` (`"google_safe_browsing"` hoặc `"local_rules"`) và `threat_type` |
+
+```json
+{
+  "kind": "link",
+  "normalized": "malware.testing.google.test",
+  "seen_in_cases": 0,
+  "risk_level": "danger",
+  "scenarios": [],
+  "last_seen_at": null,
+  "link_check": {
+    "url": "http://malware.testing.google.test/testing/malware/",
+    "verdict": "dangerous",
+    "reason": "Google Safe Browsing cảnh báo đường link này có dấu hiệu lừa đảo hoặc mã độc.",
+    "source": "google_safe_browsing",
+    "threat_type": "MALWARE"
+  }
+}
+```
+
+Endpoint không trả nội dung hồ sơ, tiêu đề hồ sơ, `case_id` hay `device_id` của người dùng khác.
+
+Lỗi: 422 `VALIDATION_ERROR` khi `q` rỗng hoặc không nhận diện được SĐT, số tài khoản hay đường link hợp lệ. 429 `RATE_LIMITED` khi vượt ngưỡng gọi theo IP.
+
 ## Mã lỗi
 
 | HTTP | `code` | Khi nào | Ví dụ `message` |

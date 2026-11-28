@@ -64,6 +64,7 @@ class SlidingWindowRateLimiter:
 
 
 ai_rate_limiter = SlidingWindowRateLimiter()
+lookup_rate_limiter = SlidingWindowRateLimiter()
 
 
 def get_client_ip(request: Request) -> str:
@@ -97,6 +98,23 @@ def require_ai_rate_limit(request: Request) -> None:
 
     client_ip = get_client_ip(request)
     allowed, _retry_after = ai_rate_limiter.check_and_record(
+        client_ip,
+        limit=limit,
+        window_seconds=float(window_seconds),
+    )
+    if not allowed:
+        raise AppError(429, "RATE_LIMITED")
+
+
+def require_lookup_rate_limit(request: Request) -> None:
+    """Dependency kiểm tra giới hạn tần suất cho endpoint tra cứu công khai."""
+    limit = config.settings.rate_limit_lookup_per_minute
+    window_seconds = config.settings.rate_limit_window_seconds
+    if limit <= 0 or window_seconds <= 0:
+        return
+
+    client_ip = get_client_ip(request)
+    allowed, _retry_after = lookup_rate_limiter.check_and_record(
         client_ip,
         limit=limit,
         window_seconds=float(window_seconds),

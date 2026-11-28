@@ -79,6 +79,8 @@ def test_public_routes_exempt_from_device_id() -> None:
     with TestClient(app) as client:
         assert client.get("/api/health").status_code == 200
         assert client.get("/api/ops/cases").status_code == 200
+        assert client.get("/api/scenarios").status_code == 200
+        assert client.get("/api/lookup", params={"q": "0900 000 999"}).status_code == 200
         share_res = client.get("/api/share/khong-ton-tai")
         assert share_res.status_code == 404
         assert share_res.json()["error"]["code"] == "SHARE_NOT_FOUND"

@@ -341,3 +341,49 @@ class OpsCluster(StrictModel):
 class OpsClustersResponse(StrictModel):
     items: list[OpsCluster] = Field(default_factory=list)
 
+
+# ---------- Thư viện kịch bản lừa đảo ----------
+
+
+class ScenarioStepInfo(StrictModel):
+    index: int = Field(..., ge=1)
+    name: str
+    signs: list[str] = Field(default_factory=list)
+
+
+class ScenarioInfo(StrictModel):
+    id: str
+    name: str
+    summary: str
+    steps: list[ScenarioStepInfo] = Field(default_factory=list)
+    verification_questions: list[str] = Field(default_factory=list)
+    advice: list[str] = Field(default_factory=list)
+
+
+class ScenariosResponse(StrictModel):
+    items: list[ScenarioInfo] = Field(default_factory=list)
+
+
+# ---------- Tra cứu nhanh thực thể ----------
+
+LookupKind = Literal["phone", "account", "link"]
+LinkCheckSource = Literal["google_safe_browsing", "local_rules"]
+
+
+class LookupLinkCheck(StrictModel):
+    url: str
+    verdict: LinkVerdict
+    reason: str
+    source: LinkCheckSource
+    threat_type: str | None = None
+
+
+class LookupResponse(StrictModel):
+    kind: LookupKind
+    normalized: str
+    seen_in_cases: int = Field(default=0, ge=0)
+    risk_level: RiskLevel = "safe"
+    scenarios: list[ScenarioCount] = Field(default_factory=list)
+    last_seen_at: str | None = None
+    link_check: LookupLinkCheck | None = None
+
