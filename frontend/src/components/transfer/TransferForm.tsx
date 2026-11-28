@@ -131,7 +131,9 @@ export function TransferForm({
   const [amountText, setAmountText] = useState(
     initial?.amount && initial.amount > 0 ? vnd.format(initial.amount) : '',
   )
-  const [note, setNote] = useState((initial?.note ?? DEFAULT_TRANSFER_NOTE).slice(0, NOTE_MAX_LENGTH))
+  const [note, setNote] = useState(
+    (initial?.note ?? DEFAULT_TRANSFER_NOTE).slice(0, NOTE_MAX_LENGTH),
+  )
   const [problem, setProblem] = useState<string | null>(null)
 
   // Debounce 400ms để gọi /api/lookup khi người dùng nhập xong số tài khoản hoặc SĐT
@@ -329,7 +331,7 @@ export function TransferForm({
                   handleQuickSearchContinue()
                 }
               }}
-              placeholder="Nhập SĐT/STK tại đây"
+              placeholder="Nhập SĐT/STK"
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-ink-muted"
             />
@@ -384,8 +386,11 @@ export function TransferForm({
           aria-labelledby="chuyen-den-heading"
           className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="chuyen-den-heading" className="text-lg font-bold text-brand-900">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+            <h2
+              id="chuyen-den-heading"
+              className="text-lg font-bold whitespace-nowrap text-brand-900"
+            >
               Chuyển tiền đến
             </h2>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ai">
@@ -465,8 +470,11 @@ export function TransferForm({
           aria-labelledby="chuyen-nhanh-heading"
           className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="chuyen-nhanh-heading" className="text-lg font-bold text-brand-900">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+            <h2
+              id="chuyen-nhanh-heading"
+              className="text-lg font-bold whitespace-nowrap text-brand-900"
+            >
               Chọn chuyển nhanh
             </h2>
             <DemoBadge className="min-h-7 shrink-0 text-xs whitespace-nowrap" />
@@ -593,7 +601,10 @@ export function TransferForm({
             Đổi
             <CaretDownIcon
               aria-hidden
-              className={cn('size-3.5 transition-transform duration-150', bankPickerOpen && 'rotate-180')}
+              className={cn(
+                'size-3.5 transition-transform duration-150',
+                bankPickerOpen && 'rotate-180',
+              )}
               weight="bold"
             />
           </button>

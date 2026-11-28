@@ -669,7 +669,7 @@ Response `200`:
 |---|---|---|
 | `kind` | `"phone" \| "account" \| "link"` | Loại thực thể hệ thống nhận diện được |
 | `normalized` | chuỗi | Giá trị đã chuẩn hóa và che bớt (`0900 *** 001`, `******2222`, hoặc chỉ tên miền) |
-| `seen_in_cases` | số nguyên `>= 0` | Số hồ sơ mức `check` hoặc `danger` trên mọi thiết bị chứa thực thể này, không tính hồ sơ demo |
+| `seen_in_cases` | số nguyên `>= 0` | Số hồ sơ mức `check` hoặc `danger` trên mọi thiết bị chứa thực thể này, tính cả hồ sơ mẫu để khớp với `seen_in_cases` của kết luận chuyển tiền |
 | `risk_level` | `RiskLevel` | Mức rủi ro tổng hợp từ các hồ sơ liên quan và kết quả kiểm tra link |
 | `scenarios` | `ScenarioCount[]` | Thống kê số hồ sơ theo từng kịch bản và bước xa nhất đã tới |
 | `last_seen_at` | `IsoDateTime \| null` | Thời điểm cập nhật gần nhất trong các hồ sơ liên quan |

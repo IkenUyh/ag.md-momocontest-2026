@@ -21,13 +21,17 @@ async def lookup_entity(
     q: str = Query(default=""),
     db: Session = Depends(get_db),
 ) -> LookupResponse:
-    """Tra cứu thực thể theo số hồ sơ rủi ro trên toàn hệ thống (không tính hồ sơ demo) và kiểm tra link."""
+    """Tra cứu thực thể theo số hồ sơ rủi ro trên toàn hệ thống và kiểm tra link.
+
+    Tính cả hồ sơ mẫu (dữ liệu giả) để khớp với số seen_in_cases mà kết luận CP2 đưa ra,
+    tránh cảnh dòng tra cứu báo "chưa thấy" rồi kết luận ngay sau lại báo có hồ sơ.
+    """
     kind, entity_kind, value_norm, url_for_check = detect_lookup_entity(q)
     seen_in_cases, scenarios, last_seen_at, risk_level = summarize_risky_cases_for_entity(
         db,
         kind=entity_kind,
         value_norm=value_norm,
-        exclude_demo=True,
+        exclude_demo=False,
     )
 
     link_check: LookupLinkCheck | None = None

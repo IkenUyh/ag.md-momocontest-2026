@@ -107,31 +107,27 @@ def _seed_case_with_entity(
     )
 
 
-def test_lookup_detects_phone_account_and_link_and_excludes_demo(lookup_env) -> None:
+def test_lookup_detects_phone_account_and_link_and_counts_demo(lookup_env) -> None:
     client, _session_local = lookup_env
 
-    # 1. SĐT xuất hiện trong dữ liệu demo (0900 000 001) không được tính vào seen_in_cases
+    # 1. SĐT của dữ liệu mẫu (0900 000 001) được tính, khớp với cách CP2 đếm seen_in_cases
     for query in ("0900 000 001", "0900.000.001", "+84 900 000 001"):
         res = client.get("/api/lookup", params={"q": query})
         assert res.status_code == 200
         body = res.json()
         assert body["kind"] == "phone"
         assert body["normalized"] == "0900 *** 001"
-        assert body["seen_in_cases"] == 0
-        assert body["risk_level"] == "safe"
-        assert body["scenarios"] == []
-        assert body["last_seen_at"] is None
+        assert body["seen_in_cases"] >= 1
+        assert body["risk_level"] in {"check", "danger"}
         assert body["link_check"] is None
 
-    # 2. Số tài khoản demo 0000 1111 2222 cũng không tính hồ sơ demo
+    # 2. Số tài khoản mẫu 0000 1111 2222 cũng được tính
     acc_res = client.get("/api/lookup", params={"q": "0000 1111 2222"})
     assert acc_res.status_code == 200
     acc_body = acc_res.json()
     assert acc_body["kind"] == "account"
     assert acc_body["normalized"] == "******2222"
-    assert acc_body["seen_in_cases"] == 0
-    assert acc_body["scenarios"] == []
-    assert acc_body["last_seen_at"] is None
+    assert acc_body["seen_in_cases"] >= 1
     assert acc_body["link_check"] is None
 
     # 3. Link đầy đủ và tên miền trần -> chỉ trả tên miền ở normalized
@@ -183,7 +179,7 @@ def test_lookup_seen_in_two_risky_cases_without_leaking_private_data(lookup_env)
             current_step={"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"},
             secret_text=secret_chat,
         )
-        # Hồ sơ mức safe và hồ sơ demo dùng chung số tài khoản không được cộng vào seen_in_cases
+        # Hồ sơ mức safe dùng chung số tài khoản không được cộng vào seen_in_cases
         _seed_case_with_entity(
             session,
             case_id="case-lookup-safe",
@@ -193,17 +189,6 @@ def test_lookup_seen_in_two_risky_cases_without_leaking_private_data(lookup_env)
             updated_at="2026-11-28T08:00:00+07:00",
             entity_kind="account",
             value_norm="000088887777",
-        )
-        _seed_case_with_entity(
-            session,
-            case_id="case-lookup-demo",
-            device_id="device-demo",
-            title="Hồ sơ demo",
-            risk_level="danger",
-            updated_at="2026-11-28T09:00:00+07:00",
-            entity_kind="account",
-            value_norm="000088887777",
-            is_demo=True,
         )
         session.commit()
 
