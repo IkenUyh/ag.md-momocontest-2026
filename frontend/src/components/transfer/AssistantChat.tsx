@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { PaperPlaneRightIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import { FastForwardIcon, PaperPlaneRightIcon, ShieldCheckIcon } from '@phosphor-icons/react'
 import type { TransferQuestion } from '../../api/types'
 import { cn } from '../../lib/cn'
+import { InlineError } from '../ui/InlineError'
 import { inputClasses } from '../ui/fieldClasses'
 
 export type ChatTurn = { from: 'assistant' | 'me'; text: string }
@@ -10,16 +11,38 @@ type Props = {
   turns: ChatTurn[]
   current: TransferQuestion | null
   busy: boolean
-  error: string | null
+  /** Đang bỏ qua các câu hỏi để trợ lý kết luận luôn */
+  skipping?: boolean
+  error: unknown
+  /** Gửi lại câu trả lời vừa lỗi */
+  onRetry?: () => void
   onAnswer: (answer: string) => void
+  /** Bỏ qua các câu hỏi còn lại, đi thẳng tới kết luận */
+  onSkip?: () => void
 }
 
 const ANSWER_MAX = 500
 
 /** Trợ lý hỏi tối đa 3 câu. Mỗi câu có câu trả lời gợi ý, người dùng vẫn gõ tự do được. */
-export function AssistantChat({ turns, current, busy, error, onAnswer }: Props) {
+export function AssistantChat({
+  turns,
+  current,
+  busy,
+  skipping = false,
+  error,
+  onRetry,
+  onAnswer,
+  onSkip,
+}: Props) {
   const [text, setText] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
+
+  // Chữ tự gõ chỉ xóa khi trợ lý đã sang câu mới. Gửi lỗi thì chữ vẫn còn để gửi lại.
+  const [askedNumber, setAskedNumber] = useState(current?.question_number)
+  if (current && current.question_number !== askedNumber) {
+    setAskedNumber(current.question_number)
+    setText('')
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -29,8 +52,9 @@ export function AssistantChat({ turns, current, busy, error, onAnswer }: Props) 
     e.preventDefault()
     if (!text.trim() || busy) return
     onAnswer(text.trim())
-    setText('')
   }
+
+  const busyText = skipping ? 'Trợ lý đang kết luận' : 'Trợ lý đang xem câu trả lời'
 
   return (
     <section aria-label="Trợ lý kiểm tra giao dịch" className="flex flex-col gap-4">
@@ -70,8 +94,8 @@ export function AssistantChat({ turns, current, busy, error, onAnswer }: Props) 
         ))}
         {busy && (
           <li className="self-start rounded-2xl rounded-bl-md bg-surface px-4 py-3 shadow-card">
-            <span className="t-shimmer font-medium" data-text="Trợ lý đang xem câu trả lời">
-              Trợ lý đang xem câu trả lời
+            <span className="t-shimmer font-medium" data-text={busyText}>
+              {busyText}
             </span>
           </li>
         )}
@@ -79,9 +103,22 @@ export function AssistantChat({ turns, current, busy, error, onAnswer }: Props) 
 
       {current && !busy && (
         <div className="flex flex-col gap-3">
-          <p className="text-md font-semibold text-ink-muted">
-            Câu {current.question_number} trên 3. Chọn một câu hoặc tự gõ:
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-md font-semibold text-ink-muted">
+              Câu {current.question_number} trên 3. Chọn một câu hoặc tự gõ:
+            </p>
+            {onSkip && (
+              <button
+                type="button"
+                onClick={onSkip}
+                aria-label="Bỏ qua câu hỏi, xem kết luận luôn"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-md font-semibold text-brand-strong underline underline-offset-4 transition-[background-color] duration-150 hover:bg-brand-50"
+              >
+                Bỏ qua
+                <FastForwardIcon aria-hidden className="size-4" weight="bold" />
+              </button>
+            )}
+          </div>
           <div className="flex flex-col gap-2">
             {current.suggested_answers.map((a) => (
               <button
@@ -118,11 +155,7 @@ export function AssistantChat({ turns, current, busy, error, onAnswer }: Props) 
         </div>
       )}
 
-      {error && (
-        <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-md text-danger">
-          {error}
-        </p>
-      )}
+      {error != null && !busy && <InlineError error={error} onRetry={onRetry} />}
       <div ref={endRef} />
     </section>
   )

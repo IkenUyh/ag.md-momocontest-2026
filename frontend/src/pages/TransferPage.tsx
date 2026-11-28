@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { isClientError } from '../api/client'
 import { useAnswerTransfer, useCase, useCheckTransfer } from '../api/queries'
 import type {
   TransferCheckRequest,
@@ -8,6 +9,7 @@ import type {
   TransferVerdict,
 } from '../api/types'
 import { AssistantChat, type ChatTurn } from '../components/transfer/AssistantChat'
+import { DEMO_TRANSFERS } from '../components/transfer/demoTransfers'
 import { TransferForm } from '../components/transfer/TransferForm'
 import { TransferResult } from '../components/transfer/TransferResult'
 import { VerdictPanel } from '../components/transfer/VerdictPanel'
@@ -15,6 +17,18 @@ import { Button } from '../components/ui/Button'
 import { formatVnd } from '../lib/format'
 
 type Body = Omit<TransferCheckRequest, 'case_id'>
+
+/*
+  Hợp đồng API chưa có endpoint bỏ qua câu hỏi. Nút "Bỏ qua" gửi câu này như một câu trả lời,
+  lặp lại nếu trợ lý vẫn hỏi tiếp. BE bắt buộc kết luận sau câu thứ 3, nên tối đa 3 lượt.
+*/
+const SKIP_ANSWER =
+  'Tôi muốn bỏ qua các câu hỏi. Bạn kết luận luôn với những thông tin đang có giúp tôi.'
+const SKIP_TURN = 'Bỏ qua câu hỏi, xem kết luận luôn'
+const MAX_QUESTIONS = 3
+
+/** Câu trả lời đang gửi, để gửi lại khi lỗi */
+type Pending = { kind: 'answer'; text: string } | { kind: 'skip' }
 
 type Stage =
   | { step: 'form' }
@@ -31,12 +45,16 @@ export default function TransferPage() {
   const [params] = useSearchParams()
   const linkedCaseId = params.get('case') ?? ''
   const linkedCase = useCase(linkedCaseId)
+  const demoKey = params.get('demo') ?? ''
+  const demo = Object.hasOwn(DEMO_TRANSFERS, demoKey) ? DEMO_TRANSFERS[demoKey] : undefined
 
   const check = useCheckTransfer()
   const answer = useAnswerTransfer()
   const [stage, setStage] = useState<Stage>({ step: 'form' })
   const [body, setBody] = useState<Body | null>(null)
   const [turns, setTurns] = useState<ChatTurn[]>([])
+  const [skipping, setSkipping] = useState(false)
+  const [pending, setPending] = useState<Pending | null>(null)
 
   function handleStep(res: TransferStepResponse, sent: Body) {
     if (res.status === 'pass') {
@@ -52,6 +70,7 @@ export default function TransferPage() {
 
   function start(b: Body) {
     setTurns([])
+    setBody(b)
     check.mutate(
       { ...b, case_id: linkedCaseId || undefined },
       { onSuccess: (res) => handleStep(res, b) },
@@ -59,17 +78,62 @@ export default function TransferPage() {
   }
 
   function reply(text: string) {
-    if (stage.step !== 'asking' || !body) return
+    if (stage.step !== 'asking' || !body || answer.isPending) return
+    const asked = stage
+    setPending({ kind: 'answer', text })
     setTurns((t) => [...t, { from: 'me', text }])
-    setStage({ ...stage, current: null })
+    setStage({ ...asked, current: null })
     answer.mutate(
-      { id: stage.transferId, answer: text },
+      { id: asked.transferId, answer: text },
       {
-        onSuccess: (res) => handleStep(res, body),
-        // Lỗi thì hiện lại câu hỏi cũ để người dùng trả lời lại
-        onError: () => setStage(stage),
+        onSuccess: (res) => {
+          setPending(null)
+          handleStep(res, body)
+        },
+        // Lỗi thì bỏ lượt vừa gửi và hiện lại câu hỏi cũ. Chữ tự gõ vẫn còn trong ô nhập.
+        onError: () => {
+          setTurns((t) => t.slice(0, -1))
+          setStage(asked)
+        },
       },
     )
+  }
+
+  /** Bỏ qua các câu hỏi còn lại, đi thẳng tới kết luận với thông tin hiện có. */
+  async function skip() {
+    if (stage.step !== 'asking' || !stage.current || !body || answer.isPending) return
+    let latest: TransferQuestion = stage.current
+    const transferId = stage.transferId
+    setPending({ kind: 'skip' })
+    setSkipping(true)
+    setTurns((t) => [...t, { from: 'me', text: SKIP_TURN }])
+    setStage({ step: 'asking', transferId, current: null })
+    try {
+      for (let i = 0; i < MAX_QUESTIONS; i++) {
+        const res = await answer.mutateAsync({ id: transferId, answer: SKIP_ANSWER })
+        if (res.status !== 'question') {
+          setPending(null)
+          handleStep(res, body)
+          return
+        }
+        latest = res
+      }
+      // BE vẫn hỏi sau 3 lượt (không nên xảy ra): hiện câu hỏi cuối để người dùng trả lời
+      setPending(null)
+      handleStep(latest, body)
+    } catch {
+      // Hiện câu hỏi mới nhất BE đang chờ, để "Thử lại" gửi đúng lượt
+      setTurns((t) => t.slice(0, -1))
+      setStage({ step: 'asking', transferId, current: latest })
+    } finally {
+      setSkipping(false)
+    }
+  }
+
+  function retryAnswer() {
+    if (!pending) return
+    if (pending.kind === 'skip') void skip()
+    else reply(pending.text)
   }
 
   function restart() {
@@ -77,6 +141,7 @@ export default function TransferPage() {
     answer.reset()
     setTurns([])
     setBody(null)
+    setPending(null)
     setStage({ step: 'form' })
   }
 
@@ -100,8 +165,13 @@ export default function TransferPage() {
       {stage.step === 'form' && (
         <TransferForm
           busy={check.isPending}
-          error={check.isError ? check.error.message : null}
+          error={check.isError ? check.error : null}
+          onRetry={
+            check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
+          }
           caseTitle={linkedCase.data?.title}
+          initial={demo?.value}
+          notice={demo?.notice}
           onSubmit={start}
         />
       )}
@@ -111,14 +181,17 @@ export default function TransferPage() {
           <AssistantChat
             turns={turns}
             current={stage.current}
-            busy={answer.isPending}
-            error={answer.isError ? answer.error.message : null}
+            busy={answer.isPending || skipping}
+            skipping={skipping}
+            error={answer.isError ? answer.error : null}
+            onRetry={answer.isError && !isClientError(answer.error) ? retryAnswer : undefined}
             onAnswer={reply}
+            onSkip={() => void skip()}
           />
           <Button
             variant="ghost"
             block
-            disabled={answer.isPending}
+            disabled={answer.isPending || skipping}
             onClick={() => setStage({ step: 'result', outcome: 'cancelled', caseId: null })}
           >
             Hủy giao dịch
@@ -139,6 +212,8 @@ export default function TransferPage() {
           )}
           <VerdictPanel
             verdict={stage.verdict}
+            amount={body?.amount ?? 0}
+            recipientName={body?.recipient_name ?? ''}
             onCancel={() => setStage({ step: 'result', outcome: 'cancelled', caseId: verdictCase })}
             onProceed={() => setStage({ step: 'result', outcome: 'sent', caseId: verdictCase })}
           />

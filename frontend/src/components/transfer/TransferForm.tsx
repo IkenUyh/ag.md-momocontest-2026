@@ -4,6 +4,7 @@ import type { TransferCheckRequest } from '../../api/types'
 import { DEMO_BALANCE } from '../../config'
 import { formatVnd } from '../../lib/format'
 import { Button } from '../ui/Button'
+import { InlineError } from '../ui/InlineError'
 import { inputClasses, labelClasses } from '../ui/fieldClasses'
 
 const vnd = new Intl.NumberFormat('vi-VN')
@@ -30,23 +31,38 @@ const SAMPLES: { label: string; value: Omit<TransferCheckRequest, 'case_id'> }[]
   },
 ]
 
+type Body = Omit<TransferCheckRequest, 'case_id'>
+
 type Props = {
   busy: boolean
-  error: string | null
+  /** Lỗi khi gửi kiểm tra giao dịch. Form giữ nguyên dữ liệu đã nhập. */
+  error: unknown
+  onRetry?: () => void
   caseTitle?: string
-  onSubmit: (body: Omit<TransferCheckRequest, 'case_id'>) => void
+  /** Dữ liệu điền sẵn khi mở bằng `?demo=` */
+  initial?: Body
+  notice?: string
+  onSubmit: (body: Body) => void
 }
 
-export function TransferForm({ busy, error, caseTitle, onSubmit }: Props) {
-  const [account, setAccount] = useState('')
-  const [name, setName] = useState('')
-  const [amountText, setAmountText] = useState('')
-  const [note, setNote] = useState('')
+export function TransferForm({
+  busy,
+  error,
+  onRetry,
+  caseTitle,
+  initial,
+  notice,
+  onSubmit,
+}: Props) {
+  const [account, setAccount] = useState(initial?.recipient_account ?? '')
+  const [name, setName] = useState(initial?.recipient_name ?? '')
+  const [amountText, setAmountText] = useState(initial ? vnd.format(initial.amount) : '')
+  const [note, setNote] = useState(initial?.note ?? '')
   const [problem, setProblem] = useState<string | null>(null)
 
   const amount = Number(amountText.replace(/\D/g, '')) || 0
 
-  function fill(v: Omit<TransferCheckRequest, 'case_id'>) {
+  function fill(v: Body) {
     setAccount(v.recipient_account)
     setName(v.recipient_name)
     setAmountText(vnd.format(v.amount))
@@ -72,6 +88,16 @@ export function TransferForm({ busy, error, caseTitle, onSubmit }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+      {notice && (
+        <p className="flex gap-2 rounded-lg bg-brand-50 px-4 py-3 text-md text-brand-900">
+          <SparkleIcon
+            aria-hidden
+            className="mt-0.5 size-5 shrink-0 text-brand-strong"
+            weight="duotone"
+          />
+          {notice}
+        </p>
+      )}
       {caseTitle && (
         <p className="rounded-lg bg-brand-50 px-4 py-3 text-md text-brand-900">
           Giao dịch gắn với hồ sơ <span className="font-semibold">{caseTitle}</span>. Trợ lý sẽ dùng
@@ -172,10 +198,12 @@ export function TransferForm({ busy, error, caseTitle, onSubmit }: Props) {
         </div>
       </div>
 
-      {(problem || error) && (
+      {problem ? (
         <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-md text-danger">
-          {problem ?? error}
+          {problem}
         </p>
+      ) : (
+        error != null && !busy && <InlineError error={error} onRetry={onRetry} />
       )}
 
       <Button type="submit" size="lg" block loading={busy}>

@@ -7,9 +7,12 @@ import { confidenceText } from '../../lib/labels'
 import { AddEvidence } from '../cases/AddEvidence'
 import { Button } from '../ui/Button'
 import { RiskBadge } from '../ui/RiskBadge'
+import { VerdictShare } from './VerdictShare'
 
 type Props = {
   verdict: TransferVerdict
+  amount: number
+  recipientName: string
   onCancel: () => void
   onProceed: () => void
 }
@@ -21,7 +24,7 @@ const HEADLINE = {
 }
 
 /** Kết luận của trợ lý. Không chặn cứng: người dùng luôn được chọn hủy hoặc vẫn chuyển. */
-export function VerdictPanel({ verdict, onCancel, onProceed }: Props) {
+export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProceed }: Props) {
   const [confirming, setConfirming] = useState(false)
   const [screenshotSent, setScreenshotSent] = useState(false)
   const risky = verdict.risk_level !== 'safe'
@@ -58,6 +61,8 @@ export function VerdictPanel({ verdict, onCancel, onProceed }: Props) {
           </p>
         )}
       </div>
+
+      <VerdictShare verdict={verdict} amount={amount} recipientName={recipientName} />
 
       <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-card">
         <p className="font-semibold">Bạn quyết định</p>
