@@ -48,6 +48,7 @@ from app.services.entities import (
 from app.services.mock_ai import transfer_check_mock
 from app.services.transfer_ai import (
     build_fallback_verdict,
+    build_first_question,
     coerce_verdict_after_max_questions,
     load_scenario_verification_questions,
     run_transfer_check_async,
@@ -295,6 +296,14 @@ async def check_transfer(
                 scenario_verification_questions=scenario_vqs,
                 model=config.settings.llm_model or None,
             )
+            # Lượt đầu luôn hỏi ít nhất một câu để người dùng tự nhận ra điểm bất thường,
+            # kể cả khi model đã thấy rõ dấu hiệu lừa đảo và muốn kết luận ngay
+            if result.get("status") != "question":
+                logger.info("cp2 first turn: model skipped question, using scenario question")
+                result = build_first_question(
+                    note=payload.note,
+                    scenario_id=_extract_case_scenario_id(linked_case),
+                )
         except Exception as exc:  # noqa: BLE001
             reason = exc.code if isinstance(exc, AppError) else type(exc).__name__
             logger.warning(

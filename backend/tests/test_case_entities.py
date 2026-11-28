@@ -296,6 +296,12 @@ def test_cp2_seen_in_cases_across_devices_forces_min_check_and_hides_other_detai
         },
     )
     assert check_b.status_code == 200
+    assert check_b.json()["status"] == "question"
+    check_b = client.post(
+        f"/api/transfers/{check_b.json()['transfer_id']}/answer",
+        headers={"X-Device-Id": "dev-b"},
+        json={"answer": "Người quen của tôi"},
+    )
     vb = check_b.json()
     assert vb["status"] == "verdict"
     assert vb["verdict"]["seen_in_cases"] == 1
@@ -313,6 +319,12 @@ def test_cp2_seen_in_cases_across_devices_forces_min_check_and_hides_other_detai
         },
     )
     assert check_d.status_code == 200
+    assert check_d.json()["status"] == "question"
+    check_d = client.post(
+        f"/api/transfers/{check_d.json()['transfer_id']}/answer",
+        headers={"X-Device-Id": "dev-d"},
+        json={"answer": "Người quen của tôi"},
+    )
     vd = check_d.json()
     assert vd["status"] == "verdict"
     assert vd["verdict"]["seen_in_cases"] == 2

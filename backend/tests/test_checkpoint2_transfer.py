@@ -179,6 +179,76 @@ def test_transfer_risky_to_safe_verdict_and_no_auto_case(
     assert [c for c in cases_res.json()["items"] if not c["is_demo"]] == []
 
 
+def test_transfer_first_turn_always_asks_even_if_model_returns_verdict(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, session_local = env_setup
+    headers = {"X-Device-Id": "dev-c2-first-ask"}
+
+    verdict = {
+        "status": "verdict",
+        "risk_level": "danger",
+        "scenario": {"id": "gia-danh-cong-an", "name": "x", "confidence": 0.95},
+        "explanation": "Có dấu hiệu giả danh công an yêu cầu chuyển tiền tạm giữ.",
+        "request_screenshot": True,
+    }
+    prompts: list[str] = []
+
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+        prompts.append(prompt)
+        return json.dumps(verdict, ensure_ascii=False), {"total_tokens": 30}, 0.2
+
+    monkeypatch.setattr(ai_llm, "chat", fake_chat)
+
+    start = client.post(
+        "/api/transfers/check",
+        headers=headers,
+        json={
+            "amount": 45_000_000,
+            "recipient_name": "TRAN VAN GIA",
+            "recipient_account": "0000 1111 2222",
+            "note": "chuyen tien tam giu xac minh vu an",
+        },
+    )
+    assert start.status_code == 200
+    q1 = start.json()
+    # Model trả kết luận ngay, BE vẫn hỏi câu đầu theo kịch bản đoán từ nội dung chuyển khoản
+    assert q1["status"] == "question"
+    assert q1["question_number"] == 1
+    assert "công an" in q1["question"]
+    assert 2 <= len(q1["suggested_answers"]) <= 4
+    assert "lượt đầu" in prompts[0]
+
+    with session_local() as session:
+        tr_row = session.get(TransferModel, q1["transfer_id"])
+        assert tr_row is not None
+        assert tr_row.status == "asking"
+
+    ans = client.post(
+        f"/api/transfers/{q1['transfer_id']}/answer",
+        headers=headers,
+        json={"answer": "Có, họ nói là công an"},
+    )
+    assert ans.status_code == 200
+    body = ans.json()
+    assert body["status"] == "verdict"
+    assert body["verdict"]["risk_level"] == "danger"
+    assert body["verdict"]["fallback"] is False
+    assert "lượt đầu" not in prompts[1]
+
+
+def test_first_question_falls_back_to_generic_without_scenario() -> None:
+    from app.services.transfer_ai import build_first_question
+
+    out = build_first_question(note="tien an trua", scenario_id=None)
+    jsonschema.validate(out, TRANSFER_SCHEMA)
+    assert out["question_number"] == 1
+    assert out["question"].startswith("Ai đang yêu cầu")
+
+    linked = build_first_question(note="", scenario_id="muon-tien-nguoi-quen")
+    assert "gọi điện" in linked["question"]
+
+
 def test_transfer_risky_to_danger_verdict_opens_case_with_scenario_title(
     env_setup, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -363,6 +433,16 @@ def test_transfer_linked_case_preserves_id_passes_summary_and_raises_max_amount(
             "note": "tam giu",
             "case_id": "case-linked-1",
         },
+    )
+    assert res.status_code == 200
+    # Lượt đầu luôn là câu hỏi, kết luận đến sau câu trả lời đầu tiên
+    q1 = res.json()
+    assert q1["status"] == "question"
+    assert "công an" in q1["question"]
+    res = client.post(
+        f"/api/transfers/{q1['transfer_id']}/answer",
+        headers=headers,
+        json={"answer": "Có, họ nói là công an"},
     )
     assert res.status_code == 200
     body = res.json()
