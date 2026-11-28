@@ -6,6 +6,7 @@ import type {
   CreateCaseRequest,
   ErrorCode,
   ListCasesResponse,
+  ListTransfersResponse,
   OpsCasesResponse,
   OpsClustersResponse,
   Report,
@@ -14,6 +15,8 @@ import type {
   ShareSummary,
   TransferAnswerRequest,
   TransferCheckRequest,
+  TransferHistoryItem,
+  TransferOutcomeRequest,
   TransferStepResponse,
 } from './types'
 
@@ -235,6 +238,19 @@ const http = {
       timeoutMs: EVIDENCE_TIMEOUT_MS,
     }),
 
+  listTransfers: (params: { limit?: number; cursor?: string } = {}) => {
+    const qs = new URLSearchParams()
+    if (params.limit !== undefined) qs.set('limit', String(params.limit))
+    if (params.cursor) qs.set('cursor', params.cursor)
+    const query = qs.toString()
+    return request<ListTransfersResponse>(`/api/transfers${query ? `?${query}` : ''}`)
+  },
+
+  recordTransferOutcome: (transferId: string, body: TransferOutcomeRequest) =>
+    request<TransferHistoryItem>(`/api/transfers/${encodeURIComponent(transferId)}/outcome`, {
+      json: body,
+    }),
+
   createReport: (caseId: string, body: ReportRequest = {}) =>
     request<Report>(`/api/cases/${encodeURIComponent(caseId)}/report`, {
       json: body,
@@ -281,6 +297,8 @@ export const api: Api = {
   addEvidence: pick('addEvidence'),
   checkTransfer: pick('checkTransfer'),
   answerTransfer: pick('answerTransfer'),
+  listTransfers: pick('listTransfers'),
+  recordTransferOutcome: pick('recordTransferOutcome'),
   createReport: pick('createReport'),
   createShare: pick('createShare'),
   getShare: pick('getShare'),

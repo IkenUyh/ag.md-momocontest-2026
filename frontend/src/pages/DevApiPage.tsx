@@ -81,6 +81,11 @@ export default function DevApiPage() {
       },
     ],
     ['answerTransfer', () => api.answerTransfer(transferId, { answer })],
+    ['listTransfers', () => api.listTransfers()],
+    [
+      'recordTransferOutcome (cancelled)',
+      () => api.recordTransferOutcome(transferId, { outcome: 'cancelled' }),
+    ],
     ['createReport', () => api.createReport(caseId, { lost_amount: 45_000_000 })],
     [
       'createShare',
