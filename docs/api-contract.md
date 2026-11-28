@@ -428,11 +428,12 @@ Response 200. Không có ảnh, không có số tài khoản hay số điện th
       "explanation": "Kẻ gian sợ người nhà phát hiện nên bắt giữ bí mật."
     }
   ],
-  "advice": ["Kể ngay với người thân. Kẻ gian dặn giữ bí mật chính vì sợ điều này."]
+  "advice": ["Kể ngay với người thân. Kẻ gian dặn giữ bí mật chính vì sợ điều này."],
+  "is_demo": true
 }
 ```
 
-Lỗi: 404 `SHARE_NOT_FOUND`, 410 `SHARE_EXPIRED`.
+Trường `is_demo` cho biết link tạo từ hồ sơ demo. Lỗi: 404 `SHARE_NOT_FOUND`, 410 `SHARE_EXPIRED`.
 
 ### GET /api/ops/cases
 
@@ -456,13 +457,14 @@ Response 200:
       "masked_phones": [],
       "link_domains": ["taichinh-vip.example"],
       "max_amount": 30000000,
-      "reported": false
+      "reported": false,
+      "is_demo": true
     }
   ]
 }
 ```
 
-Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa.
+Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo.
 
 ## Mã lỗi
 

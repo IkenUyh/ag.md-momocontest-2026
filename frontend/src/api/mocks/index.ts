@@ -247,6 +247,7 @@ const extraOps: OpsCase[] = [
     link_domains: ['nganhang-hotro.example'],
     max_amount: null,
     reported: false,
+    is_demo: true,
   },
 ]
 
@@ -453,6 +454,7 @@ export const mockApi: Api = {
       current_step: c.current_step,
       flagged_sentences: c.analysis?.flagged_sentences ?? [],
       advice: c.analysis?.advice ?? [],
+      is_demo: c.is_demo,
     }
     return clone(summary)
   },
@@ -484,6 +486,7 @@ export const mockApi: Api = {
           }),
           max_amount: amounts.length ? Math.max(...amounts) : null,
           reported: false,
+          is_demo: c.is_demo,
         }
       })
     return { items: clone([...fromCases, ...extraOps]) }

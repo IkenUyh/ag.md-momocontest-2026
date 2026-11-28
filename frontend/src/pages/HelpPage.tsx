@@ -8,6 +8,7 @@ import { EmergencyBasics } from '../components/help/EmergencyBasics'
 import { GoldenSteps } from '../components/help/GoldenSteps'
 import { SharePanel } from '../components/help/SharePanel'
 import { Button, ButtonLink } from '../components/ui/Button'
+import { DemoBadge, DemoBanner } from '../components/ui/DemoMark'
 import { inputClasses, labelClasses } from '../components/ui/fieldClasses'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
@@ -56,9 +57,11 @@ function CasePicker({ onPick }: { onPick: (id: string) => void }) {
               <span className="text-md text-ink-muted">
                 {CHANNEL_LABELS[c.channel]}
                 {c.scenario && ` · ${c.scenario.name}`}
-                {c.is_demo && ' · hồ sơ mẫu'}
               </span>
-              <RiskBadge level={c.risk_level} className="self-start" />
+              <span className="flex flex-wrap items-center gap-2">
+                <RiskBadge level={c.risk_level} />
+                {c.is_demo && <DemoBadge />}
+              </span>
             </span>
             <CaretRightIcon aria-hidden className="size-5 shrink-0 text-ink-muted" weight="bold" />
           </button>
@@ -184,7 +187,7 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
           />
         </>
       )}
-      <SharePanel caseId={caseId} />
+      <SharePanel caseId={caseId} isDemo={c.data?.is_demo} />
     </div>
   )
 }
@@ -196,9 +199,13 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
 export default function HelpPage() {
   const [params, setParams] = useSearchParams()
   const caseId = params.get('case')
+  const selectedCase = useCase(caseId ?? '')
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-4 pb-4">
+      {caseId && selectedCase.data?.is_demo && (
+        <DemoBanner message="Đang xem giờ vàng trên hồ sơ mẫu. Tên, số tài khoản và đơn tố giác đều từ dữ liệu giả." />
+      )}
       <div className="flex gap-3 rounded-xl bg-brand-900 p-4 text-on-brand">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-800 text-brand-300">
           <HeartbeatIcon aria-hidden className="size-6" weight="duotone" />

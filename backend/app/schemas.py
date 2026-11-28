@@ -258,6 +258,7 @@ class ShareSummaryResponse(StrictModel):
     current_step: StepRef | None = None
     flagged_sentences: list[FlaggedSentence] = Field(default_factory=list)
     advice: list[str] = Field(default_factory=list)
+    is_demo: bool = False
 
 
 class OpsCase(StrictModel):
@@ -274,6 +275,7 @@ class OpsCase(StrictModel):
     link_domains: list[str] = Field(default_factory=list)
     max_amount: int | None = None
     reported: bool = False
+    is_demo: bool = False
 
 
 class OpsCasesResponse(StrictModel):

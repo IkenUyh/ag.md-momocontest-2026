@@ -5,6 +5,7 @@ Frontend và backend chạy trên AWS bằng tài khoản sandbox BTC cấp, vù
 ## Đường dẫn
 
 - Sản phẩm: https://vi-an-tam.kienhuy-dev.name.vn
+- Link hướng dẫn dùng thử (đưa vào hướng dẫn 1 trang A4): https://vi-an-tam.kienhuy-dev.name.vn/?tour=1
 - Link dự phòng của CloudFront, chạy song song với link chính: https://d9mogp2662kwg.cloudfront.net
 - Trang thông tin bản dựng và nút kiểm tra máy chủ: https://vi-an-tam.kienhuy-dev.name.vn/about
 - Kiểm tra backend: https://vi-an-tam.kienhuy-dev.name.vn/api/health, trả `{"status":"ok"}` với HTTP 200
