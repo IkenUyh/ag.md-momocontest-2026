@@ -6,7 +6,7 @@ import {
   UsersThreeIcon,
 } from '@phosphor-icons/react'
 import { useCreateShare } from '../../api/queries'
-import { formatDateTime } from '../../lib/format'
+import { formatTimeAndDate } from '../../lib/format'
 import { useCopy } from '../../lib/useCopy'
 import { Button } from '../ui/Button'
 import { DemoBadge } from '../ui/DemoMark'
@@ -72,7 +72,7 @@ export function SharePanel({
           <p className="rounded-lg bg-surface p-3 text-md font-medium break-all shadow-card">
             {link.url}
           </p>
-          <p className="text-md text-ink-muted">Hết hạn lúc {formatDateTime(link.expires_at)}</p>
+          <p className="text-md text-ink-muted">Hết hạn lúc {formatTimeAndDate(link.expires_at)}</p>
           {failed && (
             <p role="alert" className="rounded-md bg-check-soft px-4 py-3 text-md text-check">
               Máy chưa cho chép tự động. Bạn nhấn giữ vào link ở trên để chép.

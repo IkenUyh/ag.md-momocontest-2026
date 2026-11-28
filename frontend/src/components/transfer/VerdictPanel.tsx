@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CameraIcon, CheckCircleIcon, PhoneCallIcon, WarningIcon } from '@phosphor-icons/react'
+import { CameraIcon, CheckCircleIcon, WarningIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import type { TransferVerdict } from '../../api/types'
 import { cn } from '../../lib/cn'
@@ -70,19 +70,10 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
             </div>
           </div>
         )}
-        {risky && (
-          <p className="flex gap-2 rounded-lg bg-brand-50 p-3 text-md text-brand-900">
-            <PhoneCallIcon
-              aria-hidden
-              className="mt-0.5 size-5 shrink-0 text-brand-strong"
-              weight="duotone"
-            />
-            Trước khi quyết định, bạn gọi cho một người thân bạn tin để hỏi ý kiến.
-          </p>
-        )}
       </div>
 
-      <VerdictShare verdict={verdict} amount={amount} recipientName={recipientName} />
+      {/* Chỉ nhờ người thân xem khi giao dịch đáng ngờ, kết luận an toàn thì màn hình gọn hơn */}
+      {risky && <VerdictShare verdict={verdict} amount={amount} recipientName={recipientName} />}
 
       <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-card">
         <p className="font-semibold">Bạn quyết định</p>
