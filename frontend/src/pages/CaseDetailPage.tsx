@@ -13,6 +13,7 @@ import { ScenarioProgress } from '../components/cases/ScenarioProgress'
 import { Timeline } from '../components/cases/Timeline'
 import { VerifyCard } from '../components/cases/VerifyCard'
 import { SharePanel } from '../components/help/SharePanel'
+import { CallRelativeCard } from '../components/transfer/CallRelativeCard'
 import { ButtonLink } from '../components/ui/Button'
 import { DemoBanner } from '../components/ui/DemoMark'
 import { buttonClasses } from '../components/ui/buttonClasses'
@@ -153,6 +154,8 @@ export default function CaseDetailPage() {
       )}
 
       <Summary c={c} />
+
+      {c.isolation && <CallRelativeCard alert={c.isolation} />}
 
       {a?.analysis_source === 'fallback' && (
         <p role="status" className="rounded-lg bg-check-soft px-4 py-3 text-md text-check">

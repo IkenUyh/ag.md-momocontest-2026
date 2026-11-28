@@ -7,6 +7,7 @@ import { confidenceText } from '../../lib/labels'
 import { AddEvidence } from '../cases/AddEvidence'
 import { Button } from '../ui/Button'
 import { RiskBadge } from '../ui/RiskBadge'
+import { CallRelativeCard } from './CallRelativeCard'
 import { VerdictShare } from './VerdictShare'
 
 type Props = {
@@ -81,7 +82,7 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
             </div>
           </div>
         )}
-        {risky && (
+        {risky && !verdict.isolation && (
           <p className="flex gap-2 rounded-lg bg-brand-50 p-3 text-md text-brand-900">
             <PhoneCallIcon
               aria-hidden
@@ -93,6 +94,8 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
         )}
       </div>
 
+      {verdict.isolation && <CallRelativeCard alert={verdict.isolation} />}
+
       <VerdictShare verdict={verdict} amount={amount} recipientName={recipientName} />
 
       <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-card">
@@ -100,7 +103,9 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
         {confirming ? (
           <>
             <p className="text-md text-danger">
-              Bạn chắc chắn muốn chuyển? Tiền đã chuyển cho kẻ gian rất khó lấy lại.
+              {verdict.isolation
+                ? 'Bạn đã gọi người thân chưa? Họ dặn bạn giữ bí mật chính là để không ai kịp cản. Tiền đã chuyển cho kẻ gian rất khó lấy lại.'
+                : 'Bạn chắc chắn muốn chuyển? Tiền đã chuyển cho kẻ gian rất khó lấy lại.'}
             </p>
             <Button variant="danger" block onClick={onProceed}>
               Tôi chắc chắn, chuyển tiền

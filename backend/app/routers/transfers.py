@@ -28,6 +28,7 @@ from app.models import (
 )
 from app.schemas import (
     ScenarioCount,
+    IsolationAlert,
     ScenarioRef,
     TransferAnswerRequest,
     TransferCheckRequest,
@@ -39,6 +40,7 @@ from app.schemas import (
 )
 from app.services.cases_service import build_case_summary, find_case_by_account_for_device
 from app.services.clusters import summarize_other_cases_for_account
+from app.services.isolation import isolation_alert
 from app.services.entities import (
     count_other_risky_cases_for_account,
     record_account_for_case,
@@ -197,8 +199,10 @@ def _build_verdict_response(
         if seen_in_cases
         else []
     )
+    answers = [t.answer for t in list_turns_for_transfer(db, transfer.id) if t.answer]
+    isolation = isolation_alert(linked_case, answers=answers)
     effective_risk = result["risk_level"]
-    if seen_in_cases >= 1 and effective_risk == "safe":
+    if (seen_in_cases >= 1 or isolation is not None) and effective_risk == "safe":
         effective_risk = "check"
     effective_result = {**result, "risk_level": effective_risk}
 
@@ -222,6 +226,7 @@ def _build_verdict_response(
         fallback=bool(result.get("fallback", False)),
         seen_in_cases=seen_in_cases,
         seen_scenarios=[ScenarioCount.model_validate(s) for s in seen_scenarios],
+        isolation=IsolationAlert.model_validate(isolation) if isolation else None,
     )
     transfer.status = "verdict"
     transfer.verdict_json = verdict.model_dump_json()

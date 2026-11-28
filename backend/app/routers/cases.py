@@ -58,6 +58,7 @@ from app.services.cases_service import (
     update_predictions_for_evidence,
 )
 from app.services.entities import record_entities_for_evidence
+from app.services.isolation import isolation_alert
 from app.services.cleanup import remove_upload_file
 from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
 from app.services.mock_ai import analyze_evidence_mock
@@ -140,6 +141,7 @@ def _to_case_detail(db: Session, row: CaseModel) -> Case:
         analysis=Analysis.model_validate(analysis_data) if analysis_data else None,
         timeline=build_timeline(ev_rows),
         predictions=predictions,
+        isolation=isolation_alert(row),
     )
 
 

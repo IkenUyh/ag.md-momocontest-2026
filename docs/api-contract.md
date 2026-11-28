@@ -122,6 +122,15 @@ Ví dụ:
 | `analysis` | `Analysis` hoặc `null` | Phân tích tổng hợp trên toàn bộ bằng chứng. `null` khi chưa có bằng chứng |
 | `timeline` | `TimelineItem[]` | Dòng thời gian gộp từ mọi bằng chứng |
 | `predictions` | `Prediction[]` | Danh sách dự đoán bước tiếp theo, mới nhất đứng trước |
+| `isolation` | `IsolationAlert` hoặc `null` | Có khi kẻ gian dặn giữ bí mật, cấm báo người nhà |
+
+`IsolationAlert` do luật cứng ở backend tạo (`app/services/isolation.py`), không phải AI:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `reason` | `message`, `answer` hoặc `step` | `message`: tin của kẻ gian hoặc câu AI đánh dấu có lời dặn giữ bí mật. `answer`: câu người dùng trả lời CP2 cho biết bị dặn không kể với ai. `step`: hồ sơ đã tới bước cô lập của kịch bản (bước 3 giả danh công an, bước 5 tình cảm qua mạng). Xét theo thứ tự này |
+| `quote` | chuỗi hoặc `null` | Câu trích (tối đa 200 ký tự), `null` khi `reason` là `step` |
+| `step` | `{index, total, name}` hoặc `null` | Bước hiện tại của hồ sơ |
 
 `Prediction`:
 
@@ -379,7 +388,7 @@ Kết luận:
 
 `seen_scenarios` chia `seen_in_cases` theo kịch bản của các hồ sơ đó (tổng `count` bằng `seen_in_cases`), kèm bước xa nhất từng kịch bản đã tới. Hồ sơ chưa nhận ra kịch bản có `id: null`, `name: "Chưa nhận ra kịch bản"`. Chỉ có tên kịch bản và bước, không có nội dung hồ sơ của người khác. Mảng rỗng khi `seen_in_cases` bằng 0.
 
-Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. `seen_in_cases` là số hồ sơ khác trên mọi thiết bị có mức `check` hoặc `danger` chứa cùng số tài khoản nhận. API chỉ trả con số này, không lộ dữ liệu của hồ sơ người khác. Khi `seen_in_cases` từ 1 trở lên thì `risk_level` tối thiểu là `check`. Trường `fallback: true` báo kết luận này được tạo từ luật cứng dự phòng khi model AI lỗi hoặc quá giờ.
+Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. `seen_in_cases` là số hồ sơ khác trên mọi thiết bị có mức `check` hoặc `danger` chứa cùng số tài khoản nhận. API chỉ trả con số này, không lộ dữ liệu của hồ sơ người khác. Khi `seen_in_cases` từ 1 trở lên thì `risk_level` tối thiểu là `check`. `isolation` (`IsolationAlert` hoặc `null`) xét hồ sơ gắn với giao dịch và các câu trả lời CP2; khi có thì `risk_level` cũng tối thiểu là `check`, và FE hiện khối gợi ý gọi người thân trước khi chuyển. Trường `fallback: true` báo kết luận này được tạo từ luật cứng dự phòng khi model AI lỗi hoặc quá giờ.
 
 Dù kết luận là gì, người dùng vẫn tự chọn chuyển hay hủy. Không có trạng thái chặn.
 
