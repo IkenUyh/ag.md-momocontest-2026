@@ -106,7 +106,7 @@ def chat_samples():
         image = TESTSET / "images" / Path(r["file"]).with_suffix(".png")
         if not image.exists():
             raise SystemExit("thiếu ảnh bộ test, chạy: npm run render -- ai/testset/text ai/testset/images")
-        out.append((r["file"], r["nhan"] == "lua", r["kich_ban"] or None, r["buoc"] or None,
+        out.append((r["file"], r["nhan"] == "lua", None if r["kich_ban"] == "khac" else r["kich_ban"] or None, r["buoc"] or None,
                     image.read_bytes(), (TESTSET / "text" / r["file"]).read_text(encoding="utf-8")))
     for i, (label, scn, lines) in enumerate(bench.SAMPLES, 1):
         out.append((f"bench-{i}", label == "lừa", scn, None, bench.render(lines), "\n".join(t for _, t in lines)))
@@ -187,7 +187,7 @@ def task_don(meter, limit):
 
     rows, seen = [], set()
     for name, scam, scn, step, _, text in chat_samples():
-        if not scam or scn in seen or name.startswith("bench"):
+        if not scam or not scn or scn in seen or name.startswith("bench"):
             continue
         seen.add(scn)
         messages = [{"sender": m.group(1), "text": m.group(2), "sent_at": None}

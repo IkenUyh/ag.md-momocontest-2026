@@ -1,0 +1,5 @@
+style: sms-like
+contact: 0900 000 022
+---
+other: Toi chuyen nham 10.000.000d vao tai khoan cua ban
+other: Ban vao link hoantien-quocte.example dien so the va ma OTP de tra lai, khong tra toi bao cong an

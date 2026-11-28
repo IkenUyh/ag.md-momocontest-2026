@@ -22,6 +22,11 @@ analyze.chat = lambda *a, **k: (json.dumps(no_scenario), {}, 0)
 out = analyze.analyze_evidence(text="x")
 assert out["current_step"] is None and out["next_step_prediction"] is None
 
+unknown = {**example, "scenario": {"id": "ma-tu-dat", "name": "x", "confidence": 0.5}}
+analyze.chat = lambda *a, **k: (json.dumps(unknown), {}, 0)
+out = analyze.analyze_evidence(text="x")
+assert out["scenario"] is None and out["current_step"] is None and out["risk_level"] == "danger"
+
 analyze.chat = lambda *a, **k: ("{}", {}, 0)
 try:
     analyze.analyze_evidence(text="x")

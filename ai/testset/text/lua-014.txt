@@ -1,0 +1,8 @@
+style: zalo-like
+contact: Trợ lý Thầy Giả
+---
+other: Anh nạp thử 3 triệu hôm qua, giờ tài khoản được 3 triệu 8 rồi đó
+me: Rút được không
+other: Được, anh rút 800 nghìn thử đi
+me: Về thật rồi
+other: Tối nay có kèo lớn, anh nạp 40 triệu mới được vào

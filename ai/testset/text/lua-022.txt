@@ -1,0 +1,7 @@
+style: messenger-like
+contact: Đại lý vé giá rẻ
+---
+other: Combo Phú Quốc 4 ngày chỉ 1tr9, còn đúng 2 suất
+other: Chị cọc 50% vào tài khoản cá nhân của em trong 15 phút để giữ chỗ
+me: Công ty có địa chỉ không
+other: Chị cọc trước em gửi sau

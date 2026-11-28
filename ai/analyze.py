@@ -36,7 +36,9 @@ def _prompt(text, case_summary):
         "Mã kịch bản được phép: " + json.dumps(names, ensure_ascii=False),
         "Thư viện kịch bản (các bước):\n" + json.dumps(library, ensure_ascii=False),
         "Quy tắc: viết tiếng Việt dễ hiểu; quote trích nguyên văn; tin bình thường thì risk_level=safe, scenario và current_step là null; "
-        "không có thông tin thì dùng null hoặc []; không bịa số tài khoản, số điện thoại, link.",
+        "không có thông tin thì dùng null hoặc []; không bịa số tài khoản, số điện thoại, link. "
+        "Lừa đảo không khớp mã nào thì scenario và current_step là null nhưng vẫn đặt risk_level đúng. "
+        "Rủ đầu tư thông qua chuyện yêu đương là tinh-cam-qua-mang; mời đầu tư không có yếu tố tình cảm là dau-tu-sinh-loi.",
         "Tóm tắt hồ sơ trước đó: " + (case_summary or "(chưa có)"),
         "Bằng chứng dạng chữ:\n<evidence>\n" + text + "\n</evidence>" if text else "Bằng chứng là ảnh đính kèm.",
     ])
@@ -45,6 +47,9 @@ def _prompt(text, case_summary):
 def _parse(raw):
     out = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
     out.pop("$schema", None)  # model hay chép khóa này từ prompt
+    # Mã model tự đặt coi như không khớp kịch bản nào, thay vì làm hỏng cả lượt
+    if (out.get("scenario") or {}).get("id") not in SCENARIOS:
+        out["scenario"] = None
     # Không có kịch bản thì không có bước, bỏ trước khi kiểm tra schema
     if not out.get("scenario"):
         out["current_step"] = None
@@ -52,10 +57,7 @@ def _parse(raw):
     # Tên kịch bản và tên bước lấy từ thư viện, không tin chữ model tự viết
     scn = out["scenario"]
     if scn:
-        lib = SCENARIOS.get(scn["id"])
-        if not lib:
-            raise ValueError("mã kịch bản lạ")
-        scn["name"] = lib["name"]
+        scn["name"] = SCENARIOS[scn["id"]]["name"]
     step = out["current_step"]
     if step:
         lib = SCENARIOS[scn["id"]]

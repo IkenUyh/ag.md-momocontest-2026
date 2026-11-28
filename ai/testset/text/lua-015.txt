@@ -1,0 +1,8 @@
+style: zalo-like
+contact: CSKH Sàn Giả
+---
+me: Sao tôi rút 120 triệu không được
+other: Tài khoản anh bị treo do sai thông tin
+other: Anh đóng thuế thu nhập 24.000.000đ vào số 0000 5555 6666 thì lệnh rút được duyệt
+me: Trừ vào số dư được không
+other: Không được, phải chuyển từ ngoài vào

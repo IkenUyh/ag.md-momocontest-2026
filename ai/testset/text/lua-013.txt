@@ -1,0 +1,7 @@
+style: messenger-like
+contact: Mai Anh
+---
+other: Anh ơi em mới vào nhóm đầu tư vàng của cô em, tuần này lãi 18%
+other: Em thêm anh vào nhóm xem thử nha, có thầy đọc lệnh mỗi tối, cam kết không lỗ
+me: Chơi trên đâu em
+other: Anh đăng ký ở vang-loinhuan.example rồi em chỉ

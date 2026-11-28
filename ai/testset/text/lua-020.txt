@@ -1,0 +1,5 @@
+style: zalo-like
+contact: Tư vấn vay nhanh
+---
+other: Chị ghi sai số tài khoản nên khoản vay bị đóng băng
+other: Chị chuyển thêm 8 triệu xác minh, giải ngân xong hoàn lại hết

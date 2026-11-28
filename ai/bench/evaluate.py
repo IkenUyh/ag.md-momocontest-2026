@@ -41,7 +41,8 @@ def chat():
     done = [(r, o, s) for r, o, s, e in results if o]
     scam = [(r, o) for r, o, _ in done if r["nhan"] == "lua"]
     normal = [o for r, o, _ in done if r["nhan"] != "lua"]
-    scn = [(r, (o["scenario"] or {}).get("id"), (o["current_step"] or {}).get("index")) for r, o in scam]
+    scn = [(r, (o["scenario"] or {}).get("id"), (o["current_step"] or {}).get("index")) for r, o in scam if r["kich_ban"] != "khac"]
+    other = [o for r, o in scam if r["kich_ban"] == "khac"]
     for r, o, e in [(r, o, e) for r, o, _, e in results]:
         got = (e or "") if not o else f"{o['risk_level']} {(o['scenario'] or {}).get('id')} bước {(o['current_step'] or {}).get('index')}"
         print(f"  {r['file']}: mong {r['rui_ro']} {r['kich_ban']} {r['buoc']} | được {got}")
@@ -50,6 +51,8 @@ def chat():
     print("báo nhầm tin thường:", pct(sum(o["risk_level"] != "safe" for o in normal), len(normal)))
     print("đúng kịch bản:", pct(sum(i == r["kich_ban"] for r, i, _ in scn), len(scn)))
     print("đúng bước:", pct(sum(str(s) == r["buoc"] for r, _, s in scn), len(scn)))
+    print("ngoài thư viện, vẫn phát hiện:", pct(sum(o["risk_level"] != "safe" for o in other), len(other)))
+    print("ngoài thư viện, không gán nhầm kịch bản:", pct(sum(o["scenario"] is None for o in other), len(other)))
     print("đúng mức rủi ro:", pct(sum(o["risk_level"] == r["rui_ro"] for r, o, _ in done), len(done)))
     times = sorted(s for _, _, s in done)
     if times:
