@@ -194,10 +194,12 @@ function mergeIntoCase(c: Case, ev: Evidence) {
 interface TransferState {
   asked: number
   recipient_name: string
+  recipient_account: string
   case_id: string | null
   done: boolean
 }
 const transfers = new Map<string, TransferState>()
+const caseTransferAccounts = new Map<string, string[]>()
 
 function question(id: string, n: number): TransferStepResponse {
   return {
@@ -222,14 +224,63 @@ function shareUrl(token: string): string {
 
 // ---------- Đội vận hành ----------
 
+function normalizeAccount(a: string): string {
+  const cleaned = a.replace(/\([^)]*\)/g, '')
+  const norm = cleaned.replace(/[^0-9a-zA-Z]+/g, '').toLowerCase()
+  return norm.length >= 4 && /\d/.test(norm) ? norm : ''
+}
+
+function normalizePhone(p: string): string {
+  let digits = p.replace(/\D/g, '')
+  if (digits.startsWith('0084') && digits.length >= 13) digits = `0${digits.slice(4)}`
+  else if (digits.startsWith('840') && (digits.length === 12 || digits.length === 13))
+    digits = digits.slice(2)
+  else if (digits.startsWith('84') && (digits.length === 11 || digits.length === 12))
+    digits = `0${digits.slice(2)}`
+  return digits.startsWith('0') && digits.length >= 9 && digits.length <= 11 ? digits : ''
+}
+
+function normalizeDomain(u: string): string {
+  const raw = u.trim()
+  if (!raw) return ''
+  try {
+    const url = new URL(raw.includes('://') ? raw : `http://${raw}`)
+    let host = url.hostname.toLowerCase().replace(/\.$/, '')
+    if (host.startsWith('www.') && host.slice(4).includes('.')) host = host.slice(4)
+    return host.includes('.') ? host : ''
+  } catch {
+    return ''
+  }
+}
+
+function caseEntitySets(c: Case): { accounts: string[]; phones: string[]; domains: string[] } {
+  const e = c.analysis?.entities
+  const accRaw = [...(e?.accounts ?? []), ...(caseTransferAccounts.get(c.id) ?? [])]
+  const accounts = [...new Set(accRaw.map(normalizeAccount).filter(Boolean))]
+  const phones = [...new Set((e?.phones ?? []).map(normalizePhone).filter(Boolean))]
+  const domains = [...new Set((e?.links ?? []).map(normalizeDomain).filter(Boolean))]
+  return { accounts, phones, domains }
+}
+
+function countSeenInCasesForAccount(account: string, excludeCaseId: string | null): number {
+  const target = normalizeAccount(account)
+  if (!target) return 0
+  let count = 0
+  for (const c of cases.values()) {
+    if (c.id === excludeCaseId || c.risk_level === 'safe') continue
+    if (caseEntitySets(c).accounts.includes(target)) count += 1
+  }
+  return count
+}
+
 function maskAccount(a: string): string {
   const digits = a.replace(/\D/g, '')
-  return `******${digits.slice(-4)}`
+  return digits.length >= 4 ? `******${digits.slice(-4)}` : '******'
 }
 
 function maskPhone(p: string): string {
-  const d = p.replace(/\D/g, '')
-  return `${d.slice(0, 4)} *** ${d.slice(-3)}`
+  const d = normalizePhone(p) || p.replace(/\D/g, '')
+  return d.length >= 7 ? `${d.slice(0, 4)} *** ${d.slice(-3)}` : '***'
 }
 
 const extraOps: OpsCase[] = [
@@ -247,6 +298,7 @@ const extraOps: OpsCase[] = [
     link_domains: ['nganhang-hotro.example'],
     max_amount: null,
     reported: false,
+    seen_in_cases: 1,
   },
 ]
 
@@ -330,10 +382,12 @@ export const mockApi: Api = {
     }
     const id = newId('tr')
     if (body.case_id) findCase(body.case_id)
-    if (body.amount < RISKY_AMOUNT && !body.case_id) {
+    const seenBefore = countSeenInCasesForAccount(body.recipient_account, body.case_id ?? null)
+    if (body.amount < RISKY_AMOUNT && !body.case_id && seenBefore === 0) {
       transfers.set(id, {
         asked: 0,
         recipient_name: body.recipient_name,
+        recipient_account: body.recipient_account,
         case_id: null,
         done: true,
       })
@@ -342,6 +396,7 @@ export const mockApi: Api = {
     transfers.set(id, {
       asked: 1,
       recipient_name: body.recipient_name,
+      recipient_account: body.recipient_account,
       case_id: body.case_id ?? null,
       done: false,
     })
@@ -361,16 +416,18 @@ export const mockApi: Api = {
 
     if (t.asked === 1 && body.answer.trim() === SAFE_FIRST_ANSWER) {
       t.done = true
+      const seenInCases = countSeenInCasesForAccount(t.recipient_account, t.case_id)
       return {
         transfer_id: id,
         status: 'verdict',
         verdict: {
-          risk_level: 'safe',
+          risk_level: seenInCases >= 1 ? 'check' : 'safe',
           scenario: null,
           explanation:
             'Bạn đã gọi điện xác nhận với người nhận. Chưa thấy dấu hiệu lừa đảo, bạn có thể tiếp tục.',
           request_screenshot: false,
           case_id: t.case_id,
+          seen_in_cases: seenInCases,
         },
       }
     }
@@ -381,6 +438,7 @@ export const mockApi: Api = {
     }
 
     t.done = true
+    const seenInCases = countSeenInCasesForAccount(t.recipient_account, t.case_id)
     if (!t.case_id) {
       const now = nowVn()
       const c: Case = {
@@ -400,6 +458,10 @@ export const mockApi: Api = {
       cases.set(c.id, c)
       t.case_id = c.id
     }
+    const accList = caseTransferAccounts.get(t.case_id) ?? []
+    accList.push(t.recipient_account)
+    caseTransferAccounts.set(t.case_id, accList)
+
     return {
       transfer_id: id,
       status: 'verdict',
@@ -410,6 +472,7 @@ export const mockApi: Api = {
           'Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.',
         request_screenshot: true,
         case_id: t.case_id,
+        seen_in_cases: seenInCases,
       },
     }
   },
@@ -459,33 +522,41 @@ export const mockApi: Api = {
 
   async listOpsCases() {
     await delay()
-    const fromCases: OpsCase[] = [...cases.values()]
-      .filter((c) => c.risk_level !== 'safe')
-      .map((c) => {
-        const e = c.analysis?.entities
-        const amounts = e?.amounts ?? []
-        return {
-          id: c.id,
-          created_at: c.created_at,
-          updated_at: c.updated_at,
-          channel: c.channel,
-          risk_level: c.risk_level,
-          scenario: c.scenario,
-          current_step: c.current_step,
-          evidence_count: c.evidence.length,
-          masked_accounts: (e?.accounts ?? []).map(maskAccount),
-          masked_phones: (e?.phones ?? []).map(maskPhone),
-          link_domains: (e?.links ?? []).map((l) => {
-            try {
-              return new URL(l).hostname
-            } catch {
-              return l
-            }
-          }),
-          max_amount: amounts.length ? Math.max(...amounts) : null,
-          reported: false,
-        }
-      })
+    const riskyCases = [...cases.values()].filter((c) => c.risk_level !== 'safe')
+    const entityCounts = new Map<string, number>()
+    for (const c of riskyCases) {
+      const ents = caseEntitySets(c)
+      for (const a of ents.accounts) entityCounts.set(`a:${a}`, (entityCounts.get(`a:${a}`) ?? 0) + 1)
+      for (const p of ents.phones) entityCounts.set(`p:${p}`, (entityCounts.get(`p:${p}`) ?? 0) + 1)
+      for (const d of ents.domains) entityCounts.set(`d:${d}`, (entityCounts.get(`d:${d}`) ?? 0) + 1)
+    }
+
+    const fromCases: OpsCase[] = riskyCases.map((c) => {
+      const e = c.analysis?.entities
+      const amounts = e?.amounts ?? []
+      const ents = caseEntitySets(c)
+      let maxSeen = 0
+      for (const a of ents.accounts) maxSeen = Math.max(maxSeen, entityCounts.get(`a:${a}`) ?? 0)
+      for (const p of ents.phones) maxSeen = Math.max(maxSeen, entityCounts.get(`p:${p}`) ?? 0)
+      for (const d of ents.domains) maxSeen = Math.max(maxSeen, entityCounts.get(`d:${d}`) ?? 0)
+
+      return {
+        id: c.id,
+        created_at: c.created_at,
+        updated_at: c.updated_at,
+        channel: c.channel,
+        risk_level: c.risk_level,
+        scenario: c.scenario,
+        current_step: c.current_step,
+        evidence_count: c.evidence.length,
+        masked_accounts: [...new Set(ents.accounts.map(maskAccount))],
+        masked_phones: [...new Set(ents.phones.map(maskPhone))],
+        link_domains: ents.domains,
+        max_amount: amounts.length ? Math.max(...amounts) : null,
+        reported: false,
+        seen_in_cases: maxSeen,
+      }
+    })
     return { items: clone([...fromCases, ...extraOps]) }
   },
 }

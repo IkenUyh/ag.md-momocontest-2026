@@ -35,6 +35,10 @@ from app.schemas import (
     TransferVerdictResponse,
 )
 from app.services.cases_service import build_case_summary
+from app.services.entities import (
+    count_other_risky_cases_for_account,
+    record_account_for_case,
+)
 from app.services.mock_ai import transfer_check_mock
 from app.services.transfer_ai import (
     coerce_verdict_after_max_questions,
@@ -72,6 +76,12 @@ def _auto_open_case_for_transfer(
     if transfer.case_id is not None:
         if linked_case is not None and not linked_case.is_demo:
             linked_case.max_amount = max(linked_case.max_amount or 0, transfer.amount)
+            record_account_for_case(
+                db,
+                case_id=linked_case.id,
+                recipient_account=transfer.recipient_account,
+                seen_at=transfer.created_at,
+            )
         return transfer.case_id
     if verdict_data.get("risk_level") not in {"check", "danger"}:
         return None
@@ -104,6 +114,12 @@ def _auto_open_case_for_transfer(
     )
     db.add(new_case)
     db.flush()
+    record_account_for_case(
+        db,
+        case_id=case_id,
+        recipient_account=transfer.recipient_account,
+        seen_at=ts,
+    )
     transfer.case_id = case_id
     return case_id
 
@@ -127,23 +143,35 @@ def _build_verdict_response(
     result: dict[str, Any],
     linked_case: CaseModel | None = None,
 ) -> TransferVerdictResponse:
+    # Đếm trước khi mở hồ sơ mới để không tự đếm chính giao dịch này
+    seen_in_cases = count_other_risky_cases_for_account(
+        db,
+        transfer.recipient_account,
+        exclude_case_id=transfer.case_id,
+    )
+    effective_risk = result["risk_level"]
+    if seen_in_cases >= 1 and effective_risk == "safe":
+        effective_risk = "check"
+    effective_result = {**result, "risk_level": effective_risk}
+
     case_id = _auto_open_case_for_transfer(
         db,
         device_id=device_id,
         transfer=transfer,
-        verdict_data=result,
+        verdict_data=effective_result,
         linked_case=linked_case,
     )
-    scenario_raw = result.get("scenario")
-    explanation = result["explanation"]
-    if result["risk_level"] != "safe":
+    scenario_raw = effective_result.get("scenario")
+    explanation = effective_result["explanation"]
+    if effective_risk != "safe":
         explanation = _recall_prediction(linked_case) + explanation
     verdict = TransferVerdict(
-        risk_level=result["risk_level"],
+        risk_level=effective_risk,
         scenario=ScenarioRef.model_validate(scenario_raw) if scenario_raw else None,
         explanation=explanation,
-        request_screenshot=bool(result.get("request_screenshot", False)),
+        request_screenshot=bool(effective_result.get("request_screenshot", False)),
         case_id=case_id,
+        seen_in_cases=seen_in_cases,
     )
     transfer.status = "verdict"
     transfer.verdict_json = verdict.model_dump_json()
@@ -218,6 +246,13 @@ async def check_transfer(
     )
     db.add(transfer)
     db.flush()
+    if linked_case is not None and not linked_case.is_demo:
+        record_account_for_case(
+            db,
+            case_id=linked_case.id,
+            recipient_account=payload.recipient_account,
+            seen_at=ts,
+        )
 
     if result["status"] == "pass":
         db.commit()

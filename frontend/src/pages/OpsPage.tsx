@@ -68,6 +68,18 @@ function OpsCard({ c }: { c: OpsCase }) {
           <span className="font-semibold tabular-nums">{formatVnd(c.max_amount)}</span>
         </p>
       )}
+      <p className="text-md">
+        Xuất hiện trong{' '}
+        <span
+          className={cn(
+            'font-semibold tabular-nums',
+            c.seen_in_cases >= 2 ? 'text-check' : 'text-ink',
+          )}
+        >
+          {c.seen_in_cases}
+        </span>{' '}
+        hồ sơ
+      </p>
       <Chips label="Tài khoản nhận" items={c.masked_accounts} />
       <Chips label="Số điện thoại" items={c.masked_phones} />
       <Chips label="Tên miền link" items={c.link_domains} />

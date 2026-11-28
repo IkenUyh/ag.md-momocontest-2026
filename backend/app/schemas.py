@@ -194,6 +194,7 @@ class TransferVerdict(StrictModel):
     explanation: str
     request_screenshot: bool = False
     case_id: str | None = None
+    seen_in_cases: int = Field(default=0, ge=0)
 
 
 class TransferPassResponse(StrictModel):
@@ -274,6 +275,7 @@ class OpsCase(StrictModel):
     link_domains: list[str] = Field(default_factory=list)
     max_amount: int | None = None
     reported: bool = False
+    seen_in_cases: int = Field(default=0, ge=0)
 
 
 class OpsCasesResponse(StrictModel):
