@@ -123,6 +123,7 @@ export default function CaseDetailPage() {
   }
 
   const a = c.analysis
+  const activePrediction = c.predictions?.find((p) => p.status === 'pending') ?? null
 
   function onAdded() {
     setJustAdded(true)
@@ -148,12 +149,19 @@ export default function CaseDetailPage() {
 
       <Summary c={c} />
 
+      {a?.analysis_source === 'fallback' && (
+        <p role="status" className="rounded-lg bg-check-soft px-4 py-3 text-md text-check">
+          Phân tích dự phòng, có thể kém chính xác hơn. Bạn thử lại sau để có kết quả đầy đủ.
+        </p>
+      )}
+
       {a && (
         <>
           <ScenarioProgress
             scenario={a.scenario}
             step={a.current_step}
             next={a.next_step_prediction}
+            predictedAt={activePrediction?.created_at ?? null}
           />
           <FlaggedSentences items={a.flagged_sentences} />
           <VerifyCard question={a.verification_question} advice={a.advice} />
@@ -166,7 +174,7 @@ export default function CaseDetailPage() {
         </>
       )}
       {(a || c.scenario) && <SharePanel caseId={c.id} isDemo={c.is_demo} />}
-      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} />
+      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} predictions={c.predictions} />
       <EvidenceList items={c.evidence} />
 
       <section

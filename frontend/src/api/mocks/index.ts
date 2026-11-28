@@ -9,6 +9,7 @@ import type {
   CaseSummary,
   Evidence,
   OpsCase,
+  Prediction,
   RiskLevel,
   ShareSummary,
   TransferStepResponse,
@@ -23,6 +24,7 @@ import {
 } from './data'
 import { buildReport } from './report'
 import { QUESTIONS, RISKY_AMOUNT, SAFE_FIRST_ANSWER } from './transfers'
+import { formatTimeAndDate } from '../../lib/format'
 
 const RISK_ORDER: RiskLevel[] = ['safe', 'check', 'danger']
 
@@ -53,6 +55,28 @@ const clone = <T>(v: T): T => structuredClone(v)
 // ---------- Kho dữ liệu trong bộ nhớ ----------
 
 const cases = new Map<string, Case>(initialCases.map((c) => [c.id, clone(c)]))
+const predictionMeta = new Map<string, { scenarioId: string; predictedStepIndex: number }>()
+
+function predictionKey(caseId: string, createdAt: string, text: string): string {
+  return `${caseId}|${createdAt}|${text}`
+}
+
+predictionMeta.set(
+  predictionKey(
+    'demo-cong-an',
+    '2026-11-23T10:05:00+07:00',
+    casePolice.predictions[0].text,
+  ),
+  { scenarioId: 'gia-danh-cong-an', predictedStepIndex: 4 },
+)
+predictionMeta.set(
+  predictionKey(
+    'demo-dau-tu',
+    '2026-11-22T21:40:00+07:00',
+    initialCases[1].predictions[0].text,
+  ),
+  { scenarioId: 'dau-tu-sinh-loi', predictedStepIndex: 5 },
+)
 
 function findCase(id: string): Case {
   const c = cases.get(id)
@@ -61,7 +85,7 @@ function findCase(id: string): Case {
 }
 
 function toSummary(c: Case): CaseSummary {
-  const { evidence, analysis: _a, timeline: _t, ...rest } = c
+  const { evidence, analysis: _a, timeline: _t, predictions: _p, ...rest } = c
   return { ...rest, evidence_count: evidence.length }
 }
 
@@ -109,6 +133,27 @@ function fakeAnalyze(input: AddEvidenceInput): Analysis {
   const text = input.content.trim()
   if (!RISKY_WORDS.test(text)) {
     return { ...clone(safeTextAnalysis), messages: [{ sender: 'other', text }] }
+  }
+
+  if (/công an|cong an|tạm giữ|tam giu|lệnh bắt|lenh bat|bí mật|bi mat/i.test(text)) {
+    return analysis({
+      messages: [{ sender: 'other', text, step_index: 3, sent_at: null }],
+      entities: { amounts: [], accounts: [], links: [], phones: [] },
+      scenario: policeScenario(0.91),
+      current_step: { index: 3, total: POLICE_STEPS.length, name: POLICE_STEPS[2] },
+      next_step_prediction:
+        'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
+      flagged_sentences: [
+        {
+          quote: text.slice(0, 120),
+          tactic: 'Giả danh cơ quan chức năng hoặc ép giữ bí mật',
+          explanation: 'Cơ quan công an không làm việc qua tin nhắn và không yêu cầu chuyển tiền xác minh.',
+        },
+      ],
+      risk_level: 'danger',
+      advice: ['Không chuyển tiền xác minh và không giữ bí mật với người thân.'],
+      verification_question: 'Cho tôi số công văn, tôi mang đến công an phường đối chiếu trước.',
+    })
   }
 
   const isLink = input.kind === 'link' || /https?:\/\//i.test(text)
@@ -183,9 +228,58 @@ function mergeIntoCase(c: Case, ev: Evidence) {
       sender: m.sender,
       text: m.text,
       sent_at: null,
-      step_index: a.current_step?.index ?? null,
+      step_index: m.step_index ?? a.current_step?.index ?? null,
       flagged: quotes.some((q) => m.text.includes(q)),
     })
+  }
+
+  const evScenarioId = a.scenario?.id ?? null
+  const evStep = a.current_step
+  for (const p of c.predictions) {
+    if (p.status !== 'pending') continue
+    const meta = predictionMeta.get(predictionKey(c.id, p.created_at, p.text))
+    const expectedScenario = meta?.scenarioId ?? c.scenario?.id ?? null
+    const expectedStep = meta?.predictedStepIndex ?? null
+    if (
+      evScenarioId &&
+      evStep &&
+      expectedScenario === evScenarioId &&
+      expectedStep === evStep.index
+    ) {
+      p.status = 'confirmed'
+      p.confirmed_by_evidence_id = ev.id
+      p.confirmed_at = ev.created_at
+    } else if (
+      (evScenarioId && expectedScenario && evScenarioId !== expectedScenario) ||
+      (evScenarioId &&
+        expectedScenario === evScenarioId &&
+        evStep &&
+        expectedStep !== null &&
+        evStep.index !== expectedStep)
+    ) {
+      p.status = 'missed'
+    }
+  }
+
+  if (
+    evScenarioId &&
+    evStep &&
+    evStep.index < evStep.total &&
+    a.next_step_prediction &&
+    a.next_step_prediction.trim()
+  ) {
+    const newPred: Prediction = {
+      text: a.next_step_prediction.trim(),
+      created_at: ev.created_at,
+      status: 'pending',
+      confirmed_at: null,
+      confirmed_by_evidence_id: null,
+    }
+    predictionMeta.set(predictionKey(c.id, newPred.created_at, newPred.text), {
+      scenarioId: evScenarioId,
+      predictedStepIndex: evStep.index + 1,
+    })
+    c.predictions.unshift(newPred)
   }
 }
 
@@ -273,6 +367,7 @@ export const mockApi: Api = {
       evidence: [],
       analysis: null,
       timeline: [],
+      predictions: [],
     }
     cases.set(c.id, c)
     return clone(c)
@@ -330,8 +425,23 @@ export const mockApi: Api = {
       throw new ApiError('VALIDATION_ERROR', 'Số tiền chưa đúng. Bạn nhập lại giúp mình nhé.', 422)
     }
     const id = newId('tr')
-    if (body.case_id) findCase(body.case_id)
-    if (body.amount < RISKY_AMOUNT && !body.case_id) {
+    let resolvedCaseId = body.case_id ?? null
+    if (resolvedCaseId) {
+      findCase(resolvedCaseId)
+    } else {
+      const targetDigits = body.recipient_account.replace(/\D/g, '')
+      if (targetDigits.length >= 6) {
+        const matched = [...cases.values()].find(
+          (c) =>
+            !c.is_demo &&
+            (c.analysis?.entities.accounts ?? []).some(
+              (acc) => acc.replace(/\D/g, '') === targetDigits,
+            ),
+        )
+        if (matched) resolvedCaseId = matched.id
+      }
+    }
+    if (body.amount < RISKY_AMOUNT && !resolvedCaseId) {
       transfers.set(id, {
         asked: 0,
         recipient_name: body.recipient_name,
@@ -343,7 +453,7 @@ export const mockApi: Api = {
     transfers.set(id, {
       asked: 1,
       recipient_name: body.recipient_name,
-      case_id: body.case_id ?? null,
+      case_id: resolvedCaseId,
       done: false,
     })
     return question(id, 0)
@@ -372,6 +482,7 @@ export const mockApi: Api = {
             'Bạn đã gọi điện xác nhận với người nhận. Chưa thấy dấu hiệu lừa đảo, bạn có thể tiếp tục.',
           request_screenshot: false,
           case_id: t.case_id,
+          fallback: false,
         },
       }
     }
@@ -397,10 +508,18 @@ export const mockApi: Api = {
         evidence: [],
         analysis: null,
         timeline: [],
+        predictions: [],
       }
       cases.set(c.id, c)
       t.case_id = c.id
     }
+    const linked = cases.get(t.case_id)
+    const latestPred = linked?.predictions[0]
+    const recall = latestPred
+      ? latestPred.status === 'confirmed'
+        ? `Lúc ${formatTimeAndDate(latestPred.created_at)}, hồ sơ này đã báo trước: ${latestPred.text.trim().replace(/[.]+$/, '')}, và họ đã làm đúng như vậy.\n\n`
+        : `Lúc ${formatTimeAndDate(latestPred.created_at)}, hồ sơ này đã báo trước: ${latestPred.text.trim()}\n\n`
+      : ''
     return {
       transfer_id: id,
       status: 'verdict',
@@ -408,9 +527,11 @@ export const mockApi: Api = {
         risk_level: 'danger',
         scenario: policeScenario(0.64),
         explanation:
+          recall +
           'Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.',
         request_screenshot: true,
         case_id: t.case_id,
+        fallback: false,
       },
     }
   },

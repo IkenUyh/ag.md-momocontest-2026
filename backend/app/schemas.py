@@ -10,6 +10,8 @@ RiskLevel = Literal["safe", "check", "danger"]
 Channel = Literal["zalo", "messenger", "sms", "call", "other"]
 EvidenceKind = Literal["image", "text", "link", "qr"]
 LinkVerdict = Literal["safe", "suspicious", "dangerous", "unknown"]
+AnalysisSource = Literal["primary", "fallback"]
+PredictionStatus = Literal["pending", "confirmed", "missed"]
 
 
 class StrictModel(BaseModel):
@@ -84,6 +86,7 @@ class Analysis(StrictModel):
     advice: list[str] = Field(default_factory=list)
     verification_question: str | None = None
     link_checks: list[LinkCheck] = Field(default_factory=list)
+    analysis_source: AnalysisSource = "primary"
 
 
 # ---------- Hồ sơ nghi vấn (Checkpoint 1) ----------
@@ -105,6 +108,14 @@ class TimelineItem(StrictModel):
     sent_at: str | None = None
     step_index: int | None = None
     flagged: bool = False
+
+
+class Prediction(StrictModel):
+    text: str
+    created_at: str
+    status: PredictionStatus
+    confirmed_at: str | None = None
+    confirmed_by_evidence_id: str | None = None
 
 
 class CaseSummary(StrictModel):
@@ -133,6 +144,7 @@ class Case(StrictModel):
     evidence: list[Evidence] = Field(default_factory=list)
     analysis: Analysis | None = None
     timeline: list[TimelineItem] = Field(default_factory=list)
+    predictions: list[Prediction] = Field(default_factory=list)
 
 
 class CreateCaseRequest(StrictModel):
@@ -194,6 +206,7 @@ class TransferVerdict(StrictModel):
     explanation: str
     request_screenshot: bool = False
     case_id: str | None = None
+    fallback: bool = False
 
 
 class TransferPassResponse(StrictModel):
@@ -241,6 +254,7 @@ class ReportResponse(StrictModel):
     golden_hour_steps: list[GoldenHourStep]
     complaint_text: str
     ops_summary: str
+    fallback: bool = False
 
 
 class ShareLinkResponse(StrictModel):

@@ -79,6 +79,7 @@
           "reason": {"type": "string"}
         }
       }
-    }
+    },
+    "analysis_source": {"enum": ["primary", "fallback"]}
   }
 }

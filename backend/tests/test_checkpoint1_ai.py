@@ -51,6 +51,7 @@ def env_setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             upload_dir=str(upload_dir),
             frontend_url="http://localhost:5173",
             llm_model="test-model",
+            llm_fallback_model="",
         ),
     )
 
@@ -535,4 +536,147 @@ def test_preview_truncation_for_text_link_qr(
     ev = res.json()["evidence"]
     assert ev["image_stored"] is False
     assert ev["preview"] == "A" * 120
+
+
+def test_cp1_fallback_model_on_primary_ai_error_and_timeout(
+    env_setup, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    client, _session_local, _upload_dir = env_setup
+    device_id = "dev-cp1-fb"
+    case_id = _create_case(client, device_id)
+    secret_text = "NOI_DUNG_BI_MAT_CP1_FALLBACK"
+
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(
+            config.settings,
+            use_mock_ai=False,
+            llm_model="ag/gemini-3.8-flash-low",
+            llm_fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+        ),
+    )
+
+    nova_reply = {
+        "messages": [
+            {
+                "sender": "other",
+                "text": "Chuyển tiền vào tài khoản tạm giữ ngay.",
+                "step_index": 3,
+                "sent_at": None,
+            }
+        ],
+        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+        "scenario": {"id": "gia-danh-cong-an", "name": "Ignored", "confidence": 0.8},
+        "current_step": {"index": 3, "total": 5, "name": "Ignored"},
+        "next_step_prediction": "Ignored",
+        "flagged_sentences": [
+            {
+                "quote": "Câu bịa bởi Nova Pro",
+                "tactic": "Cô lập",
+                "explanation": "Giải thích bịa",
+            }
+        ],
+        "risk_level": "danger",
+        "advice": ["Không chuyển tiền theo yêu cầu qua mạng."],
+        "verification_question": "Anh công tác ở đơn vị nào?",
+        "link_checks": [],
+    }
+
+    mode = "error"
+    called_models: list[str | None] = []
+
+    def fake_chat(prompt: str, image_bytes: bytes | None = None, model: str | None = None, timeout: float = 55):
+        called_models.append(model)
+        if model == "ag/gemini-3.8-flash-low":
+            if mode == "timeout":
+                raise TimeoutError(f"timeout {secret_text}")
+            raise ai_analyze.AIError(f"primary failed {secret_text}")
+        return json.dumps(nova_reply, ensure_ascii=False), {"total_tokens": 50}, 0.3
+
+    monkeypatch.setattr(ai_analyze, "chat", fake_chat)
+
+    with caplog.at_level(logging.WARNING):
+        res1 = client.post(
+            f"/api/cases/{case_id}/evidence",
+            headers={"X-Device-Id": device_id},
+            data={"kind": "text", "content": secret_text},
+        )
+    assert res1.status_code == 200
+    body1 = res1.json()
+    assert called_models == ["ag/gemini-3.8-flash-low", "bedrock:us.amazon.nova-pro-v1:0"]
+    ev_analysis = body1["evidence"]["analysis"]
+    assert ev_analysis["analysis_source"] == "fallback"
+    assert ev_analysis["flagged_sentences"] == []
+    assert ev_analysis["scenario"]["id"] == "gia-danh-cong-an"
+    assert ev_analysis["current_step"]["index"] == 3
+    assert ev_analysis["next_step_prediction"]
+    assert ev_analysis["risk_level"] == "danger"
+    assert ev_analysis["advice"] == ["Không chuyển tiền theo yêu cầu qua mạng."]
+    assert body1["case"]["analysis"]["analysis_source"] == "fallback"
+    assert "checkpoint=cp1" in caplog.text
+    assert "type=fallback_model" in caplog.text
+    assert secret_text not in caplog.text
+
+    # Trường hợp model chính timeout (nếu dùng AITimeout từ analyze) -> vẫn thử fallback
+    called_models.clear()
+    mode = "timeout"
+    res2 = client.post(
+        f"/api/cases/{case_id}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Tin nhắn kiểm tra timeout"},
+    )
+    assert res2.status_code == 200
+    assert called_models == ["ag/gemini-3.8-flash-low", "bedrock:us.amazon.nova-pro-v1:0"]
+    assert res2.json()["evidence"]["analysis"]["analysis_source"] == "fallback"
+    assert res2.json()["evidence"]["analysis"]["flagged_sentences"] == []
+
+
+def test_cp1_both_primary_and_fallback_fail_keeps_503_and_504(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, session_local, upload_dir = env_setup
+    device_id = "dev-cp1-both-fail"
+    case_id = _create_case(client, device_id)
+
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(
+            config.settings,
+            use_mock_ai=False,
+            llm_model="ag/gemini-3.8-flash-low",
+            llm_fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+        ),
+    )
+
+    monkeypatch.setattr(
+        ai_analyze,
+        "chat",
+        lambda *_a, **_k: (_ for _ in ()).throw(ai_analyze.AIError("both down")),
+    )
+    res_503 = client.post(
+        f"/api/cases/{case_id}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "image", "store_image": "true"},
+        files={"file": ("chat.png", PNG_MAGIC_BYTES, "image/png")},
+    )
+    assert res_503.status_code == 503
+    assert res_503.json()["error"]["code"] == "AI_UNAVAILABLE"
+
+    monkeypatch.setattr(
+        ai_analyze,
+        "chat",
+        lambda *_a, **_k: (_ for _ in ()).throw(TimeoutError("both slow")),
+    )
+    res_504 = client.post(
+        f"/api/cases/{case_id}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Tin nhắn lỗi timeout cả hai"},
+    )
+    assert res_504.status_code == 504
+    assert res_504.json()["error"]["code"] == "AI_TIMEOUT"
+    assert not upload_dir.exists() or list(upload_dir.iterdir()) == []
+    with session_local() as session:
+        assert list_evidences_for_case(session, case_id) == []
 

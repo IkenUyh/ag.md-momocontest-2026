@@ -184,6 +184,7 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
           <ComplaintLetter
             text={report.data.complaint_text}
             fileName={`don-to-giac-${caseId}.txt`}
+            fallback={report.data.fallback}
           />
         </>
       )}
