@@ -5,19 +5,6 @@ export function formatVnd(amount: number): string {
   return `${vnd.format(amount)} đ`
 }
 
-const dateTime = new Intl.DateTimeFormat('vi-VN', {
-  hour: '2-digit',
-  minute: '2-digit',
-  day: '2-digit',
-  month: '2-digit',
-  timeZone: 'Asia/Ho_Chi_Minh',
-})
-
-/** "14:05 24/11" */
-export function formatDateTime(iso: string): string {
-  return dateTime.format(new Date(iso))
-}
-
 const timeAndDateParts = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
   minute: '2-digit',
@@ -27,12 +14,25 @@ const timeAndDateParts = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh',
 })
 
-/** "14:02 ngày 25/11" */
-export function formatTimeAndDate(iso: string): string {
-  const parts = Object.fromEntries(
+function dateParts(iso: string): Record<string, string> {
+  return Object.fromEntries(
     timeAndDateParts.formatToParts(new Date(iso)).map((p) => [p.type, p.value]),
   )
-  return `${parts.hour}:${parts.minute} ngày ${parts.day}/${parts.month}`
+}
+
+/**
+  "14:05 24/11". Ghép từng phần vì Intl của vài trình duyệt nối ngày tháng bằng dấu gạch
+  ("05-12") thay vì dấu "/".
+*/
+export function formatDateTime(iso: string): string {
+  const p = dateParts(iso)
+  return `${p.hour}:${p.minute} ${p.day}/${p.month}`
+}
+
+/** "14:02 ngày 25/11" */
+export function formatTimeAndDate(iso: string): string {
+  const p = dateParts(iso)
+  return `${p.hour}:${p.minute} ngày ${p.day}/${p.month}`
 }
 
 /** "5 phút trước", "Hôm qua"... cho danh sách. */

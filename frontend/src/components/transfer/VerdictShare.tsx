@@ -18,7 +18,7 @@ const CTA = 'Gửi cho người thân xem trước'
 /*
   Người dùng gửi kết luận cho người thân xem trước khi tự quyết.
   Có hồ sơ: tạo link tóm tắt qua API chia sẻ (không có ảnh, số tài khoản hay số điện thoại).
-  Không có hồ sơ (kết luận an toàn): gửi một lời nhắn chữ qua bảng chia sẻ của điện thoại.
+  Không có hồ sơ (hiếm, ví dụ khi BE không mở được hồ sơ): gửi lời nhắn chữ qua bảng chia sẻ của điện thoại.
   Lời nhắn chỉ có số tiền, tên người nhận và nhận xét của trợ lý, không có số tài khoản.
 */
 export function VerdictShare({ verdict, amount, recipientName }: Props) {
@@ -32,7 +32,7 @@ export function VerdictShare({ verdict, amount, recipientName }: Props) {
       <SharePanel
         caseId={verdict.case_id}
         heading={HEADING}
-        intro="Tạo link tóm tắt để người thân xem giao dịch này trước khi bạn quyết định. Link không có ảnh, số tài khoản hay số điện thoại, và tự hết hạn sau 7 ngày."
+        intro="Trước khi quyết định, bạn gọi cho một người thân bạn tin, hoặc gửi họ link tóm tắt giao dịch này. Link không có ảnh, số tài khoản hay số điện thoại, và tự hết hạn sau 7 ngày."
         ctaLabel={CTA}
         ctaIcon={false}
         shareText={message}
@@ -73,7 +73,8 @@ function TextShare({ message }: { message: string }) {
         {HEADING}
       </h2>
       <p className="text-md text-brand-900">
-        Gửi lời nhắn ngắn kèm nhận xét của trợ lý để người thân xem trước khi bạn quyết định.
+        Trước khi quyết định, bạn gọi cho một người thân bạn tin, hoặc gửi họ lời nhắn kèm nhận xét
+        của trợ lý.
       </p>
       {copyResult && (
         <>
