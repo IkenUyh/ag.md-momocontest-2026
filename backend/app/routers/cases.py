@@ -28,6 +28,7 @@ from app.models import (
     get_case_for_device,
     list_cases_for_device,
     list_evidences_for_case,
+    transfer_accounts_for_cases,
 )
 from app.schemas import (
     AddEvidenceResponse,
@@ -340,6 +341,7 @@ async def create_case_report(
         lost_amount=payload.lost_amount,
         transferred_at=payload.transferred_at,
         evidences=evidences,
+        extra_accounts=transfer_accounts_for_cases(db, [row.id]).get(row.id, []),
     )
 
     if not row.is_demo:

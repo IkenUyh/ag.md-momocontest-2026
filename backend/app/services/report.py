@@ -67,6 +67,16 @@ def _transferred_text(transferred_at: str | None) -> str:
     return formatted or "[Thời điểm chuyển tiền]"
 
 
+def _merge_accounts(data: dict[str, Any], extra_accounts: list[str] | None) -> None:
+    """Thêm số tài khoản người nhận từ giao dịch, bỏ số trùng (không tính dấu cách)."""
+    seen = {"".join(a.split()) for a in data["accounts"]}
+    for acc in extra_accounts or []:
+        key = "".join(str(acc).split())
+        if key and key not in seen:
+            seen.add(key)
+            data["accounts"].append(str(acc).strip())
+
+
 def _loads_json(raw: str | None, default: Any = None) -> Any:
     if not raw:
         return default
@@ -519,10 +529,12 @@ def draft_report(
     transferred_at: str | None = None,
     *,
     evidences: list[EvidenceModel] | None = None,
+    extra_accounts: list[str] | None = None,
     use_ai: bool | None = None,
 ) -> ReportResponse:
     """Soạn hướng dẫn giờ vàng, đơn tố giác và tóm tắt vận hành (chỉ hướng tới kênh chính thức)."""
     data = _normalize_case_data(case_data, evidences=evidences)
+    _merge_accounts(data, extra_accounts)
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
     amount_text = _format_vnd(amount)
     transferred_text = _transferred_text(transferred_at)
@@ -550,11 +562,13 @@ async def draft_report_async(
     transferred_at: str | None = None,
     *,
     evidences: list[EvidenceModel] | None = None,
+    extra_accounts: list[str] | None = None,
     use_ai: bool | None = None,
     timeout_seconds: float = REPORT_AI_TIMEOUT_SECONDS,
 ) -> ReportResponse:
     """Phiên bản bất đồng bộ của draft_report, tự rơi về mẫu cố định nếu AI lỗi hoặc quá 25 giây."""
     data = _normalize_case_data(case_data, evidences=evidences)
+    _merge_accounts(data, extra_accounts)
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
     amount_text = _format_vnd(amount)
     transferred_text = _transferred_text(transferred_at)
