@@ -223,11 +223,15 @@ const http = {
   },
 
   checkTransfer: (body: TransferCheckRequest) =>
-    request<TransferStepResponse>('/api/transfers/check', { json: body }),
+    request<TransferStepResponse>('/api/transfers/check', {
+      json: body,
+      timeoutMs: EVIDENCE_TIMEOUT_MS,
+    }),
 
   answerTransfer: (transferId: string, body: TransferAnswerRequest) =>
     request<TransferStepResponse>(`/api/transfers/${encodeURIComponent(transferId)}/answer`, {
       json: body,
+      timeoutMs: EVIDENCE_TIMEOUT_MS,
     }),
 
   createReport: (caseId: string, body: ReportRequest = {}) =>

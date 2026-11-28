@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
+import { DemoTourProvider } from './components/tour/DemoTourContext'
 import { AppLayout } from './layouts/AppLayout'
 import { AppShellFallback } from './layouts/AppShellFallback'
 import type { RouteHandle } from './layouts/routeHandle'
@@ -13,74 +14,86 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
 
+function DemoTourRoot() {
+  return (
+    <DemoTourProvider>
+      <Outlet />
+    </DemoTourProvider>
+  )
+}
+
 const router = createBrowserRouter([
   {
-    // Người dùng ví: có thanh điều hướng dưới
-    element: <AppLayout />,
-    HydrateFallback: AppShellFallback,
-    children: [
-      { index: true, element: <HomePage /> },
-      {
-        path: 'cases',
-        lazy: page(() => import('./pages/CasesPage')),
-        handle: h({ title: 'Hồ sơ nghi vấn' }),
-      },
-      {
-        path: 'cases/:id',
-        lazy: page(() => import('./pages/CaseDetailPage')),
-        handle: h({ title: 'Chi tiết hồ sơ' }),
-      },
-      {
-        path: 'transfer',
-        lazy: page(() => import('./pages/TransferPage')),
-        handle: h({ title: 'Chuyển tiền' }),
-      },
-      {
-        path: 'help',
-        lazy: page(() => import('./pages/HelpPage')),
-        handle: h({ title: 'Tôi vừa bị lừa' }),
-      },
-      {
-        path: 'about',
-        lazy: page(() => import('./pages/AboutPage')),
-        handle: h({ title: 'Thông tin ứng dụng' }),
-      },
-      // Trang thử API và component chỉ có khi chạy dev, bản build thật không chứa chúng
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: 'dev/api',
-              lazy: page(() => import('./pages/DevApiPage')),
-              handle: h({ title: 'Thử API' }),
-            },
-            {
-              path: 'dev/ui',
-              lazy: page(() => import('./pages/DevUiPage')),
-              handle: h({ title: 'Component dùng chung' }),
-            },
-          ]
-        : []),
-      {
-        path: '*',
-        lazy: page(() => import('./pages/NotFoundPage')),
-        handle: h({ title: 'Không tìm thấy trang' }),
-      },
-    ],
-  },
-  {
-    // Người thân và đội vận hành: không có điều hướng của ví
-    element: <AppLayout withNav={false} />,
+    element: <DemoTourRoot />,
     HydrateFallback: AppShellFallback,
     children: [
       {
-        path: 'share/:token',
-        lazy: page(() => import('./pages/SharePage')),
-        handle: h({ title: 'Tóm tắt cho người thân', noBack: true }),
+        // Người dùng ví: có thanh điều hướng dưới
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <HomePage /> },
+          {
+            path: 'cases',
+            lazy: page(() => import('./pages/CasesPage')),
+            handle: h({ title: 'Hồ sơ nghi vấn' }),
+          },
+          {
+            path: 'cases/:id',
+            lazy: page(() => import('./pages/CaseDetailPage')),
+            handle: h({ title: 'Chi tiết hồ sơ' }),
+          },
+          {
+            path: 'transfer',
+            lazy: page(() => import('./pages/TransferPage')),
+            handle: h({ title: 'Chuyển tiền' }),
+          },
+          {
+            path: 'help',
+            lazy: page(() => import('./pages/HelpPage')),
+            handle: h({ title: 'Tôi vừa bị lừa' }),
+          },
+          {
+            path: 'about',
+            lazy: page(() => import('./pages/AboutPage')),
+            handle: h({ title: 'Thông tin ứng dụng' }),
+          },
+          // Trang thử API và component chỉ có khi chạy dev, bản build thật không chứa chúng
+          ...(import.meta.env.DEV
+            ? [
+                {
+                  path: 'dev/api',
+                  lazy: page(() => import('./pages/DevApiPage')),
+                  handle: h({ title: 'Thử API' }),
+                },
+                {
+                  path: 'dev/ui',
+                  lazy: page(() => import('./pages/DevUiPage')),
+                  handle: h({ title: 'Component dùng chung' }),
+                },
+              ]
+            : []),
+          {
+            path: '*',
+            lazy: page(() => import('./pages/NotFoundPage')),
+            handle: h({ title: 'Không tìm thấy trang' }),
+          },
+        ],
       },
       {
-        path: 'ops',
-        lazy: page(() => import('./pages/OpsPage')),
-        handle: h({ title: 'Đội vận hành' }),
+        // Người thân và đội vận hành: không có điều hướng của ví
+        element: <AppLayout withNav={false} />,
+        children: [
+          {
+            path: 'share/:token',
+            lazy: page(() => import('./pages/SharePage')),
+            handle: h({ title: 'Tóm tắt cho người thân', noBack: true }),
+          },
+          {
+            path: 'ops',
+            lazy: page(() => import('./pages/OpsPage')),
+            handle: h({ title: 'Đội vận hành' }),
+          },
+        ],
       },
     ],
   },

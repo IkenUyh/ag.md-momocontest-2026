@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
-from ai import llm as ai_llm
+from ai import analyze as ai_analyze, llm as ai_llm
 from app import config, db, main
 from app.models import CaseModel, TransferModel, list_turns_for_transfer
 
@@ -172,6 +172,7 @@ def test_transfer_risky_to_safe_verdict_and_no_auto_case(
     assert body["verdict"]["scenario"] is None
     assert body["verdict"]["request_screenshot"] is False
     assert body["verdict"]["case_id"] is None
+    assert body["verdict"]["fallback"] is False
 
     # Không tạo case tự động cho thiết bị này khi kết luận safe (chỉ còn hồ sơ demo)
     cases_res = client.get("/api/cases", headers=headers)
@@ -252,6 +253,7 @@ def test_transfer_risky_to_danger_verdict_opens_case_with_scenario_title(
     assert verdict["scenario"]["id"] == "gia-danh-cong-an"
     assert verdict["scenario"]["name"] == "Giả danh công an điều tra"
     assert verdict["request_screenshot"] is True
+    assert verdict["fallback"] is False
     opened_case_id = verdict["case_id"]
     assert opened_case_id is not None
 
@@ -448,13 +450,65 @@ def test_transfer_hard_caps_at_three_questions_even_if_model_keeps_asking(
     )
 
 
-def test_transfer_ai_errors_503_504_allow_retry_and_preserve_privacy(
+def test_transfer_ai_errors_fallback_to_hard_rules_and_preserve_privacy(
     env_setup, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     client, _session_local = env_setup
     headers = {"X-Device-Id": "dev-c2-err"}
+    secret_note = "GHI_CHU_BI_MAT_888"
     secret_answer = "CAU_TRA_LOI_BI_MAT_999"
 
+    # 1. /check gặp AIError -> trả verdict dự phòng HTTP 200, đoán kịch bản theo từ khóa, tự mở hồ sơ
+    monkeypatch.setattr(
+        ai_llm,
+        "chat",
+        lambda *_a, **_k: (_ for _ in ()).throw(ai_analyze.AIError(f"down {secret_note}")),
+    )
+    with caplog.at_level(logging.WARNING, logger="backend"):
+        r_check_err = client.post(
+            "/api/transfers/check",
+            headers=headers,
+            json={
+                "amount": 45_000_000,
+                "recipient_name": "TRAN VAN GIA",
+                "recipient_account": "0000 1111 2222",
+                "note": f"chuyen tien xac minh ho so {secret_note}",
+            },
+        )
+    assert r_check_err.status_code == 200
+    body_err = r_check_err.json()
+    assert body_err["status"] == "verdict"
+    assert body_err["verdict"]["fallback"] is True
+    assert body_err["verdict"]["risk_level"] == "danger"
+    assert body_err["verdict"]["scenario"]["id"] == "gia-danh-cong-an"
+    assert body_err["verdict"]["request_screenshot"] is True
+    assert body_err["verdict"]["case_id"] is not None
+    assert "checkpoint=cp2" in caplog.text
+    assert "type=hard_rules" in caplog.text
+    assert secret_note not in caplog.text
+
+    # 2. /check gặp AITimeout -> cũng trả verdict dự phòng HTTP 200
+    monkeypatch.setattr(
+        ai_llm,
+        "chat",
+        lambda *_a, **_k: (_ for _ in ()).throw(ai_analyze.AITimeout("slow")),
+    )
+    r_check_to = client.post(
+        "/api/transfers/check",
+        headers=headers,
+        json={
+            "amount": 10_000_000,
+            "recipient_name": "NGUYEN VAN GIA",
+            "recipient_account": "0000 8888 9999",
+            "note": "chuyen tien",
+        },
+    )
+    assert r_check_to.status_code == 200
+    assert r_check_to.json()["status"] == "verdict"
+    assert r_check_to.json()["verdict"]["fallback"] is True
+    assert r_check_to.json()["verdict"]["risk_level"] == "check"
+
+    # 3. /answer gặp TimeoutError và URLError -> dùng luật dự phòng theo câu trả lời đã có
     monkeypatch.setattr(
         ai_llm,
         "chat",
@@ -472,7 +526,7 @@ def test_transfer_ai_errors_503_504_allow_retry_and_preserve_privacy(
             0.1,
         ),
     )
-    tr_id = client.post(
+    tr_danger = client.post(
         "/api/transfers/check",
         headers=headers,
         json={
@@ -483,46 +537,49 @@ def test_transfer_ai_errors_503_504_allow_retry_and_preserve_privacy(
         },
     ).json()["transfer_id"]
 
-    # 1. Timeout -> 504 AI_TIMEOUT, không mất trạng thái câu hỏi hiện tại và không log câu trả lời
-    monkeypatch.setattr(ai_llm, "chat", lambda *_a, **_k: (_ for _ in ()).throw(TimeoutError("timeout")))
-    with caplog.at_level(logging.INFO, logger="backend"):
-        r_to = client.post(f"/api/transfers/{tr_id}/answer", headers=headers, json={"answer": secret_answer})
-    assert r_to.status_code == 504
-    assert r_to.json()["error"]["code"] == "AI_TIMEOUT"
+    tr_safe = client.post(
+        "/api/transfers/check",
+        headers=headers,
+        json={
+            "amount": 8_000_000,
+            "recipient_name": "LE THI GIA",
+            "recipient_account": "0000 7777 9999",
+            "note": "gui tien cho me",
+        },
+    ).json()["transfer_id"]
+
+    caplog.clear()
+    monkeypatch.setattr(ai_llm, "chat", lambda *_a, **_k: (_ for _ in ()).throw(TimeoutError(secret_answer)))
+    with caplog.at_level(logging.WARNING, logger="backend"):
+        r_ans_danger = client.post(
+            f"/api/transfers/{tr_danger}/answer",
+            headers=headers,
+            json={"answer": f"Họ dặn giữ bí mật và chuyển gấp {secret_answer}"},
+        )
+    assert r_ans_danger.status_code == 200
+    assert r_ans_danger.json()["status"] == "verdict"
+    assert r_ans_danger.json()["verdict"]["fallback"] is True
+    assert r_ans_danger.json()["verdict"]["risk_level"] == "danger"
+    assert "checkpoint=cp2" in caplog.text
     assert secret_answer not in caplog.text
 
-    # 2. URLError -> 503 AI_UNAVAILABLE
     monkeypatch.setattr(
         ai_llm,
         "chat",
         lambda *_a, **_k: (_ for _ in ()).throw(urllib.error.URLError("down")),
     )
-    r_503 = client.post(f"/api/transfers/{tr_id}/answer", headers=headers, json={"answer": secret_answer})
-    assert r_503.status_code == 503
-    assert r_503.json()["error"]["code"] == "AI_UNAVAILABLE"
-
-    # 3. Gửi lại câu trả lời khi AI phục hồi -> thành công bình thường
-    monkeypatch.setattr(
-        ai_llm,
-        "chat",
-        lambda *_a, **_k: (
-            json.dumps(
-                {
-                    "status": "verdict",
-                    "risk_level": "safe",
-                    "scenario": None,
-                    "explanation": "An toàn.",
-                    "request_screenshot": False,
-                },
-                ensure_ascii=False,
-            ),
-            {},
-            0.1,
-        ),
+    r_ans_safe = client.post(
+        f"/api/transfers/{tr_safe}/answer",
+        headers=headers,
+        json={"answer": "Người thân, tôi đã gọi điện xác nhận"},
     )
-    r_ok = client.post(f"/api/transfers/{tr_id}/answer", headers=headers, json={"answer": "Người thân đã gọi điện"})
-    assert r_ok.status_code == 200
-    assert r_ok.json()["status"] == "verdict"
+    assert r_ans_safe.status_code == 200
+    assert r_ans_safe.json()["status"] == "verdict"
+    assert r_ans_safe.json()["verdict"]["fallback"] is True
+    assert r_ans_safe.json()["verdict"]["risk_level"] == "safe"
+    assert r_ans_safe.json()["verdict"]["scenario"] is None
+    assert r_ans_safe.json()["verdict"]["request_screenshot"] is False
+    assert r_ans_safe.json()["verdict"]["case_id"] is None
 
 
 def test_transfer_validation_and_not_found_errors(env_setup) -> None:

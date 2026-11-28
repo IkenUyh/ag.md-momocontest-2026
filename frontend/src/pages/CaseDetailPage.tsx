@@ -14,6 +14,7 @@ import { Timeline } from '../components/cases/Timeline'
 import { VerifyCard } from '../components/cases/VerifyCard'
 import { SharePanel } from '../components/help/SharePanel'
 import { ButtonLink } from '../components/ui/Button'
+import { DemoBanner } from '../components/ui/DemoMark'
 import { buttonClasses } from '../components/ui/buttonClasses'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
@@ -45,7 +46,6 @@ function Summary({ c }: { c: Case }) {
         <h2 className="text-xl font-semibold text-brand-900">{c.title}</h2>
         <p className="text-md text-ink-muted">
           {CHANNEL_LABELS[c.channel]} · mở lúc {formatDateTime(c.created_at)}
-          {c.is_demo && ' · hồ sơ mẫu'}
         </p>
       </div>
       {level ? (
@@ -128,6 +128,7 @@ export default function CaseDetailPage() {
   }
 
   const a = c.analysis
+  const activePrediction = c.predictions?.find((p) => p.status === 'pending') ?? null
 
   function onAdded() {
     setJustAdded(true)
@@ -147,7 +148,17 @@ export default function CaseDetailPage() {
         </p>
       )}
 
+      {c.is_demo && (
+        <DemoBanner message="Hồ sơ dựng sẵn bằng tên và số giả để bạn xem AI phân tích ra sao." />
+      )}
+
       <Summary c={c} />
+
+      {a?.analysis_source === 'fallback' && (
+        <p role="status" className="rounded-lg bg-check-soft px-4 py-3 text-md text-check">
+          Phân tích dự phòng, có thể kém chính xác hơn. Bạn thử lại sau để có kết quả đầy đủ.
+        </p>
+      )}
 
       {a && (
         <>
@@ -155,6 +166,7 @@ export default function CaseDetailPage() {
             scenario={a.scenario}
             step={a.current_step}
             next={a.next_step_prediction}
+            predictedAt={activePrediction?.created_at ?? null}
           />
           <FlaggedSentences items={a.flagged_sentences} />
           <VerifyCard question={a.verification_question} advice={a.advice} />
@@ -166,8 +178,8 @@ export default function CaseDetailPage() {
           )}
         </>
       )}
-      {(a || c.scenario) && <SharePanel caseId={c.id} />}
-      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} />
+      {(a || c.scenario) && <SharePanel caseId={c.id} isDemo={c.is_demo} />}
+      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} predictions={c.predictions} />
       <EvidenceList items={c.evidence} />
 
       <section

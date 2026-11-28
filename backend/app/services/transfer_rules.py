@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CaseModel, TransferModel, get_case_for_device
 from app.rules_loader import load_rules_config, normalize_account, normalize_vietnamese
+from app.services.entities import count_other_risky_cases_for_account
 
 
 def _format_vnd(amount: int) -> str:
@@ -110,5 +111,15 @@ def evaluate_transfer_rules(
         reasons.append(
             f"Giao dịch gắn với hồ sơ nghi vấn đang ở mức rủi ro {resolved_case.risk_level}."
         )
+
+    # 5. Số tài khoản nhận đã xuất hiện trong ít nhất 1 hồ sơ rủi ro khác
+    if db is not None:
+        seen_count = count_other_risky_cases_for_account(
+            db, recipient_account, exclude_case_id=case_id
+        )
+        if seen_count > 0:
+            reasons.append(
+                f"Số tài khoản nhận đã xuất hiện trong {seen_count} hồ sơ nghi vấn khác do người dùng báo."
+            )
 
     return len(reasons) > 0, reasons

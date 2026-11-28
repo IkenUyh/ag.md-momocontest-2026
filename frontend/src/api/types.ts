@@ -10,6 +10,8 @@ export type Channel = 'zalo' | 'messenger' | 'sms' | 'call' | 'other'
 
 export type EvidenceKind = 'image' | 'text' | 'link' | 'qr'
 
+export type AnalysisSource = 'primary' | 'fallback'
+
 // ---------- Phân tích của AI (chờ Wuang xác nhận) ----------
 
 export interface ScenarioRef {
@@ -67,6 +69,7 @@ export interface Analysis {
   advice: string[]
   verification_question: string | null
   link_checks: LinkCheck[]
+  analysis_source?: AnalysisSource
 }
 
 // ---------- Hồ sơ nghi vấn ----------
@@ -92,6 +95,16 @@ export interface TimelineItem {
   flagged: boolean
 }
 
+export type PredictionStatus = 'pending' | 'confirmed' | 'missed'
+
+export interface Prediction {
+  text: string
+  created_at: IsoDateTime
+  status: PredictionStatus
+  confirmed_at: IsoDateTime | null
+  confirmed_by_evidence_id: string | null
+}
+
 export interface CaseSummary {
   id: string
   title: string
@@ -110,6 +123,7 @@ export interface Case extends Omit<CaseSummary, 'evidence_count'> {
   /** Phân tích tổng hợp trên toàn bộ bằng chứng. Null khi hồ sơ chưa có bằng chứng. */
   analysis: Analysis | null
   timeline: TimelineItem[]
+  predictions: Prediction[]
 }
 
 export interface CreateCaseRequest {
@@ -153,6 +167,9 @@ export interface TransferVerdict {
   request_screenshot: boolean
   /** Hồ sơ tự mở khi giao dịch đáng ngờ, có thể null */
   case_id: string | null
+  fallback?: boolean
+  /** Số hồ sơ nghi vấn khác có cùng số tài khoản nhận, do người dùng báo */
+  seen_in_cases: number
 }
 
 interface TransferBase {
@@ -199,6 +216,7 @@ export interface Report {
   golden_hour_steps: GoldenHourStep[]
   complaint_text: string
   ops_summary: string
+  fallback?: boolean
 }
 
 // ---------- Chia sẻ cho người thân ----------
@@ -218,6 +236,7 @@ export interface ShareSummary {
   current_step: StepRef | null
   flagged_sentences: FlaggedSentence[]
   advice: string[]
+  is_demo?: boolean
 }
 
 // ---------- Đội vận hành ----------
@@ -240,6 +259,9 @@ export interface OpsCase {
   /** Số tiền lớn nhất nhắc tới trong hồ sơ, null nếu chưa có */
   max_amount: number | null
   reported: boolean
+  is_demo?: boolean
+  /** Số hồ sơ nghi vấn tối đa có chung thực thể với hồ sơ này */
+  seen_in_cases: number
 }
 
 export interface OpsCasesResponse {

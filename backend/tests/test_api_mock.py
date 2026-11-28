@@ -235,14 +235,14 @@ def test_transfer_flows_pass_safe_and_risky(client: TestClient) -> None:
     assert fin_res.status_code == 409
     assert fin_res.json()["error"]["code"] == "TRANSFER_FINISHED"
 
-    # 2. Giao dịch >= 5 triệu, chọn câu trả lời an toàn ở lượt 1 -> verdict safe
+    # 2. Giao dịch >= 5 triệu tới tài khoản chưa từng bị báo, chọn câu trả lời an toàn ở lượt 1 -> verdict safe
     safe_start = client.post(
         "/api/transfers/check",
         headers=headers,
         json={
             "amount": 10_000_000,
             "recipient_name": "Nguyen Van Gia",
-            "recipient_account": "0000 1111 2222",
+            "recipient_account": "0000 5555 6666",
             "note": "Gui tien nha",
         },
     )
@@ -264,6 +264,7 @@ def test_transfer_flows_pass_safe_and_risky(client: TestClient) -> None:
     assert sv["verdict"]["risk_level"] == "safe"
     assert sv["verdict"]["request_screenshot"] is False
     assert sv["verdict"]["case_id"] is None
+    assert sv["verdict"]["seen_in_cases"] == 0
 
     # 3. Giao dịch rủi ro, trả lời 2 câu -> verdict danger + tự mở hồ sơ
     risk_start = client.post(
@@ -299,6 +300,7 @@ def test_transfer_flows_pass_safe_and_risky(client: TestClient) -> None:
     assert v["risk_level"] == "danger"
     assert v["request_screenshot"] is True
     assert v["case_id"] is not None
+    assert v["seen_in_cases"] >= 1
     # Hồ sơ vừa tự mở có thể xem được ngay từ thiết bị này
     opened_case = client.get(f"/api/cases/{v['case_id']}", headers=headers)
     assert opened_case.status_code == 200
@@ -365,7 +367,9 @@ def test_report_share_and_ops_endpoints(client: TestClient) -> None:
         "current_step",
         "flagged_sentences",
         "advice",
+        "is_demo",
     }
+    assert share_summary["is_demo"] is False
 
     # Share demo còn hạn và hết hạn
     assert client.get("/api/share/demo-share-cong-an").status_code == 200

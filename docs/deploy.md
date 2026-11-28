@@ -5,6 +5,7 @@ Frontend và backend chạy trên AWS bằng tài khoản sandbox BTC cấp, vù
 ## Đường dẫn
 
 - Sản phẩm: https://vi-an-tam.kienhuy-dev.name.vn
+- Link hướng dẫn dùng thử (đưa vào hướng dẫn 1 trang A4): https://vi-an-tam.kienhuy-dev.name.vn/?tour=1
 - Link dự phòng của CloudFront, chạy song song với link chính: https://d9mogp2662kwg.cloudfront.net
 - Trang thông tin bản dựng và nút kiểm tra máy chủ: https://vi-an-tam.kienhuy-dev.name.vn/about
 - Kiểm tra backend: https://vi-an-tam.kienhuy-dev.name.vn/api/health, trả `{"status":"ok"}` với HTTP 200
@@ -225,6 +226,14 @@ Nếu bước build lỗi, `docker compose` dừng trước khi thay container n
 - Khởi động lại khi máy treo: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d`. Container tự chạy lại khi máy khởi động lại.
 - Chi phí chạm mốc 15$: đổi `LLM_*` về trammay.xyz hoặc đặt `USE_MOCK_AI=true`, rồi khởi động lại container `backend` như trên. Link vẫn chạy.
 - Khôi phục dữ liệu từ bản sao lưu: `gunzip -c ~/backups/<file>.sql.gz | docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T postgres psql -U momo -d momo_antiscam`
+- Nạp lại bảng thực thể sau khi deploy bản có `case_entities` (chỉ cần chạy một lần trên máy chủ):
+
+  ```bash
+  cd ~/app
+  docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec backend python -m app.backfill_entities
+  ```
+
+  Script quét `analysis_json` của các bằng chứng đã có và số tài khoản nhận từ các giao dịch gắn hồ sơ để điền vào bảng `case_entities`. Script tự bỏ qua thực thể đã tồn tại nên chạy lại nhiều lần vẫn an toàn.
 
 Khi khởi động, backend tự tạo bảng nếu chưa có và nạp 3 hồ sơ demo (`demo-cong-an`, `demo-dau-tu`, `demo-an-toan`) cùng 2 link chia sẻ mẫu, không ghi đè dữ liệu đã có. Hồ sơ demo không nhận thêm bằng chứng, để người dùng thử không làm hỏng dữ liệu mẫu.
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Any
 
 from app.config import ensure_repo_root_in_path
@@ -31,15 +32,18 @@ def run_analyze_evidence(
     text: str | None = None,
     case_summary: str | None = None,
     model: str | None = None,
+    fallback_model: str | None = None,
 ) -> dict[str, Any]:
     """Gọi ai.analyze.analyze_evidence và ánh xạ AITimeout/AIError sang AppError."""
     ai_analyze = load_ai_analyze_module()
+    started = time.monotonic()
     try:
-        return ai_analyze.analyze_evidence(
+        result = ai_analyze.analyze_evidence(
             image_bytes=image_bytes,
             text=text,
             case_summary=case_summary,
             model=model,
+            fallback_model=fallback_model,
         )
     except (ai_analyze.AITimeout, TimeoutError) as exc:
         logger.warning("AI analyze_evidence timed out (%s)", type(exc).__name__)
@@ -48,6 +52,13 @@ def run_analyze_evidence(
         logger.warning("AI analyze_evidence failed (%s)", type(exc).__name__)
         raise AppError(503, "AI_UNAVAILABLE") from exc
 
+    if isinstance(result, dict) and result.get("analysis_source") == "fallback":
+        logger.warning(
+            "fallback checkpoint=cp1 type=fallback_model secs=%.2f",
+            time.monotonic() - started,
+        )
+    return result
+
 
 async def run_analyze_evidence_async(
     *,
@@ -55,6 +66,7 @@ async def run_analyze_evidence_async(
     text: str | None = None,
     case_summary: str | None = None,
     model: str | None = None,
+    fallback_model: str | None = None,
     timeout_seconds: float | None = None,
 ) -> dict[str, Any]:
     """Chạy analyze_evidence trong threadpool kèm giới hạn thời gian 55 giây."""
@@ -67,10 +79,10 @@ async def run_analyze_evidence_async(
                 text=text,
                 case_summary=case_summary,
                 model=model,
+                fallback_model=fallback_model,
             ),
             timeout=timeout,
         )
     except (asyncio.TimeoutError, TimeoutError) as exc:
         logger.warning("AI analyze_evidence exceeded %.1fs deadline", timeout)
         raise AppError(504, "AI_TIMEOUT") from exc
-

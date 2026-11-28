@@ -75,6 +75,7 @@ class Settings:
     llm_api_key: str = ""
     llm_base_url: str = ""
     llm_model: str = ""
+    llm_fallback_model: str = ""
     google_safe_browsing_api_key: str = ""
     use_mock_ai: bool = False
     upload_dir: str = "./data/uploads"
@@ -100,6 +101,7 @@ def load_settings() -> Settings:
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
         llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "").strip(),
+        llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", "").strip(),
         google_safe_browsing_api_key=os.getenv("GOOGLE_SAFE_BROWSING_API_KEY", "").strip(),
         use_mock_ai=_parse_bool(os.getenv("USE_MOCK_AI", ""), default=False),
         upload_dir=os.getenv("UPLOAD_DIR", "./data/uploads").strip() or "./data/uploads",

@@ -13,8 +13,10 @@ from sqlalchemy.orm import sessionmaker
 
 from app import config, db, main
 from app.models import (
+    CaseEntityModel,
     CaseModel,
     EvidenceModel,
+    PredictionModel,
     ReportModel,
     ShareModel,
     TransferModel,
@@ -134,31 +136,29 @@ def test_delete_case_removes_files_and_related_records_and_unlinks_transfer(env)
     assert transfer_res.status_code == 200
     transfer_id = transfer_res.json()["transfer_id"]
 
-    # 3. Giả lập sự có mặt của bảng predictions và case_entities gắn với hồ sơ
+    # 3. Thêm một dự đoán và một thực thể gắn với hồ sơ (ngoài những dòng luồng trên đã tạo)
     with session_local() as session:
-        session.execute(
-            text(
-                "CREATE TABLE predictions ("
-                "id TEXT PRIMARY KEY, "
-                "case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE, "
-                "evidence_id TEXT NOT NULL REFERENCES evidences(id) ON DELETE CASCADE)"
+        session.add(
+            PredictionModel(
+                id="pred-1",
+                case_id=case_id,
+                evidence_id=ev_id,
+                scenario_id="gia-danh-cong-an",
+                predicted_step_index=2,
+                text="Kẻ gian sẽ đòi chuyển tiền.",
+                created_at="2026-11-28T10:00:00+07:00",
+                status="pending",
             )
         )
-        session.execute(
-            text(
-                "CREATE TABLE case_entities ("
-                "id TEXT PRIMARY KEY, "
-                "case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE, "
-                "evidence_id TEXT REFERENCES evidences(id) ON DELETE CASCADE)"
+        session.add(
+            CaseEntityModel(
+                id="ent-1",
+                case_id=case_id,
+                evidence_id=ev_id,
+                kind="phone",
+                value_norm="0900000999",
+                first_seen_at="2026-11-28T10:00:00+07:00",
             )
-        )
-        session.execute(
-            text("INSERT INTO predictions (id, case_id, evidence_id) VALUES (:id, :c, :e)"),
-            {"id": "pred-1", "c": case_id, "e": ev_id},
-        )
-        session.execute(
-            text("INSERT INTO case_entities (id, case_id, evidence_id) VALUES (:id, :c, :e)"),
-            {"id": "ent-1", "c": case_id, "e": ev_id},
         )
         session.commit()
 

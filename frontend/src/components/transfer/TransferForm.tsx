@@ -4,6 +4,7 @@ import type { TransferCheckRequest } from '../../api/types'
 import { DEMO_BALANCE } from '../../config'
 import { formatVnd } from '../../lib/format'
 import { Button } from '../ui/Button'
+import { DemoBadge } from '../ui/DemoMark'
 import { InlineError } from '../ui/InlineError'
 import { inputClasses, labelClasses } from '../ui/fieldClasses'
 
@@ -42,6 +43,7 @@ type Props = {
   /** Dữ liệu điền sẵn khi mở bằng `?demo=` */
   initial?: Body
   notice?: string
+  onUseSample?: () => void
   onSubmit: (body: Body) => void
 }
 
@@ -52,6 +54,7 @@ export function TransferForm({
   caseTitle,
   initial,
   notice,
+  onUseSample,
   onSubmit,
 }: Props) {
   const [account, setAccount] = useState(initial?.recipient_account ?? '')
@@ -68,6 +71,7 @@ export function TransferForm({
     setAmountText(vnd.format(v.amount))
     setNote(v.note)
     setProblem(null)
+    onUseSample?.()
   }
 
   function submit(e: FormEvent) {
@@ -106,10 +110,13 @@ export function TransferForm({
       )}
 
       <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-card">
-        <p className="flex items-center gap-1.5 text-md font-semibold text-brand-strong">
-          <SparkleIcon aria-hidden className="size-5" weight="duotone" />
-          Thử nhanh với giao dịch mẫu
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-md font-semibold text-brand-strong">
+            <SparkleIcon aria-hidden className="size-5" weight="duotone" />
+            Thử nhanh với giao dịch mẫu
+          </p>
+          <DemoBadge />
+        </div>
         <div className="flex flex-wrap gap-2">
           {SAMPLES.map((s) => (
             <button

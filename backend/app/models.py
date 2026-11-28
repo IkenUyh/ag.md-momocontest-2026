@@ -1,8 +1,20 @@
-"""Định nghĩa 6 bảng cơ sở dữ liệu và các hàm truy vấn cơ bản."""
+"""Định nghĩa 7 bảng cơ sở dữ liệu và các hàm truy vấn cơ bản."""
 
 from __future__ import annotations
 
-from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, String, Text, func, or_, select
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    or_,
+    select,
+)
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from app.db import Base
@@ -34,6 +46,15 @@ class CaseModel(Base):
         back_populates="case", cascade="all, delete-orphan"
     )
     reports: Mapped[list[ReportModel]] = relationship(
+        back_populates="case", cascade="all, delete-orphan"
+    )
+    predictions: Mapped[list[PredictionModel]] = relationship(
+        back_populates="case",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by=lambda: (PredictionModel.created_at.desc(), PredictionModel.id.desc()),
+    )
+    entities: Mapped[list[CaseEntityModel]] = relationship(
         back_populates="case", cascade="all, delete-orphan"
     )
 
@@ -122,6 +143,50 @@ class ReportModel(Base):
     case: Mapped[CaseModel] = relationship(back_populates="reports")
 
 
+class PredictionModel(Base):
+    __tablename__ = "predictions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    evidence_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("evidences.id", ondelete="CASCADE"), nullable=False
+    )
+    scenario_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    predicted_step_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    confirmed_by_evidence_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("evidences.id", ondelete="SET NULL"), nullable=True
+    )
+    confirmed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+
+    case: Mapped[CaseModel] = relationship(back_populates="predictions")
+
+
+class CaseEntityModel(Base):
+    __tablename__ = "case_entities"
+    __table_args__ = (
+        Index("ix_case_entities_kind_value_norm", "kind", "value_norm"),
+        UniqueConstraint("case_id", "kind", "value_norm", name="uq_case_entities_case_kind_value"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    evidence_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("evidences.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    value_norm: Mapped[str] = mapped_column(String(255), nullable=False)
+    first_seen_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    case: Mapped[CaseModel] = relationship(back_populates="entities")
+
+
 # ---------- Hàm truy vấn cơ bản ----------
 
 
@@ -208,6 +273,50 @@ def list_ops_cases(db: Session) -> list[CaseModel]:
     stmt = (
         select(CaseModel)
         .where(CaseModel.risk_level.in_(["check", "danger"]))
+        .order_by(CaseModel.updated_at.desc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def list_predictions_for_case(db: Session, case_id: str) -> list[PredictionModel]:
+    """Lấy danh sách dự đoán của một hồ sơ, mới nhất đứng trước."""
+    stmt = (
+        select(PredictionModel)
+        .where(PredictionModel.case_id == case_id)
+        .order_by(PredictionModel.created_at.desc(), PredictionModel.id.desc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def list_pending_predictions_for_case(db: Session, case_id: str) -> list[PredictionModel]:
+    """Lấy các dự đoán đang chờ xác nhận của một hồ sơ, mới nhất đứng trước."""
+    stmt = (
+        select(PredictionModel)
+        .where(
+            PredictionModel.case_id == case_id,
+            PredictionModel.status == "pending",
+        )
+        .order_by(PredictionModel.created_at.desc(), PredictionModel.id.desc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def get_latest_prediction_for_case(db: Session, case_id: str) -> PredictionModel | None:
+    """Lấy dự đoán mới nhất của một hồ sơ."""
+    stmt = (
+        select(PredictionModel)
+        .where(PredictionModel.case_id == case_id)
+        .order_by(PredictionModel.created_at.desc(), PredictionModel.id.desc())
+        .limit(1)
+    )
+    return db.scalar(stmt)
+
+
+def list_own_cases_for_device(db: Session, device_id: str) -> list[CaseModel]:
+    """Lấy các hồ sơ thuộc thiết bị (không gồm hồ sơ demo), mới cập nhật đứng trước."""
+    stmt = (
+        select(CaseModel)
+        .where(CaseModel.device_id == device_id, CaseModel.is_demo.is_(False))
         .order_by(CaseModel.updated_at.desc())
     )
     return list(db.scalars(stmt).all())

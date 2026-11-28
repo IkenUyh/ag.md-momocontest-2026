@@ -3,6 +3,7 @@ import {
   ArrowRightIcon,
   ArrowsLeftRightIcon,
   CaretRightIcon,
+  CompassIcon,
   EyeIcon,
   EyeSlashIcon,
   FileMagnifyingGlassIcon,
@@ -12,6 +13,8 @@ import {
 import { Link } from 'react-router-dom'
 import { CaseCheckArt } from '../components/home/CaseCheckArt'
 import { QuickActions, type QuickAction } from '../components/home/QuickActions'
+import { useDemoTour } from '../components/tour/tourContext'
+import { Button } from '../components/ui/Button'
 import { DEMO_BALANCE, DEMO_CASE_ID } from '../config'
 import { formatVnd } from '../lib/format'
 
@@ -23,6 +26,7 @@ const ACTIONS: QuickAction[] = [
 
 export default function HomePage() {
   const [hidden, setHidden] = useState(false)
+  const { startTour } = useDemoTour()
 
   return (
     <div className="flex flex-col">
@@ -68,6 +72,17 @@ export default function HomePage() {
             <QuickActions items={ACTIONS} />
           </div>
         </section>
+      </div>
+
+      <div className="px-4 pt-4">
+        <Button
+          variant="secondary"
+          block
+          onClick={startTour}
+          icon={<CompassIcon aria-hidden className="size-5" weight="bold" />}
+        >
+          Xem cách dùng
+        </Button>
       </div>
 
       <section aria-labelledby="chong-lua-dao" className="flex flex-col gap-3 px-4 pt-6">
