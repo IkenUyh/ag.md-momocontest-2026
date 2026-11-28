@@ -35,7 +35,8 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
         "name": "Giả danh công an điều tra",
         "confidence": 0.91,
     }
-    police_step = {"index": 3, "total": 5, "name": "Đe dọa, ép giữ bí mật"}
+    # Tên bước lấy đúng theo ai/scenarios/gia-danh-cong-an.json
+    police_step = {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"}
 
     police_ev1 = _make_analysis(
         messages=[
@@ -63,7 +64,7 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
         ],
         entities={"amounts": [], "accounts": [], "links": [], "phones": ["0900 000 001"]},
         scenario={"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.72},
-        current_step={"index": 2, "total": 5, "name": "Kết bạn, gửi giấy tờ giả"},
+        current_step={"index": 2, "total": 5, "name": "Báo nạn nhân dính vụ án"},
         next_step_prediction="Đe dọa, ép giữ bí mật, dặn tuyệt đối không kể với người nhà.",
         flagged_sentences=[
             {
@@ -105,7 +106,7 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
             {
                 "sender": "other",
                 "text": "Bà cài ứng dụng theo link này để khai báo: http://bocongan-xacminh.example/khai-bao",
-                "step_index": 3,
+                "step_index": 4,
                 "sent_at": None,
             },
         ],
@@ -482,6 +483,34 @@ def _ops_cluster_seed_specs() -> list[dict[str, Any]]:
     ]
 
 
+def _sync_demo_case(db: Session, spec: dict[str, Any]) -> None:
+    """Đưa hồ sơ demo đã có về đúng spec (kịch bản, bước, phân tích từng bằng chứng).
+
+    Hồ sơ demo bị khóa, người dùng không sửa được, nên ghi đè theo spec là an toàn. Nhờ vậy
+    sửa dữ liệu mẫu ở đây thì DB đã deploy cũng nhận bản mới khi khởi động lại.
+    """
+    row = db.get(CaseModel, spec["id"])
+    if row is None or not row.is_demo:
+        return
+    merged: dict[str, Any] | None = None
+    max_amount: int | None = None
+    for ev in spec["evidences"]:
+        merged = merge_analysis(merged, ev["analysis"])
+        max_amount = compute_max_amount(ev["analysis"], max_amount)
+        ev_row = db.get(EvidenceModel, ev["id"])
+        if ev_row is not None:
+            ev_row.analysis_json = json.dumps(ev["analysis"], ensure_ascii=False)
+    if merged is None:
+        return
+    row.risk_level = merged.get("risk_level", "safe")
+    row.scenario_json = json.dumps(merged["scenario"], ensure_ascii=False) if merged.get("scenario") else None
+    row.current_step_json = (
+        json.dumps(merged["current_step"], ensure_ascii=False) if merged.get("current_step") else None
+    )
+    row.analysis_json = json.dumps(merged, ensure_ascii=False)
+    row.max_amount = max_amount
+
+
 def seed_demo_data(db: Session) -> None:
     """Chèn các hồ sơ demo và link chia sẻ mẫu nếu chưa có trong cơ sở dữ liệu."""
     for spec in _demo_seed_specs() + _ops_cluster_seed_specs():
@@ -584,7 +613,7 @@ def seed_demo_data(db: Session) -> None:
             "case_id": "demo-cong-an",
             "evidence_id": "ev-cong-an-2",
             "scenario_id": "gia-danh-cong-an",
-            "predicted_step_index": 4,
+            "predicted_step_index": 5,
             "text": 'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
             "created_at": "2026-11-23T10:05:00+07:00",
             "status": "pending",
@@ -592,7 +621,15 @@ def seed_demo_data(db: Session) -> None:
             "confirmed_at": None,
         },
     ]
+    for spec in _demo_seed_specs():
+        _sync_demo_case(db, spec)
+
     for p in demo_predictions:
+        existing_pred = db.get(PredictionModel, p["id"])
+        if existing_pred is not None:
+            existing_pred.predicted_step_index = p["predicted_step_index"]
+            existing_pred.text = p["text"]
+            continue
         if (
             db.get(PredictionModel, p["id"]) is None
             and db.get(CaseModel, p["case_id"]) is not None

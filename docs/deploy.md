@@ -248,7 +248,7 @@ Trên máy của mình, chạy `git log -p` và kiểm tra không có key, mật
 Làm trên hai máy: một Android mở bằng Chrome, một iPhone mở bằng Safari. Tắt Wi-Fi để chạy bằng 4G, vì giám khảo nhiều khả năng cũng mở bằng mạng di động.
 
 1. Mở link sản phẩm. Trang chủ hiện trong vài giây. Vào `/cases` rồi kéo xuống để tải lại trang, không bị lỗi 404.
-2. Bấm "Xem hồ sơ mẫu" ở trang chủ. Hồ sơ "Người tự xưng công an" hiện mức Nguy hiểm, bước 3/5 và các câu đáng ngờ.
+2. Bấm "Xem hồ sơ mẫu" ở trang chủ. Hồ sơ "Người tự xưng công an" hiện mức Nguy hiểm, bước 4/5 và các câu đáng ngờ.
 3. Chọn ảnh từ thư viện: vào Hồ sơ, Mở hồ sơ mới, đặt tên, chọn loại Ảnh chụp rồi chọn một ảnh chụp màn hình cuộc chat. Ảnh xem trước hiện kèm dung lượng tính bằng KB. Bấm "Gửi cho AI đọc", kết quả về trong khoảng 1 phút. Gửi thêm một ảnh có đánh dấu "Lưu ảnh này vào hồ sơ", ảnh đó hiện trong danh sách bằng chứng.
 4. Camera quét QR: trong cùng hồ sơ, chọn loại Mã QR rồi bấm "Chọn ảnh có mã QR". Android chọn Máy ảnh, iPhone chọn Chụp ảnh, rồi chụp một mã QR in ra giấy hoặc hiện trên màn hình máy khác. Nội dung mã tự điền vào ô bên dưới. Thử thêm một lần với ảnh QR có sẵn trong thư viện.
 5. Chuyển tiền: bấm mẫu "Chuyển 45 triệu cho người lạ" rồi Tiếp tục. Trả lời bằng nút gợi ý, có một câu tự gõ. Sau tối đa 3 câu phải thấy kết luận cùng hai nút "Hủy giao dịch" và "Tôi vẫn muốn chuyển". Thử thêm mẫu "Trả tiền hàng 150.000 đ", giao dịch này đi thẳng, trợ lý không hỏi.

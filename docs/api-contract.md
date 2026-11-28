@@ -437,7 +437,7 @@ Response 200:
     }
   ],
   "complaint_text": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc\n\nĐƠN TỐ GIÁC TỘI PHẠM\n...",
-  "ops_summary": "Hồ sơ demo-cong-an, kịch bản Giả danh công an điều tra, bước 3/5. Tài khoản nhận 0000 1111 2222. Số tiền 45.000.000đ.",
+  "ops_summary": "Hồ sơ demo-cong-an, kịch bản Giả danh công an điều tra, bước 4/5. Tài khoản nhận 0000 1111 2222. Số tiền 45.000.000đ.",
   "fallback": false
 }
 ```
@@ -592,7 +592,7 @@ FE tự sinh thêm hai mã khi không nhận được phản hồi: `NETWORK_ERR
 
 Dữ liệu giả có:
 
-- Hồ sơ `demo-cong-an`: giả công an, đang ở bước 3/5, 2 bằng chứng.
+- Hồ sơ `demo-cong-an`: giả công an, đang ở bước 4/5, 2 bằng chứng.
 - Hồ sơ `demo-dau-tu`: lừa đầu tư từ 15/11 đến 22/11, 4 bằng chứng, đang ở bước 4/5.
 - Hồ sơ `demo-an-toan`: tin nhắn bình thường, đánh giá an toàn.
 - Giao dịch dưới 5.000.000đ không kèm hồ sơ thì đi thẳng.
