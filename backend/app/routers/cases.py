@@ -229,6 +229,7 @@ async def add_evidence(
             text=cleaned_content,
             case_summary=case_summary,
             model=config.settings.llm_model or None,
+            fallback_model=config.settings.llm_fallback_model,
         )
 
     try:

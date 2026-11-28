@@ -10,6 +10,8 @@ export type Channel = 'zalo' | 'messenger' | 'sms' | 'call' | 'other'
 
 export type EvidenceKind = 'image' | 'text' | 'link' | 'qr'
 
+export type AnalysisSource = 'primary' | 'fallback'
+
 // ---------- Phân tích của AI (chờ Wuang xác nhận) ----------
 
 export interface ScenarioRef {
@@ -67,6 +69,7 @@ export interface Analysis {
   advice: string[]
   verification_question: string | null
   link_checks: LinkCheck[]
+  analysis_source?: AnalysisSource
 }
 
 // ---------- Hồ sơ nghi vấn ----------
@@ -153,6 +156,7 @@ export interface TransferVerdict {
   request_screenshot: boolean
   /** Hồ sơ tự mở khi giao dịch đáng ngờ, có thể null */
   case_id: string | null
+  fallback?: boolean
 }
 
 interface TransferBase {
@@ -199,6 +203,7 @@ export interface Report {
   golden_hour_steps: GoldenHourStep[]
   complaint_text: string
   ops_summary: string
+  fallback?: boolean
 }
 
 // ---------- Chia sẻ cho người thân ----------

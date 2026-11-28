@@ -4,7 +4,15 @@ import { highlightBlanks } from './highlightBlanks'
 import { Button } from '../ui/Button'
 
 /** Đơn tố giác soạn sẵn từ hồ sơ. Người dùng chép hoặc tải về rồi tự điền chỗ trống. */
-export function ComplaintLetter({ text, fileName }: { text: string; fileName: string }) {
+export function ComplaintLetter({
+  text,
+  fileName,
+  fallback = false,
+}: {
+  text: string
+  fileName: string
+  fallback?: boolean
+}) {
   const { copied, failed, copy } = useCopy()
 
   function download() {
@@ -29,6 +37,11 @@ export function ComplaintLetter({ text, fileName }: { text: string; fileName: st
         <p className="text-md text-ink-muted">
           Các chỗ tô vàng trong ngoặc vuông là phần bạn tự điền trước khi nộp cho công an.
         </p>
+        {fallback && (
+          <p className="mt-1 rounded-md bg-check-soft px-3 py-2 text-md text-check">
+            Đơn theo mẫu, bạn đọc kỹ và sửa lại
+          </p>
+        )}
       </div>
       <div className="max-h-96 overflow-y-auto rounded-xl bg-surface p-4 text-md leading-relaxed whitespace-pre-wrap shadow-card">
         {highlightBlanks(text)}
