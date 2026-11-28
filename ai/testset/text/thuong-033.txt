@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Anh Phúc đồng nghiệp
+---
+other: Dạo này lãi tiết kiệm ngân hàng nào ổn hơn em
+me: Em gửi ở quầy gần công ty, hơn 5% một năm
+other: Ừ trưa mai anh ra quầy hỏi thử

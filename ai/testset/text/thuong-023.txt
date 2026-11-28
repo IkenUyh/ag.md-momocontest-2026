@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Nhóm CTV sự kiện
+---
+other: Sự kiện cuối tuần cần 5 bạn phát tờ rơi, 200k một buổi, trả tiền mặt sau buổi
+me: Em đăng ký
+other: Ok, 7h có mặt ở cổng chính

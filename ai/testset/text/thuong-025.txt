@@ -1,0 +1,4 @@
+style: sms-like
+contact: Ví Giả Lập
+---
+other: Ban da thanh toan thanh cong 89.000d cho Quan Com Gia. So du 412.000d.

@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Hùng phòng trọ
+---
+other: Tiền mạng tháng này 220k chia ba, mỗi đứa 74k
+me: Ok tao chuyển
+other: Không gấp, cuối tháng cũng được

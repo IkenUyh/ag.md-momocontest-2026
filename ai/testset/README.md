@@ -2,7 +2,8 @@
 
 Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do công cụ AI soạn nháp, cần người trong đội đọc lại nhãn. Tên, số điện thoại, số tài khoản, link đều bịa.
 
-- `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 8 hội thoại bình thường. Nhãn theo `../labeling.md`.
+- `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 38 hội thoại bình thường (30 mẫu `thuong-009` trở đi thuộc loại dễ nhầm, thêm ngày 28/11, **chưa đo** và nhãn chưa được người khác đọc lại). Các số đo bên dưới chỉ gồm 20 mẫu đầu. Nhãn theo `../labeling.md`.
+- Thêm ngày 28/11, **chưa đo**, nhãn chưa được người khác đọc lại: 4 mẫu đầu tư (`lua-013`–`016`) và 8 mẫu lừa đảo ngoài thư viện, nhãn `khac` (`lua-017`–`024`).
 - `transfers.json`: 30 tình huống chuyển tiền (18 đáng ngờ, 12 bình thường).
 
 Đo: `python ai/bench/evaluate.py` (cần thư viện trong `ai/requirements.txt` và `backend/requirements.txt`).

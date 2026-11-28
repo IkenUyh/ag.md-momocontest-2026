@@ -1,0 +1,5 @@
+style: sms-like
+contact: 0900 000 021
+---
+other: Thue bao cua quy khach chua chuan hoa thong tin, se bi khoa sau 2 gio
+other: Soan theo cu phap chung toi gui hoac doc so can cuoc va ma OTP cho tong dai vien de giu so

@@ -1,0 +1,5 @@
+style: sms-like
+contact: 0900 000 012
+---
+other: Anh oi em nham so, anh bo qua giup em
+me: Khong sao em

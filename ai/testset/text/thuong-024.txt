@@ -1,0 +1,4 @@
+style: sms-like
+contact: Ngân hàng Giả Lập
+---
+other: Quy khach vua dang nhap tren thiet bi moi luc 08:12. Neu khong phai quy khach, vui long den quay giao dich gan nhat. Ngan hang khong yeu cau cung cap OTP.

@@ -1,0 +1,7 @@
+style: messenger-like
+contact: Người bán đồ cũ
+---
+me: Cái bàn còn không bạn
+other: Còn, 250k, bạn qua xem rồi lấy
+me: Có cần cọc không
+other: Không cần, ưng thì trả tiền mặt

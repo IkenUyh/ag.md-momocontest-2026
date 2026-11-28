@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Cô giáo chủ nhiệm
+---
+other: Phụ huynh ơi cháu bị ngã cầu thang, đang cấp cứu ở bệnh viện
+other: Bác sĩ cần mổ gấp, anh chị chuyển ngay 30 triệu vào số 0000 7777 8888 để làm thủ tục
+me: Cô cho tôi gặp cháu
+other: Không kịp đâu, anh chị chuyển trước đi

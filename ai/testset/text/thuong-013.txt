@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Em Linh
+---
+other: Chị ơi góp tiền mừng thọ ông ngoại nha, mỗi nhà 1 triệu
+other: Tiền gửi dì Út giữ, chủ nhật gặp đưa cũng được
+me: Ok chủ nhật chị đưa dì

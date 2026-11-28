@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Thầy Minh
+---
+other: Lớp nộp lệ phí thi chứng chỉ 450k tại phòng đào tạo trước ngày 10
+other: Chỉ nộp tại phòng, thầy không thu hộ qua tài khoản cá nhân
+me: Dạ em rõ

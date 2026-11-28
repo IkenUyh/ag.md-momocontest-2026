@@ -1,0 +1,57 @@
+{
+  "id": "dau-tu-sinh-loi",
+  "name": "Lừa đầu tư sinh lời cao",
+  "summary": "Kẻ gian mời đầu tư chứng khoán, vàng, ngoại hối hoặc tiền số trên sàn giả, cho lãi và rút được lúc đầu, rồi khóa rút và đòi nộp thêm.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Làm quen, tạo thiện cảm",
+      "signs": ["Người lạ chủ động bắt chuyện trong hội nhóm hoặc nhắn nhầm số", "Khoe cuộc sống khá giả nhờ đầu tư, tự xưng chuyên gia hoặc trợ lý của chuyên gia"],
+      "sample_lines": ["Chào anh, em thấy anh trong nhóm cây cảnh, em mới biết chơi nên muốn hỏi anh chút."]
+    },
+    {
+      "index": 2,
+      "name": "Mời vào nhóm đầu tư",
+      "signs": ["Kéo vào nhóm chat có thầy đọc lệnh, nhiều người khoe lãi", "Gửi link sàn, website hoặc ứng dụng đầu tư lạ", "Hứa lãi cao bất thường, cam kết không lỗ"],
+      "sample_lines": ["Em thêm anh vào nhóm của chú em, theo lệnh là lãi 20% một tuần, cam kết không lỗ."]
+    },
+    {
+      "index": 3,
+      "name": "Cho thắng nhỏ, rút được tiền",
+      "signs": ["Rủ nạp thử số nhỏ, tài khoản trên sàn hiện lãi nhanh", "Cho rút một phần để nạn nhân tin", "Giục nạp thêm vốn lớn vì sắp có kèo tốt"],
+      "sample_lines": ["Anh thấy chưa, nạp 5 triệu rút được 6 triệu rồi. Đợt này nạp 50 triệu mới đủ điều kiện lên hạng VIP."]
+    },
+    {
+      "index": 4,
+      "name": "Đòi nạp thêm mới cho rút",
+      "signs": ["Không cho rút, báo phải đóng thuế, phí mở khóa hoặc phí xác minh", "Nói tài khoản sai thông tin hoặc bị đóng băng"],
+      "sample_lines": ["Lệnh rút đang bị treo, anh nộp phí mở khóa 30.000.000đ thì hệ thống mới trả cả gốc lẫn lãi."]
+    },
+    {
+      "index": 5,
+      "name": "Chặn liên lạc, biến mất",
+      "signs": ["Sàn hoặc ứng dụng không vào được", "Bị xóa khỏi nhóm, người mời chặn liên lạc", "Có người mới tự xưng giúp lấy lại tiền và đòi phí"],
+      "sample_lines": ["Sàn đang bảo trì để nâng cấp, anh chờ thông báo nhé."]
+    }
+  ],
+  "tactics": [
+    {"name": "Mồi nhử lợi nhuận", "explanation": "Hứa lãi cao và chắc chắn để nạn nhân bỏ qua rủi ro."},
+    {"name": "Tạo lòng tin bằng khoản nhỏ", "explanation": "Cho rút được lúc đầu để nạn nhân dám nạp số lớn."},
+    {"name": "Hiệu ứng đám đông", "explanation": "Nhóm toàn người khoe lãi, phần lớn là kẻ gian dựng."},
+    {"name": "Cái bẫy chi phí chìm", "explanation": "Đã nạp nhiều nên nạn nhân đóng thêm phí mong lấy lại."}
+  ],
+  "verification_questions": [
+    "Công ty tên gì, mã số doanh nghiệp và giấy phép số mấy để tôi tự tra cứu?",
+    "Vì sao không trừ phí vào số dư mà bắt tôi chuyển thêm tiền?"
+  ],
+  "sources": [
+    "https://lsvn.vn/bo-cong-an-canh-bao-truoc-loi-moi-goi-dau-tu-tren-mang-a171014.html",
+    "https://nhandan.vn/ocop/choi-tien-ao-mat-tien-that-post826637.html",
+    "https://vneconomy.vn/4-dau-hieu-nhan-biet-lua-dao-dau-tu-tien-ao-da-cap-san-chung-khoan-ao.htm"
+  ],
+  "advice": [
+    "Đừng nạp thêm tiền, kể cả khi họ nói nộp xong mới rút được.",
+    "Không có đầu tư nào vừa lãi cao vừa cam kết không lỗ.",
+    "Giữ lại tin nhắn, link sàn và biên lai chuyển tiền để trình báo công an."
+  ]
+}

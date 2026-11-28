@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Tư vấn vay nhanh
+---
+other: Hồ sơ vay 50 triệu của chị đã duyệt, không cần thế chấp
+other: Chị đóng 2.500.000đ phí bảo hiểm khoản vay là giải ngân trong 10 phút
+me: Trừ vào tiền vay được không
+other: Không được chị, quy định phải đóng trước

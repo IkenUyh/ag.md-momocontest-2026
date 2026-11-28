@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Quản lý nhóm
+---
+me: Anh ơi app vào không được nữa, tiền em đâu
+other: Sàn đang bảo trì nâng cấp, em chờ thông báo
+me: Em chờ cả tuần rồi, sao em bị xóa khỏi nhóm

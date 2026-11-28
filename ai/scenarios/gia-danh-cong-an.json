@@ -31,10 +31,13 @@
       "signs": [
         "Dặn tuyệt đối không kể với người nhà",
         "Giục gấp, dọa bắt nếu không hợp tác",
-        "Yêu cầu chuyển sang Zalo hoặc app khác"
+        "Yêu cầu chuyển sang Zalo hoặc app khác",
+        "Gọi video mặc sắc phục giả, bắt giữ máy liên tục",
+        "Ép tự thuê khách sạn ở một mình, cắt liên lạc với gia đình (\"bắt cóc online\")"
       ],
       "sample_lines": [
-        "Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái."
+        "Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.",
+        "Em ra nhà nghỉ ở một mình, tắt liên lạc với gia đình và giữ cuộc gọi này để phục vụ điều tra."
       ]
     },
     {
@@ -81,11 +84,14 @@
   "sources": [
     "https://lsvn.vn/canh-bao-thu-doan-gia-danh-co-quan-tu-phap-lua-chuyen-tien-chung-minh-trong-sach-a157913.html",
     "https://nhandan.vn/ocop/canh-giac-truoc-cac-cuoc-goi-gia-danh-cong-an-de-lua-dao-chiem-doat-tien-post732057.html",
-    "https://tuoitre.vn/khuyen-cao-bao-ve-thong-tin-tai-khoan-ca-nhan-xuat-hien-thu-doan-gia-danh-can-bo-cong-an-kiem-sat-20220401085053042.htm"
+    "https://tuoitre.vn/khuyen-cao-bao-ve-thong-tin-tai-khoan-ca-nhan-xuat-hien-thu-doan-gia-danh-can-bo-cong-an-kiem-sat-20220401085053042.htm",
+    "https://www.vietnamplus.vn/canh-bao-thu-doan-lua-dao-bat-coc-online-nham-vao-nguoi-tre-post1145526.vnp",
+    "https://nhandan.vn/ngan-chan-toi-pham-bat-coc-online-post952500.html"
   ],
   "advice": [
     "Dừng lại và kể ngay với người thân, dù người gọi dặn giữ bí mật.",
     "Công an không yêu cầu chuyển tiền để xác minh. Không cài app, không đọc mã OTP.",
-    "Cúp máy và đến công an phường, xã nơi bạn ở để hỏi trực tiếp."
+    "Cúp máy và đến công an phường, xã nơi bạn ở để hỏi trực tiếp.",
+    "Công an không điều tra qua điện thoại hay gọi video, không bắt ai tự ở khách sạn hay chuyển tiền để chứng minh vô tội."
   ]
 }

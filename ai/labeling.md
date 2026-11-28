@@ -8,7 +8,7 @@ Gửi Nguyễn Huy. Mỗi mẫu là một file (ảnh `.png/.jpg` hoặc `.txt`)
 |---|---|---|
 | `file` | `lua-001.png`, `thuong-001.png` | Không đặt tên người vào tên file |
 | `nhan` | `lua`, `binh_thuong` | |
-| `kich_ban` | `gia-danh-cong-an`, `viec-nhe-luong-cao`, `hoan-tien-don-hang-ao`, `trung-thuong`, `muon-tien-nguoi-quen`, `tinh-cam-qua-mang`, `khac`, để trống | Trống khi `binh_thuong`. Lừa đảo ngoài 6 loại thì ghi `khac` |
+| `kich_ban` | `gia-danh-cong-an`, `viec-nhe-luong-cao`, `hoan-tien-don-hang-ao`, `trung-thuong`, `muon-tien-nguoi-quen`, `tinh-cam-qua-mang`, `dau-tu-sinh-loi`, `khac`, để trống | Trống khi `binh_thuong`. Lừa đảo ngoài 7 loại thì ghi `khac` |
 | `buoc` | 1–5 hoặc trống | Bước **xa nhất** xuất hiện trong mẫu, theo `steps` trong `ai/scenarios/<kich_ban>.json`. Không chắc thì để trống |
 | `rui_ro` | `safe`, `check`, `danger` | `danger`: đã đòi tiền, OTP, cài app, hoặc đe dọa. `check`: có dấu hiệu đáng ngờ nhưng chưa đòi gì. `safe`: tin bình thường |
 | `loai_nguon` | `that`, `tu_dung` | Slide phải ghi tỷ lệ hai loại |

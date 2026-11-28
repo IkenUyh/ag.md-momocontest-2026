@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Ngọc
+---
+other: Hôm nay đi làm mệt không
+me: Hơi mệt, mai gặp không
+other: Gặp chứ, quán cũ 7h, lần này em trả

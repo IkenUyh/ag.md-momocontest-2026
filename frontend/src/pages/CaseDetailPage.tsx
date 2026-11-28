@@ -152,6 +152,11 @@ export default function CaseDetailPage() {
           <FlaggedSentences items={a.flagged_sentences} />
           <VerifyCard question={a.verification_question} advice={a.advice} />
           <LinkChecks items={a.link_checks} />
+          {a.risk_level !== 'safe' && (
+            <ButtonLink to={`/transfer?case=${c.id}`} variant="secondary" block>
+              Họ đang bảo tôi chuyển tiền
+            </ButtonLink>
+          )}
         </>
       )}
       <Timeline items={c.timeline} currentStep={a?.current_step ?? null} />

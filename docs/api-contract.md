@@ -46,7 +46,7 @@ Các mục dưới chưa ai chốt. Ai thấy không ổn thì ghi vào cuối f
 | `entities` | `{amounts: number[], accounts: string[], links: string[], phones: string[]}` | Số tiền, số tài khoản, link, số điện thoại tìm thấy |
 | `scenario` | `{id, name, confidence}` hoặc `null` | Kịch bản lừa đảo khớp nhất. `id` trùng tên file trong `ai/scenarios/`, `confidence` từ 0 đến 1 |
 | `current_step` | `{index, total, name}` hoặc `null` | Bước hiện tại trong kịch bản, `index` đếm từ 1 |
-| `next_step_prediction` | chuỗi hoặc `null` | Kẻ gian nhiều khả năng sẽ làm gì tiếp |
+| `next_step_prediction` | chuỗi hoặc `null` | Bước kế tiếp lấy từ thư viện kịch bản (không do model viết). `null` khi không rõ bước hiện tại |
 | `flagged_sentences` | `{quote, tactic, explanation}[]` | Câu đáng ngờ trích nguyên văn, tên chiêu thao túng, lời giải thích ngắn |
 | `risk_level` | `RiskLevel` | Mức rủi ro |
 | `advice` | `string[]` | Lời khuyên, mỗi phần tử một câu |

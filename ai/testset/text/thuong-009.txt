@@ -1,0 +1,9 @@
+style: zalo-like
+contact: Chị Hai
+---
+other: Em ơi chị kẹt tiền, cho chị mượn 3 triệu được không
+me: Chị gọi em đi
+other: Ừ chị gọi liền
+system: Cuộc gọi video 4 phút
+me: Rồi em chuyển nha, vào số cũ của chị hả
+other: Ừ số cũ, cuối tuần chị trả

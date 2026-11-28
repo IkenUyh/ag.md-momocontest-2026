@@ -1,0 +1,7 @@
+style: messenger-like
+contact: Luật sư hỗ trợ
+---
+other: Chị từng bị lừa mất tiền đúng không, bên em lấy lại được 100%
+other: Chị đóng phí hồ sơ 5.000.000đ, 3 ngày có tiền về
+me: Chắc không
+other: Chắc chắn, đã giúp hàng trăm người

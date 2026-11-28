@@ -1,0 +1,5 @@
+style: zalo-like
+contact: Nhóm tổ dân phố
+---
+other: Cảnh báo: dạo này có người giả shipper gửi link lạ đòi mã OTP, bà con đừng bấm
+me: Cảm ơn bác đã nhắc

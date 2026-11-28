@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Mẹ
+---
+other: Mẹ đang ở viện với bà, con chuyển cho mẹ 5 triệu đóng tạm ứng
+me: Con gọi mẹ nha
+other: Ừ gọi đi, mẹ đứng ở quầy thu ngân tầng 1
+me: Dạ chiều con vào thăm bà luôn
