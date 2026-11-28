@@ -7,11 +7,14 @@
 @import '@fontsource/be-vietnam-pro/latin-500.css';
 @import '@fontsource/be-vietnam-pro/latin-600.css';
 @import '@fontsource/be-vietnam-pro/latin-700.css';
+@import '@fontsource/dancing-script/vietnamese-700.css';
+@import '@fontsource/dancing-script/latin-700.css';
 
 /*
   Token thiết kế của Ví An Tâm.
-  Bố cục theo quy ước ví và app ngân hàng Việt Nam, màu và chi tiết là của đội.
-  Mọi cặp chữ/nền dưới đây đạt WCAG AA. Kiểm lại tương phản khi đổi màu.
+  Bố cục và cảm giác tham khảo app ví MoMo (hồng cánh sen, nền xám hồng, thẻ trắng bo lớn).
+  Màu, icon và hình minh họa do đội tự chọn, tự vẽ. Không dùng logo hay tài sản thương hiệu.
+  Mọi cặp chữ/nền ghi dưới đây đạt WCAG AA (đã đo). Đo lại khi đổi màu.
 */
 @theme {
   /* Xoá bảng màu mặc định của Tailwind, chỉ dùng màu của đội */
@@ -20,41 +23,59 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* Màu thương hiệu: một tông xanh lá chia nhiều bậc đậm nhạt.
-     Chữ trắng trên brand 5,3:1, trên brand-strong 8,3:1 */
-  --color-brand-50: #eef8f5;
-  --color-brand-100: #d7efe9;
-  --color-brand-200: #ace0d3;
-  --color-brand-300: #6fc6b1;
-  --color-brand-400: #23a68e;
-  --color-brand: #00796b;
-  --color-brand-strong: #00594f;
-  --color-brand-800: #0a443d;
-  --color-brand-900: #06302b;
-  --color-brand-soft: #e0f2ef;
+  /* Màu thương hiệu: hồng cánh sen chia nhiều bậc. Giữ tên brand-* để mọi trang tự đổi theo.
+     Chữ trắng trên brand 5,1:1, trên brand-strong 7,0:1, trên brand-800 10,8:1.
+     brand-strong trên brand-50 6,4:1. brand-900 (chữ tiêu đề) trên ground 15,0:1 */
+  --color-brand-50: #fff1f7;
+  --color-brand-100: #ffdcec;
+  --color-brand-200: #ffb6d5;
+  --color-brand-300: #ff86b8;
+  --color-brand-400: #f2509c;
+  --color-brand: #d4136f;
+  --color-brand-strong: #ad0e5a;
+  --color-brand-800: #7a0b40;
+  --color-brand-900: #3d0a24;
+  --color-brand-soft: #ffe9f3;
   --color-on-brand: #ffffff;
 
-  /* Màu phụ */
+  /* Link phụ và thông tin: xanh dương. 6,3:1 trên nền trắng */
   --color-info: #1d5fb4;
-  --color-info-soft: #e6eefa;
+  --color-info-soft: #e8f0fc;
+
+  /* Chip "Bảo mật bởi AI": tím nhạt. Chữ ai trên ai-soft 5,6:1 */
+  --color-ai: #6a3fc8;
+  --color-ai-soft: #efe8ff;
+  --color-ai-soft-2: #ffe6f2;
 
   /* Ô tác vụ ở trang chủ: nền chuyển màu, biểu tượng trắng.
      Mỗi ô luôn có nhãn chữ bên dưới, màu chỉ để phân biệt nhanh */
-  --color-tile-green-from: #2bb59b;
-  --color-tile-green-to: #00796b;
-  --color-tile-deep-from: #11705f;
-  --color-tile-deep-to: #06302b;
+  --color-tile-green-from: #ff5fa8;
+  --color-tile-green-to: #d4136f;
+  --color-tile-deep-from: #9b1f63;
+  --color-tile-deep-to: #4a0d2c;
   --color-tile-red-from: #ff6a5c;
   --color-tile-red-to: #cf2a1e;
 
-  /* Nền và chữ */
-  --color-backdrop: #e3e7e9; /* ngoài khung app trên máy tính */
-  --color-ground: #f1f5f4;
+  /* Nền và chữ. muted trên ground 5,9:1, trên brand-50 6,0:1 */
+  --color-backdrop: #ebe5e9; /* ngoài khung app trên máy tính */
+  --color-ground: #f6f3f5;
   --color-surface: #ffffff;
-  --color-ink: #1a2321;
-  --color-ink-muted: #4a5a57; /* 6,6:1 trên ground */
-  --color-hairline: #e2e7e6;
-  --color-skeleton: #e3e8e7;
+  --color-ink: #241a20;
+  --color-ink-muted: #675a62;
+  --color-hairline: #eee5ea;
+  --color-skeleton: #efe7ec;
+
+  /* Đầu trang theo tab: gradient nhạt chảy từ trên xuống rồi tan vào ground */
+  --color-tone-home: #ffd6e9;
+  --color-tone-home-2: #ffeef6;
+  --color-tone-cases: #dfe9ff;
+  --color-tone-cases-2: #f1f5ff;
+  --color-tone-transactions: #ffe0ee;
+  --color-tone-transactions-2: #fff3f8;
+  --color-tone-me: #ffd2e6;
+  --color-tone-me-2: #fff0f7;
+  --color-tone-hub: #ebe3ff;
+  --color-tone-hub-2: #fff0f8;
 
   /* Ba mức rủi ro. Luôn đi kèm biểu tượng và chữ */
   --color-safe: #1e6b34;
@@ -66,10 +87,12 @@
   --color-danger-soft: #fdeceb;
   --color-on-danger: #ffffff;
 
-  --color-focus: #00796b;
+  --color-focus: #d4136f;
 
   /* Chữ. Thân bài 17px, không chữ thân nào dưới 16px */
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Chữ viết tay: chỉ cho vài từ nhấn trong tiêu đề lớn, không dùng cho thân bài */
+  --font-script: 'Dancing Script', 'Be Vietnam Pro', cursive;
   --text-xs: 0.875rem; /* 14px, chỉ cho chân trang và nhãn phụ */
   --text-xs--line-height: 1.4;
   --text-sm: 0.9375rem; /* 15px, nhãn thanh điều hướng có biểu tượng đi kèm */
@@ -86,10 +109,11 @@
   --text-2xl--line-height: 1.2;
 
   /* Bo góc */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
 
   /* Khoảng cách: mô-đun 4px của Tailwind. Thêm vài kích thước cố định */
   --spacing-tap: 3rem; /* 48px, chiều cao tối thiểu của nút */
@@ -98,10 +122,12 @@
   --spacing-navbar: 4.5rem;
   --container-app: 30rem; /* 480px */
 
-  /* Độ nổi */
-  --shadow-card: 0 1px 2px rgb(26 35 33 / 0.04), 0 2px 8px rgb(26 35 33 / 0.06);
-  --shadow-raised: 0 2px 4px rgb(26 35 33 / 0.04), 0 8px 24px rgb(26 35 33 / 0.1);
-  --shadow-bar: 0 -1px 0 rgb(26 35 33 / 0.06), 0 -4px 16px rgb(26 35 33 / 0.04);
+  /* Độ nổi: rất nhẹ, ngả ấm theo nền hồng */
+  --shadow-card: 0 1px 2px rgb(61 10 36 / 0.04), 0 4px 14px rgb(61 10 36 / 0.05);
+  --shadow-raised: 0 2px 6px rgb(61 10 36 / 0.05), 0 12px 28px rgb(61 10 36 / 0.09);
+  --shadow-bar: 0 -1px 0 rgb(61 10 36 / 0.05), 0 -6px 20px rgb(61 10 36 / 0.05);
+  --shadow-fab: 0 6px 16px rgb(212 19 111 / 0.35), 0 2px 4px rgb(122 11 64 / 0.2);
+  --shadow-topbar: 0 1px 0 rgb(61 10 36 / 0.06), 0 6px 16px rgb(61 10 36 / 0.04);
 
   /* Chuyển động, theo motion token của transitions.dev */
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -112,6 +138,25 @@
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+  --animate-progress: t-progress 1400ms var(--ease-smooth-out) infinite;
+  --animate-splash-in: splash-in 200ms var(--ease-smooth-out) both;
+
+  @keyframes t-progress {
+    0% {
+      transform: translateX(-100%) scaleX(0.4);
+    }
+    60% {
+      transform: translateX(60%) scaleX(0.8);
+    }
+    100% {
+      transform: translateX(200%) scaleX(0.4);
+    }
+  }
+  @keyframes splash-in {
+    from {
+      opacity: 0;
     }
   }
   @keyframes t-skel-pulse {
@@ -149,8 +194,15 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: var(--color-brand);
-    color: var(--color-on-brand);
+    background: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-brand);
+  }
+  html {
+    scrollbar-color: var(--color-brand-200) transparent;
   }
   :focus-visible {
     outline: 3px solid var(--color-focus);
@@ -161,6 +213,39 @@
   .on-dark:focus-visible {
     outline-color: var(--color-white);
   }
+}
+
+/*
+  Nền đầu trang theo tab: gradient nhạt ở trên, tan dần vào ground.
+  AppLayout gắn data-tone theo handle của route.
+*/
+.app-tone {
+  --tone: var(--color-tone-home);
+  --tone-2: var(--color-tone-home-2);
+  background:
+    linear-gradient(180deg, var(--tone) 0, var(--tone-2) 9rem, var(--color-ground) 17rem) top / 100%
+      17rem no-repeat,
+    var(--color-ground);
+}
+.app-tone[data-tone='cases'] {
+  --tone: var(--color-tone-cases);
+  --tone-2: var(--color-tone-cases-2);
+}
+.app-tone[data-tone='transactions'] {
+  --tone: var(--color-tone-transactions);
+  --tone-2: var(--color-tone-transactions-2);
+}
+.app-tone[data-tone='me'] {
+  --tone: var(--color-tone-me);
+  --tone-2: var(--color-tone-me-2);
+}
+.app-tone[data-tone='hub'] {
+  --tone: var(--color-tone-hub);
+  --tone-2: var(--color-tone-hub-2);
+}
+.app-tone[data-tone='plain'] {
+  --tone: var(--color-ground);
+  --tone-2: var(--color-ground);
 }
 
 /* Chữ lấp lánh khi AI đang đọc (recipe "Shimmer text" của transitions.dev) */

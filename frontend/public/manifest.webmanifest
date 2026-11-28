@@ -1,0 +1,16 @@
+{
+  "name": "Ví An Tâm",
+  "short_name": "Ví An Tâm",
+  "description": "Ví giả lập chống lừa đảo, sản phẩm dự thi MoMo Tech Contest 2026.",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3f5",
+  "theme_color": "#d4136f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
