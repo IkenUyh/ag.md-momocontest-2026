@@ -70,7 +70,7 @@ const police1 = analysis({
   entities: { amounts: [], accounts: [], links: [], phones: ['0900 000 001'] },
   scenario: policeScenario(0.72),
   current_step: step(POLICE_STEPS, 2),
-  next_step_prediction: 'Kẻ gian sẽ gửi giấy triệu tập hoặc lệnh bắt giả để bà hoảng sợ.',
+  next_step_prediction: 'Đe dọa, ép giữ bí mật, dặn tuyệt đối không kể với người nhà.',
   flagged_sentences: [
     {
       quote: 'Số điện thoại 0900 000 001 của bà đang liên quan đến một đường dây rửa tiền.',
@@ -233,6 +233,22 @@ export const casePolice: Case = {
     '2026-11-23T08:56:00+07:00',
     '2026-11-23T08:58:00+07:00',
   ]),
+  predictions: [
+    {
+      text: police2.next_step_prediction ?? '',
+      created_at: '2026-11-23T10:05:00+07:00',
+      status: 'pending',
+      confirmed_at: null,
+      confirmed_by_evidence_id: null,
+    },
+    {
+      text: 'Đe dọa, ép giữ bí mật, dặn tuyệt đối không kể với người nhà.',
+      created_at: '2026-11-23T09:12:00+07:00',
+      status: 'confirmed',
+      confirmed_at: '2026-11-23T10:05:00+07:00',
+      confirmed_by_evidence_id: 'ev-cong-an-2',
+    },
+  ],
 }
 
 // ---------- Hồ sơ 2: lừa đầu tư kéo dài nhiều ngày ----------
@@ -445,6 +461,36 @@ export const caseInvest: Case = {
       '2026-11-22T21:26:00+07:00',
     ],
   ),
+  predictions: [
+    {
+      text: invest4.next_step_prediction ?? '',
+      created_at: '2026-11-22T21:40:00+07:00',
+      status: 'pending',
+      confirmed_at: null,
+      confirmed_by_evidence_id: null,
+    },
+    {
+      text: invest3.next_step_prediction ?? '',
+      created_at: '2026-11-19T08:20:00+07:00',
+      status: 'confirmed',
+      confirmed_at: '2026-11-22T21:40:00+07:00',
+      confirmed_by_evidence_id: 'ev-dau-tu-4',
+    },
+    {
+      text: invest2.next_step_prediction ?? '',
+      created_at: '2026-11-17T19:05:00+07:00',
+      status: 'confirmed',
+      confirmed_at: '2026-11-19T08:20:00+07:00',
+      confirmed_by_evidence_id: 'ev-dau-tu-3',
+    },
+    {
+      text: invest1.next_step_prediction ?? '',
+      created_at: '2026-11-15T20:31:00+07:00',
+      status: 'confirmed',
+      confirmed_at: '2026-11-17T19:05:00+07:00',
+      confirmed_by_evidence_id: 'ev-dau-tu-2',
+    },
+  ],
 }
 
 // ---------- Hồ sơ 3: tin nhắn bình thường, an toàn ----------
@@ -486,6 +532,7 @@ export const caseSafe: Case = {
   ],
   analysis: safeTextAnalysis,
   timeline: timelineOf(['ev-an-toan-1'], [safeTextAnalysis], [null, null]),
+  predictions: [],
 }
 
 export const initialCases: Case[] = [casePolice, caseInvest, caseSafe]

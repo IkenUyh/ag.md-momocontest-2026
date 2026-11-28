@@ -22,12 +22,14 @@ from app.rate_limit import require_ai_rate_limit
 from app.models import (
     CaseModel,
     EvidenceModel,
+    PredictionModel,
     ReportModel,
     ShareModel,
     count_evidences_for_cases,
     get_case_for_device,
     list_cases_for_device,
     list_evidences_for_case,
+    list_predictions_for_case,
     transfer_accounts_for_cases,
 )
 from app.schemas import (
@@ -38,6 +40,7 @@ from app.schemas import (
     CreateCaseRequest,
     Evidence,
     ListCasesResponse,
+    Prediction,
     ReportRequest,
     ReportResponse,
     ScenarioRef,
@@ -50,6 +53,7 @@ from app.services.cases_service import (
     build_timeline,
     compute_max_amount,
     merge_analysis,
+    update_predictions_for_evidence,
 )
 from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
 from app.services.mock_ai import analyze_evidence_mock
@@ -101,12 +105,23 @@ def _to_evidence_schema(ev: EvidenceModel) -> Evidence:
     )
 
 
+def _to_prediction_schema(pred: PredictionModel) -> Prediction:
+    return Prediction(
+        text=pred.text,
+        created_at=pred.created_at,
+        status=pred.status,  # type: ignore[arg-type]
+        confirmed_at=pred.confirmed_at,
+        confirmed_by_evidence_id=pred.confirmed_by_evidence_id,
+    )
+
+
 def _to_case_detail(db: Session, row: CaseModel) -> Case:
     scenario_data = _loads_optional(row.scenario_json)
     step_data = _loads_optional(row.current_step_json)
     analysis_data = _loads_optional(row.analysis_json)
     ev_rows = list_evidences_for_case(db, row.id)
     evidences = [_to_evidence_schema(ev) for ev in ev_rows]
+    predictions = [_to_prediction_schema(p) for p in list_predictions_for_case(db, row.id)]
     return Case(
         id=row.id,
         title=row.title,
@@ -120,6 +135,7 @@ def _to_case_detail(db: Session, row: CaseModel) -> Case:
         evidence=evidences,
         analysis=Analysis.model_validate(analysis_data) if analysis_data else None,
         timeline=build_timeline(ev_rows),
+        predictions=predictions,
     )
 
 
@@ -282,6 +298,15 @@ async def add_evidence(
         analysis_json=json.dumps(validated_analysis, ensure_ascii=False),
     )
     db.add(ev_row)
+    db.flush()
+
+    update_predictions_for_evidence(
+        db,
+        case_id=row.id,
+        evidence_id=ev_row.id,
+        analysis=validated_analysis,
+        ts=ts,
+    )
 
     prev_analysis = _loads_optional(row.analysis_json)
     merged = merge_analysis(prev_analysis, validated_analysis)

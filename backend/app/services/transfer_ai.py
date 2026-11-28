@@ -37,6 +37,21 @@ def _load_scenario_names() -> dict[str, str]:
     return names
 
 
+def load_scenario_verification_questions(scenario_id: str | None) -> list[str]:
+    """Lấy danh sách câu kiểm chứng từ thư viện kịch bản theo scenario_id."""
+    if not scenario_id:
+        return []
+    from ai import analyze as ai_analyze  # type: ignore[import-not-found]
+
+    sc_data = getattr(ai_analyze, "SCENARIOS", {}).get(scenario_id)
+    if not isinstance(sc_data, dict):
+        return []
+    questions = sc_data.get("verification_questions")
+    if not isinstance(questions, list):
+        return []
+    return [str(q).strip() for q in questions if isinstance(q, str) and q.strip()]
+
+
 def _build_prompt(
     *,
     amount: int,
@@ -48,6 +63,7 @@ def _build_prompt(
     case_summary: str | None,
     has_case_evidence: bool,
     scenario_names: dict[str, str],
+    scenario_verification_questions: list[str] | None = None,
 ) -> str:
     schema_for_prompt = {
         k: v for k, v in _TRANSFER_SCHEMA.items() if k not in ("$schema", "title")
@@ -93,7 +109,22 @@ def _build_prompt(
             "đã trả lời thêm câu kiểm tra đó và chưa thấy dấu hiệu ép buộc hay kịch bản lừa đảo, trả status='verdict' với risk_level='safe', scenario=null, request_screenshot=false.\n"
             "- Nếu có dấu hiệu giả danh công an/ngân hàng, yêu cầu giữ bí mật, giục chuyển gấp, nhận thưởng/hoàn tiền/làm nhiệm vụ, "
             "hoặc mượn tiền qua mạng không xác minh được: trả risk_level='danger' hoặc 'check', kèm scenario khớp nhất, "
-            f"và request_screenshot={json.dumps(not has_case_evidence)} (true nếu đáng ngờ và chưa có bằng chứng ảnh chat trong hồ sơ).",
+            f"và request_screenshot={json.dumps(not has_case_evidence)} (true nếu đáng ngờ và chưa có bằng chứng ảnh chat trong hồ sơ)."
+            + (
+                "\n- Giao dịch đang gắn với hồ sơ đã nhận diện kịch bản. Khi đặt câu hỏi (status='question'), "
+                "ưu tiên chọn câu từ danh sách câu kiểm chứng trong thư viện kịch bản bên dưới và chỉ chỉnh lời cho hợp ngữ cảnh chuyển tiền; "
+                "không tự nghĩ câu mới nếu danh sách vẫn còn ý phù hợp chưa hỏi."
+                if scenario_verification_questions
+                else ""
+            ),
+            *(
+                [
+                    "Câu kiểm chứng ưu tiên từ thư viện kịch bản của hồ sơ:\n"
+                    + json.dumps(scenario_verification_questions, ensure_ascii=False)
+                ]
+                if scenario_verification_questions
+                else []
+            ),
             "Dữ liệu giao dịch:\n<transaction>\n"
             + json.dumps(tx_data, ensure_ascii=False)
             + "\n</transaction>",
@@ -143,6 +174,7 @@ def run_transfer_check(
     qa_history: list[tuple[str, str]],
     case_summary: str | None = None,
     has_case_evidence: bool = False,
+    scenario_verification_questions: list[str] | None = None,
     model: str | None = None,
     deadline_seconds: float = TRANSFER_AI_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
@@ -158,6 +190,7 @@ def run_transfer_check(
         case_summary=case_summary,
         has_case_evidence=has_case_evidence,
         scenario_names=scenario_names,
+        scenario_verification_questions=scenario_verification_questions,
     )
 
     from ai import llm as ai_llm  # type: ignore[import-not-found]
@@ -212,6 +245,7 @@ async def run_transfer_check_async(
     qa_history: list[tuple[str, str]],
     case_summary: str | None = None,
     has_case_evidence: bool = False,
+    scenario_verification_questions: list[str] | None = None,
     model: str | None = None,
     timeout_seconds: float | None = None,
 ) -> dict[str, Any]:
@@ -229,6 +263,7 @@ async def run_transfer_check_async(
                 qa_history=qa_history,
                 case_summary=case_summary,
                 has_case_evidence=has_case_evidence,
+                scenario_verification_questions=scenario_verification_questions,
                 model=model,
                 deadline_seconds=timeout,
             ),

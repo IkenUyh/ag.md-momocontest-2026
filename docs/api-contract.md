@@ -120,6 +120,17 @@ Ví dụ:
 | `evidence` | `Evidence[]` | Theo thứ tự thêm vào |
 | `analysis` | `Analysis` hoặc `null` | Phân tích tổng hợp trên toàn bộ bằng chứng. `null` khi chưa có bằng chứng |
 | `timeline` | `TimelineItem[]` | Dòng thời gian gộp từ mọi bằng chứng |
+| `predictions` | `Prediction[]` | Danh sách dự đoán bước tiếp theo, mới nhất đứng trước |
+
+`Prediction`:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `text` | chuỗi | Nội dung bước tiếp theo đã dự đoán |
+| `created_at` | ISO 8601 | Thời điểm báo dự đoán |
+| `status` | `pending`, `confirmed` hoặc `missed` | Trạng thái đối chiếu với bằng chứng tiếp theo |
+| `confirmed_at` | ISO 8601 hoặc `null` | Thời điểm bằng chứng mới xác nhận dự đoán |
+| `confirmed_by_evidence_id` | chuỗi hoặc `null` | Mã bằng chứng đã xác nhận dự đoán |
 
 `TimelineItem`:
 
@@ -161,7 +172,8 @@ Response 201: một `Case` với `evidence: []`, `analysis: null`, `timeline: []
   "is_demo": false,
   "evidence": [],
   "analysis": null,
-  "timeline": []
+  "timeline": [],
+  "predictions": []
 }
 ```
 
@@ -229,6 +241,15 @@ Response 200: một `Case`. Ví dụ rút gọn (bản đầy đủ xem `fronten
       "step_index": 3,
       "flagged": true
     }
+  ],
+  "predictions": [
+    {
+      "text": "Kẻ gian sẽ đòi bà chuyển tiền vào một \"tài khoản tạm giữ\" để chứng minh trong sạch.",
+      "created_at": "2026-11-23T10:05:00+07:00",
+      "status": "pending",
+      "confirmed_at": null,
+      "confirmed_by_evidence_id": null
+    }
   ]
 }
 ```
@@ -291,7 +312,7 @@ Request:
 }
 ```
 
-`case_id` có thể bỏ hoặc để `null`. Khi người dùng chuyển tiền từ trong một hồ sơ, FE gửi kèm để AI dùng ngữ cảnh hồ sơ.
+`case_id` có thể bỏ hoặc để `null`. Khi người dùng chuyển tiền từ trong một hồ sơ, FE gửi kèm để AI dùng ngữ cảnh hồ sơ. Khi `case_id` để `null` nhưng `recipient_account` trùng số tài khoản trong một hồ sơ của cùng thiết bị, BE tự gắn hồ sơ đó vào giao dịch.
 
 Response 200 có một trong ba dạng, phân biệt bằng `status`.
 

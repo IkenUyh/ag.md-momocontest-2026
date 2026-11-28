@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import CaseModel, EvidenceModel, ShareModel
+from app.models import CaseModel, EvidenceModel, PredictionModel, ShareModel
 from app.services.cases_service import compute_max_amount, merge_analysis
 
 
@@ -63,7 +63,7 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
         entities={"amounts": [], "accounts": [], "links": [], "phones": ["0900 000 001"]},
         scenario={"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.72},
         current_step={"index": 2, "total": 5, "name": "Kết bạn, gửi giấy tờ giả"},
-        next_step_prediction="Kẻ gian sẽ gửi giấy triệu tập hoặc lệnh bắt giả để bà hoảng sợ.",
+        next_step_prediction="Đe dọa, ép giữ bí mật, dặn tuyệt đối không kể với người nhà.",
         flagged_sentences=[
             {
                 "quote": "Số điện thoại 0900 000 001 của bà đang liên quan đến một đường dây rửa tiền.",
@@ -449,6 +449,53 @@ def seed_demo_data(db: Session) -> None:
                     case_id=s["case_id"],
                     created_at=s["created_at"],
                     expires_at=s["expires_at"],
+                )
+            )
+
+    demo_predictions = [
+        {
+            "id": "pred-demo-cong-an-1",
+            "case_id": "demo-cong-an",
+            "evidence_id": "ev-cong-an-1",
+            "scenario_id": "gia-danh-cong-an",
+            "predicted_step_index": 3,
+            "text": "Đe dọa, ép giữ bí mật, dặn tuyệt đối không kể với người nhà.",
+            "created_at": "2026-11-23T09:12:00+07:00",
+            "status": "confirmed",
+            "confirmed_by_evidence_id": "ev-cong-an-2",
+            "confirmed_at": "2026-11-23T10:05:00+07:00",
+        },
+        {
+            "id": "pred-demo-cong-an-2",
+            "case_id": "demo-cong-an",
+            "evidence_id": "ev-cong-an-2",
+            "scenario_id": "gia-danh-cong-an",
+            "predicted_step_index": 4,
+            "text": 'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
+            "created_at": "2026-11-23T10:05:00+07:00",
+            "status": "pending",
+            "confirmed_by_evidence_id": None,
+            "confirmed_at": None,
+        },
+    ]
+    for p in demo_predictions:
+        if (
+            db.get(PredictionModel, p["id"]) is None
+            and db.get(CaseModel, p["case_id"]) is not None
+            and db.get(EvidenceModel, p["evidence_id"]) is not None
+        ):
+            db.add(
+                PredictionModel(
+                    id=p["id"],
+                    case_id=p["case_id"],
+                    evidence_id=p["evidence_id"],
+                    scenario_id=p["scenario_id"],
+                    predicted_step_index=p["predicted_step_index"],
+                    text=p["text"],
+                    created_at=p["created_at"],
+                    status=p["status"],
+                    confirmed_by_evidence_id=p["confirmed_by_evidence_id"],
+                    confirmed_at=p["confirmed_at"],
                 )
             )
 

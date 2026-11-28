@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -20,6 +19,7 @@ from app.models import (
     TransferModel,
     TransferTurnModel,
     get_case_for_device,
+    get_latest_prediction_for_case,
     get_transfer_for_device,
     list_evidences_for_case,
     list_turns_for_transfer,
@@ -34,14 +34,15 @@ from app.schemas import (
     TransferVerdict,
     TransferVerdictResponse,
 )
-from app.services.cases_service import build_case_summary
+from app.services.cases_service import build_case_summary, find_case_by_account_for_device
 from app.services.mock_ai import transfer_check_mock
 from app.services.transfer_ai import (
     coerce_verdict_after_max_questions,
+    load_scenario_verification_questions,
     run_transfer_check_async,
 )
 from app.services.transfer_rules import evaluate_transfer_rules
-from app.time_utils import now_iso
+from app.time_utils import now_iso, parse_iso_vn
 
 router = APIRouter(
     prefix="/api/transfers",
@@ -108,14 +109,47 @@ def _auto_open_case_for_transfer(
     return case_id
 
 
-def _recall_prediction(linked_case: CaseModel | None) -> str:
+def _extract_case_scenario_id(linked_case: CaseModel | None) -> str | None:
+    if linked_case is None:
+        return None
+    if linked_case.scenario_json:
+        try:
+            scn = json.loads(linked_case.scenario_json)
+            if isinstance(scn, dict) and scn.get("id"):
+                return str(scn["id"])
+        except ValueError:
+            pass
+    if linked_case.analysis_json:
+        try:
+            scn = json.loads(linked_case.analysis_json).get("scenario")
+            if isinstance(scn, dict) and scn.get("id"):
+                return str(scn["id"])
+        except ValueError:
+            pass
+    return None
+
+
+def _recall_prediction(db: Session, linked_case: CaseModel | None) -> str:
     """Nhắc lại dự đoán hồ sơ đã báo trước đó. Ghép bằng code để model không bịa giờ hay nội dung."""
-    if linked_case is None or not linked_case.analysis_json:
+    if linked_case is None:
+        return ""
+    latest = get_latest_prediction_for_case(db, linked_case.id)
+    if latest is not None:
+        at = parse_iso_vn(latest.created_at)
+        pred_text = latest.text.strip()
+        if latest.status == "confirmed":
+            return (
+                f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: "
+                f"{pred_text.rstrip('.')}, và họ đã làm đúng như vậy.\n\n"
+            )
+        return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {pred_text}\n\n"
+
+    if not linked_case.analysis_json:
         return ""
     prediction = json.loads(linked_case.analysis_json).get("next_step_prediction")
     if not prediction:
         return ""
-    at = datetime.fromisoformat(linked_case.updated_at)
+    at = parse_iso_vn(linked_case.updated_at)
     return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {prediction}\n\n"
 
 
@@ -137,7 +171,7 @@ def _build_verdict_response(
     scenario_raw = result.get("scenario")
     explanation = result["explanation"]
     if result["risk_level"] != "safe":
-        explanation = _recall_prediction(linked_case) + explanation
+        explanation = _recall_prediction(db, linked_case) + explanation
     verdict = TransferVerdict(
         risk_level=result["risk_level"],
         scenario=ScenarioRef.model_validate(scenario_raw) if scenario_raw else None,
@@ -166,13 +200,17 @@ async def check_transfer(
         linked_case = get_case_for_device(db, payload.case_id, device_id)
         if linked_case is None:
             raise AppError(404, "CASE_NOT_FOUND")
+    else:
+        linked_case = find_case_by_account_for_device(db, device_id, payload.recipient_account)
+
+    effective_case_id = linked_case.id if linked_case is not None else None
 
     should_ask, rule_reasons = evaluate_transfer_rules(
         amount=payload.amount,
         recipient_account=payload.recipient_account,
         note=payload.note,
         device_id=device_id,
-        case_id=payload.case_id,
+        case_id=effective_case_id,
         linked_case=linked_case,
         db=db,
     )
@@ -185,12 +223,15 @@ async def check_transfer(
             recipient_name=payload.recipient_name,
             recipient_account=payload.recipient_account,
             note=payload.note,
-            case_id=payload.case_id,
+            case_id=effective_case_id,
             answered_turns=[],
             force_ask=True,
         )
     else:
         case_summary, has_case_evidence = _load_case_context(db, linked_case)
+        scenario_vqs = load_scenario_verification_questions(
+            _extract_case_scenario_id(linked_case)
+        )
         result = await run_transfer_check_async(
             amount=payload.amount,
             recipient_name=payload.recipient_name,
@@ -200,6 +241,7 @@ async def check_transfer(
             qa_history=[],
             case_summary=case_summary,
             has_case_evidence=has_case_evidence,
+            scenario_verification_questions=scenario_vqs,
             model=config.settings.llm_model or None,
         )
 
@@ -208,7 +250,7 @@ async def check_transfer(
     transfer = TransferModel(
         id=f"tr-{uuid.uuid4().hex[:12]}",
         device_id=device_id,
-        case_id=payload.case_id,
+        case_id=effective_case_id,
         amount=payload.amount,
         recipient_name=payload.recipient_name,
         recipient_account=payload.recipient_account,
@@ -310,6 +352,9 @@ async def answer_transfer(
             answered_turns=answered_turns,
         )
     else:
+        scenario_vqs = load_scenario_verification_questions(
+            _extract_case_scenario_id(linked_case)
+        )
         result = await run_transfer_check_async(
             amount=transfer.amount,
             recipient_name=transfer.recipient_name,
@@ -319,6 +364,7 @@ async def answer_transfer(
             qa_history=answered_turns,
             case_summary=case_summary,
             has_case_evidence=has_case_evidence,
+            scenario_verification_questions=scenario_vqs,
             model=config.settings.llm_model or None,
         )
 

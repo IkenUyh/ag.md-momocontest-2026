@@ -10,6 +10,7 @@ RiskLevel = Literal["safe", "check", "danger"]
 Channel = Literal["zalo", "messenger", "sms", "call", "other"]
 EvidenceKind = Literal["image", "text", "link", "qr"]
 LinkVerdict = Literal["safe", "suspicious", "dangerous", "unknown"]
+PredictionStatus = Literal["pending", "confirmed", "missed"]
 
 
 class StrictModel(BaseModel):
@@ -107,6 +108,14 @@ class TimelineItem(StrictModel):
     flagged: bool = False
 
 
+class Prediction(StrictModel):
+    text: str
+    created_at: str
+    status: PredictionStatus
+    confirmed_at: str | None = None
+    confirmed_by_evidence_id: str | None = None
+
+
 class CaseSummary(StrictModel):
     id: str
     title: str
@@ -133,6 +142,7 @@ class Case(StrictModel):
     evidence: list[Evidence] = Field(default_factory=list)
     analysis: Analysis | None = None
     timeline: list[TimelineItem] = Field(default_factory=list)
+    predictions: list[Prediction] = Field(default_factory=list)
 
 
 class CreateCaseRequest(StrictModel):

@@ -123,6 +123,7 @@ export default function CaseDetailPage() {
   }
 
   const a = c.analysis
+  const activePrediction = c.predictions?.find((p) => p.status === 'pending') ?? null
 
   function onAdded() {
     setJustAdded(true)
@@ -150,6 +151,7 @@ export default function CaseDetailPage() {
             scenario={a.scenario}
             step={a.current_step}
             next={a.next_step_prediction}
+            predictedAt={activePrediction?.created_at ?? null}
           />
           <FlaggedSentences items={a.flagged_sentences} />
           <VerifyCard question={a.verification_question} advice={a.advice} />
@@ -162,7 +164,7 @@ export default function CaseDetailPage() {
         </>
       )}
       {(a || c.scenario) && <SharePanel caseId={c.id} />}
-      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} />
+      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} predictions={c.predictions} />
       <EvidenceList items={c.evidence} />
 
       <section
