@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircleIcon, PlusIcon } from '@phosphor-icons/react'
-import { Link, useParams } from 'react-router-dom'
+import { CheckCircleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { useCase } from '../api/queries'
+import { useCase, useDeleteCase } from '../api/queries'
 import type { Case, RiskLevel } from '../api/types'
 import { AddEvidence } from '../components/cases/AddEvidence'
+import { DeleteCaseDialog } from '../components/cases/DeleteCaseDialog'
 import { EvidenceList } from '../components/cases/EvidenceList'
 import { FlaggedSentences } from '../components/cases/FlaggedSentences'
 import { LinkChecks } from '../components/cases/LinkChecks'
@@ -13,6 +14,7 @@ import { Timeline } from '../components/cases/Timeline'
 import { VerifyCard } from '../components/cases/VerifyCard'
 import { SharePanel } from '../components/help/SharePanel'
 import { ButtonLink } from '../components/ui/Button'
+import { buttonClasses } from '../components/ui/buttonClasses'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { Skeleton, SkeletonList } from '../components/ui/Skeleton'
@@ -84,8 +86,11 @@ function LoadingDetail() {
 
 export default function CaseDetailPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const { data: c, isPending, isError, error, refetch, isRefetching } = useCase(id)
+  const deleteCase = useDeleteCase()
   const [justAdded, setJustAdded] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [formVisible, setFormVisible] = useState(true)
   const formRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
@@ -187,6 +192,50 @@ export default function CaseDetailPage() {
           <AddEvidence caseId={c.id} onAdded={onAdded} />
         )}
       </section>
+
+      {!c.is_demo && (
+        <section
+          aria-labelledby="xoa-ho-so-title"
+          className="flex flex-col gap-2 border-t border-hairline pt-4"
+        >
+          <h2 id="xoa-ho-so-title" className="sr-only">
+            Xóa hồ sơ
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              deleteCase.reset()
+              setConfirmDelete(true)
+            }}
+            className={cn(
+              buttonClasses({ variant: 'ghost', block: true }),
+              'bg-surface text-danger shadow-[inset_0_0_0_1.5px_var(--color-danger)] hover:bg-danger-soft',
+            )}
+          >
+            <TrashIcon aria-hidden className="size-5" weight="bold" />
+            Xóa hồ sơ
+          </button>
+          <DeleteCaseDialog
+            open={confirmDelete}
+            title={c.title}
+            loading={deleteCase.isPending}
+            error={deleteCase.error}
+            onCancel={() => {
+              if (deleteCase.isPending) return
+              deleteCase.reset()
+              setConfirmDelete(false)
+            }}
+            onConfirm={() => {
+              deleteCase.mutate(c.id, {
+                onSuccess: () => {
+                  setConfirmDelete(false)
+                  navigate('/cases', { replace: true, state: { deletedTitle: c.title } })
+                },
+              })
+            }}
+          />
+        </section>
+      )}
 
       {/* Nút nổi đưa người dùng xuống form khi đang đọc kết quả ở trên */}
       {!c.is_demo && !formVisible && (

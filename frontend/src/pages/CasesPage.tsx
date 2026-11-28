@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { FileMagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
+import { useEffect, useState } from 'react'
+import { CheckCircleIcon, FileMagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useCases } from '../api/queries'
 import { CaseCard } from '../components/cases/CaseCard'
 import { NewCaseForm } from '../components/cases/NewCaseForm'
@@ -11,12 +12,37 @@ import { SkeletonList } from '../components/ui/Skeleton'
 export default function CasesPage() {
   const { data, isPending, isError, error, refetch, isRefetching } = useCases()
   const [creating, setCreating] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const stateTitle =
+    typeof location.state === 'object' &&
+    location.state !== null &&
+    'deletedTitle' in location.state &&
+    typeof (location.state as { deletedTitle?: unknown }).deletedTitle === 'string'
+      ? (location.state as { deletedTitle: string }).deletedTitle
+      : null
+  const [deletedTitle] = useState<string | null>(stateTitle)
+
+  useEffect(() => {
+    if (stateTitle) {
+      void navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [stateTitle, location.pathname, navigate])
 
   const mine = data?.items.filter((c) => !c.is_demo) ?? []
   const demos = data?.items.filter((c) => c.is_demo) ?? []
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-4">
+      {deletedTitle && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-lg bg-safe-soft px-4 py-3 font-medium text-safe"
+        >
+          <CheckCircleIcon aria-hidden className="size-6 shrink-0" weight="fill" />
+          Đã xóa hồ sơ “{deletedTitle}”.
+        </p>
+      )}
       <p className="text-ink-muted">
         Mỗi hồ sơ dành cho một người lạ. Bạn thêm dần ảnh chụp chat, tin nhắn hay đường link, AI sẽ
         đọc và cho biết người đó có đang lừa bạn không.

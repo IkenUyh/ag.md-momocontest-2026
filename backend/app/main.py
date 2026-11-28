@@ -1,17 +1,43 @@
-"""Điểm khởi chạy ứng dụng FastAPI: gắn CORS, xử lý lỗi toàn cục và các router."""
+"""Điểm khởi chạy ứng dụng FastAPI: gắn CORS, xử lý lỗi toàn cục, các router và tác vụ dọn ảnh."""
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
+from app import config
 from app.db import SessionLocal, init_db
 from app.errors import register_exception_handlers
 from app.routers import cases, health, ops, share, transfers
 from app.seed import seed_demo_data
+from app.services.cleanup import cleanup_expired_images
+
+logger = logging.getLogger("backend.main")
+
+
+def _run_image_cleanup_once() -> int:
+    with SessionLocal() as db:
+        return cleanup_expired_images(db)
+
+
+async def _periodic_image_cleanup(stop_event: asyncio.Event) -> None:
+    """Chạy dọn ảnh định kỳ mỗi ngày một lần trong suốt vòng đời ứng dụng."""
+    while not stop_event.is_set():
+        interval = max(1, config.settings.image_cleanup_interval_seconds)
+        try:
+            await asyncio.wait_for(stop_event.wait(), timeout=interval)
+            break
+        except asyncio.TimeoutError:
+            pass
+
+        try:
+            await asyncio.to_thread(_run_image_cleanup_once)
+        except Exception as exc:
+            logger.warning("Tác vụ dọn ảnh định kỳ gặp lỗi %s", type(exc).__name__)
 
 
 @asynccontextmanager
@@ -19,7 +45,21 @@ async def lifespan(_app: FastAPI):
     init_db()
     with SessionLocal() as db:
         seed_demo_data(db)
-    yield
+
+    try:
+        _run_image_cleanup_once()
+    except Exception as exc:
+        logger.warning("Dọn ảnh lúc khởi động gặp lỗi %s", type(exc).__name__)
+
+    stop_event = asyncio.Event()
+    cleanup_task = asyncio.create_task(_periodic_image_cleanup(stop_event))
+    try:
+        yield
+    finally:
+        stop_event.set()
+        cleanup_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await cleanup_task
 
 
 def create_app() -> FastAPI:
@@ -31,9 +71,9 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.allowed_origins,
+        allow_origins=config.settings.allowed_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["X-Device-Id", "Content-Type", "Accept"],
     )
 

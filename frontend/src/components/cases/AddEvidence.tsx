@@ -249,7 +249,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
               <span className="font-semibold">Lưu ảnh này vào hồ sơ</span>
               <span className="text-md text-ink-muted">
                 Nếu không chọn, AI chỉ đọc ảnh rồi bỏ đi, ảnh không được lưu lại. Chọn lưu thì bạn
-                xem lại được ảnh trong hồ sơ.
+                xem lại được ảnh trong hồ sơ. Ảnh tự xóa sau 30 ngày. Bạn xóa hồ sơ bất cứ lúc nào.
               </span>
             </span>
           </label>

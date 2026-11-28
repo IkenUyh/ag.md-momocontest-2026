@@ -137,7 +137,7 @@ export function getDeviceId(): string {
 // ---------- Gọi HTTP ----------
 
 interface RequestOptions {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'DELETE'
   json?: unknown
   form?: FormData
   timeoutMs?: number
@@ -203,6 +203,9 @@ const http = {
 
   getCase: (id: string) => request<Case>(`/api/cases/${encodeURIComponent(id)}`),
 
+  deleteCase: (id: string) =>
+    request<void>(`/api/cases/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
   addEvidence: (caseId: string, input: AddEvidenceInput, signal?: AbortSignal) => {
     const form = new FormData()
     form.append('kind', input.kind)
@@ -267,6 +270,7 @@ export const api: Api = {
   createCase: pick('createCase'),
   listCases: pick('listCases'),
   getCase: pick('getCase'),
+  deleteCase: pick('deleteCase'),
   addEvidence: pick('addEvidence'),
   checkTransfer: pick('checkTransfer'),
   answerTransfer: pick('answerTransfer'),

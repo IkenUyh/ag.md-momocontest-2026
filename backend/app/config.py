@@ -80,6 +80,8 @@ class Settings:
     upload_dir: str = "./data/uploads"
     rate_limit_ai_per_minute: int = 20
     rate_limit_window_seconds: int = 60
+    image_retention_days: int = 30
+    image_cleanup_interval_seconds: int = 86400
 
     @property
     def upload_path(self) -> Path:
@@ -103,6 +105,12 @@ def load_settings() -> Settings:
         upload_dir=os.getenv("UPLOAD_DIR", "./data/uploads").strip() or "./data/uploads",
         rate_limit_ai_per_minute=_parse_int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", ""), default=20),
         rate_limit_window_seconds=_parse_int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", ""), default=60),
+        image_retention_days=max(
+            1, _parse_int(os.getenv("IMAGE_RETENTION_DAYS", ""), default=30)
+        ),
+        image_cleanup_interval_seconds=max(
+            1, _parse_int(os.getenv("IMAGE_CLEANUP_INTERVAL_SECONDS", ""), default=86400)
+        ),
     )
 
 

@@ -290,6 +290,21 @@ export const mockApi: Api = {
     return clone(findCase(id))
   },
 
+  async deleteCase(id) {
+    await delay()
+    const c = findCase(id)
+    if (c.is_demo) {
+      throw new ApiError('VALIDATION_ERROR', 'Đây là hồ sơ mẫu nên không xóa được.', 422)
+    }
+    cases.delete(id)
+    for (const [token, s] of shares.entries()) {
+      if (s.case_id === id) shares.delete(token)
+    }
+    for (const t of transfers.values()) {
+      if (t.case_id === id) t.case_id = null
+    }
+  },
+
   async addEvidence(caseId, input) {
     const c = findCase(caseId)
     if (input.kind === 'image' && input.file.size > 10 * 1024 * 1024) {

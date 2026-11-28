@@ -43,6 +43,7 @@ export default function DevApiPage() {
     ['listCases', () => api.listCases()],
     ['getCase', () => api.getCase(caseId)],
     ['getCase (không tồn tại)', () => api.getCase('khong-co')],
+    ['deleteCase', () => api.deleteCase(caseId)],
     [
       'addEvidence text an toàn',
       () =>

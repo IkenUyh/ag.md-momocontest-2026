@@ -235,6 +235,17 @@ Response 200: một `Case`. Ví dụ rút gọn (bản đầy đủ xem `fronten
 
 Lỗi: 404 `CASE_NOT_FOUND` khi không có hồ sơ, hoặc hồ sơ thuộc thiết bị khác và không phải demo. BE không phân biệt hai trường hợp này, để không lộ là hồ sơ có tồn tại.
 
+### DELETE /api/cases/{id}
+
+Xóa vĩnh viễn một hồ sơ thuộc thiết bị gửi request (`X-Device-Id`), kèm ảnh đã lưu trên đĩa, bằng chứng, link chia sẻ, báo cáo, `predictions` và `case_entities`. Các giao dịch trong `transfers` vẫn được giữ lại nhưng bỏ liên kết tới hồ sơ (`case_id` về `null`).
+
+Response 204: không có body.
+
+Lỗi:
+
+- 404 `CASE_NOT_FOUND` khi không có hồ sơ, hoặc hồ sơ thuộc thiết bị khác và không phải demo.
+- 422 `VALIDATION_ERROR` khi gọi xóa hồ sơ demo (`is_demo: true`).
+
 ### POST /api/cases/{id}/evidence
 
 Thêm một bằng chứng. Request chờ AI phân tích xong mới trả, FE timeout 60 giây.
@@ -245,7 +256,7 @@ Request dùng `multipart/form-data` cho mọi loại bằng chứng, để BE ch
 |---|---|---|
 | `kind` | luôn có | `image`, `text`, `link` hoặc `qr` |
 | `file` | `kind=image` | Ảnh JPEG, PNG hoặc WebP, tối đa 10 MB |
-| `store_image` | `kind=image` | `"true"` nếu người dùng đồng ý lưu ảnh, `"false"` nếu không. Khi `"false"`, BE chỉ đưa ảnh cho AI đọc rồi bỏ, không ghi xuống đĩa |
+| `store_image` | `kind=image` | `"true"` nếu người dùng đồng ý lưu ảnh, `"false"` nếu không. Khi `"false"`, BE chỉ đưa ảnh cho AI đọc rồi bỏ, không ghi xuống đĩa. Ảnh đã lưu tự xóa sau 30 ngày (`image_stored` về `false`, `preview` về `null`) |
 | `content` | `kind` khác `image` | Văn bản dán vào, một link, hoặc nội dung FE giải mã từ mã QR |
 
 Response 200: bằng chứng vừa thêm và hồ sơ đã cập nhật, để FE vẽ lại màn hình hồ sơ mà không phải gọi thêm `GET`.
@@ -511,7 +522,6 @@ Nguyễn Huy:
 - `url` trong link chia sẻ: BE cần biết domain FE (biến môi trường `FRONTEND_URL`). Nếu không muốn, FE tự ghép từ `token` và BE bỏ trường `url`.
 - `reported` và `max_amount` trong danh sách đội vận hành có lưu được không.
 - Có cần endpoint ghi lại người dùng đã chọn chuyển hay hủy sau kết luận không (để đội vận hành thống kê)? Bản này chưa có.
-- Có cần xóa hồ sơ (`DELETE /api/cases/{id}`) không? Người dùng có thể muốn xóa ảnh đã đồng ý lưu. Bản này chưa có.
 - Ngưỡng luật cứng cho checkpoint 2 (dữ liệu giả đang dùng 5.000.000đ) và giới hạn tần suất cho `RATE_LIMITED`.
 - Thời gian AI tối đa 55 giây phía BE, lỗi AI thì không lưu bằng chứng.
 

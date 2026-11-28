@@ -38,6 +38,18 @@ export function useCreateCase() {
   })
 }
 
+export function useDeleteCase() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.deleteCase(id),
+    onSuccess: (_data, id) => {
+      qc.removeQueries({ queryKey: caseKeys.detail(id) })
+      void qc.invalidateQueries({ queryKey: caseKeys.list() })
+      void qc.invalidateQueries({ queryKey: ['ops', 'cases'] })
+    },
+  })
+}
+
 /** Thêm bằng chứng. Request chờ AI phân tích xong (tối đa 60 giây) rồi trả hồ sơ mới. */
 export function useAddEvidence(caseId: string) {
   const qc = useQueryClient()

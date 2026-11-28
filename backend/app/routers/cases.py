@@ -10,8 +10,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Form, Response, UploadFile, status
 from pydantic import ValidationError
+from sqlalchemy import inspect, text, update
 from sqlalchemy.orm import Session
 
 from app import config
@@ -24,6 +25,7 @@ from app.models import (
     EvidenceModel,
     ReportModel,
     ShareModel,
+    TransferModel,
     count_evidences_for_cases,
     get_case_for_device,
     list_cases_for_device,
@@ -51,6 +53,7 @@ from app.services.cases_service import (
     compute_max_amount,
     merge_analysis,
 )
+from app.services.cleanup import remove_upload_file
 from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
 from app.services.mock_ai import analyze_evidence_mock
 from app.services.report import draft_report_async
@@ -171,6 +174,51 @@ def get_case(
     if row is None:
         raise AppError(404, "CASE_NOT_FOUND")
     return _to_case_detail(db, row)
+
+
+def _delete_optional_case_rows(db: Session, case_id: str) -> None:
+    """Xóa các bảng phụ gắn với hồ sơ (predictions, case_entities) nếu đã tồn tại trong CSDL."""
+    inspector = inspect(db.get_bind())
+    for table_name in ("predictions", "case_entities"):
+        if inspector.has_table(table_name):
+            db.execute(
+                text(f"DELETE FROM {table_name} WHERE case_id = :case_id"),
+                {"case_id": case_id},
+            )
+
+
+@router.delete("/{case_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_case(
+    case_id: str,
+    device_id: str = Depends(require_device_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Xóa vĩnh viễn hồ sơ của thiết bị chủ sở hữu và toàn bộ dữ liệu, ảnh liên quan."""
+    row = get_case_for_device(db, case_id, device_id)
+    if row is None:
+        raise AppError(404, "CASE_NOT_FOUND")
+    if row.is_demo:
+        raise AppError(422, "VALIDATION_ERROR", "Đây là hồ sơ mẫu nên không xóa được.")
+
+    evidences = list_evidences_for_case(db, row.id)
+    image_targets = [
+        (ev.file_path, ev.preview)
+        for ev in evidences
+        if ev.file_path or (ev.preview and ev.preview.startswith("/api/uploads/"))
+    ]
+
+    # Giữ lại lịch sử giao dịch, chỉ bỏ liên kết tới hồ sơ sắp xóa
+    db.execute(
+        update(TransferModel).where(TransferModel.case_id == row.id).values(case_id=None)
+    )
+    _delete_optional_case_rows(db, row.id)
+    db.delete(row)
+    db.commit()
+
+    for file_path, preview in image_targets:
+        remove_upload_file(file_path, preview)
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
