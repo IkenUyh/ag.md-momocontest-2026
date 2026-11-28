@@ -462,3 +462,52 @@ def test_cp2_recall_uses_prediction_created_at_confirmed_phrase_auto_link_and_vq
     other_verdict = r_other.json()["verdict"]
     assert other_verdict["case_id"] not in {"case-cp2-rec", "demo-dau-tu"}
     assert "hồ sơ này đã báo trước" not in other_verdict["explanation"]
+
+
+def test_fallback_result_neither_confirms_nor_creates_predictions(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _session_local = env_setup
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(config.settings, llm_fallback_model="bedrock:us.amazon.nova-pro-v1:0"),
+    )
+    device_id = "dev-pred-fallback"
+    case_id = _create_case(client, device_id, "Dự phòng không chấm dự đoán")
+
+    primary_down = {"value": False}
+
+    def fake_chat(prompt, image_bytes=None, model=None, timeout=55):
+        if model == "test-model" and primary_down["value"]:
+            raise ai_analyze.urllib.error.URLError("upstream 521")
+        step = 3 if primary_down["value"] else 2
+        payload = _payload_step(scenario_id="gia-danh-cong-an", step_index=step, text=f"Bước {step}")
+        return json.dumps(payload, ensure_ascii=False), {}, 0.1
+
+    monkeypatch.setattr(ai_analyze, "chat", fake_chat)
+
+    # Model chính chạy: tạo một dự đoán đang chờ cho bước 3
+    r1 = client.post(
+        f"/api/cases/{case_id}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Bước 2"},
+    )
+    assert r1.status_code == 200
+    preds1 = r1.json()["case"]["predictions"]
+    assert [p["status"] for p in preds1] == ["pending"]
+
+    # Model chính lỗi, model dự phòng trả đúng bước 3: không xác nhận, không tạo dự đoán mới
+    primary_down["value"] = True
+    r2 = client.post(
+        f"/api/cases/{case_id}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Bước 3"},
+    )
+    assert r2.status_code == 200
+    body = r2.json()
+    assert body["evidence"]["analysis"]["analysis_source"] == "fallback"
+    assert body["evidence"]["analysis"]["next_step_prediction"] is None
+    preds2 = body["case"]["predictions"]
+    assert [p["status"] for p in preds2] == ["pending"]
+    assert preds2[0]["created_at"] == preds1[0]["created_at"]

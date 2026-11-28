@@ -79,9 +79,33 @@ assert out["analysis_source"] == "fallback"
 assert out["flagged_sentences"] == []
 assert out["scenario"]["id"] == "gia-danh-cong-an"
 assert out["current_step"]["index"] == 4
-assert out["next_step_prediction"].startswith("Đòi chuyển tiền")
+assert out["next_step_prediction"] is None
 assert out["risk_level"] == "danger"
 assert len(out["advice"]) > 0
+
+# Model dự phòng kết luận "safe" thì nâng lên "check" và thêm lời nhắc
+safe_example = json.loads(
+    (analyze.HERE / "schemas" / "examples" / "analyze_evidence.binh-thuong.json").read_text(encoding="utf-8")
+)
+assert safe_example["risk_level"] == "safe"
+
+
+def fallback_says_safe(prompt, image_bytes=None, model=None, timeout=55):
+    if model == "ag/gemini-3.8-flash-low":
+        raise urllib.error.URLError("upstream 522")
+    return json.dumps(safe_example, ensure_ascii=False), {}, 0.5
+
+
+analyze.chat = fallback_says_safe
+out = analyze.analyze_evidence(
+    text="xin chào",
+    model="ag/gemini-3.8-flash-low",
+    fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+)
+assert out["analysis_source"] == "fallback"
+assert out["risk_level"] == "check"
+assert out["advice"][0].startswith("Phân tích dự phòng chưa đủ chắc")
+assert out["next_step_prediction"] is None
 
 # Primary timeout -> fallback thành công
 seen_models.clear()

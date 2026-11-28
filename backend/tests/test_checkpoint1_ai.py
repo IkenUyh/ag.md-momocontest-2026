@@ -610,7 +610,7 @@ def test_cp1_fallback_model_on_primary_ai_error_and_timeout(
     assert ev_analysis["flagged_sentences"] == []
     assert ev_analysis["scenario"]["id"] == "gia-danh-cong-an"
     assert ev_analysis["current_step"]["index"] == 3
-    assert ev_analysis["next_step_prediction"]
+    assert ev_analysis["next_step_prediction"] is None
     assert ev_analysis["risk_level"] == "danger"
     assert ev_analysis["advice"] == ["Không chuyển tiền theo yêu cầu qua mạng."]
     assert body1["case"]["analysis"]["analysis_source"] == "fallback"

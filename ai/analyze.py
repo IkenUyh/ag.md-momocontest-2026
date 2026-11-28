@@ -128,6 +128,14 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
         out = call_model(prompt, image_bytes, fb_model, _parse, deadline=remaining)
         # Nova Pro hay bịa câu trích (KET_QUA.md), nên bỏ flagged_sentences khi dùng kết quả dự phòng
         out["flagged_sentences"] = []
+        # Nova hay sai bước (7/12) và có lúc xếp nhầm lừa đảo thành bình thường (22/25 đúng),
+        # nên kết quả dự phòng không bao giờ báo "An toàn" và không đưa ra dự đoán bước tiếp theo
+        if out.get("risk_level") == "safe":
+            out["risk_level"] = "check"
+            out["advice"] = [
+                "Phân tích dự phòng chưa đủ chắc để kết luận là an toàn. Bạn thử lại sau ít phút và chưa chuyển tiền cho người lạ trong lúc chờ."
+            ] + list(out.get("advice") or [])
+        out["next_step_prediction"] = None
         out["analysis_source"] = "fallback"
         logger.warning(
             "fallback checkpoint=cp1 type=fallback_model model=%s reason=%s secs=%.2f",

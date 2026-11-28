@@ -369,6 +369,9 @@ def update_predictions_for_evidence(
     ts: str,
 ) -> PredictionModel | None:
     """Cập nhật trạng thái các dự đoán pending theo bằng chứng mới và sinh dự đoán mới nếu chưa phải bước cuối."""
+    if analysis.get("analysis_source") == "fallback":
+        # Kết quả model dự phòng hay sai bước, không dùng để chấm hay tạo dự đoán
+        return None
     ev_scenario = analysis.get("scenario")
     ev_scenario_id = (
         str(ev_scenario["id"]).strip()
