@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { CheckIcon, PhoneIcon } from '@phosphor-icons/react'
 import type { GoldenHourStep } from '../../api/types'
 import { cn } from '../../lib/cn'
+import { CallButtons } from '../ui/CallButtons'
+import { highlightBlanks } from './highlightBlanks'
 
 /** Danh sách việc cần làm ngay theo thứ tự. Người dùng đánh dấu việc đã làm để biết còn việc gì. */
 export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
@@ -52,7 +54,7 @@ export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
                 <p className={cn('font-semibold', isDone && 'text-ink-muted line-through')}>
                   {s.title}
                 </p>
-                <p className="text-md text-ink-muted">{s.detail}</p>
+                <p className="text-md text-ink-muted">{highlightBlanks(s.detail)}</p>
                 {s.contact && (
                   <p className="flex gap-1.5 text-md font-medium text-brand-900">
                     <PhoneIcon
@@ -63,6 +65,7 @@ export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
                     {s.contact}
                   </p>
                 )}
+                {s.contact && <CallButtons text={s.contact} />}
                 <button
                   type="button"
                   onClick={() => toggle(s.order)}

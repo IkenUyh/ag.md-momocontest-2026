@@ -1,4 +1,5 @@
 import { FirstAidKitIcon } from '@phosphor-icons/react'
+import { CallButtons } from '../ui/CallButtons'
 
 /*
   Các bước khẩn cấp cơ bản khi chưa có hồ sơ, không cần AI.
@@ -31,7 +32,10 @@ export function EmergencyBasics() {
             >
               {i + 1}
             </span>
-            <p>{b}</p>
+            <div className="flex min-w-0 flex-col gap-2">
+              <p>{b}</p>
+              <CallButtons text={b} />
+            </div>
           </li>
         ))}
       </ol>

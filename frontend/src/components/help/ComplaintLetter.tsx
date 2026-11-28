@@ -1,23 +1,11 @@
 import { CheckIcon, CopyIcon, DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react'
 import { useCopy } from '../../lib/useCopy'
+import { highlightBlanks } from './highlightBlanks'
 import { Button } from '../ui/Button'
-
-/** Tách chữ thành các đoạn thường và các chỗ cần tự điền dạng [Họ và tên]. */
-function highlightBlanks(text: string) {
-  return text.split(/(\[[^\]]+\])/g).map((part, i) =>
-    /^\[[^\]]+\]$/.test(part) ? (
-      <mark key={i} className="rounded-sm bg-check-soft px-0.5 text-check">
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  )
-}
 
 /** Đơn tố giác soạn sẵn từ hồ sơ. Người dùng chép hoặc tải về rồi tự điền chỗ trống. */
 export function ComplaintLetter({ text, fileName }: { text: string; fileName: string }) {
-  const { copied, copy } = useCopy()
+  const { copied, failed, copy } = useCopy()
 
   function download() {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
@@ -45,6 +33,11 @@ export function ComplaintLetter({ text, fileName }: { text: string; fileName: st
       <div className="max-h-96 overflow-y-auto rounded-xl bg-surface p-4 text-md leading-relaxed whitespace-pre-wrap shadow-card">
         {highlightBlanks(text)}
       </div>
+      {failed && (
+        <p role="alert" className="rounded-md bg-check-soft px-4 py-3 text-md text-check">
+          Máy chưa cho chép tự động. Bạn bấm Tải về, hoặc nhấn giữ vào đơn để chép.
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <Button
           variant="secondary"

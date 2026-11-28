@@ -12,6 +12,7 @@ from app.config import ensure_repo_root_in_path
 from app.models import CaseModel, EvidenceModel
 from app.schemas import GoldenHourStep, ReportResponse
 from app.services.masking import dedupe_preserve_order
+from app.time_utils import parse_iso_vn
 
 ensure_repo_root_in_path()
 
@@ -30,6 +31,40 @@ def _format_vnd(amount: int | None) -> str:
     if amount is None:
         return "[Số tiền đã chuyển]"
     return f"{amount:,}".replace(",", ".") + "đ"
+
+
+_CHANNEL_LABELS = {
+    "zalo": "Zalo",
+    "messenger": "Messenger",
+    "sms": "tin nhắn SMS",
+    "call": "cuộc gọi điện thoại",
+    "other": "kênh khác",
+}
+
+
+def _channel_label(channel: str) -> str:
+    return _CHANNEL_LABELS.get(channel, channel)
+
+
+def _format_dt_vn(value: str | None) -> str | None:
+    """Đổi ISO 8601 thành "20:00 ngày 25/11/2026". Chuỗi không đọc được thì trả nguyên."""
+    if not value:
+        return None
+    try:
+        dt = parse_iso_vn(value.strip())
+    except ValueError:
+        return value.strip()
+    return dt.strftime("%H:%M ngày %d/%m/%Y")
+
+
+def _plain_quote(text: str) -> str:
+    """Ngoặc vuông trong đơn dành cho chỗ người dùng tự điền, nên đổi ngoặc vuông trong lời trích sang ngoặc tròn."""
+    return text.replace("[", "(").replace("]", ")")
+
+
+def _transferred_text(transferred_at: str | None) -> str:
+    formatted = _format_dt_vn(transferred_at) if isinstance(transferred_at, str) else None
+    return formatted or "[Thời điểm chuyển tiền]"
 
 
 def _loads_json(raw: str | None, default: Any = None) -> Any:
@@ -273,17 +308,17 @@ def _build_fixed_narrative(
     scenario = data.get("scenario")
     scenario_name = scenario["name"] if scenario else "chưa xác định rõ kịch bản"
     lines: list[str] = [
-        f"Qua kênh {data['channel']}, đối tượng trong hồ sơ \"{data['title']}\" có dấu hiệu lừa đảo ({scenario_name})."
+        f"Qua {_channel_label(data['channel'])}, đối tượng trong hồ sơ \"{data['title']}\" có dấu hiệu lừa đảo ({scenario_name})."
     ]
 
     timeline_lines: list[str] = []
     for msg in (data.get("timeline") or [])[:8]:
-        text = " ".join(str(msg.get("text") or "").split())
+        text = _plain_quote(" ".join(str(msg.get("text") or "").split()))
         if not text:
             continue
         sender_label = "Tôi" if msg.get("sender") == "me" else "Đối tượng"
-        sent_at = msg.get("sent_at")
-        prefix = f"[{sent_at}] {sender_label}" if sent_at else sender_label
+        sent_at = _format_dt_vn(msg.get("sent_at"))
+        prefix = f"({sent_at}) {sender_label}" if sent_at else sender_label
         timeline_lines.append(f"- {prefix}: {text[:180]}")
 
     if timeline_lines:
@@ -296,7 +331,7 @@ def _build_fixed_narrative(
     if quotes:
         lines.append("Một số câu dụ dỗ hoặc đe dọa trích từ tin nhắn:")
         for q in quotes[:4]:
-            lines.append(f"- \"{q[:180]}\"")
+            lines.append(f"- \"{_plain_quote(q[:180])}\"")
 
     lines.append(
         f"Đến thời điểm {transferred_text}, số tiền liên quan được ghi nhận là {amount_text}."
@@ -333,7 +368,7 @@ def _build_complaint_text(
         "Số điện thoại liên hệ: [Số điện thoại]",
         "",
         f'Tôi làm đơn này tố giác hành vi có dấu hiệu lừa đảo chiếm đoạt tài sản (kịch bản nghi vấn: "{scenario_name}"), với thông tin như sau:',
-        f"- Kênh liên lạc: {data['channel']}",
+        f"- Kênh liên lạc: {_channel_label(data['channel'])}",
         f"- Tên hiển thị hoặc hồ sơ đối tượng: \"{data['title']}\"",
         f"- Số tiền đã chuyển: {amount_text}",
         f"- Thời điểm chuyển tiền: {transferred_text}",
@@ -438,7 +473,7 @@ def _assemble_report(
 ) -> ReportResponse:
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
     amount_text = _format_vnd(amount)
-    transferred_text = transferred_at.strip() if isinstance(transferred_at, str) and transferred_at.strip() else "[Thời điểm chuyển tiền]"
+    transferred_text = _transferred_text(transferred_at)
     primary_account = data["accounts"][0] if data["accounts"] else "[số tài khoản nhận]"
 
     scenario = data.get("scenario")
@@ -490,11 +525,7 @@ def draft_report(
     data = _normalize_case_data(case_data, evidences=evidences)
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
     amount_text = _format_vnd(amount)
-    transferred_text = (
-        transferred_at.strip()
-        if isinstance(transferred_at, str) and transferred_at.strip()
-        else "[Thời điểm chuyển tiền]"
-    )
+    transferred_text = _transferred_text(transferred_at)
 
     should_use_ai = (not config.settings.use_mock_ai) if use_ai is None else use_ai
     ai_pair: tuple[str, str] | None = None
@@ -526,11 +557,7 @@ async def draft_report_async(
     data = _normalize_case_data(case_data, evidences=evidences)
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
     amount_text = _format_vnd(amount)
-    transferred_text = (
-        transferred_at.strip()
-        if isinstance(transferred_at, str) and transferred_at.strip()
-        else "[Thời điểm chuyển tiền]"
-    )
+    transferred_text = _transferred_text(transferred_at)
 
     should_use_ai = (not config.settings.use_mock_ai) if use_ai is None else use_ai
     ai_pair: tuple[str, str] | None = None

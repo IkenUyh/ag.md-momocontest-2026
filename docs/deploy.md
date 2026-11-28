@@ -232,13 +232,24 @@ Backend giới hạn các endpoint gọi AI theo IP người dùng. CloudFront g
 
 ## Kiểm tra sau khi deploy
 
-Trên điện thoại thật:
-
-- Mở link sản phẩm thấy trang chủ. Tải lại các trang con như `/cases` hoặc `/about` không bị 404.
-- Vào `/about` thấy đúng mã commit, bấm kiểm tra máy chủ nhận HTTP 200, không lỗi CORS.
-- Tạo được một hồ sơ và thêm được bằng chứng ở chế độ AI giả.
-
 Trên máy của mình, chạy `git log -p` và kiểm tra không có key, mật khẩu hay file `.env` nào trong lịch sử commit.
+
+## Thử trên điện thoại thật
+
+Làm trên hai máy: một Android mở bằng Chrome, một iPhone mở bằng Safari. Tắt Wi-Fi để chạy bằng 4G, vì giám khảo nhiều khả năng cũng mở bằng mạng di động.
+
+1. Mở link sản phẩm. Trang chủ hiện trong vài giây. Vào `/cases` rồi kéo xuống để tải lại trang, không bị lỗi 404.
+2. Bấm "Xem hồ sơ mẫu" ở trang chủ. Hồ sơ "Người tự xưng công an" hiện mức Nguy hiểm, bước 3/5 và các câu đáng ngờ.
+3. Chọn ảnh từ thư viện: vào Hồ sơ, Mở hồ sơ mới, đặt tên, chọn loại Ảnh chụp rồi chọn một ảnh chụp màn hình cuộc chat. Ảnh xem trước hiện kèm dung lượng tính bằng KB. Bấm "Gửi cho AI đọc", kết quả về trong khoảng 1 phút. Gửi thêm một ảnh có đánh dấu "Lưu ảnh này vào hồ sơ", ảnh đó hiện trong danh sách bằng chứng.
+4. Camera quét QR: trong cùng hồ sơ, chọn loại Mã QR rồi bấm "Chọn ảnh có mã QR". Android chọn Máy ảnh, iPhone chọn Chụp ảnh, rồi chụp một mã QR in ra giấy hoặc hiện trên màn hình máy khác. Nội dung mã tự điền vào ô bên dưới. Thử thêm một lần với ảnh QR có sẵn trong thư viện.
+5. Chuyển tiền: bấm mẫu "Chuyển 45 triệu cho người lạ" rồi Tiếp tục. Trả lời bằng nút gợi ý, có một câu tự gõ. Sau tối đa 3 câu phải thấy kết luận cùng hai nút "Hủy giao dịch" và "Tôi vẫn muốn chuyển". Thử thêm mẫu "Trả tiền hàng 150.000 đ", giao dịch này đi thẳng, trợ lý không hỏi.
+6. Bấm gọi điện: vào "Bị lừa?", bấm "Gọi 1900 0000" và "Gọi 113". Máy mở trình quay số với số đã điền sẵn. Đừng bấm nút gọi thật, nhất là với 113. Số 1900 0000 là số giả lập.
+7. Sao chép: chọn một hồ sơ, bấm "Lập hướng dẫn và đơn tố giác", rồi bấm "Chép đơn" và dán vào ứng dụng ghi chú. Đơn đủ chữ, dấu tiếng Việt đúng. Bấm "Tải về": Android lưu file `.txt`, iPhone mở file trong Safari để lưu vào ứng dụng Tệp.
+8. Chia sẻ: bấm "Tạo link cho người thân" rồi "Gửi". Bảng chia sẻ của điện thoại hiện ra. Bấm "Chép link" rồi mở link đó trên máy còn lại. Trang tóm tắt mở được và không có số tài khoản hay số điện thoại.
+9. Ở dòng cuối trang chủ, bấm "Xem danh sách hồ sơ". Danh sách của đội vận hành hiện ra và các nút lọc chạy đúng.
+10. Vào `/about`, mã commit trùng với mục "Bản đang chạy" bên dưới.
+
+Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang làm.
 
 ## Mốc thời gian
 

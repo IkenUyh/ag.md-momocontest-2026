@@ -5,3 +5,6 @@ export const DISCLAIMER = 'Sản phẩm dự thi, không phải ứng dụng c�
 
 /** Số dư giả hiển thị ở trang chủ. Không phải tiền thật. */
 export const DEMO_BALANCE = 68_500_000
+
+/** Hồ sơ mẫu mở từ trang chủ để giám khảo xem ngay, không cần chuẩn bị ảnh. BE nạp sẵn khi khởi động. */
+export const DEMO_CASE_ID = 'demo-cong-an'

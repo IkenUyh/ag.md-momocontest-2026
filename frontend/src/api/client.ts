@@ -41,12 +41,61 @@ const FALLBACK_MESSAGES: Partial<Record<ErrorCode, string>> = {
   NETWORK_ERROR: 'Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.',
   TIMEOUT: 'Máy chủ phản hồi quá lâu. Bạn thử lại sau ít phút nhé.',
   INTERNAL_ERROR: 'Hệ thống đang gặp sự cố. Bạn thử lại sau ít phút nhé.',
+  FILE_TOO_LARGE: 'Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.',
+  RATE_LIMITED: 'Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.',
+  AI_UNAVAILABLE: 'Trợ lý AI đang bận. Bạn thử lại sau ít phút nhé.',
+  AI_TIMEOUT: 'Phân tích lâu hơn dự kiến. Bạn thử gửi lại nhé.',
+}
+
+/*
+  Khi lỗi không đến từ BE mà từ nginx hoặc CloudFront (body HTML), đoán mã theo HTTP status
+  để người dùng vẫn đọc được lời nhắn đúng việc. Mã lạ thì dùng câu của INTERNAL_ERROR.
+*/
+const STATUS_FALLBACK: Record<number, ErrorCode> = {
+  413: 'FILE_TOO_LARGE',
+  429: 'RATE_LIMITED',
+  502: 'AI_UNAVAILABLE',
+  503: 'AI_UNAVAILABLE',
+  504: 'AI_TIMEOUT',
 }
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
   if (typeof value !== 'object' || value === null || !('error' in value)) return false
   const err = (value as { error: unknown }).error
-  return typeof err === 'object' && err !== null && 'code' in err && 'message' in err
+  if (typeof err !== 'object' || err === null) return false
+  const { code, message } = err as { code: unknown; message: unknown }
+  return typeof code === 'string' && typeof message === 'string' && message.trim() !== ''
+}
+
+/** Lời nhắn tiếng Việt cho mọi lỗi, kể cả lỗi không phải ApiError (lỗi lập trình, lỗi trình duyệt). */
+export function errorMessage(e: unknown): string {
+  if (e instanceof ApiError) return e.message
+  return FALLBACK_MESSAGES.INTERNAL_ERROR!
+}
+
+/** Lỗi do dữ liệu người dùng gửi lên sai, gửi lại y nguyên cũng không khác. */
+export function isClientError(e: unknown): boolean {
+  return e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429
+}
+
+// ---------- Đường dẫn do BE trả ----------
+
+/**
+  BE trả URL ảnh đã lưu dạng `/api/uploads/...`, tương đối với máy chủ API.
+  Trên AWS, FE và API cùng tên miền nên dùng thẳng được. Khi chạy cục bộ, API ở cổng khác,
+  nên ghép thêm VITE_API_BASE_URL. Đường dẫn khác (ảnh mẫu `/mock/...` của FE) giữ nguyên.
+*/
+export function apiAssetUrl(path: string): string {
+  return path.startsWith('/api/') ? `${BASE_URL}${path}` : path
+}
+
+/** `url` của link chia sẻ có thể là đường dẫn tương đối khi BE chưa đặt FRONTEND_URL. */
+export function absoluteShareUrl(url: string, token: string): string {
+  try {
+    return new URL(url || `/share/${token}`, window.location.origin).href
+  } catch {
+    return `${window.location.origin}/share/${token}`
+  }
 }
 
 // ---------- Mã thiết bị ----------
@@ -139,7 +188,8 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     if (isApiErrorBody(data)) {
       throw new ApiError(data.error.code, data.error.message, res.status)
     }
-    throw new ApiError('INTERNAL_ERROR', FALLBACK_MESSAGES.INTERNAL_ERROR!, res.status)
+    const code = STATUS_FALLBACK[res.status] ?? 'INTERNAL_ERROR'
+    throw new ApiError(code, FALLBACK_MESSAGES[code]!, res.status)
   }
   return data as T
 }
@@ -183,10 +233,12 @@ const http = {
       timeoutMs: EVIDENCE_TIMEOUT_MS,
     }),
 
-  createShare: (caseId: string) =>
-    request<ShareLink>(`/api/cases/${encodeURIComponent(caseId)}/share`, {
+  createShare: async (caseId: string) => {
+    const link = await request<ShareLink>(`/api/cases/${encodeURIComponent(caseId)}/share`, {
       method: 'POST',
-    }),
+    })
+    return { ...link, url: absoluteShareUrl(link.url, link.token) }
+  },
 
   getShare: (token: string) => request<ShareSummary>(`/api/share/${encodeURIComponent(token)}`),
 

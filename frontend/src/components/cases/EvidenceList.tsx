@@ -5,6 +5,7 @@ import {
   TextAaIcon,
   type Icon as PhIcon,
 } from '@phosphor-icons/react'
+import { apiAssetUrl } from '../../api/client'
 import type { Evidence, EvidenceKind } from '../../api/types'
 import { formatDateTime } from '../../lib/format'
 import { EVIDENCE_LABELS } from '../../lib/labels'
@@ -33,8 +34,8 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
             <li key={ev.id} className="flex gap-3 p-4">
               {ev.kind === 'image' && ev.image_stored && ev.preview ? (
                 <img
-                  src={ev.preview}
-                  alt="Ảnh chụp đã lưu"
+                  src={apiAssetUrl(ev.preview)}
+                  alt={`Ảnh chụp cuộc trò chuyện, thêm lúc ${formatDateTime(ev.created_at)}`}
                   className="size-14 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10"
                 />
               ) : (

@@ -12,7 +12,7 @@ import {
 import { Link } from 'react-router-dom'
 import { CaseCheckArt } from '../components/home/CaseCheckArt'
 import { QuickActions, type QuickAction } from '../components/home/QuickActions'
-import { DEMO_BALANCE } from '../config'
+import { DEMO_BALANCE, DEMO_CASE_ID } from '../config'
 import { formatVnd } from '../lib/format'
 
 const ACTIONS: QuickAction[] = [
@@ -95,6 +95,16 @@ export default function HomePage() {
           </div>
           <CaseCheckArt className="absolute -right-1 -bottom-1 w-[38%] max-w-36" />
         </Link>
+
+        <p className="-mt-1 text-center text-md text-ink-muted">
+          Chưa có gì để kiểm tra?{' '}
+          <Link
+            to={`/cases/${DEMO_CASE_ID}`}
+            className="inline-flex min-h-11 items-center font-semibold text-brand-strong underline underline-offset-4"
+          >
+            Xem hồ sơ mẫu
+          </Link>
+        </p>
 
         <Link
           to="/help"

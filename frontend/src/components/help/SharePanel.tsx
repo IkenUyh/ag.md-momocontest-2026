@@ -1,22 +1,46 @@
-import { CheckIcon, CopyIcon, ShareNetworkIcon, UsersThreeIcon } from '@phosphor-icons/react'
+import {
+  ArrowClockwiseIcon,
+  CheckIcon,
+  CopyIcon,
+  ShareNetworkIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react'
 import { useCreateShare } from '../../api/queries'
 import { formatDateTime } from '../../lib/format'
 import { useCopy } from '../../lib/useCopy'
 import { Button } from '../ui/Button'
+import { InlineError } from '../ui/InlineError'
+
+type Props = {
+  caseId: string
+  heading?: string
+  intro?: string
+  /** Chữ trên nút tạo link */
+  ctaLabel?: string
+  /** Lời nhắn đi kèm khi gửi qua bảng chia sẻ của điện thoại */
+  shareText?: string
+}
 
 /** Tạo link tóm tắt gửi người thân. Link không có ảnh, số tài khoản hay số điện thoại. */
-export function SharePanel({ caseId }: { caseId: string }) {
+export function SharePanel({
+  caseId,
+  heading = 'Báo cho người thân',
+  intro = 'Gửi link tóm tắt để người nhà biết chuyện và giúp bạn. Link không có ảnh, số tài khoản hay số điện thoại, và tự hết hạn sau 7 ngày.',
+  ctaLabel = 'Tạo link cho người thân',
+  shareText = 'Mình vừa gặp chuyện đáng ngờ, bạn xem giúp mình tóm tắt này nhé.',
+}: Props) {
   const share = useCreateShare(caseId)
-  const { copied, copy } = useCopy()
+  const { copied, failed, copy } = useCopy()
   const link = share.data
   const canNativeShare = typeof navigator !== 'undefined' && 'share' in navigator
+  const headingId = `chia-se-${caseId}`
 
   async function nativeShare() {
     if (!link) return
     try {
       await navigator.share({
-        title: 'Nhờ xem giúp cuộc trò chuyện đáng ngờ',
-        text: 'Mình vừa gặp chuyện đáng ngờ, bạn xem giúp mình tóm tắt này nhé.',
+        title: 'Nhờ xem giúp chuyện đáng ngờ',
+        text: shareText,
         url: link.url,
       })
     } catch {
@@ -26,20 +50,14 @@ export function SharePanel({ caseId }: { caseId: string }) {
 
   return (
     <section
-      aria-labelledby="bao-nguoi-than"
+      aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-xl bg-[linear-gradient(135deg,var(--color-brand-50),var(--color-brand-100))] p-4"
     >
-      <h2
-        id="bao-nguoi-than"
-        className="flex items-center gap-2 text-lg font-semibold text-brand-900"
-      >
+      <h2 id={headingId} className="flex items-center gap-2 text-lg font-semibold text-brand-900">
         <UsersThreeIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
-        Báo cho người thân
+        {heading}
       </h2>
-      <p className="text-md text-brand-900">
-        Gửi link tóm tắt để người nhà biết chuyện và giúp bạn. Link không có ảnh, số tài khoản hay
-        số điện thoại, và tự hết hạn sau 7 ngày.
-      </p>
+      <p className="text-md text-brand-900">{intro}</p>
 
       {link ? (
         <>
@@ -47,6 +65,11 @@ export function SharePanel({ caseId }: { caseId: string }) {
             {link.url}
           </p>
           <p className="text-md text-ink-muted">Hết hạn lúc {formatDateTime(link.expires_at)}</p>
+          {failed && (
+            <p role="alert" className="rounded-md bg-check-soft px-4 py-3 text-md text-check">
+              Máy chưa cho chép tự động. Bạn nhấn giữ vào link ở trên để chép.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <Button
               variant="secondary"
@@ -82,18 +105,21 @@ export function SharePanel({ caseId }: { caseId: string }) {
         </>
       ) : (
         <>
-          {share.isError && (
-            <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-md text-danger">
-              {share.error.message}
-            </p>
-          )}
+          {/* Nút chính đổi thành "Thử lại" nên khối lỗi không cần nút riêng */}
+          {share.isError && !share.isPending && <InlineError error={share.error} />}
           <Button
             block
             loading={share.isPending}
             onClick={() => share.mutate()}
-            icon={<ShareNetworkIcon aria-hidden className="size-5" weight="bold" />}
+            icon={
+              share.isError ? (
+                <ArrowClockwiseIcon aria-hidden className="size-5" weight="bold" />
+              ) : (
+                <ShareNetworkIcon aria-hidden className="size-5" weight="bold" />
+              )
+            }
           >
-            Tạo link cho người thân
+            {share.isError ? 'Thử lại' : ctaLabel}
           </Button>
         </>
       )}
