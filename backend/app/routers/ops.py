@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import count_evidences_for_cases, list_ops_cases, transfer_accounts_for_cases
+from app.models import count_evidences_for_cases, list_ops_cases
 from app.schemas import OpsCase, OpsCasesResponse, ScenarioRef, StepRef
 from app.services.cases_service import compute_max_amount
+from app.services.entities import load_ops_entities_and_counts
 from app.services.masking import (
     dedupe_preserve_order,
-    extract_domain,
     mask_account,
     mask_phone,
 )
@@ -25,27 +25,23 @@ router = APIRouter(prefix="/api/ops", tags=["ops"])
 def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
     """Trả danh sách hồ sơ mức check hoặc danger đã che thông tin nhạy cảm."""
     rows = list_ops_cases(db)
-    counts = count_evidences_for_cases(db, [row.id for row in rows])
-    transfer_accounts = transfer_accounts_for_cases(db, [row.id for row in rows])
+    case_ids = [row.id for row in rows]
+    counts = count_evidences_for_cases(db, case_ids)
+    entities_by_case, seen_counts = load_ops_entities_and_counts(db, case_ids)
     items: list[OpsCase] = []
     for row in rows:
         scenario_data = json.loads(row.scenario_json) if row.scenario_json else None
         step_data = json.loads(row.current_step_json) if row.current_step_json else None
         analysis_data = json.loads(row.analysis_json) if row.analysis_json else {}
-        entities = analysis_data.get("entities") or {}
+        case_ents = entities_by_case.get(row.id, {"account": [], "phone": [], "domain": []})
 
         masked_accounts = dedupe_preserve_order(
-            [
-                mask_account(str(a))
-                for a in [*(entities.get("accounts") or []), *transfer_accounts.get(row.id, [])]
-            ]
+            [mask_account(a) for a in case_ents["account"]]
         )
         masked_phones = dedupe_preserve_order(
-            [mask_phone(str(p)) for p in (entities.get("phones") or [])]
+            [mask_phone(p) for p in case_ents["phone"]]
         )
-        link_domains = dedupe_preserve_order(
-            [extract_domain(str(u)) for u in (entities.get("links") or [])]
-        )
+        link_domains = dedupe_preserve_order(case_ents["domain"])
         max_amount = (
             row.max_amount if row.max_amount is not None else compute_max_amount(analysis_data)
         )
@@ -66,6 +62,7 @@ def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
                 max_amount=max_amount,
                 reported=row.reported,
                 is_demo=row.is_demo,
+                seen_in_cases=seen_counts.get(row.id, 0),
             )
         )
     return OpsCasesResponse(items=items)

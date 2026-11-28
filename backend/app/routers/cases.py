@@ -55,6 +55,7 @@ from app.services.cases_service import (
     merge_analysis,
     update_predictions_for_evidence,
 )
+from app.services.entities import record_entities_for_evidence
 from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
 from app.services.mock_ai import analyze_evidence_mock
 from app.services.report import draft_report_async
@@ -307,6 +308,13 @@ async def add_evidence(
         evidence_id=ev_row.id,
         analysis=validated_analysis,
         ts=ts,
+    )
+    record_entities_for_evidence(
+        db,
+        case_id=row.id,
+        evidence_id=ev_row.id,
+        analysis=validated_analysis,
+        seen_at=ts,
     )
 
     prev_analysis = _loads_optional(row.analysis_json)

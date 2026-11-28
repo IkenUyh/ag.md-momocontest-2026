@@ -207,6 +207,7 @@ class TransferVerdict(StrictModel):
     request_screenshot: bool = False
     case_id: str | None = None
     fallback: bool = False
+    seen_in_cases: int = Field(default=0, ge=0)
 
 
 class TransferPassResponse(StrictModel):
@@ -290,6 +291,7 @@ class OpsCase(StrictModel):
     max_amount: int | None = None
     reported: bool = False
     is_demo: bool = False
+    seen_in_cases: int = Field(default=0, ge=0)
 
 
 class OpsCasesResponse(StrictModel):

@@ -168,6 +168,8 @@ export interface TransferVerdict {
   /** Hồ sơ tự mở khi giao dịch đáng ngờ, có thể null */
   case_id: string | null
   fallback?: boolean
+  /** Số hồ sơ nghi vấn khác có cùng số tài khoản nhận, do người dùng báo */
+  seen_in_cases: number
 }
 
 interface TransferBase {
@@ -258,6 +260,8 @@ export interface OpsCase {
   max_amount: number | null
   reported: boolean
   is_demo?: boolean
+  /** Số hồ sơ nghi vấn tối đa có chung thực thể với hồ sơ này */
+  seen_in_cases: number
 }
 
 export interface OpsCasesResponse {

@@ -352,12 +352,13 @@ Kết luận:
     "explanation": "Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.",
     "request_screenshot": true,
     "case_id": "case-07",
-    "fallback": false
+    "fallback": false,
+    "seen_in_cases": 1
   }
 }
 ```
 
-Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. Trường `fallback: true` báo kết luận này được tạo từ luật cứng dự phòng khi model AI lỗi hoặc quá giờ.
+Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. `seen_in_cases` là số hồ sơ khác trên mọi thiết bị có mức `check` hoặc `danger` chứa cùng số tài khoản nhận. API chỉ trả con số này, không lộ dữ liệu của hồ sơ người khác. Khi `seen_in_cases` từ 1 trở lên thì `risk_level` tối thiểu là `check`. Trường `fallback: true` báo kết luận này được tạo từ luật cứng dự phòng khi model AI lỗi hoặc quá giờ.
 
 Dù kết luận là gì, người dùng vẫn tự chọn chuyển hay hủy. Không có trạng thái chặn.
 
@@ -482,13 +483,14 @@ Response 200:
       "link_domains": ["taichinh-vip.example"],
       "max_amount": 30000000,
       "reported": false,
-      "is_demo": true
+      "is_demo": true,
+      "seen_in_cases": 1
     }
   ]
 }
 ```
 
-Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo.
+Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `masked_accounts`, `masked_phones` và `link_domains` lấy từ bảng thực thể đã chuẩn hóa của từng hồ sơ. `seen_in_cases` là số hồ sơ mức `check` hoặc `danger` cao nhất có chung một thực thể với hồ sơ này, bằng `0` nếu hồ sơ chưa có thực thể nào. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo.
 
 ## Mã lỗi
 

@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
-from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, String, Text, func, or_, select
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    or_,
+    select,
+)
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from app.db import Base
@@ -41,6 +53,9 @@ class CaseModel(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by=lambda: (PredictionModel.created_at.desc(), PredictionModel.id.desc()),
+    )
+    entities: Mapped[list[CaseEntityModel]] = relationship(
+        back_populates="case", cascade="all, delete-orphan"
     )
 
 
@@ -149,6 +164,27 @@ class PredictionModel(Base):
     confirmed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
     case: Mapped[CaseModel] = relationship(back_populates="predictions")
+
+
+class CaseEntityModel(Base):
+    __tablename__ = "case_entities"
+    __table_args__ = (
+        Index("ix_case_entities_kind_value_norm", "kind", "value_norm"),
+        UniqueConstraint("case_id", "kind", "value_norm", name="uq_case_entities_case_kind_value"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    case_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    evidence_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("evidences.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    value_norm: Mapped[str] = mapped_column(String(255), nullable=False)
+    first_seen_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    case: Mapped[CaseModel] = relationship(back_populates="entities")
 
 
 # ---------- Hàm truy vấn cơ bản ----------

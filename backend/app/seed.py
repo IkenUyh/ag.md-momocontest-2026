@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CaseModel, EvidenceModel, PredictionModel, ShareModel
 from app.services.cases_service import compute_max_amount, merge_analysis
+from app.services.entities import record_entities_for_evidence
 
 
 def _make_analysis(**overrides: Any) -> dict[str, Any]:
@@ -425,6 +426,15 @@ def seed_demo_data(db: Session) -> None:
                         file_path=None,
                         analysis_json=json.dumps(ev["analysis"], ensure_ascii=False),
                     )
+                )
+            db.flush()
+            for ev in spec["evidences"]:
+                record_entities_for_evidence(
+                    db,
+                    case_id=spec["id"],
+                    evidence_id=ev["id"],
+                    analysis=ev["analysis"],
+                    seen_at=ev["created_at"],
                 )
 
     demo_shares = [
