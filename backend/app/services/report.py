@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from typing import Any
 
 from app import config
@@ -419,10 +420,13 @@ def _refine_narrative_with_ai(
     amount_text: str,
     transferred_text: str,
     timeout_seconds: float = REPORT_AI_TIMEOUT_SECONDS,
-) -> tuple[str, str] | None:
-    """Gọi ai.llm.chat tối đa một lần để viết mạch lạc diễn biến đơn và ops_summary; lỗi trả None."""
-    if not config.settings.llm_api_key or not config.settings.llm_base_url:
-        return None
+) -> tuple[tuple[str, str] | None, str | None]:
+    """Gọi ai.llm.chat tối đa một lần để viết mạch lạc diễn biến đơn và ops_summary; lỗi trả (None, lý_do)."""
+    model_name = (config.settings.llm_model or "").strip()
+    if not model_name.startswith("bedrock:") and (
+        not config.settings.llm_api_key or not config.settings.llm_base_url
+    ):
+        return None, "MissingConfig"
 
     context_payload = {
         "case_id": data["id"],
@@ -460,18 +464,17 @@ def _refine_narrative_with_ai(
         raw, _usage, _secs = llm_chat(
             prompt,
             image_bytes=None,
-            model=config.settings.llm_model or None,
+            model=model_name or None,
             timeout=timeout_seconds,
         )
         parsed = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
         narrative = str(parsed.get("narrative") or "").strip()
         ops_summary = str(parsed.get("ops_summary") or "").strip()
         if not narrative or not ops_summary:
-            return None
-        return narrative, ops_summary
+            return None, "EmptyAIOutput"
+        return (narrative, ops_summary), None
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Report AI refinement fallback (%s)", type(exc).__name__)
-        return None
+        return None, type(exc).__name__
 
 
 def _assemble_report(
@@ -480,6 +483,7 @@ def _assemble_report(
     lost_amount: int | None,
     transferred_at: str | None,
     ai_pair: tuple[str, str] | None,
+    fallback: bool = False,
 ) -> ReportResponse:
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
     amount_text = _format_vnd(amount)
@@ -520,6 +524,7 @@ def _assemble_report(
         golden_hour_steps=steps,
         complaint_text=complaint_text,
         ops_summary=ops_summary,
+        fallback=fallback,
     )
 
 
@@ -541,18 +546,28 @@ def draft_report(
 
     should_use_ai = (not config.settings.use_mock_ai) if use_ai is None else use_ai
     ai_pair: tuple[str, str] | None = None
+    fallback_used = False
     if should_use_ai:
-        ai_pair = _refine_narrative_with_ai(
+        started = time.monotonic()
+        ai_pair, reason = _refine_narrative_with_ai(
             data,
             amount_text=amount_text,
             transferred_text=transferred_text,
         )
+        if ai_pair is None:
+            fallback_used = True
+            logger.warning(
+                "fallback checkpoint=cp3 type=template reason=%s secs=%.2f",
+                reason or "Unknown",
+                time.monotonic() - started,
+            )
 
     return _assemble_report(
         data,
         lost_amount=lost_amount,
         transferred_at=transferred_at,
         ai_pair=ai_pair,
+        fallback=fallback_used,
     )
 
 
@@ -575,9 +590,12 @@ async def draft_report_async(
 
     should_use_ai = (not config.settings.use_mock_ai) if use_ai is None else use_ai
     ai_pair: tuple[str, str] | None = None
+    fallback_used = False
     if should_use_ai:
+        started = time.monotonic()
+        reason: str | None = None
         try:
-            ai_pair = await asyncio.wait_for(
+            ai_pair, reason = await asyncio.wait_for(
                 asyncio.to_thread(
                     _refine_narrative_with_ai,
                     data,
@@ -588,13 +606,21 @@ async def draft_report_async(
                 timeout=timeout_seconds,
             )
         except (asyncio.TimeoutError, TimeoutError) as exc:
-            logger.warning("Report AI refinement timed out (%s)", type(exc).__name__)
+            reason = type(exc).__name__
             ai_pair = None
+        if ai_pair is None:
+            fallback_used = True
+            logger.warning(
+                "fallback checkpoint=cp3 type=template reason=%s secs=%.2f",
+                reason or "Unknown",
+                time.monotonic() - started,
+            )
 
     return _assemble_report(
         data,
         lost_amount=lost_amount,
         transferred_at=transferred_at,
         ai_pair=ai_pair,
+        fallback=fallback_used,
     )
 

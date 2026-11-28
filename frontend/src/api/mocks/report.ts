@@ -76,5 +76,6 @@ Tôi cam đoan những nội dung trên là đúng sự thật.
 Người làm đơn
 (Ký, ghi rõ họ tên)`,
     ops_summary: `Hồ sơ ${c.id}, kịch bản ${scenario}, bước ${c.current_step?.index ?? '?'}/${c.current_step?.total ?? '?'}. Tài khoản nhận ${account}. Số tiền ${amountText}. ${c.evidence.length} bằng chứng.`,
+    fallback: false,
   }
 }

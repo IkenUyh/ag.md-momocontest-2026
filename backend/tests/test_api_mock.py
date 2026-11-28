@@ -367,7 +367,9 @@ def test_report_share_and_ops_endpoints(client: TestClient) -> None:
         "current_step",
         "flagged_sentences",
         "advice",
+        "is_demo",
     }
+    assert share_summary["is_demo"] is False
 
     # Share demo còn hạn và hết hạn
     assert client.get("/api/share/demo-share-cong-an").status_code == 200

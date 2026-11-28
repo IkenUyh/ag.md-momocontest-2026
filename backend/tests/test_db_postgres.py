@@ -62,6 +62,7 @@ def test_postgresql_ddl_compiles_with_bigint_amounts() -> None:
         "transfer_turns",
         "shares",
         "reports",
+        "predictions",
         "case_entities",
     }
     assert expected_tables.issubset(compiled.keys())
@@ -69,6 +70,7 @@ def test_postgresql_ddl_compiles_with_bigint_amounts() -> None:
     assert "max_amount BIGINT" in compiled["cases"]
     assert "amount BIGINT" in compiled["transfers"]
     assert "lost_amount BIGINT" in compiled["reports"]
+    assert "FOREIGN KEY(case_id) REFERENCES cases (id) ON DELETE CASCADE" in compiled["predictions"]
     assert "ON DELETE CASCADE" in compiled["case_entities"]
 
 

@@ -46,5 +46,6 @@ def get_share_summary(token: str, db: Session = Depends(get_db)) -> ShareSummary
         current_step=StepRef.model_validate(step_data) if step_data else None,
         flagged_sentences=flagged,
         advice=advice,
+        is_demo=case.is_demo,
     )
 

@@ -50,6 +50,11 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
           </p>
         )}
         <p className="whitespace-pre-line">{verdict.explanation}</p>
+        {verdict.fallback && (
+          <p className="text-md text-ink-muted">
+            Trợ lý AI đang bận, kết luận này dùng luật dự phòng.
+          </p>
+        )}
         {verdict.seen_in_cases > 0 && (
           <div className="flex gap-2.5 rounded-lg bg-check-soft p-3 text-md text-check">
             <WarningIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="duotone" />

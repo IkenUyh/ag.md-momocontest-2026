@@ -52,6 +52,7 @@ Các mục dưới chưa ai chốt. Ai thấy không ổn thì ghi vào cuối f
 | `advice` | `string[]` | Lời khuyên, mỗi phần tử một câu |
 | `verification_question` | chuỗi hoặc `null` | Câu người dùng có thể hỏi lại người lạ để tự kiểm chứng |
 | `link_checks` | `{url, verdict, reason}[]` | Kết quả xét từng link. `verdict` là `safe`, `suspicious`, `dangerous` hoặc `unknown` |
+| `analysis_source` | `"primary" \| "fallback"` | Nguồn phân tích: `"primary"` từ model chính, `"fallback"` khi dùng model dự phòng (khi đó `flagged_sentences` trả `[]`) |
 
 Ví dụ:
 
@@ -120,6 +121,17 @@ Ví dụ:
 | `evidence` | `Evidence[]` | Theo thứ tự thêm vào |
 | `analysis` | `Analysis` hoặc `null` | Phân tích tổng hợp trên toàn bộ bằng chứng. `null` khi chưa có bằng chứng |
 | `timeline` | `TimelineItem[]` | Dòng thời gian gộp từ mọi bằng chứng |
+| `predictions` | `Prediction[]` | Danh sách dự đoán bước tiếp theo, mới nhất đứng trước |
+
+`Prediction`:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `text` | chuỗi | Nội dung bước tiếp theo đã dự đoán |
+| `created_at` | ISO 8601 | Thời điểm báo dự đoán |
+| `status` | `pending`, `confirmed` hoặc `missed` | Trạng thái đối chiếu với bằng chứng tiếp theo |
+| `confirmed_at` | ISO 8601 hoặc `null` | Thời điểm bằng chứng mới xác nhận dự đoán |
+| `confirmed_by_evidence_id` | chuỗi hoặc `null` | Mã bằng chứng đã xác nhận dự đoán |
 
 `TimelineItem`:
 
@@ -161,7 +173,8 @@ Response 201: một `Case` với `evidence: []`, `analysis: null`, `timeline: []
   "is_demo": false,
   "evidence": [],
   "analysis": null,
-  "timeline": []
+  "timeline": [],
+  "predictions": []
 }
 ```
 
@@ -229,6 +242,15 @@ Response 200: một `Case`. Ví dụ rút gọn (bản đầy đủ xem `fronten
       "step_index": 3,
       "flagged": true
     }
+  ],
+  "predictions": [
+    {
+      "text": "Kẻ gian sẽ đòi bà chuyển tiền vào một \"tài khoản tạm giữ\" để chứng minh trong sạch.",
+      "created_at": "2026-11-23T10:05:00+07:00",
+      "status": "pending",
+      "confirmed_at": null,
+      "confirmed_by_evidence_id": null
+    }
   ]
 }
 ```
@@ -291,7 +313,7 @@ Request:
 }
 ```
 
-`case_id` có thể bỏ hoặc để `null`. Khi người dùng chuyển tiền từ trong một hồ sơ, FE gửi kèm để AI dùng ngữ cảnh hồ sơ.
+`case_id` có thể bỏ hoặc để `null`. Khi người dùng chuyển tiền từ trong một hồ sơ, FE gửi kèm để AI dùng ngữ cảnh hồ sơ. Khi `case_id` để `null` nhưng `recipient_account` trùng số tài khoản trong một hồ sơ của cùng thiết bị, BE tự gắn hồ sơ đó vào giao dịch.
 
 Response 200 có một trong ba dạng, phân biệt bằng `status`.
 
@@ -330,16 +352,17 @@ Kết luận:
     "explanation": "Bạn chỉ quen người nhận qua mạng và đang bị giục chuyển gấp, dặn giữ bí mật. Đây là dấu hiệu hay gặp của lừa đảo giả danh. Bạn nên dừng lại, gọi cho người thân trước khi quyết định.",
     "request_screenshot": true,
     "case_id": "case-07",
+    "fallback": false,
     "seen_in_cases": 1
   }
 }
 ```
 
-Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. `seen_in_cases` là số hồ sơ khác trên mọi thiết bị có mức `check` hoặc `danger` chứa cùng số tài khoản nhận. API chỉ trả con số này, không lộ dữ liệu của hồ sơ người khác. Khi `seen_in_cases` từ 1 trở lên thì `risk_level` tối thiểu là `check`.
+Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. `seen_in_cases` là số hồ sơ khác trên mọi thiết bị có mức `check` hoặc `danger` chứa cùng số tài khoản nhận. API chỉ trả con số này, không lộ dữ liệu của hồ sơ người khác. Khi `seen_in_cases` từ 1 trở lên thì `risk_level` tối thiểu là `check`. Trường `fallback: true` báo kết luận này được tạo từ luật cứng dự phòng khi model AI lỗi hoặc quá giờ.
 
 Dù kết luận là gì, người dùng vẫn tự chọn chuyển hay hủy. Không có trạng thái chặn.
 
-Lỗi: 422 `VALIDATION_ERROR` khi `amount` không phải số nguyên dương hoặc thiếu người nhận. 404 `CASE_NOT_FOUND` khi `case_id` sai.
+Lỗi: 422 `VALIDATION_ERROR` khi `amount` không phải số nguyên dương hoặc thiếu người nhận. 404 `CASE_NOT_FOUND` khi `case_id` sai. Khi AI lỗi hoặc quá giờ ở lượt kiểm tra, BE trả kết luận `verdict` dùng luật cứng với `fallback: true` thay vì 503 hoặc 504.
 
 ### POST /api/transfers/{id}/answer
 
@@ -351,9 +374,9 @@ Request:
 { "answer": "Chỉ quen qua mạng" }
 ```
 
-Response 200: cùng dạng với `POST /api/transfers/check`, tức là câu hỏi tiếp (`question`) hoặc kết luận (`verdict`). Sau câu thứ 3, BE bắt buộc trả `verdict`.
+Response 200: cùng dạng với `POST /api/transfers/check`, tức là câu hỏi tiếp (`question`) hoặc kết luận (`verdict`). Sau câu thứ 3, BE bắt buộc trả `verdict`. Khi AI lỗi hoặc quá giờ, BE trả `verdict` dùng luật cứng với `fallback: true`.
 
-Lỗi: 404 `TRANSFER_NOT_FOUND`. 409 `TRANSFER_FINISHED` khi giao dịch đã có kết luận hoặc đã `pass`. 422 `VALIDATION_ERROR` khi `answer` rỗng hoặc dài quá 500 ký tự. 503 `AI_UNAVAILABLE`.
+Lỗi: 404 `TRANSFER_NOT_FOUND`. 409 `TRANSFER_FINISHED` khi giao dịch đã có kết luận hoặc đã `pass`. 422 `VALIDATION_ERROR` khi `answer` rỗng hoặc dài quá 500 ký tự.
 
 ### POST /api/cases/{id}/report
 
@@ -384,13 +407,14 @@ Response 200:
     }
   ],
   "complaint_text": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc\n\nĐƠN TỐ GIÁC TỘI PHẠM\n...",
-  "ops_summary": "Hồ sơ demo-cong-an, kịch bản Giả danh công an điều tra, bước 3/5. Tài khoản nhận 0000 1111 2222. Số tiền 45.000.000đ."
+  "ops_summary": "Hồ sơ demo-cong-an, kịch bản Giả danh công an điều tra, bước 3/5. Tài khoản nhận 0000 1111 2222. Số tiền 45.000.000đ.",
+  "fallback": false
 }
 ```
 
-`contact` có thể vắng mặt. `complaint_text` là văn bản thuần, xuống dòng bằng `\n`, chỗ người dùng tự điền để trong ngoặc vuông như `[Họ và tên]`. Các bước chỉ hướng tới kênh chính thức (ví, ngân hàng, công an), không hứa lấy lại tiền.
+`contact` có thể vắng mặt. `complaint_text` là văn bản thuần, xuống dòng bằng `\n`, chỗ người dùng tự điền để trong ngoặc vuông như `[Họ và tên]`. Các bước chỉ hướng tới kênh chính thức (ví, ngân hàng, công an), không hứa lấy lại tiền. Trường `fallback: true` báo đơn được ghép từ mẫu cố định do AI lỗi hoặc quá giờ.
 
-Lỗi: 404 `CASE_NOT_FOUND`. 422 `CASE_EMPTY` khi hồ sơ chưa có bằng chứng nào. 503 `AI_UNAVAILABLE`, 504 `AI_TIMEOUT` nếu đơn do AI soạn. FE cho request này timeout 60 giây.
+Lỗi: 404 `CASE_NOT_FOUND`. 422 `CASE_EMPTY` khi hồ sơ chưa có bằng chứng nào. Khi AI lỗi hoặc quá giờ, BE tự ghép đơn theo mẫu cố định và vẫn trả HTTP 200 với `fallback: true`. FE cho request này timeout 60 giây.
 
 ### POST /api/cases/{id}/share
 
@@ -429,11 +453,12 @@ Response 200. Không có ảnh, không có số tài khoản hay số điện th
       "explanation": "Kẻ gian sợ người nhà phát hiện nên bắt giữ bí mật."
     }
   ],
-  "advice": ["Kể ngay với người thân. Kẻ gian dặn giữ bí mật chính vì sợ điều này."]
+  "advice": ["Kể ngay với người thân. Kẻ gian dặn giữ bí mật chính vì sợ điều này."],
+  "is_demo": true
 }
 ```
 
-Lỗi: 404 `SHARE_NOT_FOUND`, 410 `SHARE_EXPIRED`.
+Trường `is_demo` cho biết link tạo từ hồ sơ demo. Lỗi: 404 `SHARE_NOT_FOUND`, 410 `SHARE_EXPIRED`.
 
 ### GET /api/ops/cases
 
@@ -458,13 +483,14 @@ Response 200:
       "link_domains": ["taichinh-vip.example"],
       "max_amount": 30000000,
       "reported": false,
+      "is_demo": true,
       "seen_in_cases": 1
     }
   ]
 }
 ```
 
-Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `masked_accounts`, `masked_phones` và `link_domains` lấy từ bảng thực thể đã chuẩn hóa của từng hồ sơ. `seen_in_cases` là số hồ sơ mức `check` hoặc `danger` cao nhất có chung một thực thể với hồ sơ này, bằng `0` nếu hồ sơ chưa có thực thể nào. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa.
+Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `masked_accounts`, `masked_phones` và `link_domains` lấy từ bảng thực thể đã chuẩn hóa của từng hồ sơ. `seen_in_cases` là số hồ sơ mức `check` hoặc `danger` cao nhất có chung một thực thể với hồ sơ này, bằng `0` nếu hồ sơ chưa có thực thể nào. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo.
 
 ## Mã lỗi
 

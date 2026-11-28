@@ -61,6 +61,7 @@ def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
                 link_domains=link_domains,
                 max_amount=max_amount,
                 reported=row.reported,
+                is_demo=row.is_demo,
                 seen_in_cases=seen_counts.get(row.id, 0),
             )
         )
