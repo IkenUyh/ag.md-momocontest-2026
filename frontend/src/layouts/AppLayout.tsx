@@ -12,14 +12,14 @@ import { RouteSplash } from './RouteSplash'
 */
 export function AppLayout({ withNav = true }: { withNav?: boolean }) {
   const { pathname } = useLocation()
-  const { title, noBack, bare, tone } = useRouteHandle()
+  const { title, noBack, bare, darkTop, tone } = useRouteHandle()
 
   return (
     <div
       data-tone={tone ?? (withNav ? 'home' : 'plain')}
       className="app-tone mx-auto flex min-h-dvh max-w-app flex-col"
     >
-      <TopBar title={title} showBack={!!title && !noBack} bare={bare} />
+      <TopBar title={title} showBack={!!title && !noBack} bare={bare} onDarkTop={darkTop} />
       <main
         className={
           withNav

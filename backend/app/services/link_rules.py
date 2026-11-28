@@ -94,7 +94,7 @@ def extract_urls(
     return dedupe_preserve_order(candidates)
 
 
-def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dict[str, str]:
+def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     """Đánh giá một URL theo luật cứng cục bộ trước khi tổng hợp kết quả."""
     cfg = rules_cfg if rules_cfg is not None else load_rules_config()
     raw = url.strip()
@@ -108,6 +108,8 @@ def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dic
             "url": raw,
             "verdict": "dangerous",
             "reason": "Link trỏ tới tệp cài đặt .apk ngoài kho ứng dụng, dễ chứa mã độc chiếm quyền điện thoại.",
+            "source": "local_rules",
+            "threat_type": "APK_MALWARE",
         }
 
     if _is_ip_literal(host):
@@ -115,6 +117,8 @@ def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dic
             "url": raw,
             "verdict": "dangerous",
             "reason": "Link dùng địa chỉ IP trần thay cho tên miền chính thức, thường gặp ở trang giả mạo.",
+            "source": "local_rules",
+            "threat_type": "IP_ADDRESS_URL",
         }
 
     trusted_domains = [str(d) for d in cfg.get("trusted_official_domains") or []]
@@ -133,6 +137,8 @@ def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dic
                 "url": raw,
                 "verdict": "dangerous",
                 "reason": "Tên miền có dấu hiệu nhái ngân hàng, ví điện tử hoặc cơ quan nhà nước, không thuộc tên miền chính thức.",
+                "source": "local_rules",
+                "threat_type": "IMPERSONATION",
             }
 
     shorteners = [str(d) for d in cfg.get("shortener_domains") or []]
@@ -141,6 +147,8 @@ def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dic
             "url": raw,
             "verdict": "suspicious",
             "reason": "Link rút gọn che mất địa chỉ trang đích, cần kiểm tra kỹ trước khi mở.",
+            "source": "local_rules",
+            "threat_type": "URL_SHORTENER",
         }
 
     if is_official:
@@ -148,12 +156,16 @@ def evaluate_url_local(url: str, rules_cfg: dict[str, Any] | None = None) -> dic
             "url": raw,
             "verdict": "safe",
             "reason": "Tên miền thuộc danh sách trang chính thức của cơ quan nhà nước, ngân hàng hoặc ví.",
+            "source": "local_rules",
+            "threat_type": None,
         }
 
     return {
         "url": raw,
         "verdict": "unknown",
         "reason": "Chưa xác thực được độ tin cậy của trang này. Không nhập mật khẩu hay mã OTP.",
+        "source": "local_rules",
+        "threat_type": None,
     }
 
 
@@ -163,7 +175,7 @@ async def check_google_safe_browsing(
     api_key: str | None = None,
     timeout_seconds: float = SAFE_BROWSING_TIMEOUT_SECONDS,
     http_client: httpx.AsyncClient | None = None,
-) -> dict[str, dict[str, str]]:
+) -> dict[str, dict[str, Any]]:
     """Tra cứu danh sách URL trên Google Safe Browsing API v4 với timeout 4 giây."""
     key = (api_key if api_key is not None else config.settings.google_safe_browsing_api_key).strip()
     clean_urls = dedupe_preserve_order([u.strip() for u in urls if u and u.strip()])
@@ -207,22 +219,29 @@ async def check_google_safe_browsing(
         logger.warning("Google Safe Browsing lookup skipped (%s)", type(exc).__name__)
         return {}
 
-    results: dict[str, dict[str, str]] = {}
+    results: dict[str, dict[str, Any]] = {}
     for match in body.get("matches") or []:
         matched_url = str(((match.get("threat") or {}).get("url")) or "").strip()
         if matched_url:
+            threat_type = str(match.get("threatType") or "").strip() or None
             results[matched_url] = {
                 "url": matched_url,
                 "verdict": "dangerous",
                 "reason": "Google Safe Browsing cảnh báo đường link này có dấu hiệu lừa đảo hoặc mã độc.",
+                "source": "google_safe_browsing",
+                "threat_type": threat_type,
             }
     return results
 
 
-def _pick_heavier_link_check(first: dict[str, str], second: dict[str, str]) -> dict[str, str]:
+def _pick_heavier_link_check(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
     rank_first = LINK_VERDICT_ORDER.get(first.get("verdict", "unknown"), 0)
     rank_second = LINK_VERDICT_ORDER.get(second.get("verdict", "unknown"), 0)
-    return second if rank_second > rank_first else first
+    if rank_second > rank_first:
+        return second
+    if rank_second == rank_first and second.get("source") == "google_safe_browsing":
+        return second
+    return first
 
 
 async def check_links(
@@ -231,7 +250,7 @@ async def check_links(
     api_key: str | None = None,
     rules_cfg: dict[str, Any] | None = None,
     http_client: httpx.AsyncClient | None = None,
-) -> list[dict[str, str]]:
+) -> list[dict[str, Any]]:
     """Kiểm tra danh sách URL bằng luật cục bộ kết hợp Google Safe Browsing (giữ mức nặng hơn)."""
     clean_urls = dedupe_preserve_order([u.strip() for u in urls if u and u.strip()])
     if not clean_urls:
@@ -245,7 +264,7 @@ async def check_links(
         http_client=http_client,
     )
 
-    merged: list[dict[str, str]] = []
+    merged: list[dict[str, Any]] = []
     for item in local_results:
         gsb_item = gsb_results.get(item["url"])
         merged.append(_pick_heavier_link_check(item, gsb_item) if gsb_item else item)

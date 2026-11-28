@@ -82,6 +82,38 @@ def summarize_other_cases_for_account(
     return scenario_counts(db.scalars(stmt).all())
 
 
+def summarize_risky_cases_for_entity(
+    db: Session,
+    *,
+    kind: str,
+    value_norm: str,
+    exclude_demo: bool = True,
+) -> tuple[int, list[dict[str, Any]], str | None, str]:
+    """Tổng hợp số hồ sơ rủi ro, kịch bản, thời điểm gần nhất và mức rủi ro cao nhất cho một thực thể."""
+    if not value_norm:
+        return 0, [], None, "safe"
+    stmt = (
+        select(CaseModel)
+        .join(CaseEntityModel, CaseEntityModel.case_id == CaseModel.id)
+        .where(
+            CaseEntityModel.kind == kind,
+            CaseEntityModel.value_norm == value_norm,
+            CaseModel.risk_level.in_(RISKY_LEVELS),
+        )
+        .distinct()
+    )
+    if exclude_demo:
+        stmt = stmt.where(CaseModel.is_demo.is_(False))
+    rows = db.scalars(stmt).all()
+    if not rows:
+        return 0, [], None, "safe"
+
+    scenarios = scenario_counts(rows)
+    last_seen_at = max(row.updated_at for row in rows)
+    risk_level = max((row.risk_level for row in rows), key=lambda lv: _RISK_ORDER.get(lv, 0))
+    return len(rows), scenarios, last_seen_at, risk_level
+
+
 def _cluster_id(case_ids: list[str]) -> str:
     digest = hashlib.sha1("|".join(sorted(case_ids)).encode("utf-8")).hexdigest()[:10]
     return f"cum-{digest}"

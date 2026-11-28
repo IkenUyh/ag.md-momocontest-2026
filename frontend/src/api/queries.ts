@@ -99,3 +99,22 @@ export function useOpsCases() {
 export function useOpsClusters() {
   return useQuery({ queryKey: ['ops', 'clusters'], queryFn: api.listOpsClusters })
 }
+
+export function useScenarios() {
+  return useQuery({
+    queryKey: ['scenarios'],
+    queryFn: api.listScenarios,
+    staleTime: 10 * 60 * 1000,
+  })
+}
+
+export function useLookup(q: string) {
+  const trimmed = q.trim()
+  return useQuery({
+    queryKey: ['lookup', trimmed],
+    queryFn: () => api.lookup(trimmed),
+    enabled: trimmed.length > 0,
+    retry: (n, e) =>
+      !(e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429) && n < 1,
+  })
+}

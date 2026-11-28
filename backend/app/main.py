@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import config
 from app.db import SessionLocal, init_db
 from app.errors import register_exception_handlers
-from app.routers import cases, health, ops, share, transfers
+from app.routers import cases, health, lookup, ops, scenarios, share, transfers
 from app.seed import seed_demo_data
 from app.services.cleanup import cleanup_expired_images
 
@@ -84,6 +84,8 @@ def create_app() -> FastAPI:
     app.include_router(transfers.router)
     app.include_router(share.router)
     app.include_router(ops.router)
+    app.include_router(scenarios.router)
+    app.include_router(lookup.router)
 
     return app
 

@@ -11,6 +11,8 @@ type TopBarProps = {
   showBack?: boolean
   /** Ẩn cụm nút hỗ trợ và về trang chủ (trang người thân mở từ link) */
   bare?: boolean
+  /** Chữ trắng khi thanh trên nằm đè lên đầu trang màu đậm */
+  onDarkTop?: boolean
 }
 
 /** true khi trang đã cuộn khỏi đỉnh, để thanh trên đổi từ trong suốt sang nền trắng */
@@ -30,7 +32,7 @@ function useScrolled(threshold = 4) {
   cuộn xuống thì thành nền trắng có bóng mảnh. Nút quay lại tròn bên trái,
   tiêu đề đậm canh trái, bên phải là viên thuốc gom nút hỗ trợ và về trang chủ.
 */
-export function TopBar({ title, showBack = false, bare = false }: TopBarProps) {
+export function TopBar({ title, showBack = false, bare = false, onDarkTop = false }: TopBarProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const scrolled = useScrolled()
@@ -38,11 +40,13 @@ export function TopBar({ title, showBack = false, bare = false }: TopBarProps) {
   // Mở thẳng link (không có lịch sử trong app) thì quay về trang chủ
   const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
   const isHome = !title
+  const darkSurface = onDarkTop && !scrolled
 
   return (
     <header
       className={cn(
         'sticky top-0 z-20 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow] duration-200',
+        darkSurface && 'on-dark',
         scrolled ? 'bg-surface shadow-topbar' : 'bg-transparent',
       )}
     >
@@ -66,9 +70,13 @@ export function TopBar({ title, showBack = false, bare = false }: TopBarProps) {
                 onClick={goBack}
                 aria-label="Quay lại"
                 className={cn(
-                  'grid size-11 shrink-0 place-items-center rounded-full text-ink',
-                  'transition-[background-color,scale] duration-150 active:scale-[0.94]',
-                  scrolled ? 'hover:bg-brand-50' : 'bg-surface/85 shadow-card hover:bg-surface',
+                  'grid size-11 shrink-0 place-items-center rounded-full',
+                  'transition-[background-color,color,scale] duration-150 active:scale-[0.94]',
+                  darkSurface
+                    ? 'bg-white/18 text-white hover:bg-white/28'
+                    : scrolled
+                      ? 'text-ink hover:bg-brand-50'
+                      : 'bg-surface/85 text-ink shadow-card hover:bg-surface',
                 )}
               >
                 <ArrowLeftIcon aria-hidden className="size-6" weight="bold" />
@@ -76,7 +84,8 @@ export function TopBar({ title, showBack = false, bare = false }: TopBarProps) {
             )}
             <h1
               className={cn(
-                'min-w-0 flex-1 truncate text-xl font-bold tracking-[-0.01em] text-brand-900',
+                'min-w-0 flex-1 truncate text-xl font-bold tracking-[-0.01em]',
+                darkSurface ? 'text-white' : 'text-brand-900',
                 !showBack && 'pl-1',
               )}
             >
@@ -88,25 +97,35 @@ export function TopBar({ title, showBack = false, bare = false }: TopBarProps) {
         {!bare && (
           <div
             className={cn(
-              'ml-auto flex h-10 shrink-0 items-center rounded-full px-0.5 text-ink',
-              'transition-[background-color,box-shadow] duration-200',
-              scrolled ? 'bg-ground' : 'bg-surface/85 shadow-card',
+              'ml-auto flex h-10 shrink-0 items-center rounded-full px-0.5',
+              'transition-[background-color,box-shadow,color] duration-200',
+              darkSurface
+                ? 'bg-white/18 text-white'
+                : scrolled
+                  ? 'bg-ground text-ink'
+                  : 'bg-surface/85 text-ink shadow-card',
             )}
           >
             <Link
               to="/about"
               aria-label="Hỗ trợ và thông tin ứng dụng"
-              className="grid size-10 place-items-center rounded-full transition-[background-color] duration-150 hover:bg-brand-50"
+              className={cn(
+                'grid size-10 place-items-center rounded-full transition-[background-color] duration-150',
+                darkSurface ? 'hover:bg-white/20' : 'hover:bg-brand-50',
+              )}
             >
               <HeadsetIcon aria-hidden className="size-[1.375rem]" />
             </Link>
             {!isHome && (
               <>
-                <span aria-hidden className="h-5 w-px bg-hairline" />
+                <span aria-hidden className={cn('h-5 w-px', darkSurface ? 'bg-white/30' : 'bg-hairline')} />
                 <Link
                   to="/"
                   aria-label="Về trang chủ"
-                  className="grid size-10 place-items-center rounded-full transition-[background-color] duration-150 hover:bg-brand-50"
+                  className={cn(
+                    'grid size-10 place-items-center rounded-full transition-[background-color] duration-150',
+                    darkSurface ? 'hover:bg-white/20' : 'hover:bg-brand-50',
+                  )}
                 >
                   <HouseIcon aria-hidden className="size-[1.375rem]" />
                 </Link>
