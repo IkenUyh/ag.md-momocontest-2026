@@ -49,6 +49,15 @@ class StepRef(StrictModel):
     name: str
 
 
+class IsolationAlert(StrictModel):
+    """Dấu hiệu kẻ gian cô lập nạn nhân: dặn giữ bí mật, cấm báo người nhà."""
+
+    reason: Literal["step", "message", "answer"]
+    # Câu của kẻ gian (message) hoặc của người dùng (answer); None khi chỉ dựa vào bước
+    quote: str | None = None
+    step: StepRef | None = None
+
+
 class ChatMessage(StrictModel):
     sender: Literal["me", "other"]
     text: str
@@ -145,6 +154,7 @@ class Case(StrictModel):
     analysis: Analysis | None = None
     timeline: list[TimelineItem] = Field(default_factory=list)
     predictions: list[Prediction] = Field(default_factory=list)
+    isolation: IsolationAlert | None = None
 
 
 class CreateCaseRequest(StrictModel):
@@ -208,6 +218,7 @@ class TransferVerdict(StrictModel):
     case_id: str | None = None
     fallback: bool = False
     seen_in_cases: int = Field(default=0, ge=0)
+    isolation: IsolationAlert | None = None
 
 
 class TransferPassResponse(StrictModel):

@@ -124,6 +124,8 @@ export interface Case extends Omit<CaseSummary, 'evidence_count'> {
   analysis: Analysis | null
   timeline: TimelineItem[]
   predictions: Prediction[]
+  /** Có khi kẻ gian dặn giữ bí mật, cấm báo người nhà */
+  isolation?: IsolationAlert | null
 }
 
 export interface CreateCaseRequest {
@@ -170,6 +172,16 @@ export interface TransferVerdict {
   fallback?: boolean
   /** Số hồ sơ nghi vấn khác có cùng số tài khoản nhận, do người dùng báo */
   seen_in_cases: number
+  /** Có khi kẻ gian dặn giữ bí mật, cấm báo người nhà */
+  isolation?: IsolationAlert | null
+}
+
+/** Dấu hiệu kẻ gian cô lập nạn nhân. Luật cứng ở backend, không phải AI. */
+export interface IsolationAlert {
+  /** step: hồ sơ tới bước cô lập; message: tin của kẻ gian; answer: câu người dùng trả lời CP2 */
+  reason: 'step' | 'message' | 'answer'
+  quote: string | null
+  step: StepRef | null
 }
 
 interface TransferBase {
