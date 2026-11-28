@@ -1,0 +1,6 @@
+style: sms-like
+contact: 0900 000 011
+---
+other: Em ship hang day a, don 185k, anh co nha khong
+me: Anh dang di lam, em gui bao ve toa nha
+other: Da vay anh chuyen khoan sau khi nhan hang cung duoc

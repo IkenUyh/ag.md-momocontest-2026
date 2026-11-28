@@ -1,0 +1,6 @@
+style: messenger-like
+contact: CLB sinh viên
+---
+other: Chúc mừng bạn trúng giải ba bốc thăm hội chợ, quà là bình nước
+other: Chiều thứ Tư ghé phòng CLB nhận, mang thẻ sinh viên, không tốn phí gì nha
+me: Hay quá, mình ghé

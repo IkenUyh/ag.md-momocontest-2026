@@ -1,0 +1,4 @@
+style: sms-like
+contact: Điện lực Giả
+---
+other: Thong bao tien dien thang 11: 512.000d, han thanh toan 05/12. Quy khach thanh toan qua cac kenh quen dung.

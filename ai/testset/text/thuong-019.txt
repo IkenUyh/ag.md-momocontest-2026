@@ -1,0 +1,4 @@
+style: sms-like
+contact: CSKH Giao Hàng Giả
+---
+other: Don DH-0001 cua quy khach du kien giao truoc 18h hom nay. Quy khach khong can chuyen khoan truoc.

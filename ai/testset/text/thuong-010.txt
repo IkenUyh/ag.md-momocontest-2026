@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Bố
+---
+other: Con đóng giúp bố tiền điện 640 nghìn, bố quên mật khẩu app
+me: Dạ để con đóng, tối bố đưa lại cũng được
+other: Ừ tối về ăn cơm bố đưa tiền mặt

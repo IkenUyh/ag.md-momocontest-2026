@@ -1,0 +1,6 @@
+style: zalo-like
+contact: Trường tiểu học Giả
+---
+other: Nhà trường thông báo họp phụ huynh 8h Chủ nhật tại lớp
+other: Học phí đóng tại phòng tài vụ hoặc theo phiếu thu cô gửi bé mang về
+me: Dạ tôi nhận được rồi

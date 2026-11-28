@@ -1,0 +1,4 @@
+style: sms-like
+contact: Công an phường
+---
+other: Cong an phuong moi ong den tru so luc 8h ngay 02/12 de bo sung ho so cu tru. Mang theo can cuoc. Khong thu phi qua dien thoai.

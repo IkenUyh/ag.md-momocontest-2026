@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Shop Điện Máy Giả
+---
+other: Chào anh, quạt anh đặt bên em hết màu trắng
+me: Vậy hủy đơn giúp mình
+other: Dạ em hủy rồi, tiền cọc hoàn về đúng ví anh đã thanh toán trong 3 ngày, anh không cần làm gì thêm

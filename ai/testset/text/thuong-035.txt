@@ -1,0 +1,6 @@
+style: messenger-like
+contact: Nhóm du lịch
+---
+other: Ai chưa đóng 1tr2 tiền xe thì đóng cho Vy trước thứ Sáu nha, không đóng là mất chỗ
+me: Mình đóng rồi
+other: Danh sách ghim ở đầu nhóm
