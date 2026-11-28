@@ -381,9 +381,110 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
     ]
 
 
+OPS_DEMO_DEVICE = "demo-ops"
+
+
+def _ops_cluster_seed_specs() -> list[dict[str, Any]]:
+    """Hai hồ sơ mẫu của "người dùng khác", chỉ hiện ở trang vận hành để minh họa cụm đường dây.
+
+    Cùng số 0900 000 001 với demo-cong-an và cùng tài khoản 0000 1111 2222 với demo-dau-tu,
+    nên trang vận hành gom được 4 hồ sơ thành một cụm. Không hiện trong danh sách hồ sơ của
+    người dùng (device_id khác "demo").
+    """
+    police = {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.88}
+    vneid_ev = _make_analysis(
+        messages=[
+            {
+                "sender": "other",
+                "text": "Tôi là cán bộ công an phường, tài khoản VNeID của chị chưa chuẩn hóa dữ liệu, sau ngày 30 sẽ bị khóa.",
+                "step_index": 1,
+                "sent_at": "2026-11-25T09:02:00+07:00",
+            },
+            {
+                "sender": "other",
+                "text": "Chị cài bản cập nhật tại http://vneid-capnhat.example/vneid.apk rồi quét khuôn mặt theo hướng dẫn.",
+                "step_index": 4,
+                "sent_at": "2026-11-25T09:05:00+07:00",
+            },
+        ],
+        entities={
+            "amounts": [],
+            "accounts": [],
+            "links": ["http://vneid-capnhat.example/vneid.apk"],
+            "phones": ["0900 000 001"],
+        },
+        scenario=police,
+        current_step={"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"},
+        risk_level="danger",
+    )
+    hold_ev = _make_analysis(
+        messages=[
+            {
+                "sender": "other",
+                "text": "Căn cước của anh đang dính vụ rửa tiền, không được nói với ai trong nhà.",
+                "step_index": 3,
+                "sent_at": "2026-11-26T14:10:00+07:00",
+            },
+            {
+                "sender": "other",
+                "text": "Anh chuyển 60.000.000đ vào tài khoản tạm giữ 0000 1111 2222 để xác minh, xong hoàn lại.",
+                "step_index": 5,
+                "sent_at": "2026-11-26T14:20:00+07:00",
+            },
+        ],
+        entities={
+            "amounts": [60_000_000],
+            "accounts": ["0000 1111 2222"],
+            "links": [],
+            "phones": ["0900 000 001"],
+        },
+        scenario=police,
+        current_step={"index": 5, "total": 5, "name": "Đòi chuyển tiền vào tài khoản tạm giữ"},
+        risk_level="danger",
+    )
+    return [
+        {
+            "id": "ops-mau-vneid",
+            "device_id": OPS_DEMO_DEVICE,
+            "title": "Công an phường gọi về VNeID",
+            "channel": "call",
+            "created_at": "2026-11-25T09:00:00+07:00",
+            "updated_at": "2026-11-25T09:06:00+07:00",
+            "evidences": [
+                {
+                    "id": "ev-ops-mau-vneid-1",
+                    "kind": "text",
+                    "created_at": "2026-11-25T09:06:00+07:00",
+                    "preview": "Tài khoản VNeID của chị chưa chuẩn hóa dữ liệu…",
+                    "image_stored": False,
+                    "analysis": vneid_ev,
+                }
+            ],
+        },
+        {
+            "id": "ops-mau-tam-giu",
+            "device_id": OPS_DEMO_DEVICE,
+            "title": "Tài khoản tạm giữ",
+            "channel": "zalo",
+            "created_at": "2026-11-26T14:05:00+07:00",
+            "updated_at": "2026-11-26T14:21:00+07:00",
+            "evidences": [
+                {
+                    "id": "ev-ops-mau-tam-giu-1",
+                    "kind": "text",
+                    "created_at": "2026-11-26T14:21:00+07:00",
+                    "preview": "Căn cước của anh đang dính vụ rửa tiền…",
+                    "image_stored": False,
+                    "analysis": hold_ev,
+                }
+            ],
+        },
+    ]
+
+
 def seed_demo_data(db: Session) -> None:
     """Chèn các hồ sơ demo và link chia sẻ mẫu nếu chưa có trong cơ sở dữ liệu."""
-    for spec in _demo_seed_specs():
+    for spec in _demo_seed_specs() + _ops_cluster_seed_specs():
         existing = db.get(CaseModel, spec["id"])
         if existing is None:
             merged: dict[str, Any] | None = None
@@ -394,7 +495,7 @@ def seed_demo_data(db: Session) -> None:
 
             case_row = CaseModel(
                 id=spec["id"],
-                device_id="demo",
+                device_id=spec.get("device_id", "demo"),
                 title=spec["title"],
                 channel=spec["channel"],
                 created_at=spec["created_at"],
@@ -428,14 +529,17 @@ def seed_demo_data(db: Session) -> None:
                     )
                 )
             db.flush()
-            for ev in spec["evidences"]:
-                record_entities_for_evidence(
-                    db,
-                    case_id=spec["id"],
-                    evidence_id=ev["id"],
-                    analysis=ev["analysis"],
-                    seen_at=ev["created_at"],
-                )
+
+        # Ghi cả cho hồ sơ demo đã có từ trước khi có bảng case_entities, để /ops gom được cụm.
+        # Thực thể đã có thì bỏ qua, nên gọi lại nhiều lần không sinh bản trùng.
+        for ev in spec["evidences"]:
+            record_entities_for_evidence(
+                db,
+                case_id=spec["id"],
+                evidence_id=ev["id"] if db.get(EvidenceModel, ev["id"]) is not None else None,
+                analysis=ev["analysis"],
+                seen_at=ev["created_at"],
+            )
 
     demo_shares = [
         {

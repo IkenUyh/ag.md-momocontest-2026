@@ -698,4 +698,10 @@ export const mockApi: Api = {
     })
     return { items: clone([...fromCases, ...extraOps]) }
   },
+
+  // Bản mock chưa gom cụm, trang vận hành chỉ hiện danh sách hồ sơ
+  async listOpsClusters() {
+    await delay()
+    return { items: [] }
+  },
 }

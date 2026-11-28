@@ -200,6 +200,15 @@ class TransferAnswerRequest(StrictModel):
         return cleaned
 
 
+class ScenarioCount(StrictModel):
+    """Số hồ sơ theo từng kịch bản, kèm bước xa nhất các hồ sơ đó đã tới."""
+
+    id: str | None = None
+    name: str
+    count: int = Field(..., ge=1)
+    furthest_step: StepRef | None = None
+
+
 class TransferVerdict(StrictModel):
     risk_level: RiskLevel
     scenario: ScenarioRef | None = None
@@ -208,6 +217,7 @@ class TransferVerdict(StrictModel):
     case_id: str | None = None
     fallback: bool = False
     seen_in_cases: int = Field(default=0, ge=0)
+    seen_scenarios: list[ScenarioCount] = Field(default_factory=list)
 
 
 class TransferPassResponse(StrictModel):
@@ -292,8 +302,31 @@ class OpsCase(StrictModel):
     reported: bool = False
     is_demo: bool = False
     seen_in_cases: int = Field(default=0, ge=0)
+    cluster_id: str | None = None
 
 
 class OpsCasesResponse(StrictModel):
     items: list[OpsCase] = Field(default_factory=list)
+
+
+class OpsCluster(StrictModel):
+    """Nhóm hồ sơ nối với nhau qua tài khoản, số điện thoại hoặc tên miền dùng chung."""
+
+    id: str
+    case_ids: list[str]
+    case_count: int = Field(..., ge=2)
+    risk_level: RiskLevel
+    scenarios: list[ScenarioCount] = Field(default_factory=list)
+    shared_accounts: list[str] = Field(default_factory=list)
+    shared_phones: list[str] = Field(default_factory=list)
+    shared_domains: list[str] = Field(default_factory=list)
+    total_amount: int | None = None
+    reported_count: int = 0
+    first_seen_at: str
+    last_seen_at: str
+    is_demo: bool = False
+
+
+class OpsClustersResponse(StrictModel):
+    items: list[OpsCluster] = Field(default_factory=list)
 

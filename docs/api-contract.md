@@ -364,10 +364,20 @@ Kết luận:
     "request_screenshot": true,
     "case_id": "case-07",
     "fallback": false,
-    "seen_in_cases": 1
+    "seen_in_cases": 1,
+    "seen_scenarios": [
+      {
+        "id": "dau-tu-sinh-loi",
+        "name": "Lừa đầu tư sinh lời cao",
+        "count": 1,
+        "furthest_step": { "index": 4, "total": 5, "name": "Đòi nạp thêm mới cho rút" }
+      }
+    ]
   }
 }
 ```
+
+`seen_scenarios` chia `seen_in_cases` theo kịch bản của các hồ sơ đó (tổng `count` bằng `seen_in_cases`), kèm bước xa nhất từng kịch bản đã tới. Hồ sơ chưa nhận ra kịch bản có `id: null`, `name: "Chưa nhận ra kịch bản"`. Chỉ có tên kịch bản và bước, không có nội dung hồ sơ của người khác. Mảng rỗng khi `seen_in_cases` bằng 0.
 
 Trong `verdict`, `request_screenshot: true` nghĩa là FE xin người dùng ảnh chụp chat rồi gửi vào `POST /api/cases/{case_id}/evidence`. `case_id` là hồ sơ BE tự mở khi giao dịch đáng ngờ, hoặc hồ sơ FE gửi lên, có thể `null`. `seen_in_cases` là số hồ sơ khác trên mọi thiết bị có mức `check` hoặc `danger` chứa cùng số tài khoản nhận. API chỉ trả con số này, không lộ dữ liệu của hồ sơ người khác. Khi `seen_in_cases` từ 1 trở lên thì `risk_level` tối thiểu là `check`. Trường `fallback: true` báo kết luận này được tạo từ luật cứng dự phòng khi model AI lỗi hoặc quá giờ.
 
@@ -501,7 +511,50 @@ Response 200:
 }
 ```
 
-Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `masked_accounts`, `masked_phones` và `link_domains` lấy từ bảng thực thể đã chuẩn hóa của từng hồ sơ. `seen_in_cases` là số hồ sơ mức `check` hoặc `danger` cao nhất có chung một thực thể với hồ sơ này, bằng `0` nếu hồ sơ chưa có thực thể nào. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo.
+Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `masked_accounts`, `masked_phones` và `link_domains` lấy từ bảng thực thể đã chuẩn hóa của từng hồ sơ. `seen_in_cases` là số hồ sơ mức `check` hoặc `danger` cao nhất có chung một thực thể với hồ sơ này, bằng `0` nếu hồ sơ chưa có thực thể nào. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo. `cluster_id` là cụm chứa hồ sơ này ở `GET /api/ops/clusters`, `null` nếu hồ sơ không chung thực thể với hồ sơ nào.
+
+### GET /api/ops/clusters
+
+Công khai như `/api/ops/cases`. Gom các hồ sơ mức `check` hoặc `danger` thành cụm khi chúng có chung ít nhất một số tài khoản, số điện thoại hoặc tên miền, nối bắc cầu (A chung số điện thoại với B, B chung tài khoản với C thì A, B, C cùng cụm). Kịch bản không dùng để nối, chỉ để mô tả cụm. Chỉ trả cụm từ 2 hồ sơ, cụm lớn đứng trước.
+
+Response `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "cum-9155fb18a2",
+      "case_ids": ["ops-mau-tam-giu", "ops-mau-vneid", "demo-cong-an", "demo-dau-tu"],
+      "case_count": 4,
+      "risk_level": "danger",
+      "scenarios": [
+        {
+          "id": "gia-danh-cong-an",
+          "name": "Giả danh công an điều tra",
+          "count": 3,
+          "furthest_step": { "index": 5, "total": 5, "name": "Đòi chuyển tiền vào tài khoản tạm giữ" }
+        },
+        {
+          "id": "dau-tu-sinh-loi",
+          "name": "Lừa đầu tư sinh lời cao",
+          "count": 1,
+          "furthest_step": { "index": 4, "total": 5, "name": "Đòi nạp thêm mới cho rút" }
+        }
+      ],
+      "shared_accounts": ["******2222"],
+      "shared_phones": ["0900 *** 001"],
+      "shared_domains": [],
+      "total_amount": 90000000,
+      "reported_count": 0,
+      "first_seen_at": "2026-11-15T20:30:00+07:00",
+      "last_seen_at": "2026-11-26T14:21:00+07:00",
+      "is_demo": true
+    }
+  ]
+}
+```
+
+`shared_*` chỉ gồm thực thể xuất hiện ở từ 2 hồ sơ trong cụm, đã che theo quy tắc trên. `total_amount` cộng số tiền lớn nhất nhắc tới của từng hồ sơ, `null` nếu chưa hồ sơ nào có. `id` đổi khi thành viên cụm đổi. `is_demo` là `true` khi mọi hồ sơ trong cụm đều là demo. Hồ sơ `ops-mau-*` là hồ sơ mẫu của "người dùng khác", chỉ hiện ở trang vận hành, không hiện trong `GET /api/cases`.
 
 ## Mã lỗi
 

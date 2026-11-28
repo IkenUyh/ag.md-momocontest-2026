@@ -170,6 +170,17 @@ export interface TransferVerdict {
   fallback?: boolean
   /** Số hồ sơ nghi vấn khác có cùng số tài khoản nhận, do người dùng báo */
   seen_in_cases: number
+  /** Kịch bản của các hồ sơ đó, tổng count bằng seen_in_cases */
+  seen_scenarios?: ScenarioCount[]
+}
+
+/** Số hồ sơ theo một kịch bản, kèm bước xa nhất các hồ sơ đó đã tới */
+export interface ScenarioCount {
+  /** null khi hồ sơ chưa nhận ra kịch bản */
+  id: string | null
+  name: string
+  count: number
+  furthest_step: StepRef | null
 }
 
 interface TransferBase {
@@ -262,10 +273,36 @@ export interface OpsCase {
   is_demo?: boolean
   /** Số hồ sơ nghi vấn tối đa có chung thực thể với hồ sơ này */
   seen_in_cases: number
+  /** Cụm đường dây chứa hồ sơ này, null nếu không chung thực thể với hồ sơ nào */
+  cluster_id?: string | null
 }
 
 export interface OpsCasesResponse {
   items: OpsCase[]
+}
+
+/** Nhóm hồ sơ nối với nhau qua tài khoản, số điện thoại hoặc tên miền dùng chung */
+export interface OpsCluster {
+  id: string
+  /** Mới cập nhật đứng trước */
+  case_ids: string[]
+  case_count: number
+  risk_level: RiskLevel
+  /** Nhiều hồ sơ đứng trước */
+  scenarios: ScenarioCount[]
+  shared_accounts: string[]
+  shared_phones: string[]
+  shared_domains: string[]
+  /** Tổng số tiền lớn nhất nhắc tới của từng hồ sơ */
+  total_amount: number | null
+  reported_count: number
+  first_seen_at: IsoDateTime
+  last_seen_at: IsoDateTime
+  is_demo: boolean
+}
+
+export interface OpsClustersResponse {
+  items: OpsCluster[]
 }
 
 // ---------- Lỗi ----------

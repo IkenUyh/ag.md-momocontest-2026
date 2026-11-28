@@ -7,6 +7,7 @@ import type {
   ErrorCode,
   ListCasesResponse,
   OpsCasesResponse,
+  OpsClustersResponse,
   Report,
   ReportRequest,
   ShareLink,
@@ -250,6 +251,8 @@ const http = {
   getShare: (token: string) => request<ShareSummary>(`/api/share/${encodeURIComponent(token)}`),
 
   listOpsCases: () => request<OpsCasesResponse>('/api/ops/cases'),
+
+  listOpsClusters: () => request<OpsClustersResponse>('/api/ops/clusters'),
 }
 
 export type Api = typeof http
@@ -282,4 +285,5 @@ export const api: Api = {
   createShare: pick('createShare'),
   getShare: pick('getShare'),
   listOpsCases: pick('listOpsCases'),
+  listOpsClusters: pick('listOpsClusters'),
 }

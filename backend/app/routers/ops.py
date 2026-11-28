@@ -9,8 +9,16 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import count_evidences_for_cases, list_ops_cases
-from app.schemas import OpsCase, OpsCasesResponse, ScenarioRef, StepRef
+from app.schemas import (
+    OpsCase,
+    OpsCasesResponse,
+    OpsCluster,
+    OpsClustersResponse,
+    ScenarioRef,
+    StepRef,
+)
 from app.services.cases_service import compute_max_amount
+from app.services.clusters import build_ops_clusters
 from app.services.entities import load_ops_entities_and_counts
 from app.services.masking import (
     dedupe_preserve_order,
@@ -28,6 +36,7 @@ def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
     case_ids = [row.id for row in rows]
     counts = count_evidences_for_cases(db, case_ids)
     entities_by_case, seen_counts = load_ops_entities_and_counts(db, case_ids)
+    _, membership = build_ops_clusters(db)
     items: list[OpsCase] = []
     for row in rows:
         scenario_data = json.loads(row.scenario_json) if row.scenario_json else None
@@ -63,6 +72,14 @@ def get_ops_cases(db: Session = Depends(get_db)) -> OpsCasesResponse:
                 reported=row.reported,
                 is_demo=row.is_demo,
                 seen_in_cases=seen_counts.get(row.id, 0),
+                cluster_id=membership.get(row.id),
             )
         )
     return OpsCasesResponse(items=items)
+
+
+@router.get("/clusters", response_model=OpsClustersResponse)
+def get_ops_clusters(db: Session = Depends(get_db)) -> OpsClustersResponse:
+    """Trả các cụm hồ sơ nối với nhau qua tài khoản, số điện thoại hoặc tên miền dùng chung."""
+    clusters, _ = build_ops_clusters(db)
+    return OpsClustersResponse(items=[OpsCluster.model_validate(c) for c in clusters])
