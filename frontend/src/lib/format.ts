@@ -18,6 +18,23 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso))
 }
 
+const timeAndDateParts = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  day: '2-digit',
+  month: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Ho_Chi_Minh',
+})
+
+/** "14:02 ngày 25/11" */
+export function formatTimeAndDate(iso: string): string {
+  const parts = Object.fromEntries(
+    timeAndDateParts.formatToParts(new Date(iso)).map((p) => [p.type, p.value]),
+  )
+  return `${parts.hour}:${parts.minute} ngày ${parts.day}/${parts.month}`
+}
+
 /** "5 phút trước", "Hôm qua"... cho danh sách. */
 export function formatRelative(iso: string, now = Date.now()): string {
   const diff = Math.max(0, now - new Date(iso).getTime())

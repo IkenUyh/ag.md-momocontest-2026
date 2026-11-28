@@ -95,6 +95,16 @@ export interface TimelineItem {
   flagged: boolean
 }
 
+export type PredictionStatus = 'pending' | 'confirmed' | 'missed'
+
+export interface Prediction {
+  text: string
+  created_at: IsoDateTime
+  status: PredictionStatus
+  confirmed_at: IsoDateTime | null
+  confirmed_by_evidence_id: string | null
+}
+
 export interface CaseSummary {
   id: string
   title: string
@@ -113,6 +123,7 @@ export interface Case extends Omit<CaseSummary, 'evidence_count'> {
   /** Phân tích tổng hợp trên toàn bộ bằng chứng. Null khi hồ sơ chưa có bằng chứng. */
   analysis: Analysis | null
   timeline: TimelineItem[]
+  predictions: Prediction[]
 }
 
 export interface CreateCaseRequest {

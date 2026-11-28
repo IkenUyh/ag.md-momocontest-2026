@@ -1,6 +1,7 @@
 import { ArrowBendDownRightIcon, MaskHappyIcon } from '@phosphor-icons/react'
 import type { ScenarioRef, StepRef } from '../../api/types'
 import { cn } from '../../lib/cn'
+import { formatTimeAndDate } from '../../lib/format'
 import { confidenceText } from '../../lib/labels'
 
 /** Kịch bản lừa đảo AI nhận ra, bước hiện tại trên thanh tiến trình và bước kẻ gian có thể làm tiếp. */
@@ -8,10 +9,12 @@ export function ScenarioProgress({
   scenario,
   step,
   next = null,
+  predictedAt = null,
 }: {
   scenario: ScenarioRef | null
   step: StepRef | null
   next?: string | null
+  predictedAt?: string | null
 }) {
   if (!scenario) return null
 
@@ -63,6 +66,9 @@ export function ScenarioProgress({
           />
           <div className="flex flex-col gap-0.5">
             <p className="font-semibold text-check">Bước tiếp theo kẻ gian có thể làm</p>
+            {predictedAt && (
+              <p className="text-md text-check">Báo lúc {formatTimeAndDate(predictedAt)}</p>
+            )}
             <p className="text-md">{next}</p>
           </div>
         </div>

@@ -3,9 +3,22 @@
 from __future__ import annotations
 
 import json
+import re
+import secrets
+import time
 from typing import Any
 
-from app.models import CaseModel, EvidenceModel
+from sqlalchemy.orm import Session
+
+from app.models import (
+    CaseModel,
+    EvidenceModel,
+    PredictionModel,
+    list_own_cases_for_device,
+    list_pending_predictions_for_case,
+    transfer_accounts_for_cases,
+)
+from app.rules_loader import normalize_account
 from app.schemas import TimelineItem
 from app.services.masking import dedupe_preserve_order
 
@@ -345,3 +358,108 @@ def build_case_summary(
     if len(summary) > max_chars:
         summary = summary[: max_chars - 3] + "..."
     return summary
+
+
+def update_predictions_for_evidence(
+    db: Session,
+    *,
+    case_id: str,
+    evidence_id: str,
+    analysis: dict[str, Any],
+    ts: str,
+) -> PredictionModel | None:
+    """Cập nhật trạng thái các dự đoán pending theo bằng chứng mới và sinh dự đoán mới nếu chưa phải bước cuối."""
+    ev_scenario = analysis.get("scenario")
+    ev_scenario_id = (
+        str(ev_scenario["id"]).strip()
+        if isinstance(ev_scenario, dict) and ev_scenario.get("id")
+        else None
+    )
+    ev_step = analysis.get("current_step")
+    ev_step_valid = _is_valid_step(ev_step)
+    ev_step_index = int(ev_step["index"]) if ev_step_valid else None
+    ev_step_total = int(ev_step["total"]) if ev_step_valid else None
+
+    pending_rows = list_pending_predictions_for_case(db, case_id)
+    for pred in pending_rows:
+        if (
+            ev_scenario_id is not None
+            and ev_step_index is not None
+            and ev_scenario_id == pred.scenario_id
+            and ev_step_index == pred.predicted_step_index
+        ):
+            pred.status = "confirmed"
+            pred.confirmed_by_evidence_id = evidence_id
+            pred.confirmed_at = ts
+        elif (
+            (ev_scenario_id is not None and ev_scenario_id != pred.scenario_id)
+            or (
+                ev_scenario_id == pred.scenario_id
+                and ev_step_index is not None
+                and ev_step_index != pred.predicted_step_index
+            )
+        ):
+            pred.status = "missed"
+
+    pred_text = str(analysis.get("next_step_prediction") or "").strip()
+    if (
+        ev_scenario_id is None
+        or ev_step_index is None
+        or ev_step_total is None
+        or ev_step_index >= ev_step_total
+        or not pred_text
+    ):
+        return None
+
+    new_pred = PredictionModel(
+        id=f"pred-{time.time_ns():019d}-{secrets.token_hex(4)}",
+        case_id=case_id,
+        evidence_id=evidence_id,
+        scenario_id=ev_scenario_id,
+        predicted_step_index=ev_step_index + 1,
+        text=pred_text,
+        created_at=ts,
+        status="pending",
+        confirmed_by_evidence_id=None,
+        confirmed_at=None,
+    )
+    db.add(new_pred)
+    return new_pred
+
+
+def find_case_by_account_for_device(
+    db: Session,
+    device_id: str,
+    recipient_account: str,
+) -> CaseModel | None:
+    """Tìm hồ sơ của cùng thiết bị có chứa số tài khoản nhận trùng khớp (bỏ qua hồ sơ demo)."""
+    target_norm = normalize_account(recipient_account)
+    target_digits = re.sub(r"\D", "", recipient_account)
+    if not target_norm and not target_digits:
+        return None
+
+    own_cases = list_own_cases_for_device(db, device_id)
+    if not own_cases:
+        return None
+
+    tr_accounts = transfer_accounts_for_cases(db, [c.id for c in own_cases])
+    for case in own_cases:
+        candidates: list[str] = []
+        if case.analysis_json:
+            try:
+                analysis = json.loads(case.analysis_json)
+            except ValueError:
+                analysis = {}
+            candidates.extend((analysis.get("entities") or {}).get("accounts") or [])
+        candidates.extend(tr_accounts.get(case.id, []))
+
+        for raw_acc in candidates:
+            if not isinstance(raw_acc, str) or not raw_acc.strip():
+                continue
+            acc_norm = normalize_account(raw_acc)
+            acc_digits = re.sub(r"\D", "", raw_acc)
+            if target_norm and acc_norm == target_norm:
+                return case
+            if len(target_digits) >= 6 and acc_digits == target_digits:
+                return case
+    return None
