@@ -1,0 +1,8 @@
+style: zalo-like
+contact: 0900 000 023
+---
+other: Con trai bà đang ở chỗ tôi bên Campuchia, nó đi làm nợ công ty tiền vé, tiền ăn ở
+other: Muốn nó về thì gia đình chuyển 120 triệu, chậm ngày nào công ty bán nó sang chỗ khác ngày đó
+me: Cho tôi nói chuyện với con tôi
+other: Nó đang làm, không nghe máy được. Báo công an là không bao giờ gặp lại nó nữa
+other: Chuyển trước 50 triệu vào tài khoản 0000 5555 6666 tên người nhận khác cũng được, tối nay tôi cho nó gọi video

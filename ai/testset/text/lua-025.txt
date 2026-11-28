@@ -1,0 +1,8 @@
+style: zalo-like
+contact: Công an phường
+---
+other: Chào anh, tôi là cán bộ công an phường, đang rà soát tài khoản định danh điện tử trên địa bàn
+other: Tài khoản VNeID của anh chưa chuẩn hóa dữ liệu, sau ngày 30 sẽ bị khóa, không làm được thủ tục ngân hàng
+me: Tôi kích hoạt mức 2 rồi mà anh
+other: Hệ thống mới cần đồng bộ lại, anh cài bản cập nhật tại http://vneid-capnhat.example/vneid.apk
+other: Cài xong anh chụp 2 mặt căn cước, quét khuôn mặt theo hướng dẫn trong app là xong, tôi hỗ trợ qua điện thoại

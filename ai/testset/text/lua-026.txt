@@ -1,0 +1,9 @@
+style: messenger-like
+contact: Trung tâm Luyện thi Cấp tốc
+---
+me: Bên mình có nhận thi hộ IELTS thật không ạ, em cần 6.5 để xét tốt nghiệp
+other: Có em, bên chị có người thi thay, chứng chỉ thật tra cứu được trên web, cam kết đậu
+other: Trọn gói 18 triệu, em cọc trước 40% là 7.200.000đ để chị đăng ký ca thi
+me: Có hợp đồng không chị
+other: Việc này nhạy cảm nên không làm hợp đồng em, chị gửi feedback học viên cũ nè
+other: Em chuyển cọc vào số 0000 3333 4444 trước 5h chiều, quá giờ là hết suất tháng này

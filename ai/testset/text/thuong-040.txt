@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Con trai
+---
+other: Mẹ ơi con bên Hàn ổn, tháng này công ty chậm lương một tuần
+other: Mẹ chuyển giúp con 3 triệu đóng tiền nhà trọ trước nha, đầu tháng sau con gửi lại
+me: Gọi video mẹ xem mặt cái
+other: Dạ con gọi liền, mẹ chuyển vào số tài khoản cũ của con là được
