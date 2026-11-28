@@ -76,3 +76,71 @@ export function formatRelative(iso: string, now = Date.now()): string {
   if (days < 7) return `${days} ngày trước`
   return formatDateTime(iso)
 }
+
+const VI_DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
+const VI_UNITS = ['', 'nghìn', 'triệu', 'tỷ']
+
+function readThreeDigits(n: number, readZeroHundreds: boolean): string {
+  const hundreds = Math.floor(n / 100)
+  const tens = Math.floor((n % 100) / 10)
+  const ones = n % 10
+  const parts: string[] = []
+
+  if (hundreds > 0 || readZeroHundreds) {
+    parts.push(`${VI_DIGITS[hundreds]} trăm`)
+  }
+
+  if (tens > 1) {
+    parts.push(`${VI_DIGITS[tens]} mươi`)
+    if (ones === 1) parts.push('mốt')
+    else if (ones === 4) parts.push('tư')
+    else if (ones === 5) parts.push('lăm')
+    else if (ones > 0) parts.push(VI_DIGITS[ones])
+  } else if (tens === 1) {
+    parts.push('mười')
+    if (ones === 5) parts.push('lăm')
+    else if (ones > 0) parts.push(VI_DIGITS[ones])
+  } else if (ones > 0) {
+    if (hundreds > 0 || readZeroHundreds) {
+      parts.push('linh')
+    }
+    parts.push(VI_DIGITS[ones])
+  }
+
+  return parts.join(' ')
+}
+
+/** Đọc số tiền nguyên không âm thành chữ tiếng Việt (ví dụ 45000000 -> "Bốn mươi lăm triệu đồng"). */
+export function numberToVietnameseWords(amount: number): string {
+  if (!Number.isFinite(amount) || amount <= 0) return 'Không đồng'
+  const whole = Math.floor(amount)
+  if (whole === 0) return 'Không đồng'
+
+  const groups: number[] = []
+  let rest = whole
+  while (rest > 0) {
+    groups.push(rest % 1000)
+    rest = Math.floor(rest / 1000)
+  }
+
+  const parts: string[] = []
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const g = groups[i]
+    const unitIndex = i % 3
+    const isBillionBoundary = i > 0 && i % 3 === 0
+
+    if (g > 0) {
+      const readZeroHundreds = i < groups.length - 1
+      const groupWords = readThreeDigits(g, readZeroHundreds)
+      const unit = isBillionBoundary ? 'tỷ' : VI_UNITS[unitIndex]
+      parts.push(unit ? `${groupWords} ${unit}` : groupWords)
+    } else if (isBillionBoundary) {
+      // Nếu cả khối tỷ đều bằng 0 nhưng phía trên vẫn còn số thì vẫn giữ chữ "tỷ"
+      parts.push('tỷ')
+    }
+  }
+
+  const joined = parts.join(' ').trim()
+  if (!joined) return 'Không đồng'
+  return `${joined[0].toUpperCase()}${joined.slice(1)} đồng`
+}

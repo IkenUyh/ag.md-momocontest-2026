@@ -16,7 +16,7 @@ import type {
 } from '../api/types'
 import { AssistantChat, type ChatTurn } from '../components/transfer/AssistantChat'
 import { DEMO_TRANSFERS } from '../components/transfer/demoTransfers'
-import { TransferForm } from '../components/transfer/TransferForm'
+import { TransferForm, type TransferFormInitial } from '../components/transfer/TransferForm'
 import { TransferResult } from '../components/transfer/TransferResult'
 import { VerdictPanel } from '../components/transfer/VerdictPanel'
 import { Button } from '../components/ui/Button'
@@ -54,6 +54,26 @@ export default function TransferPage() {
   const linkedCase = useCase(linkedCaseId)
   const demoKey = params.get('demo') ?? ''
   const demo = Object.hasOwn(DEMO_TRANSFERS, demoKey) ? DEMO_TRANSFERS[demoKey] : undefined
+
+  const qrAccount = params.get('account') ?? ''
+  const qrBank = params.get('bank') ?? ''
+  const qrAmountRaw = Number(params.get('amount') ?? '')
+  const qrNote = params.get('note') ?? ''
+  const qrName = params.get('name') ?? ''
+  const qrInitial: TransferFormInitial | undefined = qrAccount
+    ? {
+        recipient_account: qrAccount,
+        bankBin: qrBank || undefined,
+        recipient_name: qrName || undefined,
+        amount: Number.isFinite(qrAmountRaw) && qrAmountRaw > 0 ? qrAmountRaw : undefined,
+        note: qrNote || undefined,
+      }
+    : undefined
+
+  const formInitial: TransferFormInitial | undefined = demo
+    ? { ...demo.value, bankBin: '970401' }
+    : qrInitial
+  const formKey = demoKey || (qrAccount ? `qr:${qrAccount}:${qrBank}:${qrAmountRaw || ''}` : 'blank')
 
   const check = useCheckTransfer()
   const answer = useAnswerTransfer()
@@ -176,7 +196,7 @@ export default function TransferPage() {
   const verdictCase = stage.step === 'verdict' ? stage.verdict.case_id : null
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-4 pb-4">
+    <div className="flex flex-col gap-5 px-4 pt-3 pb-4">
       {isDemoTransfer && (
         <DemoBanner
           message={
@@ -186,13 +206,13 @@ export default function TransferPage() {
       )}
 
       {stage.step !== 'form' && stage.step !== 'result' && body && (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-surface p-4 shadow-card">
+        <div className="flex items-center justify-between gap-3 rounded-[20px] bg-surface p-4 shadow-card">
           <div className="flex min-w-0 flex-col">
-            <span className="text-md text-ink-muted">Chuyển tới</span>
-            <span className="truncate font-semibold">{body.recipient_name}</span>
-            <span className="truncate text-md text-ink-muted">{body.recipient_account}</span>
+            <span className="text-sm text-ink-muted">Chuyển tới</span>
+            <span className="truncate font-bold text-brand-900">{body.recipient_name}</span>
+            <span className="truncate text-sm text-ink-muted">{body.recipient_account}</span>
           </div>
-          <span className="shrink-0 text-xl font-semibold text-brand-900 tabular-nums">
+          <span className="shrink-0 text-xl font-bold text-brand-900 tabular-nums">
             {formatVnd(body.amount)}
           </span>
         </div>
@@ -200,14 +220,14 @@ export default function TransferPage() {
 
       {stage.step === 'form' && (
         <TransferForm
-          key={demoKey || 'blank'}
+          key={formKey}
           busy={check.isPending || recordOutcome.isPending}
           error={check.isError ? check.error : null}
           onRetry={
             check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
           }
           caseTitle={linkedCase.data?.title}
-          initial={demo?.value}
+          initial={formInitial}
           onUseSample={() => setSampleUsed(true)}
           onSubmit={start}
         />

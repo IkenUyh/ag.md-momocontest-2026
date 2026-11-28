@@ -40,19 +40,9 @@ const router = createBrowserRouter([
             handle: ROUTE_META['cases/:id'],
           },
           {
-            path: 'transfer',
-            lazy: page(() => import('./pages/TransferPage')),
-            handle: ROUTE_META['transfer'],
-          },
-          {
             path: 'help',
             lazy: page(() => import('./pages/HelpPage')),
             handle: ROUTE_META['help'],
-          },
-          {
-            path: 'scan',
-            lazy: page(() => import('./pages/ScanPage')),
-            handle: ROUTE_META['scan'],
           },
           {
             path: 'transactions',
@@ -107,9 +97,14 @@ const router = createBrowserRouter([
         ],
       },
       {
-        // Người thân và đội vận hành: không có điều hướng của ví
+        // Người thân, đội vận hành và luồng chuyển tiền: không có thanh điều hướng dưới
         element: <AppLayout withNav={false} />,
         children: [
+          {
+            path: 'transfer',
+            lazy: page(() => import('./pages/TransferPage')),
+            handle: ROUTE_META['transfer'],
+          },
           {
             path: 'share/:token',
             lazy: page(() => import('./pages/SharePage')),
@@ -131,6 +126,12 @@ const router = createBrowserRouter([
             handle: ROUTE_META['tai-hien/:id'],
           },
         ],
+      },
+      {
+        // Quét mã QR dùng nền tối toàn màn, không có thanh điều hướng dưới
+        path: 'scan',
+        lazy: page(() => import('./pages/ScanPage')),
+        handle: ROUTE_META['scan'],
       },
     ],
   },

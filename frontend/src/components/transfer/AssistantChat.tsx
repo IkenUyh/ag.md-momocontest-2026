@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { FastForwardIcon, PaperPlaneRightIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import {
+  FastForwardIcon,
+  PaperPlaneRightIcon,
+  ShieldCheckIcon,
+  SparkleIcon,
+} from '@phosphor-icons/react'
 import type { TransferQuestion } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { InlineError } from '../ui/InlineError'
-import { inputClasses } from '../ui/fieldClasses'
 
 export type ChatTurn = { from: 'assistant' | 'me'; text: string }
 
@@ -23,7 +27,7 @@ type Props = {
 
 const ANSWER_MAX = 500
 
-/** Trợ lý hỏi tối đa 3 câu. Mỗi câu có câu trả lời gợi ý, người dùng vẫn gõ tự do được. */
+/** Khung trò chuyện kiểu bong bóng của Trợ lý An Tâm trước khi tiền rời ví. */
 export function AssistantChat({
   turns,
   current,
@@ -54,84 +58,114 @@ export function AssistantChat({
     onAnswer(text.trim())
   }
 
-  const busyText = skipping ? 'Trợ lý đang kết luận' : 'Trợ lý đang xem câu trả lời'
+  const busyText = skipping ? 'Trợ lý đang kết luận...' : 'Trợ lý đang xem câu trả lời...'
 
   return (
-    <section aria-label="Trợ lý kiểm tra giao dịch" className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-xl bg-brand-900 p-4 text-on-brand">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-800 text-brand-300">
+    <section
+      aria-label="Trò chuyện với Trợ lý An Tâm"
+      className="overflow-hidden rounded-[20px] bg-surface shadow-card"
+    >
+      {/* Đầu khung: avatar trợ lý, tên Trợ lý An Tâm, chip AI và nút bỏ qua */}
+      <header className="flex items-center gap-3 border-b border-hairline bg-surface px-4 py-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--color-brand-400),var(--color-brand))] text-white shadow-card">
           <ShieldCheckIcon aria-hidden className="size-6" weight="duotone" />
         </span>
-        <p className="text-md text-brand-50">
-          Giao dịch này có điểm cần xem lại. Trợ lý hỏi bạn vài câu ngắn, tối đa 3 câu. Bạn vẫn là
-          người quyết định cuối cùng.
-        </p>
-      </div>
-
-      <ol aria-live="polite" className="flex flex-col gap-3">
-        {turns.map((t, i) => (
-          <li
-            key={i}
-            className={cn(
-              'flex max-w-[88%] flex-col gap-1',
-              t.from === 'me' ? 'self-end items-end' : 'self-start',
-            )}
-          >
-            <span className="px-1 text-md text-ink-muted">
-              {t.from === 'me' ? 'Bạn' : 'Trợ lý'}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h2 className="text-base font-bold text-brand-900">Trợ lý An Tâm</h2>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ai">
+              Bảo mật bởi AI
+              <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
             </span>
-            <p
+          </div>
+          <p className="text-xs text-ink-muted">Hỏi nhanh tối đa 3 câu · Bạn luôn tự quyết</p>
+        </div>
+        {current && !busy && onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            aria-label="Bỏ qua câu hỏi, xem kết luận luôn"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-ground px-3 text-sm font-semibold text-brand-strong transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
+          >
+            Bỏ qua
+            <FastForwardIcon aria-hidden className="size-4" weight="bold" />
+          </button>
+        )}
+      </header>
+
+      {/* Vùng bong bóng trò chuyện */}
+      <div className="bg-ground/60 px-3.5 py-4">
+        <ol aria-live="polite" className="flex flex-col gap-3">
+          {turns.map((t, i) => (
+            <li
+              key={i}
               className={cn(
-                'rounded-2xl px-4 py-3',
-                t.from === 'me'
-                  ? 'rounded-br-md bg-brand-strong text-on-brand'
-                  : 'rounded-bl-md bg-surface shadow-card',
+                'flex items-end gap-2',
+                t.from === 'me' ? 'justify-end' : 'justify-start',
               )}
             >
-              {t.text}
-            </p>
-          </li>
-        ))}
-        {busy && (
-          <li className="self-start rounded-2xl rounded-bl-md bg-surface px-4 py-3 shadow-card">
-            <span className="t-shimmer font-medium" data-text={busyText}>
-              {busyText}
-            </span>
-          </li>
-        )}
-      </ol>
-
-      {current && !busy && (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-md font-semibold text-ink-muted">
-              Câu {current.question_number} trên 3. Chọn một câu hoặc tự gõ:
-            </p>
-            {onSkip && (
-              <button
-                type="button"
-                onClick={onSkip}
-                aria-label="Bỏ qua câu hỏi, xem kết luận luôn"
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-md font-semibold text-brand-strong underline underline-offset-4 transition-[background-color] duration-150 hover:bg-brand-50"
+              {t.from === 'assistant' && (
+                <span
+                  aria-hidden
+                  className="mb-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong"
+                >
+                  <ShieldCheckIcon className="size-4" weight="duotone" />
+                </span>
+              )}
+              <p
+                className={cn(
+                  'max-w-[82%] px-3.5 py-2.5 text-base leading-snug',
+                  t.from === 'me'
+                    ? 'rounded-[18px] rounded-br-[6px] bg-brand text-on-brand shadow-card'
+                    : 'rounded-[18px] rounded-bl-[6px] bg-surface text-ink ring-1 ring-hairline',
+                )}
               >
-                Bỏ qua
-                <FastForwardIcon aria-hidden className="size-4" weight="bold" />
-              </button>
-            )}
-          </div>
-          <div className="flex flex-col gap-2">
+                {t.text}
+              </p>
+            </li>
+          ))}
+
+          {busy && (
+            <li className="flex items-end gap-2">
+              <span
+                aria-hidden
+                className="mb-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong"
+              >
+                <ShieldCheckIcon className="size-4" weight="duotone" />
+              </span>
+              <div className="rounded-[18px] rounded-bl-[6px] bg-surface px-3.5 py-2.5 ring-1 ring-hairline">
+                <span className="t-shimmer text-md font-medium" data-text={busyText}>
+                  {busyText}
+                </span>
+              </div>
+            </li>
+          )}
+        </ol>
+        <div ref={endRef} />
+      </div>
+
+      {/* Câu gợi ý dạng chip viền bo tròn + ô tự gõ ở đáy */}
+      {current && !busy && (
+        <div className="flex flex-col gap-3 border-t border-hairline bg-surface p-3.5">
+          <p className="text-xs font-semibold text-ink-muted tabular-nums">
+            Câu {current.question_number}/3 · Chọn nhanh hoặc tự trả lời
+          </p>
+          <div className="flex flex-wrap gap-2">
             {current.suggested_answers.map((a) => (
               <button
                 key={a}
                 type="button"
                 onClick={() => onAnswer(a)}
-                className="min-h-12 rounded-lg bg-surface px-4 py-3 text-left font-medium text-brand-900 shadow-[inset_0_0_0_1.5px_var(--color-brand-200),0_1px_2px_rgb(61_10_36/0.05)] transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
+                className="min-h-11 rounded-full border-[1.5px] border-brand-200 bg-surface px-3.5 py-2 text-left text-sm font-medium text-brand-900 transition-[background-color,border-color,scale] duration-150 hover:border-brand-300 hover:bg-brand-50 active:scale-[0.97]"
               >
                 {a}
               </button>
             ))}
           </div>
-          <form onSubmit={send} className="flex gap-2">
+          <form
+            onSubmit={send}
+            className="flex items-center gap-2 rounded-full border-[1.5px] border-hairline bg-ground/70 py-1 pr-1 pl-3.5 focus-within:border-brand focus-within:bg-surface"
+          >
             <label htmlFor="tf-free-answer" className="sr-only">
               Câu trả lời của bạn
             </label>
@@ -140,23 +174,26 @@ export function AssistantChat({
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={ANSWER_MAX}
-              placeholder="Hoặc gõ câu trả lời của bạn"
-              className={inputClasses}
+              placeholder="Nhắn cho Trợ lý An Tâm..."
+              className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink outline-none placeholder:text-ink-muted"
             />
             <button
               type="submit"
               aria-label="Gửi câu trả lời"
               disabled={!text.trim()}
-              className="grid size-12 shrink-0 place-items-center self-center rounded-full bg-brand text-on-brand transition-[background-color,opacity,scale] duration-150 hover:bg-brand-strong active:scale-[0.94] disabled:opacity-40"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition-[background-color,opacity,scale] duration-150 hover:bg-brand-strong active:scale-[0.94] disabled:opacity-40"
             >
-              <PaperPlaneRightIcon aria-hidden className="size-6" weight="fill" />
+              <PaperPlaneRightIcon aria-hidden className="size-5" weight="fill" />
             </button>
           </form>
         </div>
       )}
 
-      {error != null && !busy && <InlineError error={error} onRetry={onRetry} />}
-      <div ref={endRef} />
+      {error != null && !busy && (
+        <div className="border-t border-hairline p-3.5">
+          <InlineError error={error} onRetry={onRetry} />
+        </div>
+      )}
     </section>
   )
 }

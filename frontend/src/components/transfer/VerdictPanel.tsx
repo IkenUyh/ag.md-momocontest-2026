@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { CameraIcon, CheckCircleIcon, WarningIcon } from '@phosphor-icons/react'
+import {
+  CameraIcon,
+  CaretRightIcon,
+  CheckCircleIcon,
+  FlagIcon,
+  SparkleIcon,
+  WarningIcon,
+} from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import type { TransferVerdict } from '../../api/types'
 import { cn } from '../../lib/cn'
@@ -14,6 +21,7 @@ type Props = {
   verdict: TransferVerdict
   amount: number
   recipientName: string
+  /** Đang lưu quyết định để hiện trong lịch sử giao dịch */
   busy?: boolean
   onCancel: () => void
   onProceed: () => void
@@ -37,35 +45,49 @@ export function VerdictPanel({
   const [confirming, setConfirming] = useState(false)
   const [screenshotSent, setScreenshotSent] = useState(false)
   const risky = verdict.risk_level !== 'safe'
+  const reportHref = verdict.case_id ? `/help?case=${encodeURIComponent(verdict.case_id)}` : '/help'
 
   return (
     <section aria-labelledby="ket-luan" className="flex flex-col gap-4">
       <div
         className={cn(
-          'flex flex-col gap-3 rounded-xl p-4 shadow-raised',
+          'flex flex-col gap-3 rounded-[20px] p-4 shadow-raised',
           verdict.risk_level === 'danger'
-            ? 'bg-[linear-gradient(160deg,var(--color-danger-soft),var(--color-surface)_70%)]'
-            : 'bg-surface',
+            ? 'bg-[linear-gradient(160deg,var(--color-danger-soft),var(--color-surface)_68%)]'
+            : verdict.risk_level === 'check'
+              ? 'bg-[linear-gradient(160deg,var(--color-check-soft),var(--color-surface)_68%)]'
+              : 'bg-surface',
         )}
       >
-        <RiskBadge level={verdict.risk_level} size="lg" className="self-start" />
-        <h2 id="ket-luan" className="text-xl font-semibold text-brand-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <RiskBadge level={verdict.risk_level} size="lg" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-1 text-xs font-semibold text-ai">
+            Bảo mật bởi AI
+            <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
+          </span>
+        </div>
+
+        <h2 id="ket-luan" className="text-xl font-bold text-brand-900">
           {HEADLINE[verdict.risk_level]}
         </h2>
+
         {verdict.scenario && (
           <p className="text-md text-ink-muted">
             {confidenceText(verdict.scenario)}:{' '}
             <span className="font-semibold text-ink">{verdict.scenario.name}</span>
           </p>
         )}
+
         <p className="whitespace-pre-line">{verdict.explanation}</p>
+
         {verdict.fallback && (
           <p className="text-md text-ink-muted">
             Trợ lý AI đang bận, kết luận này dùng luật dự phòng.
           </p>
         )}
+
         {verdict.seen_in_cases > 0 && (
-          <div className="flex gap-2.5 rounded-lg bg-check-soft p-3 text-md text-check">
+          <div className="flex gap-2.5 rounded-[14px] bg-check-soft p-3.5 text-md text-check">
             <WarningIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="duotone" />
             <div className="flex flex-col gap-1">
               <p className="font-semibold">
@@ -97,8 +119,8 @@ export function VerdictPanel({
       {/* Chỉ nhờ người thân xem khi giao dịch đáng ngờ, kết luận an toàn thì màn hình gọn hơn */}
       {risky && <VerdictShare verdict={verdict} amount={amount} recipientName={recipientName} />}
 
-      <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-card">
-        <p className="font-semibold">Bạn quyết định</p>
+      <div className="flex flex-col gap-2.5 rounded-[20px] bg-surface p-4 shadow-card">
+        <p className="font-bold text-brand-900">Bạn quyết định</p>
         {confirming ? (
           <>
             <p className="text-md text-danger">
@@ -132,15 +154,29 @@ export function VerdictPanel({
             </Button>
           </>
         )}
+
+        {risky && (
+          <Link
+            to={reportHref}
+            className="mt-1 flex min-h-12 items-center justify-between gap-2 rounded-[14px] bg-ground px-3.5 py-2.5 text-md font-medium text-ink-muted ring-1 ring-hairline transition-[background-color,color,scale] duration-150 hover:bg-hairline/70 hover:text-ink active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-2">
+              <FlagIcon aria-hidden className="size-4.5 shrink-0" weight="duotone" />
+              <span>Báo cáo số tài khoản này</span>
+            </span>
+            <CaretRightIcon aria-hidden className="size-4 shrink-0" weight="bold" />
+          </Link>
+        )}
       </div>
+
       {verdict.request_screenshot && verdict.case_id && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
           <div className="flex items-start gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong">
               <CameraIcon aria-hidden className="size-6" weight="duotone" />
             </span>
             <div className="flex flex-col gap-0.5">
-              <h3 className="text-lg font-semibold text-brand-900">Gửi ảnh chụp cuộc chat</h3>
+              <h3 className="text-lg font-bold text-brand-900">Gửi ảnh chụp cuộc chat</h3>
               <p className="text-md text-ink-muted">
                 Trợ lý đã mở một hồ sơ cho người nhận này. Bạn gửi ảnh chụp cuộc trò chuyện để AI
                 xem kỹ hơn họ đang dùng chiêu gì.
@@ -148,7 +184,7 @@ export function VerdictPanel({
             </div>
           </div>
           {screenshotSent ? (
-            <p className="flex items-center gap-2 rounded-lg bg-safe-soft px-4 py-3 font-medium text-safe">
+            <p className="flex items-center gap-2 rounded-[14px] bg-safe-soft px-4 py-3 font-medium text-safe">
               <CheckCircleIcon aria-hidden className="size-6 shrink-0" weight="fill" />
               Đã thêm vào hồ sơ.{' '}
               <Link to={`/cases/${verdict.case_id}`} className="underline underline-offset-4">
