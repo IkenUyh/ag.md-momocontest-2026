@@ -65,6 +65,16 @@ const router = createBrowserRouter([
             handle: ROUTE_META['me'],
           },
           {
+            path: 'an-tam',
+            lazy: page(() => import('./pages/AnTamHubPage')),
+            handle: ROUTE_META['an-tam'],
+          },
+          {
+            path: 'an-tam/kich-ban/:id',
+            lazy: page(() => import('./pages/ScenarioDetailPage')),
+            handle: ROUTE_META['an-tam/kich-ban/:id'],
+          },
+          {
             path: 'lookup',
             lazy: page(() => import('./pages/LookupPage')),
             handle: ROUTE_META['lookup'],

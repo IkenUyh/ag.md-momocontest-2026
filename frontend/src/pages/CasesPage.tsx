@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircleIcon, FileMagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCases } from '../api/queries'
 import { CaseCard } from '../components/cases/CaseCard'
 import { NewCaseForm } from '../components/cases/NewCaseForm'
@@ -11,9 +11,19 @@ import { SkeletonList } from '../components/ui/Skeleton'
 
 export default function CasesPage() {
   const { data, isPending, isError, error, refetch, isRefetching } = useCases()
-  const [creating, setCreating] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const openFromQuery = searchParams.get('new') === '1'
+  const [creatingManual, setCreatingManual] = useState(false)
+  const creating = openFromQuery || creatingManual
   const location = useLocation()
   const navigate = useNavigate()
+
+  function closeCreateForm() {
+    setCreatingManual(false)
+    if (openFromQuery) {
+      setSearchParams({}, { replace: true })
+    }
+  }
   const stateTitle =
     typeof location.state === 'object' &&
     location.state !== null &&
@@ -49,12 +59,12 @@ export default function CasesPage() {
       </p>
 
       {creating ? (
-        <NewCaseForm onCancel={() => setCreating(false)} />
+        <NewCaseForm onCancel={closeCreateForm} />
       ) : (
         <Button
           size="lg"
           block
-          onClick={() => setCreating(true)}
+          onClick={() => setCreatingManual(true)}
           icon={<PlusIcon aria-hidden className="size-6" weight="bold" />}
         >
           Mở hồ sơ mới

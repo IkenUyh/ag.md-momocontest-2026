@@ -10,6 +10,8 @@ import {
   QuestionIcon,
   ReceiptIcon,
   ScanIcon,
+  ShieldCheckIcon,
+  ShieldWarningIcon,
   UserCircleIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react'
@@ -72,6 +74,18 @@ export const ROUTE_META = {
     tone: 'me',
     icon: UserCircleIcon,
     tagline: 'Tài khoản demo và thông tin ứng dụng',
+  },
+  'an-tam': {
+    title: 'Chống lừa đảo',
+    tone: 'hub',
+    icon: ShieldCheckIcon,
+    tagline: 'Thấy trước chiêu lừa, an tâm chuyển tiền',
+  },
+  'an-tam/kich-ban/:id': {
+    title: 'Chi tiết kịch bản',
+    tone: 'hub',
+    icon: ShieldWarningIcon,
+    tagline: 'Các bước nhận biết, dấu hiệu và lời khuyên',
   },
   lookup: {
     title: 'Tra cứu',

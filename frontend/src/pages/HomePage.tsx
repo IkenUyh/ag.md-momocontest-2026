@@ -1,174 +1,243 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  ArrowRightIcon,
   ArrowsLeftRightIcon,
+  BellIcon,
   CaretRightIcon,
   CompassIcon,
   EyeIcon,
   EyeSlashIcon,
   FileMagnifyingGlassIcon,
-  LightbulbIcon,
+  FilmStripIcon,
+  InfoIcon,
+  MagnifyingGlassIcon,
+  ReceiptIcon,
+  ScanIcon,
+  ShieldCheckIcon,
   ShieldWarningIcon,
 } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import { CaseCheckArt } from '../components/home/CaseCheckArt'
-import { QuickActions, type QuickAction } from '../components/home/QuickActions'
 import { useDemoTour } from '../components/tour/tourContext'
-import { Button } from '../components/ui/Button'
+import { Button, ButtonLink } from '../components/ui/Button'
+import { NotificationToast } from '../components/ui/NotificationToast'
+import { ServiceTile, type ServiceTileProps } from '../components/ui/ServiceTile'
 import { DEMO_BALANCE, DEMO_CASE_ID } from '../config'
 import { formatVnd } from '../lib/format'
+import {
+  dismissPredictionNotice,
+  readDismissedPredictions,
+  useConfirmedPrediction,
+} from '../lib/useConfirmedPrediction'
 
-const ACTIONS: QuickAction[] = [
-  { to: '/transfer', label: 'Chuyển tiền', Icon: ArrowsLeftRightIcon, tone: 'green' },
-  { to: '/cases', label: 'Hồ sơ nghi vấn', Icon: FileMagnifyingGlassIcon, tone: 'deep' },
-  { to: '/help', label: 'Tôi vừa bị lừa', Icon: ShieldWarningIcon, tone: 'red' },
+const QUICK_ROW: ServiceTileProps[] = [
+  { to: '/transfer', label: 'Chuyển tiền', Icon: ArrowsLeftRightIcon, iconClassName: 'text-brand' },
+  { to: '/scan', label: 'Quét QR', Icon: ScanIcon, iconClassName: 'text-brand' },
+  { to: '/cases', label: 'Hồ sơ', Icon: FileMagnifyingGlassIcon, iconClassName: 'text-ai' },
+  { to: '/help', label: 'Tôi vừa bị lừa', Icon: ShieldWarningIcon, iconClassName: 'text-danger' },
+]
+
+const SERVICES_GRID: ServiceTileProps[] = [
+  { to: '/transfer', label: 'Chuyển tiền', Icon: ArrowsLeftRightIcon, iconClassName: 'text-brand' },
+  {
+    to: '/an-tam',
+    label: 'Chống lừa đảo',
+    Icon: ShieldCheckIcon,
+    iconClassName: 'text-brand',
+    badge: 'Mới',
+  },
+  {
+    to: '/cases',
+    label: 'Hồ sơ nghi vấn',
+    Icon: FileMagnifyingGlassIcon,
+    iconClassName: 'text-ai',
+  },
+  { to: '/help', label: 'Tôi vừa bị lừa', Icon: ShieldWarningIcon, iconClassName: 'text-danger' },
+  { to: '/tai-hien', label: 'Tái hiện vụ thật', Icon: FilmStripIcon, iconClassName: 'text-info' },
+  { to: '/lookup', label: 'Tra cứu', Icon: MagnifyingGlassIcon, iconClassName: 'text-brand' },
+  { to: '/transactions', label: 'Lịch sử giao dịch', Icon: ReceiptIcon, iconClassName: 'text-info' },
+  { to: '/about', label: 'Thông tin ứng dụng', Icon: InfoIcon, iconClassName: 'text-ink-muted' },
 ]
 
 export default function HomePage() {
   const [hidden, setHidden] = useState(false)
   const { startTour } = useDemoTour()
+  const confirmedAlert = useConfirmedPrediction()
+  const [dismissedKeys, setDismissedKeys] = useState<string[]>(() => readDismissedPredictions())
+  const [forceShowAlert, setForceShowAlert] = useState(false)
+  const [emptyBellOpen, setEmptyBellOpen] = useState(false)
+
+  const showPredictionToast =
+    confirmedAlert !== null && (forceShowAlert || !dismissedKeys.includes(confirmedAlert.key))
+
+  useEffect(() => {
+    if (!emptyBellOpen) return
+    const timer = window.setTimeout(() => setEmptyBellOpen(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [emptyBellOpen])
+
+  function handleBellClick() {
+    if (confirmedAlert) {
+      setForceShowAlert(true)
+      setEmptyBellOpen(false)
+      return
+    }
+    setEmptyBellOpen((open) => !open)
+  }
+
+  function handleDismissPrediction() {
+    if (!confirmedAlert) return
+    setForceShowAlert(false)
+    setDismissedKeys(dismissPredictionNotice(confirmedAlert.key))
+  }
 
   return (
-    <div className="flex flex-col">
-      {/* Đầu trang: chuyển từ xanh đậm (nối liền thanh trên) sang xanh thương hiệu */}
-      <section className="on-dark relative overflow-hidden bg-[linear-gradient(180deg,var(--color-brand-strong),var(--color-brand))] px-4 pt-1 pb-20 text-on-brand">
-        <span
-          aria-hidden
-          className="absolute -right-20 -bottom-32 size-72 rounded-full bg-brand-400 opacity-25"
-        />
-        <span
-          aria-hidden
-          className="absolute -right-6 -bottom-14 size-36 rounded-full bg-brand-300 opacity-20"
-        />
-        <p className="relative text-md text-brand-50">Xin chào,</p>
-        <p className="relative text-xl font-semibold">Chúc bạn một ngày an tâm</p>
-      </section>
-
-      {/* Thẻ số dư đè lên đầu trang */}
-      <div className="relative z-10 -mt-16 px-4">
-        <section aria-label="Số dư" className="overflow-hidden rounded-xl bg-surface shadow-raised">
-          <div className="p-4 pb-3">
-            <p className="text-md text-ink-muted">Số dư ví (tiền giả lập)</p>
-            <div className="flex items-center gap-1">
-              <p className="text-2xl font-semibold text-brand-900 tabular-nums">
-                {hidden ? '******' : formatVnd(DEMO_BALANCE)}
-              </p>
-              <button
-                type="button"
-                onClick={() => setHidden((h) => !h)}
-                aria-pressed={hidden}
-                aria-label={hidden ? 'Hiện số dư' : 'Ẩn số dư'}
-                className="grid size-12 place-items-center rounded-full text-ink-muted transition-[background-color] duration-150 hover:bg-brand-50"
-              >
-                {hidden ? (
-                  <EyeSlashIcon aria-hidden className="size-6" />
-                ) : (
-                  <EyeIcon aria-hidden className="size-6" />
-                )}
-              </button>
-            </div>
-          </div>
-          <div className="border-t border-brand-100 bg-brand-50/60 px-3 pt-2 pb-3">
-            <QuickActions items={ACTIONS} />
-          </div>
-        </section>
-      </div>
-
-      <div className="px-4 pt-4">
-        <Button
-          variant="secondary"
-          block
-          onClick={startTour}
-          icon={<CompassIcon aria-hidden className="size-5" weight="bold" />}
-        >
-          Xem cách dùng
-        </Button>
-      </div>
-
-      <section aria-labelledby="chong-lua-dao" className="flex flex-col gap-3 px-4 pt-6">
-        <h2 id="chong-lua-dao" className="text-lg font-semibold text-brand-900">
-          Chống lừa đảo
-        </h2>
-
+    <div className="flex flex-col gap-4 px-4 pt-1">
+      {/* Thanh tìm kiếm dạng viên thuốc + nút chuông */}
+      <div className="flex items-center gap-2.5">
         <Link
-          to="/cases"
-          className="group relative flex min-h-40 overflow-hidden rounded-xl bg-[linear-gradient(135deg,var(--color-brand-50),var(--color-brand-200))] p-4 shadow-card transition-[scale] duration-150 active:scale-[0.98]"
+          to="/lookup"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-surface/95 px-3.5 text-md text-ink-muted shadow-card transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.98]"
         >
-          <div className="relative z-10 flex max-w-[64%] flex-col items-start gap-1">
-            <span className="text-lg font-semibold text-brand-800">Hồ sơ nghi vấn</span>
-            <span className="text-md text-brand-900">
-              Đang nói chuyện với người lạ? Kiểm tra trước khi tin.
-            </span>
-            <span className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-800 pr-3.5 pl-4 text-md font-semibold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_4px_10px_-3px_var(--color-brand-900)] transition-[background-color] duration-150 group-hover:bg-brand-900">
-              Kiểm tra ngay
-              <ArrowRightIcon
-                aria-hidden
-                className="size-5 transition-[translate] duration-150 group-hover:translate-x-0.5"
-                weight="bold"
-              />
-            </span>
-          </div>
-          <CaseCheckArt className="absolute -right-1 -bottom-1 w-[38%] max-w-36" />
+          <MagnifyingGlassIcon aria-hidden className="size-5 shrink-0 text-brand" weight="bold" />
+          <span className="truncate">Tra cứu SĐT, STK, link</span>
         </Link>
 
-        <p className="-mt-1 text-center text-md text-ink-muted">
-          Chưa có gì để kiểm tra?{' '}
-          <Link
-            to={`/cases/${DEMO_CASE_ID}`}
-            className="inline-flex min-h-11 items-center font-semibold text-brand-strong underline underline-offset-4"
+        <button
+          type="button"
+          onClick={handleBellClick}
+          aria-label={
+            confirmedAlert ? 'Thông báo mới từ hồ sơ của bạn' : 'Thông báo (chưa có thông báo mới)'
+          }
+          className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface/95 text-brand-900 shadow-card transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.95]"
+        >
+          <BellIcon aria-hidden className="size-5" weight="regular" />
+          <span
+            className="t-badge top-1.5 right-1.5"
+            data-open={confirmedAlert ? 'true' : 'false'}
+            aria-hidden
           >
-            Xem hồ sơ mẫu
-          </Link>
-        </p>
-
-        <Link
-          to="/help"
-          className="on-dark relative flex items-center gap-3 overflow-hidden rounded-xl bg-[linear-gradient(135deg,var(--color-danger),var(--color-danger-strong))] p-4 text-on-danger shadow-[0_8px_20px_-8px_var(--color-danger)] transition-[scale] duration-150 active:scale-[0.98]"
-        >
-          <span className="relative grid size-13 shrink-0 place-items-center rounded-2xl bg-white text-danger shadow-[0_4px_10px_-2px_rgb(0_0_0/0.2)]">
-            <ShieldWarningIcon aria-hidden className="size-8" weight="duotone" />
+            <span className="t-badge-dot size-2.5 rounded-full bg-brand ring-2 ring-surface" />
           </span>
-          <span className="relative flex min-w-0 flex-1 flex-col">
-            <span className="text-lg font-semibold">Tôi vừa bị lừa</span>
-            <span className="text-md text-white/90">
-              Những việc cần làm ngay, theo đúng thứ tự.
+        </button>
+      </div>
+
+      {/* Hàng 4 nút nhanh */}
+      <nav aria-label="Tác vụ nhanh">
+        <ul className="grid grid-cols-4 gap-1.5">
+          {QUICK_ROW.map((item) => (
+            <li key={item.to}>
+              <ServiceTile
+                {...item}
+                tileClassName="bg-surface/95"
+                labelClassName="font-semibold text-brand-900"
+              />
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Thẻ số dư ví demo */}
+      <section aria-label="Số dư ví" className="rounded-[20px] bg-surface p-4 shadow-card">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-strong">
+              Ví demo
             </span>
-          </span>
-          <CaretRightIcon aria-hidden className="size-6 shrink-0" weight="bold" />
-        </Link>
-
-        {/* Mẹo an toàn: khối xanh đậm làm điểm nhấn cuối trang */}
-        <aside className="on-dark flex gap-3 rounded-xl bg-brand-900 p-4 text-on-brand">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-800 text-brand-300">
-            <LightbulbIcon aria-hidden className="size-6" weight="duotone" />
-          </span>
-          <div className="flex flex-col gap-0.5">
-            <p className="font-semibold text-brand-200">Mẹo an toàn</p>
-            <p className="text-md text-brand-50">
-              Công an, tòa án không bao giờ yêu cầu bạn chuyển tiền qua điện thoại hay mạng xã hội.
-            </p>
+            <span className="text-xs text-ink-muted">Tiền giả lập</span>
           </div>
-        </aside>
+          <Link
+            to="/transactions"
+            className="inline-flex min-h-9 items-center gap-0.5 text-xs font-semibold text-info hover:underline"
+          >
+            Lịch sử
+            <CaretRightIcon aria-hidden className="size-3.5" weight="bold" />
+          </Link>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <p className="text-2xl font-bold text-brand-900 tabular-nums">
+            {hidden ? '••••••••' : formatVnd(DEMO_BALANCE)}
+          </p>
+          <button
+            type="button"
+            onClick={() => setHidden((h) => !h)}
+            aria-pressed={hidden}
+            aria-label={hidden ? 'Hiện số dư' : 'Ẩn số dư'}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.95]"
+          >
+            {hidden ? (
+              <EyeSlashIcon aria-hidden className="size-6" />
+            ) : (
+              <EyeIcon aria-hidden className="size-6" />
+            )}
+          </button>
+        </div>
       </section>
 
-      <p className="px-4 pt-6 text-center text-md text-ink-muted">
-        Xem ag.md chạy trên vụ có thật:{' '}
-        <Link
-          to="/tai-hien"
-          className="inline-flex min-h-12 items-center font-medium text-brand-strong underline underline-offset-4"
-        >
-          Tái hiện vụ thật
-        </Link>
-      </p>
-      <p className="px-4 text-center text-md text-ink-muted">
+      {/* Lưới dịch vụ 4 cột */}
+      <section aria-labelledby="tien-ich-vi" className="flex flex-col gap-2.5 pt-1">
+        <h2 id="tien-ich-vi" className="text-lg font-bold text-brand-900">
+          Tiện ích
+        </h2>
+        <ul className="grid grid-cols-4 gap-x-1.5 gap-y-2.5">
+          {SERVICES_GRID.map((item) => (
+            <li key={`${item.to}-${item.label}`}>
+              <ServiceTile {...item} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Khối trải nghiệm mẫu và hướng dẫn 4 bước */}
+      <section aria-labelledby="trai-nghiem-nhanh" className="rounded-[20px] bg-surface p-4 shadow-card">
+        <h2 id="trai-nghiem-nhanh" className="text-base font-bold text-brand-900">
+          Trải nghiệm nhanh
+        </h2>
+        <p className="mt-0.5 text-xs text-ink-muted">
+          Dữ liệu mô phỏng dùng tên và số giả để bạn thử các lớp bảo vệ.
+        </p>
+        <div className="mt-3 flex flex-col gap-2">
+          <ButtonLink to={`/cases/${DEMO_CASE_ID}`} variant="primary" block>
+            Xem hồ sơ mẫu
+          </ButtonLink>
+          <Button
+            variant="secondary"
+            block
+            onClick={startTour}
+            icon={<CompassIcon aria-hidden className="size-5" weight="bold" />}
+          >
+            Xem cách dùng
+          </Button>
+        </div>
+      </section>
+
+      <p className="pb-1 text-center text-xs text-ink-muted">
         Đội vận hành chống gian lận?{' '}
-        <Link
-          to="/ops"
-          className="inline-flex min-h-12 items-center font-medium text-brand-strong underline underline-offset-4"
-        >
+        <Link to="/ops" className="inline-flex min-h-10 items-center font-semibold text-info underline underline-offset-4">
           Xem danh sách hồ sơ
         </Link>
       </p>
+
+      <NotificationToast
+        open={showPredictionToast}
+        title={
+          confirmedAlert
+            ? `Dự đoán của hồ sơ ${confirmedAlert.caseTitle} vừa thành sự thật`
+            : ''
+        }
+        action={
+          confirmedAlert ? { label: 'Xem hồ sơ', to: `/cases/${confirmedAlert.caseId}` } : undefined
+        }
+        onDismiss={handleDismissPrediction}
+        withNav
+      />
+
+      <NotificationToast
+        open={!showPredictionToast && emptyBellOpen}
+        title="Chưa có thông báo mới từ hồ sơ của bạn"
+        description="Khi bằng chứng mới khớp với bước AI đã dự đoán trước đó, thông báo sẽ hiện ở đây."
+        onDismiss={() => setEmptyBellOpen(false)}
+        withNav
+      />
     </div>
   )
 }

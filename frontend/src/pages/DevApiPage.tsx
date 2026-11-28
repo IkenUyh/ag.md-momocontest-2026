@@ -93,6 +93,7 @@ export default function DevApiPage() {
     ['getShare', () => api.getShare(shareToken)],
     ['getShare (hết hạn)', () => api.getShare('demo-share-het-han')],
     ['listOpsCases', () => api.listOpsCases()],
+    ['listScenarios', () => api.listScenarios()],
   ]
 
   const input = 'w-full rounded-lg border border-hairline px-3 py-2'
