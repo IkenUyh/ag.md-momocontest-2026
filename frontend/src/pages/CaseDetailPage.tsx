@@ -11,6 +11,7 @@ import { LinkChecks } from '../components/cases/LinkChecks'
 import { ScenarioProgress } from '../components/cases/ScenarioProgress'
 import { Timeline } from '../components/cases/Timeline'
 import { VerifyCard } from '../components/cases/VerifyCard'
+import { SharePanel } from '../components/help/SharePanel'
 import { ButtonLink } from '../components/ui/Button'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
@@ -26,7 +27,8 @@ const VERDICT_TEXT: Record<RiskLevel, string> = {
 }
 
 function Summary({ c }: { c: Case }) {
-  const level = c.analysis?.risk_level
+  // Hồ sơ trợ lý tự mở lúc chuyển tiền chưa có bằng chứng nhưng đã có kịch bản và mức rủi ro
+  const level = c.analysis?.risk_level ?? (c.scenario ? c.risk_level : undefined)
   return (
     <section
       aria-label="Tóm tắt hồ sơ"
@@ -159,6 +161,7 @@ export default function CaseDetailPage() {
           )}
         </>
       )}
+      {(a || c.scenario) && <SharePanel caseId={c.id} />}
       <Timeline items={c.timeline} currentStep={a?.current_step ?? null} />
       <EvidenceList items={c.evidence} />
 

@@ -19,6 +19,8 @@ type Props = {
   ctaLabel?: string
   /** Lời nhắn đi kèm khi gửi qua bảng chia sẻ của điện thoại */
   shareText?: string
+  /** Tắt biểu tượng trên nút tạo link khi nhãn dài, để nút giữ một dòng ở màn 360 px */
+  ctaIcon?: boolean
 }
 
 /** Tạo link tóm tắt gửi người thân. Link không có ảnh, số tài khoản hay số điện thoại. */
@@ -28,6 +30,7 @@ export function SharePanel({
   intro = 'Gửi link tóm tắt để người nhà biết chuyện và giúp bạn. Link không có ảnh, số tài khoản hay số điện thoại, và tự hết hạn sau 7 ngày.',
   ctaLabel = 'Tạo link cho người thân',
   shareText = 'Mình vừa gặp chuyện đáng ngờ, bạn xem giúp mình tóm tắt này nhé.',
+  ctaIcon = true,
 }: Props) {
   const share = useCreateShare(caseId)
   const { copied, failed, copy } = useCopy()
@@ -71,8 +74,10 @@ export function SharePanel({
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
+            {/* Hai nút chung một hàng, bớt lề trong để chữ không gãy dòng ở màn 360 px */}
             <Button
               variant="secondary"
+              className="px-3!"
               onClick={() => copy(link.url)}
               icon={
                 copied ? (
@@ -86,6 +91,7 @@ export function SharePanel({
             </Button>
             {canNativeShare ? (
               <Button
+                className="px-3!"
                 onClick={nativeShare}
                 icon={<ShareNetworkIcon aria-hidden className="size-5" weight="bold" />}
               >
@@ -114,9 +120,9 @@ export function SharePanel({
             icon={
               share.isError ? (
                 <ArrowClockwiseIcon aria-hidden className="size-5" weight="bold" />
-              ) : (
+              ) : ctaIcon ? (
                 <ShareNetworkIcon aria-hidden className="size-5" weight="bold" />
-              )
+              ) : null
             }
           >
             {share.isError ? 'Thử lại' : ctaLabel}
