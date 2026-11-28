@@ -27,6 +27,7 @@ from app.models import (
     list_turns_for_transfer,
 )
 from app.schemas import (
+    ScenarioCount,
     ScenarioRef,
     TransferAnswerRequest,
     TransferCheckRequest,
@@ -37,6 +38,7 @@ from app.schemas import (
     TransferVerdictResponse,
 )
 from app.services.cases_service import build_case_summary, find_case_by_account_for_device
+from app.services.clusters import summarize_other_cases_for_account
 from app.services.entities import (
     count_other_risky_cases_for_account,
     record_account_for_case,
@@ -188,6 +190,13 @@ def _build_verdict_response(
         transfer.recipient_account,
         exclude_case_id=transfer.case_id,
     )
+    seen_scenarios = (
+        summarize_other_cases_for_account(
+            db, transfer.recipient_account, exclude_case_id=transfer.case_id
+        )
+        if seen_in_cases
+        else []
+    )
     effective_risk = result["risk_level"]
     if seen_in_cases >= 1 and effective_risk == "safe":
         effective_risk = "check"
@@ -212,6 +221,7 @@ def _build_verdict_response(
         case_id=case_id,
         fallback=bool(result.get("fallback", False)),
         seen_in_cases=seen_in_cases,
+        seen_scenarios=[ScenarioCount.model_validate(s) for s in seen_scenarios],
     )
     transfer.status = "verdict"
     transfer.verdict_json = verdict.model_dump_json()

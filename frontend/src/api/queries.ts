@@ -95,3 +95,7 @@ export function useShare(token: string) {
 export function useOpsCases() {
   return useQuery({ queryKey: ['ops', 'cases'], queryFn: api.listOpsCases })
 }
+
+export function useOpsClusters() {
+  return useQuery({ queryKey: ['ops', 'clusters'], queryFn: api.listOpsClusters })
+}

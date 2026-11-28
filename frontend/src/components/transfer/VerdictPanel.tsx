@@ -63,6 +63,17 @@ export function VerdictPanel({ verdict, amount, recipientName, onCancel, onProce
                 Số tài khoản này đã xuất hiện trong {verdict.seen_in_cases} hồ sơ nghi vấn khác do
                 người dùng báo.
               </p>
+              {verdict.seen_scenarios && verdict.seen_scenarios.length > 0 && (
+                <ul className="flex flex-col gap-0.5 text-ink">
+                  {verdict.seen_scenarios.map((s) => (
+                    <li key={s.id ?? 'chua-ro'}>
+                      <span className="font-semibold tabular-nums">{s.count}</span> hồ sơ {s.name}
+                      {s.furthest_step &&
+                        `, xa nhất tới bước ${s.furthest_step.index}/${s.furthest_step.total}: ${s.furthest_step.name}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <p className="text-ink">
                 Đây là thông tin do người dùng báo, chưa phải kết luận chính thức từ ngân hàng hay
                 cơ quan chức năng.

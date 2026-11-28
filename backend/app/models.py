@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    and_,
     func,
     or_,
     select,
@@ -191,10 +192,18 @@ class CaseEntityModel(Base):
 
 
 def list_cases_for_device(db: Session, device_id: str) -> list[CaseModel]:
-    """Lấy danh sách hồ sơ của thiết bị cộng hồ sơ demo, mới cập nhật đứng trước."""
+    """Lấy danh sách hồ sơ của thiết bị cộng hồ sơ demo, mới cập nhật đứng trước.
+
+    Hồ sơ mẫu của trang vận hành (is_demo nhưng device_id khác "demo") không hiện ở đây.
+    """
     stmt = (
         select(CaseModel)
-        .where(or_(CaseModel.device_id == device_id, CaseModel.is_demo.is_(True)))
+        .where(
+            or_(
+                CaseModel.device_id == device_id,
+                and_(CaseModel.is_demo.is_(True), CaseModel.device_id == "demo"),
+            )
+        )
         .order_by(CaseModel.updated_at.desc())
     )
     return list(db.scalars(stmt).all())
