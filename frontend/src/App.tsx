@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
+import { AppShellFallback } from './layouts/AppShellFallback'
 import type { RouteHandle } from './layouts/routeHandle'
 import HomePage from './pages/HomePage'
 
@@ -16,6 +17,7 @@ const router = createBrowserRouter([
   {
     // Người dùng ví: có thanh điều hướng dưới
     element: <AppLayout />,
+    HydrateFallback: AppShellFallback,
     children: [
       { index: true, element: <HomePage /> },
       {
@@ -68,6 +70,7 @@ const router = createBrowserRouter([
   {
     // Người thân và đội vận hành: không có điều hướng của ví
     element: <AppLayout withNav={false} />,
+    HydrateFallback: AppShellFallback,
     children: [
       {
         path: 'share/:token',
