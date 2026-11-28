@@ -1,0 +1,7 @@
+style: zalo-like
+contact: Công an phường (nhóm khu phố)
+---
+other: Thông báo: sáng thứ Bảy công an phường làm lưu động cấp và kích hoạt VNeID mức 2 tại nhà văn hóa khu phố
+other: Bà con mang căn cước gắn chip và điện thoại, cán bộ hỗ trợ trực tiếp, không thu phí
+other: Công an không gọi điện hay gửi link yêu cầu cài app, ai nhận được thì báo cho tổ trưởng
+me: Dạ cảm ơn anh, sáng thứ Bảy em ra
