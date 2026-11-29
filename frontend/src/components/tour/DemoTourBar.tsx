@@ -33,7 +33,7 @@ export function DemoTourBar({ withNav = true }: { withNav?: boolean }) {
           type="button"
           onClick={prevStep}
           disabled={step <= 1}
-          className="inline-flex min-h-tap shrink-0 items-center justify-center gap-1 rounded-lg bg-brand-800 px-3 text-md font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-strong active:scale-[0.96] disabled:pointer-events-none disabled:opacity-45"
+          className="inline-flex min-h-tap shrink-0 items-center justify-center gap-1 rounded-lg bg-brand-800 px-2.5 text-sm font-semibold whitespace-nowrap text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-strong active:scale-[0.96] disabled:pointer-events-none disabled:opacity-45"
         >
           <CaretLeftIcon aria-hidden className="size-4 shrink-0" weight="bold" />
           Quay lại
@@ -42,7 +42,7 @@ export function DemoTourBar({ withNav = true }: { withNav?: boolean }) {
         <button
           type="button"
           onClick={nextStep}
-          className="inline-flex min-h-tap flex-1 items-center justify-center gap-1 rounded-lg bg-surface px-3 text-md font-semibold text-brand-900 transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
+          className="inline-flex min-h-tap flex-1 items-center justify-center gap-1 rounded-lg bg-surface px-2.5 text-sm font-semibold whitespace-nowrap text-brand-900 transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
         >
           {isLast ? 'Xong' : 'Tiếp'}
           {isLast ? (
@@ -55,7 +55,7 @@ export function DemoTourBar({ withNav = true }: { withNav?: boolean }) {
         <button
           type="button"
           onClick={closeTour}
-          className="inline-flex min-h-tap shrink-0 items-center justify-center gap-1 rounded-lg bg-brand-800 px-3 text-md font-medium text-brand-100 transition-[background-color,scale] duration-150 hover:bg-brand-strong active:scale-[0.96]"
+          className="inline-flex min-h-tap shrink-0 items-center justify-center gap-1 rounded-lg bg-brand-800 px-2.5 text-sm font-medium whitespace-nowrap text-brand-100 transition-[background-color,scale] duration-150 hover:bg-brand-strong active:scale-[0.96]"
         >
           <XIcon aria-hidden className="size-4 shrink-0" weight="bold" />
           Tắt

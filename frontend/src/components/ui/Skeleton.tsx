@@ -17,7 +17,7 @@ export function SkeletonList({
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
       <span className="sr-only">{label}</span>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-card">
+        <div key={i} className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
           <Skeleton className="h-5 w-2/3" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-1/2" />

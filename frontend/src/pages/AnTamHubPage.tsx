@@ -116,7 +116,9 @@ export default function AnTamHubPage() {
           <h2 id="chieu-lua-dang-gap" className="text-lg font-bold text-brand-900">
             Chiêu lừa đang gặp
           </h2>
-          <span className="shrink-0 whitespace-nowrap text-xs text-ink-muted">7 kịch bản</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-ink-muted tabular-nums">
+            7 kịch bản
+          </span>
         </div>
 
         {scenariosQuery.isPending ? (

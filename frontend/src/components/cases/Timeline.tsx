@@ -50,14 +50,14 @@ function mapConfirmedPredictions(
 function PredictionConfirmedCard({ pred }: { pred: Prediction }) {
   const cleanText = pred.text.trim().replace(/[.]+$/, '')
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg bg-check-soft p-3 ring-1 ring-check/20">
-      <span className="inline-flex items-center gap-1.5 self-start rounded-sm bg-surface px-2.5 py-1 text-md font-semibold text-check">
+    <div className="flex flex-col gap-1.5 rounded-[12px] bg-check-soft p-3 ring-1 ring-check/20">
+      <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-surface px-2.5 py-1 text-sm font-semibold text-check">
         <CheckCircleIcon aria-hidden className="size-4 shrink-0" weight="fill" />
         Dự đoán đã đúng
       </span>
       <p className="text-md text-ink">
-        Lúc {formatTimeAndDate(pred.created_at)} mình đã báo trước: {cleanText}. Tin nhắn này đúng
-        là bước đó.
+        Lúc <span className="tabular-nums">{formatTimeAndDate(pred.created_at)}</span> mình đã báo
+        trước: {cleanText}. Tin nhắn này đúng là bước đó.
       </p>
     </div>
   )
@@ -80,18 +80,18 @@ export function Timeline({
   return (
     <section aria-labelledby="dong-thoi-gian" className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h2 id="dong-thoi-gian" className="text-lg font-semibold text-brand-900">
+        <h2 id="dong-thoi-gian" className="text-lg font-bold text-brand-900">
           Dòng thời gian
         </h2>
         <p className="text-md text-ink-muted">AI xếp lại tin nhắn theo các bước của kịch bản.</p>
       </div>
 
-      <ol className="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-card">
+      <ol className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card">
         {groups.map((g, gi) => (
           <li key={gi} className="flex flex-col gap-2">
             <p
               className={cn(
-                'self-center rounded-full px-3 py-0.5 text-md font-medium',
+                'self-center rounded-full px-3 py-1 text-sm font-semibold tabular-nums',
                 g.step !== null && currentStep?.index === g.step
                   ? 'bg-danger-soft text-danger'
                   : 'bg-ground text-ink-muted',
@@ -109,23 +109,28 @@ export function Timeline({
                 return (
                   <li key={idx} className="flex flex-col gap-2">
                     <div
+                      style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
                       className={cn(
-                        'flex max-w-[85%] flex-col gap-1',
-                        m.sender === 'me' ? 'self-end items-end' : 'self-start',
+                        't-bubble-in flex max-w-[85%] flex-col gap-1',
+                        m.sender === 'me'
+                          ? 't-bubble-in--me self-end items-end'
+                          : 't-bubble-in--other self-start',
                       )}
                     >
                       <span className="sr-only">{m.sender === 'me' ? 'Bạn:' : 'Người lạ:'}</span>
                       <p
                         className={cn(
-                          'rounded-2xl px-3.5 py-2.5 text-md',
-                          m.sender === 'me' ? 'rounded-br-md bg-brand-100' : 'rounded-bl-md bg-ground',
+                          'px-3.5 py-2.5 text-md',
+                          m.sender === 'me'
+                            ? 'rounded-[18px] rounded-br-[6px] bg-brand-100 text-brand-900'
+                            : 'rounded-[18px] rounded-bl-[6px] bg-ground text-ink',
                           m.flagged &&
-                            'bg-danger-soft shadow-[inset_0_0_0_1.5px_var(--color-danger)]',
+                            'bg-danger-soft text-ink shadow-[inset_0_0_0_1.5px_var(--color-danger)]',
                         )}
                       >
                         {m.text}
                       </p>
-                      <span className="flex items-center gap-1 px-1 text-md text-ink-muted">
+                      <span className="flex items-center gap-1 px-1 text-xs text-ink-muted tabular-nums">
                         {m.flagged && (
                           <>
                             <WarningIcon aria-hidden className="size-4 text-danger" weight="fill" />

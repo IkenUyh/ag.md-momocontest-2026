@@ -25,14 +25,14 @@ const VARIANTS: Record<ButtonVariant, string> = {
 }
 
 const SIZES: Record<ButtonSize, string> = {
-  md: 'min-h-tap px-5 text-base',
-  lg: 'min-h-tap-lg px-6 text-lg',
+  md: 'min-h-tap px-5 py-2.5 text-base leading-snug',
+  lg: 'min-h-tap-lg px-6 py-2.5 text-lg leading-snug',
 }
 
 /** Class dùng chung cho <button> và <Link> trông như nút. */
 export function buttonClasses({ variant = 'primary', size = 'md', block }: StyleProps = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-md font-semibold select-none',
+    'inline-flex items-center justify-center gap-2 rounded-md text-center font-semibold select-none',
     'transition-[background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.96]',
     'disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none',
     VARIANTS[variant],

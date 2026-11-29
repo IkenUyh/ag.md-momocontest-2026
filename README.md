@@ -6,11 +6,13 @@ Link sản phẩm: https://vi-an-tam.kienhuy-dev.name.vn (link dự phòng: http
 
 ## Cấu trúc
 
-- `frontend/`: giao diện web cho điện thoại (React, Vite, TypeScript, Tailwind CSS).
+- `frontend/`: giao diện web cho điện thoại (React, Vite, TypeScript, Tailwind CSS), các thành phần chia theo luồng trong `frontend/src/components/` gồm `antam/`, `cases/`, `help/`, `layout/`, `lookup/`, `tour/`, `transactions/`, `transfer/` và `ui/`.
 - `backend/`: API (Python, FastAPI, PostgreSQL hoặc SQLite).
 - `ai/`: module phân tích bằng AI và thư viện kịch bản lừa đảo.
+- `deploy/`: cấu hình Docker Compose, Dockerfile, nginx và script triển khai lên máy chủ.
 - `docs/`: hợp đồng API, tài liệu deploy.
 - `tools/chat-render/`: script dựng file văn bản đoạn chat thành ảnh chụp màn hình giả để làm bộ test.
+- `tools/replay/`: script chạy lại các vụ lừa đảo có thật theo từng lượt tin nhắn để kiểm tra phản hồi của hệ thống.
 
 ## Cách chạy
 

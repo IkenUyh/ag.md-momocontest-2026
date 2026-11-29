@@ -66,7 +66,7 @@ export function CallRelativeCard({ alert, className }: { alert: IsolationAlert; 
   return (
     <section
       aria-labelledby="goi-nguoi-than"
-      className={cn('flex flex-col gap-3 rounded-xl bg-danger-soft p-4 text-ink shadow-card', className)}
+      className={cn('flex flex-col gap-3 rounded-[20px] bg-danger-soft p-4 text-ink shadow-card', className)}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-danger">

@@ -17,9 +17,9 @@ export function EmergencyBasics() {
   return (
     <section
       aria-labelledby="khan-cap"
-      className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-raised"
+      className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-raised"
     >
-      <h2 id="khan-cap" className="flex items-center gap-2 text-lg font-semibold text-danger">
+      <h2 id="khan-cap" className="flex items-center gap-2 text-lg font-bold text-danger">
         <FirstAidKitIcon aria-hidden className="size-6" weight="duotone" />
         Làm ngay, chưa cần hồ sơ
       </h2>
@@ -28,7 +28,7 @@ export function EmergencyBasics() {
           <li key={i} className="flex gap-3">
             <span
               aria-hidden
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-danger text-md font-semibold text-on-danger"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-danger text-md font-semibold text-on-danger tabular-nums"
             >
               {i + 1}
             </span>

@@ -23,10 +23,10 @@ export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
   return (
     <section aria-labelledby="viec-can-lam" className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-2">
-        <h2 id="viec-can-lam" className="text-lg font-semibold text-brand-900">
+        <h2 id="viec-can-lam" className="text-lg font-bold text-brand-900">
           Làm ngay theo thứ tự
         </h2>
-        <span aria-live="polite" className="text-md text-ink-muted">
+        <span aria-live="polite" className="text-md text-ink-muted tabular-nums">
           {left === 0 ? 'Đã xong hết' : `Còn ${left} việc`}
         </span>
       </div>
@@ -37,14 +37,14 @@ export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
             <li
               key={s.order}
               className={cn(
-                'flex gap-3 rounded-xl p-4 shadow-card transition-[background-color] duration-150',
+                'flex gap-3 rounded-[20px] p-4 shadow-card transition-[background-color] duration-150',
                 isDone ? 'bg-brand-50' : i === 0 ? 'bg-surface shadow-raised' : 'bg-surface',
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  'grid size-9 shrink-0 place-items-center rounded-full text-lg font-semibold',
+                  'grid size-9 shrink-0 place-items-center rounded-full text-lg font-semibold tabular-nums',
                   isDone ? 'bg-brand text-on-brand' : 'bg-danger text-on-danger',
                 )}
               >
@@ -56,7 +56,7 @@ export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
                 </p>
                 <p className="text-md text-ink-muted">{highlightBlanks(s.detail)}</p>
                 {s.contact && (
-                  <p className="flex gap-1.5 text-md font-medium text-brand-900">
+                  <p className="flex gap-1.5 text-md font-medium text-brand-900 tabular-nums">
                     <PhoneIcon
                       aria-hidden
                       className="mt-0.5 size-5 shrink-0 text-brand"
@@ -70,7 +70,7 @@ export function GoldenSteps({ steps }: { steps: GoldenHourStep[] }) {
                   type="button"
                   onClick={() => toggle(s.order)}
                   aria-pressed={isDone}
-                  className="mt-1 inline-flex min-h-11 items-center self-start rounded-full px-4 text-md font-semibold text-brand-strong shadow-[inset_0_0_0_1.5px_var(--color-brand-200)] transition-[background-color] duration-150 hover:bg-brand-50"
+                  className="mt-1 inline-flex min-h-11 items-center self-start rounded-full px-4 text-md font-semibold text-brand-strong shadow-[inset_0_0_0_1.5px_var(--color-brand-200)] transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
                 >
                   {isDone ? 'Bỏ đánh dấu' : 'Tôi đã làm việc này'}
                 </button>

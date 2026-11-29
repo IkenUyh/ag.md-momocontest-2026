@@ -12,13 +12,13 @@ export function CaseCard({ item }: { item: CaseSummary }) {
   return (
     <Link
       to={`/cases/${item.id}`}
-      className="group flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
+      className="group flex flex-col gap-2.5 rounded-[20px] bg-surface p-4 shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
     >
       {item.is_demo && <DemoBadge className="self-start" />}
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-lg leading-snug font-semibold text-brand-900">{item.title}</span>
-          <span className="text-md text-ink-muted">
+          <span className="text-lg leading-snug font-bold text-brand-900">{item.title}</span>
+          <span className="text-md text-ink-muted tabular-nums">
             {CHANNEL_LABELS[item.channel]} · {formatRelative(item.updated_at)}
           </span>
         </div>
@@ -34,10 +34,10 @@ export function CaseCard({ item }: { item: CaseSummary }) {
       ) : (
         <>
           {item.scenario && (
-            <p className="text-md">
+            <p className="text-md font-medium text-ink">
               {item.scenario.name}
               {item.current_step && (
-                <span className="text-ink-muted">
+                <span className="font-normal text-ink-muted tabular-nums">
                   {' '}
                   · bước {item.current_step.index}/{item.current_step.total}
                 </span>
@@ -46,7 +46,7 @@ export function CaseCard({ item }: { item: CaseSummary }) {
           )}
           <div className="flex flex-wrap items-center gap-2">
             <RiskBadge level={item.risk_level} />
-            <span className="inline-flex items-center gap-1 text-md text-ink-muted">
+            <span className="inline-flex items-center gap-1 text-md text-ink-muted tabular-nums">
               <PaperclipIcon aria-hidden className="size-4" />
               {item.evidence_count} bằng chứng
             </span>

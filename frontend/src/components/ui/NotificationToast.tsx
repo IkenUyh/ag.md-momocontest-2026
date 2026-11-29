@@ -40,7 +40,7 @@ export function NotificationToast({
           open ? 'is-open pointer-events-auto' : 'pointer-events-none',
         )}
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-brand-soft text-brand">
           <BellRingingIcon aria-hidden className="size-5" weight="duotone" />
         </span>
 
@@ -51,7 +51,7 @@ export function NotificationToast({
             <Link
               to={action.to}
               tabIndex={open ? undefined : -1}
-              className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-brand-strong underline underline-offset-4"
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-strong underline underline-offset-4"
             >
               {action.label}
             </Link>
@@ -63,7 +63,7 @@ export function NotificationToast({
           onClick={onDismiss}
           tabIndex={open ? undefined : -1}
           aria-label="Đóng thông báo"
-          className="grid size-10 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.95]"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
         >
           <XIcon aria-hidden className="size-4" weight="bold" />
         </button>

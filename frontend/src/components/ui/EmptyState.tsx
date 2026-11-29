@@ -11,7 +11,7 @@ type EmptyStateProps = {
 
 export function EmptyState({ title, description, icon: Icon = TrayIcon, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-lg border-2 border-dashed border-hairline px-5 py-8 text-center">
+    <div className="flex flex-col items-center gap-4 rounded-[20px] border-2 border-dashed border-hairline bg-surface/65 px-5 py-8 text-center">
       <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand">
         <Icon aria-hidden className="size-7" weight="duotone" />
       </span>

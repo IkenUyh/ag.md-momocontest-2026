@@ -107,7 +107,7 @@ export default function HomePage() {
           aria-label={
             confirmedAlert ? 'Thông báo mới từ hồ sơ của bạn' : 'Thông báo (chưa có thông báo mới)'
           }
-          className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface/95 text-brand-900 shadow-card transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.95]"
+          className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface/95 text-brand-900 shadow-card transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.96]"
         >
           <BellIcon aria-hidden className="size-5" weight="regular" />
           <span
@@ -146,7 +146,7 @@ export default function HomePage() {
           </div>
           <Link
             to="/transactions"
-            className="inline-flex min-h-9 items-center gap-0.5 text-xs font-semibold text-info hover:underline"
+            className="inline-flex min-h-11 items-center gap-0.5 text-xs font-semibold text-info hover:underline"
           >
             Lịch sử
             <CaretRightIcon aria-hidden className="size-3.5" weight="bold" />
@@ -162,7 +162,7 @@ export default function HomePage() {
             onClick={() => setHidden((h) => !h)}
             aria-pressed={hidden}
             aria-label={hidden ? 'Hiện số dư' : 'Ẩn số dư'}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.95]"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
           >
             {hidden ? (
               <EyeSlashIcon aria-hidden className="size-6" />
@@ -212,7 +212,7 @@ export default function HomePage() {
 
       <p className="pb-1 text-center text-xs text-ink-muted">
         Đội vận hành chống gian lận?{' '}
-        <Link to="/ops" className="inline-flex min-h-10 items-center font-semibold text-info underline underline-offset-4">
+        <Link to="/ops" className="inline-flex min-h-11 items-center font-semibold text-info underline underline-offset-4">
           Xem danh sách hồ sơ
         </Link>
       </p>

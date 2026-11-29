@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   BankIcon,
   CheckCircleIcon,
@@ -90,6 +91,17 @@ export function LookupResultCard({
 
   if (!data) return null
 
+  return <LookupResultPanel key={`${query}:${data.normalized}`} data={data} />
+}
+
+function LookupResultPanel({ data }: { data: LookupResponse }) {
+  const [revealed, setRevealed] = useState(false)
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setRevealed(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+
   const { label: kindLabel, Icon: KindIcon } = KIND_META[data.kind]
   const linkCheck = data.link_check
   const isBadLink = linkCheck?.verdict === 'dangerous' || linkCheck?.verdict === 'suspicious'
@@ -99,7 +111,7 @@ export function LookupResultCard({
     <section
       aria-live="polite"
       className="t-panel-slide flex flex-col gap-3.5 rounded-[20px] bg-surface p-4 shadow-card"
-      data-open="true"
+      data-open={revealed ? 'true' : 'false'}
     >
       {/* Tóm tắt thực thể đã chuẩn hóa và che bớt */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
@@ -124,8 +136,8 @@ export function LookupResultCard({
         <div
           className={
             linkCheck.verdict === 'dangerous'
-              ? 'flex flex-col gap-2.5 rounded-[14px] bg-danger-soft p-3.5'
-              : 'flex flex-col gap-2.5 rounded-[14px] bg-check-soft p-3.5'
+              ? 'flex flex-col gap-2.5 rounded-[12px] bg-danger-soft p-3.5'
+              : 'flex flex-col gap-2.5 rounded-[12px] bg-check-soft p-3.5'
           }
         >
           <RiskBadge
@@ -163,8 +175,8 @@ export function LookupResultCard({
         <div
           className={
             data.risk_level === 'danger'
-              ? 'flex flex-col gap-3 rounded-[14px] bg-danger-soft p-3.5'
-              : 'flex flex-col gap-3 rounded-[14px] bg-check-soft p-3.5'
+              ? 'flex flex-col gap-3 rounded-[12px] bg-danger-soft p-3.5'
+              : 'flex flex-col gap-3 rounded-[12px] bg-check-soft p-3.5'
           }
         >
           <div className="flex items-start gap-2.5">
@@ -198,7 +210,7 @@ export function LookupResultCard({
               {data.scenarios.map((s) => (
                 <li
                   key={s.id ?? s.name}
-                  className="flex flex-col gap-1 rounded-[10px] bg-surface/90 px-3 py-2.5"
+                  className="flex flex-col gap-1 rounded-[8px] bg-surface/90 px-3 py-2.5"
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-semibold text-ink">{s.name}</span>
@@ -230,7 +242,7 @@ export function LookupResultCard({
 
       {/* Trạng thái 1: Chưa thấy trong hồ sơ nghi vấn nào */}
       {data.seen_in_cases === 0 && !isBadLink && (
-        <div className="flex flex-col gap-3 rounded-[14px] bg-ground p-3.5">
+        <div className="flex flex-col gap-3 rounded-[12px] bg-ground p-3.5">
           {isSafeLink && linkCheck ? (
             <div className="flex items-start gap-2.5">
               <CheckCircleIcon

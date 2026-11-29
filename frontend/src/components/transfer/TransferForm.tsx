@@ -338,7 +338,7 @@ export function TransferForm({
             <button
               type="button"
               onClick={() => void handlePaste()}
-              className="min-h-10 shrink-0 rounded-full bg-brand-50 px-3 text-sm font-semibold text-brand-strong transition-[background-color,scale] duration-150 hover:bg-brand-100 active:scale-[0.96]"
+              className="min-h-11 shrink-0 rounded-full bg-brand-50 px-3.5 text-sm font-semibold text-brand-strong transition-[background-color,scale] duration-150 hover:bg-brand-100 active:scale-[0.96]"
             >
               Dán
             </button>
@@ -403,15 +403,13 @@ export function TransferForm({
             <button
               type="button"
               onClick={() => openInputStep({ channel: 'wallet', account: '', name: '' })}
-              className="flex items-center gap-2 rounded-[16px] bg-brand-50 p-2.5 text-left ring-1 ring-brand-200/80 transition-[background-color,scale] duration-150 hover:bg-brand-100/70 active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-[12px] bg-brand-50 p-2.5 text-left ring-1 ring-brand-200/80 transition-[background-color,scale] duration-150 hover:bg-brand-100/70 active:scale-[0.97]"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-surface text-brand shadow-card">
-                <WalletIcon aria-hidden className="size-5.5" weight="duotone" />
+              <span className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-surface text-brand shadow-card">
+                <WalletIcon aria-hidden className="size-5" weight="duotone" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold whitespace-nowrap text-brand-900">
-                  Ví khác
-                </span>
+                <span className="block text-sm font-bold text-brand-900">Ví khác</span>
                 <span className="block text-xs text-ink-muted">SĐT ví demo</span>
               </span>
             </button>
@@ -426,16 +424,14 @@ export function TransferForm({
                   name: '',
                 })
               }
-              className="flex items-center gap-2 rounded-[16px] bg-info-soft p-2.5 text-left ring-1 ring-info/20 transition-[background-color,scale] duration-150 hover:brightness-97 active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-[12px] bg-info-soft p-2.5 text-left ring-1 ring-info/20 transition-[background-color,scale] duration-150 hover:brightness-97 active:scale-[0.97]"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-surface text-info shadow-card">
-                <BankIcon aria-hidden className="size-5.5" weight="duotone" />
+              <span className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-surface text-info shadow-card">
+                <BankIcon aria-hidden className="size-5" weight="duotone" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold whitespace-nowrap text-brand-900">
-                  Ngân hàng
-                </span>
-                <span className="block text-xs text-ink-muted">Chuyển 24/7</span>
+                <span className="block text-sm font-bold text-brand-900">Ngân hàng</span>
+                <span className="block text-xs text-ink-muted tabular-nums">Chuyển 24/7</span>
               </span>
             </button>
           </div>
@@ -486,7 +482,7 @@ export function TransferForm({
                 key={item.id}
                 type="button"
                 onClick={() => pickQuickRecipient(item)}
-                className="flex flex-col items-center gap-1.5 rounded-[16px] bg-ground/70 px-2 py-3 text-center transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
+                className="flex flex-col items-center gap-1.5 rounded-[12px] bg-ground/70 px-2 py-3 text-center transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
               >
                 <span
                   aria-hidden
@@ -498,7 +494,7 @@ export function TransferForm({
                 <span className="line-clamp-2 text-xs leading-tight font-semibold text-brand-900">
                   {item.name}
                 </span>
-                <span className="line-clamp-1 text-xs font-medium text-ink-muted">
+                <span className="text-xs leading-tight font-medium text-ink-muted">
                   {item.subtitle}
                 </span>
               </button>
@@ -596,7 +592,7 @@ export function TransferForm({
           <button
             type="button"
             onClick={() => setBankPickerOpen((open) => !open)}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-white/18 px-3 text-xs font-semibold text-white transition-[background-color] duration-150 hover:bg-white/28"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-white/18 px-3.5 text-xs font-semibold text-white transition-[background-color] duration-150 hover:bg-white/28"
           >
             Đổi
             <CaretDownIcon
@@ -620,7 +616,7 @@ export function TransferForm({
                   setBankPickerOpen(false)
                 }}
                 className={cn(
-                  'min-h-10 shrink-0 rounded-full px-3 text-xs font-semibold transition-[background-color] duration-150',
+                  'min-h-11 shrink-0 rounded-full px-3.5 text-xs font-semibold transition-[background-color] duration-150',
                   channel === 'wallet'
                     ? 'bg-brand text-white'
                     : 'bg-surface text-ink ring-1 ring-hairline hover:bg-brand-50',
@@ -638,7 +634,7 @@ export function TransferForm({
                     setBankPickerOpen(false)
                   }}
                   className={cn(
-                    'min-h-10 shrink-0 rounded-full px-3 text-xs font-semibold transition-[background-color] duration-150',
+                    'min-h-11 shrink-0 rounded-full px-3.5 text-xs font-semibold transition-[background-color] duration-150',
                     channel === 'bank' && selectedBank.bin === bank.bin
                       ? 'bg-brand text-white'
                       : 'bg-surface text-ink ring-1 ring-hairline hover:bg-brand-50',
@@ -701,7 +697,7 @@ export function TransferForm({
                 ) : (
                   <div
                     className={cn(
-                      'flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold',
+                      'flex items-center justify-between gap-2.5 rounded-[12px] px-3.5 py-2 text-sm font-semibold',
                       lookupQuery.data.risk_level === 'danger'
                         ? 'bg-danger-soft text-danger'
                         : 'bg-check-soft text-check',
@@ -709,11 +705,13 @@ export function TransferForm({
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <WarningIcon aria-hidden className="size-5 shrink-0" weight="fill" />
-                      <span>Có trong {lookupQuery.data.seen_in_cases} hồ sơ nghi vấn</span>
+                      <span className="tabular-nums">
+                        Có trong {lookupQuery.data.seen_in_cases} hồ sơ nghi vấn
+                      </span>
                     </span>
                     <Link
                       to={`/lookup?q=${encodeURIComponent(activeLookupQuery)}`}
-                      className="shrink-0 text-xs font-bold whitespace-nowrap underline underline-offset-4"
+                      className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs font-bold whitespace-nowrap underline underline-offset-4"
                     >
                       Chi tiết
                     </Link>
@@ -769,7 +767,7 @@ export function TransferForm({
                 disabled={busy}
                 onClick={() => setAmountText(vnd.format(preset))}
                 className={cn(
-                  'min-h-10 rounded-full px-3 text-sm font-semibold tabular-nums transition-[background-color,color,scale] duration-150 active:scale-[0.96]',
+                  'min-h-11 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-[background-color,color,scale] duration-150 active:scale-[0.96]',
                   active
                     ? 'bg-brand-100 text-brand-strong ring-1 ring-brand-300'
                     : 'bg-ground text-ink hover:bg-brand-50',

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { BottomNav } from '../components/layout/BottomNav'
 import { Footer } from '../components/layout/Footer'
@@ -13,6 +14,13 @@ import { RouteSplash } from './RouteSplash'
 export function AppLayout({ withNav = true }: { withNav?: boolean }) {
   const { pathname } = useLocation()
   const { title, noBack, bare, darkTop, tone } = useRouteHandle()
+  const [prevPath, setPrevPath] = useState(pathname)
+  const [hasNavigated, setHasNavigated] = useState(false)
+
+  if (pathname !== prevPath) {
+    setPrevPath(pathname)
+    if (!hasNavigated) setHasNavigated(true)
+  }
 
   return (
     <div
@@ -27,8 +35,8 @@ export function AppLayout({ withNav = true }: { withNav?: boolean }) {
             : 'flex flex-1 flex-col'
         }
       >
-        {/* key theo đường dẫn để mỗi lần đổi trang nội dung trượt vào nhẹ */}
-        <div key={pathname} className="animate-page-in flex-1">
+        {/* Bỏ qua hiệu ứng ở lần tải đầu; các lần chuyển trang dùng recipe Page side-by-side */}
+        <div key={pathname} className={hasNavigated ? 't-page-enter flex-1' : 'flex-1'}>
           <Outlet />
         </div>
         <Footer />

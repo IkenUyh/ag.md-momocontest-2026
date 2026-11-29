@@ -12,7 +12,7 @@ const PADDING = { none: '', md: 'p-4', lg: 'p-6' }
 export function Card({ as: Tag = 'div', padding = 'md', className, ...rest }: CardProps) {
   return (
     <Tag
-      className={cn('rounded-lg bg-surface shadow-card', PADDING[padding], className)}
+      className={cn('rounded-[20px] bg-surface shadow-card', PADDING[padding], className)}
       {...rest}
     />
   )

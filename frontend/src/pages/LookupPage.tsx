@@ -74,7 +74,7 @@ export default function LookupPage() {
       {/* Đầu trang gradient hồng đậm sang tím đậm, kéo lên nằm dưới thanh trên */}
       <section
         aria-labelledby="lookup-hero-title"
-        className="on-dark -mt-topbar rounded-b-[28px] bg-[linear-gradient(155deg,#c41066_0%,#7b1668_54%,#3f135c_100%)] px-4 pt-[calc(var(--spacing-topbar)+0.35rem)] pb-13 text-white"
+        className="on-dark -mt-topbar rounded-b-[28px] bg-[linear-gradient(155deg,var(--color-hero-from)_0%,var(--color-hero-mid)_54%,var(--color-hero-to)_100%)] px-4 pt-[calc(var(--spacing-topbar)+0.35rem)] pb-13 text-white"
       >
         <span className="inline-flex items-center gap-1 rounded-full bg-white/16 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
           Bảo mật bởi AI
@@ -83,7 +83,7 @@ export default function LookupPage() {
 
         <h2 id="lookup-hero-title" className="mt-2 text-xl leading-snug font-bold text-white">
           Kiểm tra nhanh trước khi{' '}
-          <span className="font-script text-2xl leading-[1.15] font-bold text-[#ffd6eb]">
+          <span className="font-script text-2xl leading-[1.15] font-bold text-hero-script">
             chuyển tiền
           </span>
         </h2>
@@ -107,7 +107,7 @@ export default function LookupPage() {
             <div
               ref={inputBoxRef}
               className={cn(
-                't-input flex min-h-tap items-center gap-2 rounded-[12px] border-[1.5px] bg-ground/70 px-3 focus-within:bg-surface',
+                't-input flex min-h-tap items-center gap-2 rounded-[10px] border-[1.5px] bg-ground/70 px-3 focus-within:bg-surface',
                 fieldError
                   ? 'is-error border-danger'
                   : 'border-hairline focus-within:border-brand',

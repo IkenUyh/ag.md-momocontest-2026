@@ -34,7 +34,10 @@ function Chips({ label, items }: { label: string; items: string[] }) {
       <span className="text-md text-ink-muted">{label}</span>
       <div className="flex flex-wrap gap-1.5">
         {items.map((x) => (
-          <span key={x} className="rounded-sm bg-ground px-2 py-0.5 font-mono text-md break-all">
+          <span
+            key={x}
+            className="rounded-[8px] bg-ground px-2.5 py-1 font-mono text-sm break-all tabular-nums"
+          >
             {x}
           </span>
         ))}
@@ -55,14 +58,14 @@ function ClusterCard({
   return (
     <li
       className={cn(
-        'flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card',
+        'flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card',
         active && 'shadow-[inset_0_0_0_2px_var(--color-brand),var(--shadow-card)]',
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
         {cluster.is_demo && <DemoBadge />}
         <RiskBadge level={cluster.risk_level} />
-        <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-check-soft px-2.5 text-md font-semibold text-check">
+        <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-check-soft px-2.5 text-md font-semibold text-check tabular-nums">
           <GraphIcon aria-hidden className="size-5" weight="fill" />
           {cluster.case_count} hồ sơ nối nhau
         </span>
@@ -70,11 +73,11 @@ function ClusterCard({
       <ul className="flex flex-col gap-1">
         {cluster.scenarios.map((s) => (
           <li key={s.id ?? 'chua-ro'} className="flex flex-col">
-            <span className="font-semibold text-brand-900">
+            <span className="font-bold text-brand-900">
               <span className="tabular-nums">{s.count}</span> · {s.name}
             </span>
             {s.furthest_step && (
-              <span className="text-md text-ink-muted">
+              <span className="text-md text-ink-muted tabular-nums">
                 Xa nhất tới bước {s.furthest_step.index}/{s.furthest_step.total}:{' '}
                 {s.furthest_step.name}
               </span>
@@ -97,9 +100,9 @@ function ClusterCard({
           {cluster.reported_count}/{cluster.case_count}
         </dd>
         <dt className="text-ink-muted">Hồ sơ đầu tiên</dt>
-        <dd>{formatRelative(cluster.first_seen_at)}</dd>
+        <dd className="tabular-nums">{formatRelative(cluster.first_seen_at)}</dd>
         <dt className="text-ink-muted">Cập nhật</dt>
-        <dd>{formatRelative(cluster.last_seen_at)}</dd>
+        <dd className="tabular-nums">{formatRelative(cluster.last_seen_at)}</dd>
       </dl>
       <Button variant={active ? 'primary' : 'secondary'} aria-pressed={active} onClick={onToggle}>
         {active ? 'Bỏ lọc cụm này' : `Xem ${cluster.case_count} hồ sơ trong cụm`}
@@ -111,12 +114,12 @@ function ClusterCard({
 function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
   const isDemo = Boolean(c.is_demo) || c.id.startsWith('demo-') || c.id.startsWith('ops-mau-')
   return (
-    <li className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
+    <li className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         {isDemo && <DemoBadge />}
         <RiskBadge level={c.risk_level} />
         {clusterSize && (
-          <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-check-soft px-2.5 text-md font-semibold text-check">
+          <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-check-soft px-2.5 text-md font-semibold text-check tabular-nums">
             <GraphIcon aria-hidden className="size-5" weight="fill" />
             Trong cụm {clusterSize} hồ sơ
           </span>
@@ -134,10 +137,10 @@ function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
         )}
       </div>
       <div className="flex flex-col gap-0.5">
-        <p className="font-semibold text-brand-900">
+        <p className="font-bold text-brand-900">
           {c.scenario?.name ?? 'Chưa nhận ra kịch bản'}
         </p>
-        <p className="text-md text-ink-muted">
+        <p className="text-md text-ink-muted tabular-nums">
           {c.current_step && `Bước ${c.current_step.index}/${c.current_step.total} · `}
           {CHANNEL_LABELS[c.channel]} · {c.evidence_count} bằng chứng · cập nhật{' '}
           {formatRelative(c.updated_at)}
@@ -165,7 +168,7 @@ function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
       <Chips label="Số điện thoại" items={c.masked_phones} />
       <Chips label="Tên miền link" items={c.link_domains} />
       <p className="text-md text-ink-muted">
-        Mã hồ sơ: <span className="font-mono">{c.id}</span>
+        Mã hồ sơ: <span className="font-mono tabular-nums">{c.id}</span>
       </p>
     </li>
   )
@@ -187,21 +190,23 @@ export default function OpsPage() {
   )
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
-      <p className="flex gap-2 rounded-lg bg-brand-50 p-3 text-md text-brand-900">
+    <div className="flex flex-col gap-4 px-4 pt-2 pb-4">
+      <p className="flex gap-2.5 rounded-[16px] bg-brand-50 p-3.5 text-md text-brand-900 ring-1 ring-brand-200/70">
         <EyeSlashIcon
           aria-hidden
           className="mt-0.5 size-5 shrink-0 text-brand-strong"
           weight="duotone"
         />
-        Dữ liệu đã che: tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối, link
-        chỉ giữ tên miền. Không có tiêu đề hồ sơ, tin nhắn hay ảnh.
+        <span>
+          Dữ liệu đã che: tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối,
+          link chỉ giữ tên miền. Không có tiêu đề hồ sơ, tin nhắn hay ảnh.
+        </span>
       </p>
 
       {clusters.length > 0 && (
         <section aria-labelledby="cum-duong-day" className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <h2 id="cum-duong-day" className="text-lg font-semibold text-brand-900">
+            <h2 id="cum-duong-day" className="text-lg font-bold text-brand-900">
               Cụm đường dây
             </h2>
             <p className="text-md text-ink-muted">
@@ -223,14 +228,14 @@ export default function OpsPage() {
       )}
 
       {activeCluster && (
-        <p className="flex items-center justify-between gap-2 rounded-lg bg-check-soft p-3 text-md text-check">
-          <span className="font-semibold">
+        <p className="flex items-center justify-between gap-2 rounded-[16px] bg-check-soft p-3 text-md text-check">
+          <span className="font-semibold tabular-nums">
             Đang xem {activeCluster.case_count} hồ sơ trong một cụm
           </span>
           <button
             type="button"
             onClick={() => setClusterId(null)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 font-semibold hover:bg-surface"
+            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 font-semibold transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.96]"
           >
             <XIcon aria-hidden className="size-5" weight="bold" />
             Bỏ lọc
@@ -248,7 +253,7 @@ export default function OpsPage() {
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={cn(
-                'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-md font-medium transition-[background-color,color] duration-150',
+                'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-md font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]',
                 filter === f.id
                   ? 'bg-brand-strong text-on-brand'
                   : 'bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--color-hairline)] hover:bg-brand-50',

@@ -58,7 +58,7 @@ export function DailyQuizCard() {
               <label
                 key={option}
                 className={cn(
-                  'flex min-h-12 items-start gap-3 rounded-xl p-3.5 text-md transition-[background-color,box-shadow] duration-150',
+                  'flex min-h-12 items-start gap-3 rounded-[12px] p-3.5 text-md transition-[background-color,box-shadow] duration-150',
                   'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
                   answered ? 'cursor-default' : 'cursor-pointer',
                   !answered &&
@@ -119,7 +119,7 @@ export function DailyQuizCard() {
           <div
             role="status"
             className={cn(
-              'flex flex-col gap-1.5 rounded-xl p-3.5 text-md',
+              'flex flex-col gap-1.5 rounded-[12px] p-3.5 text-md',
               isCorrect ? 'bg-safe-soft text-safe' : 'bg-brand-50 text-brand-900',
             )}
           >
@@ -129,7 +129,7 @@ export function DailyQuizCard() {
             <p className="leading-snug text-ink">{quiz.explanation}</p>
             <Link
               to={`/an-tam/kich-ban/${quiz.scenarioId}`}
-              className="mt-0.5 inline-flex min-h-9 items-center gap-0.5 self-start text-sm font-semibold text-brand-strong hover:underline"
+              className="mt-0.5 inline-flex min-h-11 items-center gap-0.5 self-start text-sm font-semibold text-brand-strong hover:underline"
             >
               Xem chi tiết chiêu lừa này
               <CaretRightIcon aria-hidden className="size-4" weight="bold" />

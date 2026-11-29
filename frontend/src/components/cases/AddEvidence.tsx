@@ -143,12 +143,12 @@ export function AddEvidence({ caseId, onAdded }: Props) {
     <form
       onSubmit={submit}
       noValidate
-      className="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-raised"
+      className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-raised"
     >
       <div
         role="radiogroup"
         aria-label="Loại bằng chứng"
-        className="grid grid-cols-4 gap-1.5 rounded-lg bg-ground p-1.5"
+        className="grid grid-cols-4 gap-1.5 rounded-[14px] bg-ground p-1.5"
       >
         {KINDS.map(({ kind: k, label, Icon }) => (
           <button
@@ -162,7 +162,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
               setProblem(null)
             }}
             className={cn(
-              'flex min-h-16 flex-col items-center justify-center gap-1 rounded-md text-md font-medium transition-[background-color,color,box-shadow] duration-150',
+              'flex min-h-16 flex-col items-center justify-center gap-1 rounded-[8px] px-1 text-sm font-medium transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96]',
               kind === k
                 ? 'bg-surface text-brand-strong shadow-card'
                 : 'text-ink-muted hover:text-ink',
@@ -186,11 +186,11 @@ export function AddEvidence({ caseId, onAdded }: Props) {
             disabled={busy || preparing}
           />
           {preview ? (
-            <div className="flex items-center gap-3 rounded-lg bg-ground p-3">
+            <div className="flex items-center gap-3 rounded-[12px] bg-ground p-3">
               <img
                 src={preview}
                 alt="Ảnh bạn vừa chọn"
-                className="h-24 w-16 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10"
+                className="h-24 w-16 shrink-0 rounded-[8px] object-cover outline outline-1 -outline-offset-1 outline-black/10"
               />
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="truncate text-md font-medium">{file?.name}</p>
@@ -213,7 +213,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
           ) : (
             <label
               htmlFor={`${ids}-file`}
-              className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-brand-200 bg-brand-50 p-4 text-center transition-[background-color] duration-150 hover:bg-brand-100 has-focus-visible:outline-3 has-focus-visible:outline-brand"
+              className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-brand-200 bg-brand-50 p-4 text-center transition-[background-color] duration-150 hover:bg-brand-100 has-focus-visible:outline-3 has-focus-visible:outline-brand"
             >
               <UploadSimpleIcon aria-hidden className="size-8 text-brand-strong" weight="duotone" />
               <span className="font-semibold text-brand-900">
@@ -226,7 +226,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
           )}
 
           {/* Đồng ý lưu ảnh: mặc định không lưu */}
-          <label className="flex min-h-12 cursor-pointer gap-3 rounded-lg p-3 shadow-[inset_0_0_0_1.5px_var(--color-hairline)] has-checked:bg-brand-50 has-checked:shadow-[inset_0_0_0_1.5px_var(--color-brand-300)] has-focus-visible:outline-3 has-focus-visible:outline-brand">
+          <label className="flex min-h-12 cursor-pointer gap-3 rounded-[12px] p-3 shadow-[inset_0_0_0_1.5px_var(--color-hairline)] has-checked:bg-brand-50 has-checked:shadow-[inset_0_0_0_1.5px_var(--color-brand-300)] has-focus-visible:outline-3 has-focus-visible:outline-brand">
             <input
               type="checkbox"
               checked={storeImage}
@@ -309,7 +309,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
           />
           <label
             htmlFor={`${ids}-qr-file`}
-            className="flex min-h-24 cursor-pointer items-center justify-center gap-3 rounded-lg border-2 border-dashed border-brand-200 bg-brand-50 p-4 text-center transition-[background-color] duration-150 hover:bg-brand-100 has-focus-visible:outline-3 has-focus-visible:outline-brand"
+            className="flex min-h-24 cursor-pointer items-center justify-center gap-3 rounded-[12px] border-2 border-dashed border-brand-200 bg-brand-50 p-4 text-center transition-[background-color] duration-150 hover:bg-brand-100 has-focus-visible:outline-3 has-focus-visible:outline-brand"
           >
             <QrCodeIcon
               aria-hidden
@@ -358,7 +358,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
       {busy ? (
         <div
           role="status"
-          className="flex flex-col items-center gap-1 rounded-lg bg-brand-50 px-4 py-4 text-center"
+          className="flex flex-col items-center gap-1 rounded-[12px] bg-brand-50 px-4 py-4 text-center"
         >
           <span className="t-shimmer text-lg font-semibold" data-text="AI đang đọc bằng chứng">
             AI đang đọc bằng chứng

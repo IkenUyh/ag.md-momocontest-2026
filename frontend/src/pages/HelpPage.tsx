@@ -31,7 +31,7 @@ function CasePicker({ onPick }: { onPick: (id: string) => void }) {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
+      <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
         <p className="text-ink-muted">
           Bạn chưa có hồ sơ nào có bằng chứng. Mở hồ sơ và thêm ảnh chụp tin nhắn của kẻ gian để AI
           soạn đơn tố giác giúp bạn.
@@ -44,16 +44,16 @@ function CasePicker({ onPick }: { onPick: (id: string) => void }) {
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-2.5">
       {items.map((c: CaseSummary) => (
         <li key={c.id}>
           <button
             type="button"
             onClick={() => onPick(c.id)}
-            className="flex w-full items-center gap-3 rounded-xl bg-surface p-4 text-left shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
+            className="flex w-full items-center gap-3 rounded-[20px] bg-surface p-4 text-left shadow-card transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.96]"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="font-semibold text-brand-900">{c.title}</span>
+              <span className="font-bold text-brand-900">{c.title}</span>
               <span className="text-md text-ink-muted">
                 {CHANNEL_LABELS[c.channel]}
                 {c.scenario && ` · ${c.scenario.name}`}
@@ -91,10 +91,10 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-3 rounded-xl bg-surface p-4 shadow-card">
+      <div className="flex items-center gap-3 rounded-[20px] bg-surface p-4 shadow-card">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-md text-ink-muted">Hồ sơ</span>
-          <span className="font-semibold text-brand-900">
+          <span className="font-bold text-brand-900">
             {c.data?.title ?? (c.isError ? 'Không tải được hồ sơ' : 'Đang tải...')}
           </span>
           {c.data && <RiskBadge level={c.data.risk_level} className="self-start" />}
@@ -102,7 +102,7 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
         <button
           type="button"
           onClick={onChange}
-          className="min-h-11 shrink-0 rounded-full px-3 text-md font-semibold text-brand-strong underline underline-offset-4"
+          className="min-h-11 shrink-0 rounded-full bg-brand-50 px-3.5 text-sm font-semibold text-brand-strong transition-[background-color,scale] duration-150 hover:bg-brand-100 active:scale-[0.96]"
         >
           Đổi hồ sơ
         </button>
@@ -111,7 +111,7 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
       {!report.data && (
         <form
           onSubmit={submit}
-          className="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-card"
+          className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card"
         >
           <p className="text-md text-ink-muted">
             Điền thêm nếu bạn nhớ, để đơn tố giác đầy đủ hơn. Không nhớ thì bỏ trống.
@@ -153,14 +153,14 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
             />
           </div>
           {report.isError && (
-            <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-md text-danger">
+            <p role="alert" className="rounded-[12px] bg-danger-soft px-4 py-3 text-md text-danger">
               {report.error.message}
             </p>
           )}
           {report.isPending ? (
             <div
               role="status"
-              className="flex flex-col items-center gap-1 rounded-lg bg-brand-50 p-4 text-center"
+              className="flex flex-col items-center gap-1 rounded-[12px] bg-brand-50 p-4 text-center"
             >
               <span
                 className="t-shimmer text-lg font-semibold"
@@ -203,17 +203,17 @@ export default function HelpPage() {
   const selectedCase = useCase(caseId ?? '')
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-4 pb-4">
+    <div className="flex flex-col gap-5 px-4 pt-2 pb-4">
       {caseId && selectedCase.data?.is_demo && (
         <DemoBanner message="Đang xem giờ vàng trên hồ sơ mẫu. Tên, số tài khoản và đơn tố giác đều từ dữ liệu giả." />
       )}
-      <div className="flex gap-3 rounded-xl bg-brand-900 p-4 text-on-brand">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-800 text-brand-300">
+      <div className="on-dark flex gap-3 rounded-[20px] bg-[linear-gradient(155deg,var(--color-hero-from)_0%,var(--color-hero-mid)_54%,var(--color-hero-to)_100%)] p-4 text-white shadow-raised">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/16 text-white">
           <HeartbeatIcon aria-hidden className="size-6" weight="duotone" />
         </span>
         <div className="flex flex-col gap-1">
-          <p className="font-semibold text-brand-100">Bình tĩnh, bạn không có lỗi</p>
-          <p className="text-md text-brand-50">
+          <p className="font-bold text-white">Bình tĩnh, bạn không có lỗi</p>
+          <p className="text-md text-white/90">
             Làm theo từng bước, càng sớm càng tốt. Ví An Tâm không thu tiền và không lấy lại tiền
             giúp bạn, chỉ chỉ đường tới đúng nơi: ví, ngân hàng và công an.
           </p>
@@ -224,7 +224,7 @@ export default function HelpPage() {
 
       <section aria-labelledby="tu-ho-so" className="flex flex-col gap-3">
         <div className="flex flex-col gap-0.5">
-          <h2 id="tu-ho-so" className="text-lg font-semibold text-brand-900">
+          <h2 id="tu-ho-so" className="text-lg font-bold text-brand-900">
             {caseId ? 'Hướng dẫn từ hồ sơ của bạn' : 'Bạn bị lừa trong vụ nào?'}
           </h2>
           {!caseId && (

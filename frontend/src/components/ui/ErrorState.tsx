@@ -18,7 +18,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-4 rounded-lg bg-surface px-5 py-8 text-center shadow-card"
+      className="flex flex-col items-center gap-4 rounded-[20px] bg-surface px-5 py-8 text-center shadow-card"
     >
       <span className="grid size-14 place-items-center rounded-full bg-danger-soft text-danger">
         <CloudSlashIcon aria-hidden className="size-7" weight="duotone" />

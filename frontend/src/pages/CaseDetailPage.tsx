@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
+import { PlusIcon, SparkleIcon, TrashIcon } from '@phosphor-icons/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { useCase, useDeleteCase } from '../api/queries'
@@ -18,6 +18,7 @@ import { ButtonLink } from '../components/ui/Button'
 import { DemoBanner } from '../components/ui/DemoMark'
 import { buttonClasses } from '../components/ui/buttonClasses'
 import { ErrorState } from '../components/ui/ErrorState'
+import { NotificationToast } from '../components/ui/NotificationToast'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { Skeleton, SkeletonList } from '../components/ui/Skeleton'
 import { cn } from '../lib/cn'
@@ -37,21 +38,27 @@ function Summary({ c }: { c: Case }) {
     <section
       aria-label="Tóm tắt hồ sơ"
       className={cn(
-        'flex flex-col gap-3 rounded-xl p-4 shadow-raised',
+        'flex flex-col gap-3 rounded-[20px] p-4 shadow-raised',
         level === 'danger'
           ? 'bg-[linear-gradient(160deg,var(--color-danger-soft),var(--color-surface)_70%)]'
           : 'bg-surface',
       )}
     >
       <div className="flex flex-col gap-0.5">
-        <h2 className="text-xl font-semibold text-brand-900">{c.title}</h2>
-        <p className="text-md text-ink-muted">
+        <h2 className="text-xl font-bold text-brand-900">{c.title}</h2>
+        <p className="text-md text-ink-muted tabular-nums">
           {CHANNEL_LABELS[c.channel]} · mở lúc {formatDateTime(c.created_at)}
         </p>
       </div>
       {level ? (
         <>
-          <RiskBadge level={level} size="lg" className="self-start" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <RiskBadge level={level} size="lg" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-1 text-xs font-semibold text-ai">
+              Bảo mật bởi AI
+              <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
+            </span>
+          </div>
           <p className="font-medium">{VERDICT_TEXT[level]}</p>
           {level !== 'safe' && (
             <Link
@@ -74,8 +81,8 @@ function Summary({ c }: { c: Case }) {
 
 function LoadingDetail() {
   return (
-    <div className="flex flex-col gap-4 px-4 pt-4" aria-busy>
-      <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
+    <div className="flex flex-col gap-4 px-4 pt-2" aria-busy>
+      <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
         <Skeleton className="h-6 w-2/3" />
         <Skeleton className="h-4 w-1/3" />
         <Skeleton className="h-9 w-32" />
@@ -138,16 +145,14 @@ export default function CaseDetailPage() {
   }
 
   return (
-    <div ref={topRef} className="flex scroll-mt-16 flex-col gap-6 px-4 pt-4 pb-4">
-      {justAdded && (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-lg bg-safe-soft px-4 py-3 font-medium text-safe"
-        >
-          <CheckCircleIcon aria-hidden className="size-6 shrink-0" weight="fill" />
-          Đã thêm bằng chứng. Kết quả bên dưới đã cập nhật.
-        </p>
-      )}
+    <div ref={topRef} className="flex scroll-mt-16 flex-col gap-5 px-4 pt-2 pb-4">
+      <NotificationToast
+        open={justAdded}
+        title="Đã thêm bằng chứng"
+        description="Kết quả bên dưới đã cập nhật."
+        onDismiss={() => setJustAdded(false)}
+        withNav
+      />
 
       {c.is_demo && (
         <DemoBanner message="Hồ sơ dựng sẵn bằng tên và số giả để bạn xem AI phân tích ra sao." />
@@ -158,7 +163,7 @@ export default function CaseDetailPage() {
       {c.isolation && <CallRelativeCard alert={c.isolation} />}
 
       {a?.analysis_source === 'fallback' && (
-        <p role="status" className="rounded-lg bg-check-soft px-4 py-3 text-md text-check">
+        <p role="status" className="rounded-[16px] bg-check-soft px-4 py-3 text-md text-check">
           Phân tích dự phòng, có thể kém chính xác hơn. Bạn thử lại sau để có kết quả đầy đủ.
         </p>
       )}
@@ -191,11 +196,11 @@ export default function CaseDetailPage() {
         aria-labelledby="them-bang-chung-title"
         className="flex scroll-mt-16 flex-col gap-3"
       >
-        <h2 id="them-bang-chung-title" className="text-lg font-semibold text-brand-900">
+        <h2 id="them-bang-chung-title" className="text-lg font-bold text-brand-900">
           {c.evidence.length ? 'Thêm bằng chứng mới' : 'Thêm bằng chứng đầu tiên'}
         </h2>
         {c.is_demo ? (
-          <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
+          <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
             <p className="text-ink-muted">
               Đây là hồ sơ mẫu nên không thêm bằng chứng được. Bạn mở hồ sơ của riêng mình để thử.
             </p>
@@ -254,11 +259,11 @@ export default function CaseDetailPage() {
 
       {/* Nút nổi đưa người dùng xuống form khi đang đọc kết quả ở trên */}
       {!c.is_demo && !formVisible && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-navbar)+env(safe-area-inset-bottom)+12px)] z-10 mx-auto flex max-w-app justify-end px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-navbar)+env(safe-area-inset-bottom)+2.5rem)] z-10 mx-auto flex max-w-app justify-end px-4">
           <button
             type="button"
             onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="pointer-events-auto inline-flex min-h-13 items-center gap-2 rounded-full bg-brand-800 pr-5 pl-4 font-semibold text-on-brand shadow-[0_8px_20px_-6px_var(--color-brand-900)] transition-[scale,background-color] duration-150 hover:bg-brand-900 active:scale-[0.96]"
+            className="on-dark pointer-events-auto inline-flex min-h-13 items-center gap-2 rounded-full bg-brand pr-5 pl-4 font-semibold text-on-brand shadow-fab transition-[scale,background-color] duration-150 hover:bg-brand-strong active:scale-[0.96]"
           >
             <PlusIcon aria-hidden className="size-5" weight="bold" />
             Thêm bằng chứng

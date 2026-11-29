@@ -102,10 +102,10 @@ export default function TransactionsPage() {
         <>
           <section
             aria-labelledby="tong-quan-thang"
-            className="flex flex-col gap-3 rounded-xl bg-surface p-3.5 shadow-raised"
+            className="flex flex-col gap-3 rounded-[20px] bg-surface p-3.5 shadow-raised"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="tong-quan-thang" className="text-lg font-semibold text-brand-900">
+              <h2 id="tong-quan-thang" className="text-lg font-bold text-brand-900 tabular-nums">
                 Tổng quan tháng {nowYm.month}
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(90deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-1 text-xs font-medium text-ai">
@@ -115,7 +115,7 @@ export default function TransactionsPage() {
             </div>
 
             <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2.5">
-              <div className="flex flex-col gap-1 rounded-[8px] bg-brand-50 p-3">
+              <div className="flex flex-col gap-1 rounded-[10px] bg-brand-50 p-3">
                 <span className="text-xs text-ink-muted">Đã kiểm tra</span>
                 <p className="flex items-baseline gap-1.5">
                   <span className="text-xl font-bold text-brand-900 tabular-nums">
@@ -125,7 +125,7 @@ export default function TransactionsPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-1 rounded-[8px] bg-safe-soft/75 p-3">
+              <div className="flex flex-col gap-1 rounded-[10px] bg-safe-soft/75 p-3">
                 <span className="text-xs text-safe">Tiền đã giữ lại</span>
                 <p className="text-lg font-bold whitespace-nowrap text-safe tabular-nums">
                   {formatVnd(savedAmount)}
@@ -139,13 +139,13 @@ export default function TransactionsPage() {
           </section>
 
           <section aria-labelledby="giao-dich-gan-day" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="giao-dich-gan-day" className="text-lg font-semibold text-brand-900">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="giao-dich-gan-day" className="text-lg font-bold text-brand-900">
                 Giao dịch gần đây
               </h2>
               <Link
                 to="/transfer"
-                className="text-sm font-semibold text-brand underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline"
               >
                 Chuyển tiền mới
               </Link>
@@ -167,7 +167,7 @@ export default function TransactionsPage() {
                 {monthGroups.map((group) => (
                   <div
                     key={group.key}
-                    className="overflow-hidden rounded-xl bg-surface shadow-card"
+                    className="overflow-hidden rounded-[20px] bg-surface shadow-card"
                   >
                     <div className="flex items-center justify-between bg-info-soft px-4 py-2 text-sm font-semibold text-info">
                       <span>{group.heading}</span>

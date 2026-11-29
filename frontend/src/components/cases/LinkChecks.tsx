@@ -14,12 +14,12 @@ export function LinkChecks({ items }: { items: LinkCheck[] }) {
 
   return (
     <section aria-labelledby="kiem-tra-link" className="flex flex-col gap-3">
-      <h2 id="kiem-tra-link" className="text-lg font-semibold text-brand-900">
+      <h2 id="kiem-tra-link" className="text-lg font-bold text-brand-900">
         Đường link trong hồ sơ
       </h2>
       <ul className="flex flex-col gap-3">
         {items.map((l, i) => (
-          <li key={i} className="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-card">
+          <li key={i} className="flex flex-col gap-2.5 rounded-[20px] bg-surface p-4 shadow-card">
             {l.verdict === 'unknown' ? (
               <span className="inline-flex min-h-8 items-center gap-1.5 self-start rounded-sm bg-ground px-2.5 text-md font-semibold text-ink-muted">
                 <QuestionIcon aria-hidden className="size-5" weight="fill" />
@@ -32,7 +32,7 @@ export function LinkChecks({ items }: { items: LinkCheck[] }) {
                 className="self-start"
               />
             )}
-            <p className="flex gap-2 text-md font-medium break-all">
+            <p className="flex gap-2 rounded-[12px] bg-ground px-3 py-2 font-mono text-sm font-medium break-all">
               <LinkIcon
                 aria-hidden
                 className="mt-0.5 size-5 shrink-0 text-ink-muted"

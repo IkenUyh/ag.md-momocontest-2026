@@ -59,10 +59,10 @@ export function DeleteCaseDialog({ open, title, loading, error, onCancel, onConf
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="flex w-full max-w-[420px] flex-col gap-4 rounded-xl bg-surface p-5 shadow-raised"
+        className="flex w-full max-w-[420px] flex-col gap-4 rounded-[20px] bg-surface p-5 shadow-raised"
       >
         <div className="flex flex-col gap-2">
-          <h2 id={titleId} className="text-lg font-semibold text-ink">
+          <h2 id={titleId} className="text-lg font-bold text-brand-900">
             Xóa hồ sơ này?
           </h2>
           <p id={descId} className="text-base text-ink-muted">

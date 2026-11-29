@@ -21,7 +21,7 @@ export function ScenarioProgress({
   return (
     <section
       aria-labelledby="kich-ban"
-      className="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-card"
+      className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card"
     >
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong">
@@ -31,14 +31,14 @@ export function ScenarioProgress({
           <h2 id="kich-ban" className="text-md text-ink-muted">
             Kịch bản AI nhận ra
           </h2>
-          <p className="text-lg leading-snug font-semibold text-brand-900">{scenario.name}</p>
-          <p className="text-md text-ink-muted">{confidenceText(scenario)}</p>
+          <p className="text-lg leading-snug font-bold text-brand-900">{scenario.name}</p>
+          <p className="text-md text-ink-muted tabular-nums">{confidenceText(scenario)}</p>
         </div>
       </div>
 
       {step && (
         <div className="flex flex-col gap-2">
-          <p className="font-semibold">
+          <p className="font-semibold text-brand-900 tabular-nums">
             Đang ở bước {step.index} trên {step.total}: {step.name}
           </p>
           <ol aria-hidden className="flex gap-1.5">
@@ -58,7 +58,7 @@ export function ScenarioProgress({
       )}
 
       {next && (
-        <div className="flex gap-3 rounded-lg bg-check-soft p-3">
+        <div className="flex gap-3 rounded-[12px] bg-check-soft p-3.5">
           <ArrowBendDownRightIcon
             aria-hidden
             className="mt-0.5 size-6 shrink-0 text-check"
@@ -67,7 +67,9 @@ export function ScenarioProgress({
           <div className="flex flex-col gap-0.5">
             <p className="font-semibold text-check">Bước tiếp theo kẻ gian có thể làm</p>
             {predictedAt && (
-              <p className="text-md text-check">Báo lúc {formatTimeAndDate(predictedAt)}</p>
+              <p className="text-md text-check tabular-nums">
+                Báo lúc {formatTimeAndDate(predictedAt)}
+              </p>
             )}
             <p className="text-md">{next}</p>
           </div>

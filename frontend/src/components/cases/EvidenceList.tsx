@@ -24,10 +24,10 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
 
   return (
     <section aria-labelledby="bang-chung" className="flex flex-col gap-3">
-      <h2 id="bang-chung" className="text-lg font-semibold text-brand-900">
+      <h2 id="bang-chung" className="text-lg font-bold text-brand-900 tabular-nums">
         Bằng chứng đã thêm ({items.length})
       </h2>
-      <ul className="flex flex-col divide-y divide-hairline rounded-xl bg-surface shadow-card">
+      <ul className="flex flex-col divide-y divide-hairline rounded-[20px] bg-surface shadow-card">
         {sorted.map((ev) => {
           const Icon = ICONS[ev.kind]
           return (
@@ -36,17 +36,17 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
                 <img
                   src={apiAssetUrl(ev.preview)}
                   alt={`Ảnh chụp cuộc trò chuyện, thêm lúc ${formatDateTime(ev.created_at)}`}
-                  className="size-14 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10"
+                  className="size-14 shrink-0 rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-black/10"
                 />
               ) : (
-                <span className="grid size-14 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-strong">
+                <span className="grid size-14 shrink-0 place-items-center rounded-[10px] bg-brand-50 text-brand-strong">
                   <Icon aria-hidden className="size-7" weight="duotone" />
                 </span>
               )}
               <div className="flex min-w-0 flex-col gap-0.5">
                 <p className="text-md font-semibold">
                   {EVIDENCE_LABELS[ev.kind]}
-                  <span className="font-normal text-ink-muted">
+                  <span className="font-normal text-ink-muted tabular-nums">
                     {' '}
                     · {formatDateTime(ev.created_at)}
                   </span>

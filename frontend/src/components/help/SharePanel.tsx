@@ -58,9 +58,9 @@ export function SharePanel({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-xl bg-[linear-gradient(135deg,var(--color-brand-50),var(--color-brand-100))] p-4"
+      className="flex flex-col gap-3 rounded-[20px] bg-[linear-gradient(135deg,var(--color-brand-50),var(--color-brand-100))] p-4 shadow-card ring-1 ring-brand-200/70"
     >
-      <h2 id={headingId} className="flex items-center gap-2 text-lg font-semibold text-brand-900">
+      <h2 id={headingId} className="flex items-center gap-2 text-lg font-bold text-brand-900">
         <UsersThreeIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
         {heading}
       </h2>
@@ -69,12 +69,14 @@ export function SharePanel({
       {link ? (
         <>
           {isDemo && <DemoBadge className="self-start" />}
-          <p className="rounded-lg bg-surface p-3 text-md font-medium break-all shadow-card">
+          <p className="rounded-[12px] bg-surface p-3 text-md font-medium break-all shadow-card">
             {link.url}
           </p>
-          <p className="text-md text-ink-muted">Hết hạn lúc {formatTimeAndDate(link.expires_at)}</p>
+          <p className="text-md text-ink-muted tabular-nums">
+            Hết hạn lúc {formatTimeAndDate(link.expires_at)}
+          </p>
           {failed && (
-            <p role="alert" className="rounded-md bg-check-soft px-4 py-3 text-md text-check">
+            <p role="alert" className="rounded-[12px] bg-check-soft px-4 py-3 text-md text-check">
               Máy chưa cho chép tự động. Bạn nhấn giữ vào link ở trên để chép.
             </p>
           )}

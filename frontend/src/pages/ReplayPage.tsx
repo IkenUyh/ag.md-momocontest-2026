@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react'
 import { useParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import { DemoBadge } from '../components/ui/DemoMark'
 import { EmptyState } from '../components/ui/EmptyState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import {
@@ -39,10 +40,13 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
   const pay = transferTurn(data)
   if (!result) {
     return (
-      <p className="flex gap-2 rounded-lg bg-info-soft p-3 text-md text-ink">
+      <p className="flex gap-2 rounded-[16px] bg-info-soft p-3.5 text-md text-ink">
         <InfoIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-info" weight="duotone" />
-        Vụ này chưa được chạy qua ag.md. Chạy <code className="font-mono">tools/replay/run.py</code>{' '}
-        với backend có model thật để có kết quả.
+        <span>
+          Vụ này chưa được chạy qua ag.md. Chạy{' '}
+          <code className="font-mono">tools/replay/run.py</code> với backend có model thật để có kết
+          quả.
+        </span>
       </p>
     )
   }
@@ -51,20 +55,20 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
   return (
     <section
       aria-label="Kết quả"
-      className="flex flex-col gap-2 rounded-xl bg-brand-900 p-4 text-on-brand on-dark"
+      className="on-dark flex flex-col gap-2 rounded-[20px] bg-[linear-gradient(155deg,var(--color-hero-from)_0%,var(--color-hero-mid)_54%,var(--color-hero-to)_100%)] p-4 text-white shadow-raised"
     >
       {result.mock && (
-        <p className="rounded-sm bg-danger px-2 py-1 text-md font-semibold text-on-danger">
+        <p className="rounded-[10px] bg-danger px-2.5 py-1.5 text-md font-semibold text-on-danger">
           Kết quả từ AI giả lập, không dùng để trình bày.
         </p>
       )}
-      <p className="text-lg font-semibold">
+      <p className="text-lg font-bold tabular-nums">
         {danger === null
           ? 'ag.md chưa báo Nguy hiểm ở lượt nào'
           : `ag.md báo Nguy hiểm từ lượt ${danger + 1}/${data.turns.length}`}
       </p>
       {pay !== null && (
-        <p className="text-md text-brand-50">
+        <p className="text-md text-white/90 tabular-nums">
           Nạn nhân thật chuyển tiền lần đầu ở lượt {pay + 1}.
           {danger !== null &&
             (danger <= pay
@@ -73,7 +77,7 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
           {verdict && ` Lúc bấm chuyển, CP2 kết luận: ${VERDICT_HEADLINE[verdict.risk_level].toLowerCase()}.`}
         </p>
       )}
-      <p className="text-md text-brand-200">
+      <p className="text-xs text-white/75 tabular-nums">
         Chạy ngày {result.generated_at.slice(0, 10)}
         {result.model && ` · model ${result.model}`}
       </p>
@@ -84,12 +88,19 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
 function Bubble({ sender, text, contact }: { sender: 'me' | 'other'; text: string; contact: string }) {
   const mine = sender === 'me'
   return (
-    <div className={cn('flex flex-col gap-0.5', mine ? 'items-end' : 'items-start')}>
-      {!mine && <span className="px-1 text-md text-ink-muted">{contact}</span>}
+    <div
+      className={cn(
+        't-bubble-in flex flex-col gap-0.5',
+        mine ? 't-bubble-in--me items-end' : 't-bubble-in--other items-start',
+      )}
+    >
+      {!mine && <span className="px-1 text-xs font-medium text-ink-muted">{contact}</span>}
       <p
         className={cn(
-          'max-w-[85%] rounded-2xl px-3.5 py-2',
-          mine ? 'rounded-br-sm bg-brand-100 text-brand-900' : 'rounded-bl-sm bg-surface shadow-card',
+          'max-w-[85%] px-3.5 py-2.5 text-base leading-snug',
+          mine
+            ? 'rounded-[18px] rounded-br-[6px] bg-brand text-on-brand shadow-card'
+            : 'rounded-[18px] rounded-bl-[6px] bg-ground text-ink ring-1 ring-hairline',
         )}
       >
         {text}
@@ -101,28 +112,37 @@ function Bubble({ sender, text, contact }: { sender: 'me' | 'other'; text: strin
 function AgPanel({ r, turnCount }: { r: ReplayTurnResult; turnCount: number }) {
   const p = r.prediction
   return (
-    <div className="flex flex-col gap-2 rounded-lg bg-surface p-3 shadow-[inset_0_0_0_1.5px_var(--color-hairline)]">
-      <p className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 font-semibold text-brand-strong">
-          <ShieldCheckIcon aria-hidden className="size-5" weight="fill" />
-          ag.md
+    <div className="flex flex-col gap-2 rounded-[12px] bg-ground/60 p-3.5 ring-1 ring-hairline">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 font-bold text-brand-strong">
+            <ShieldCheckIcon aria-hidden className="size-5" weight="fill" />
+            ag.md
+          </span>
+          <RiskBadge level={r.case_risk_level} />
+          {r.analysis_source === 'fallback' && (
+            <span className="text-xs text-ink-muted">luật dự phòng</span>
+          )}
+        </p>
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold text-ai">
+          Bảo mật bởi AI
+          <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
         </span>
-        <RiskBadge level={r.case_risk_level} />
-        {r.analysis_source === 'fallback' && (
-          <span className="text-md text-ink-muted">luật dự phòng</span>
-        )}
-      </p>
+      </div>
       {r.scenario ? (
         <p className="text-md">
           <span className="font-semibold">{r.scenario.name}</span>
-          {r.current_step &&
-            ` · bước ${r.current_step.index}/${r.current_step.total}: ${r.current_step.name}`}
+          {r.current_step && (
+            <span className="tabular-nums">
+              {` · bước ${r.current_step.index}/${r.current_step.total}: ${r.current_step.name}`}
+            </span>
+          )}
         </p>
       ) : (
         <p className="text-md text-ink-muted">Chưa xếp được vào kịch bản nào trong thư viện.</p>
       )}
       {p && (
-        <div className="flex gap-2 rounded-md bg-brand-50 p-2.5 text-md text-brand-900">
+        <div className="flex gap-2 rounded-[10px] bg-brand-50 p-2.5 text-md text-brand-900">
           <SparkleIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="duotone" />
           <div className="flex flex-col gap-0.5">
             <span>
@@ -130,7 +150,7 @@ function AgPanel({ r, turnCount }: { r: ReplayTurnResult; turnCount: number }) {
               {p.text}
             </span>
             {p.status === 'confirmed' && p.confirmed_turn !== null && (
-              <span className="inline-flex items-center gap-1 font-semibold text-safe">
+              <span className="inline-flex items-center gap-1 font-semibold text-safe tabular-nums">
                 <CheckCircleIcon aria-hidden className="size-5" weight="fill" />
                 Thành sự thật ở lượt {p.confirmed_turn + 1}/{turnCount}
               </span>
@@ -156,16 +176,18 @@ function TransferBlock({
   const cp2 = result?.transfer
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-2 rounded-lg bg-danger-soft p-3 text-md text-danger-strong">
+      <div className="flex gap-2 rounded-[12px] bg-danger-soft p-3.5 text-md text-danger-strong">
         <CurrencyCircleDollarIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="fill" />
         <div className="flex flex-col gap-0.5">
           <p className="font-semibold">Nạn nhân thật chuyển tiền lần đầu ở đây</p>
-          {loss.total !== null && <p>Tổng thiệt hại theo bài báo: {formatVnd(loss.total)}.</p>}
+          {loss.total !== null && (
+            <p className="tabular-nums">Tổng thiệt hại theo bài báo: {formatVnd(loss.total)}.</p>
+          )}
           <p className="text-ink">{loss.note}</p>
         </div>
       </div>
-      <div className="flex flex-col gap-2 rounded-lg bg-surface p-3 shadow-[inset_0_0_0_1.5px_var(--color-hairline)]">
-        <p className="font-semibold text-brand-strong">
+      <div className="flex flex-col gap-2 rounded-[12px] bg-surface p-3.5 ring-1 ring-hairline">
+        <p className="font-semibold text-brand-strong tabular-nums">
           CP2 khi bấm chuyển {formatVnd(t.amount)} tới {t.recipient_account}
         </p>
         <p className="text-md text-ink-muted">{t.amount_note}</p>
@@ -225,17 +247,20 @@ export default function ReplayPage() {
   const done = shown >= total
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold text-brand-900">{data.title}</h1>
+    <div className="flex flex-col gap-4 px-4 pt-2 pb-4">
+      <header className="flex flex-col gap-2.5 rounded-[20px] bg-surface p-4 shadow-card">
+        <DemoBadge className="self-start" />
+        <h2 className="text-xl font-bold text-brand-900">{data.title}</h2>
         <a
           href={data.source.url}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 self-start text-md font-medium text-brand-strong underline underline-offset-4"
+          className="inline-flex min-h-11 items-center gap-1.5 self-start text-md font-semibold text-info underline underline-offset-4"
         >
           <NewspaperIcon aria-hidden className="size-5" weight="duotone" />
-          {data.source.outlet}, {formatDate(data.source.date)}
+          <span className="tabular-nums">
+            {data.source.outlet}, {formatDate(data.source.date)}
+          </span>
           <ArrowSquareOutIcon aria-hidden className="size-4" />
         </a>
         <p className="text-md text-ink-muted">
@@ -246,18 +271,22 @@ export default function ReplayPage() {
 
       <Summary data={data} result={result} />
 
-      <ol className="flex flex-col gap-5" aria-live="polite">
+      <ol className="flex flex-col gap-4" aria-live="polite">
         {data.turns.slice(0, shown).map((turn, i) => {
           const r = result?.turns[i]
           return (
-            <li key={i} ref={i === shown - 1 ? lastRef : undefined} className="flex scroll-mt-20 flex-col gap-2.5">
+            <li
+              key={i}
+              ref={i === shown - 1 ? lastRef : undefined}
+              className="flex scroll-mt-20 flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card"
+            >
               <p className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold text-brand-900">
+                <span className="font-bold text-brand-900 tabular-nums">
                   Lượt {i + 1}/{total}
                 </span>
-                <span className="text-md text-ink-muted">{turn.when}</span>
+                <span className="text-xs font-medium text-ink-muted tabular-nums">{turn.when}</span>
               </p>
-              <p className="rounded-md bg-ground px-3 py-2 text-md text-ink-muted">
+              <p className="rounded-[12px] bg-ground px-3 py-2 text-md text-ink-muted">
                 <span className="font-semibold text-ink">Theo bài báo: </span>
                 {turn.based_on}
               </p>
@@ -273,20 +302,24 @@ export default function ReplayPage() {
         })}
       </ol>
 
-      {done ? (
-        <Button variant="secondary" onClick={() => setShown(1)}>
-          Xem lại từ đầu
-        </Button>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <Button onClick={() => setShown((n) => n + 1)}>
-            Lượt tiếp theo ({shown + 1}/{total})
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-md">
+        {done ? (
+          <Button variant="secondary" size="lg" block onClick={() => setShown(1)}>
+            Xem lại từ đầu
           </Button>
-          <Button variant="ghost" onClick={() => setShown(total)}>
-            Xem hết
-          </Button>
-        </div>
-      )}
+        ) : (
+          <>
+            <Button size="lg" block onClick={() => setShown((n) => n + 1)}>
+              <span className="tabular-nums">
+                Lượt tiếp theo ({shown + 1}/{total})
+              </span>
+            </Button>
+            <Button variant="ghost" block onClick={() => setShown(total)}>
+              Xem hết
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   )
 }

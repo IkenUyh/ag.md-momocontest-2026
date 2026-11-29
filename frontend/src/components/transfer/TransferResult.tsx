@@ -22,7 +22,7 @@ export function TransferResult({ outcome, body, caseId, passed, onRestart }: Pro
 
   return (
     <section aria-labelledby="ket-qua" className="flex flex-col gap-4">
-      <div className="flex flex-col items-center gap-3 rounded-xl bg-surface px-4 py-8 text-center shadow-raised">
+      <div className="flex flex-col items-center gap-3 rounded-[20px] bg-surface px-4 py-8 text-center shadow-raised">
         <span
           className={
             sent
@@ -32,32 +32,32 @@ export function TransferResult({ outcome, body, caseId, passed, onRestart }: Pro
         >
           <Icon aria-hidden className="size-12" weight="fill" />
         </span>
-        <h2 id="ket-qua" className="text-xl font-semibold text-brand-900">
+        <h2 id="ket-qua" className="text-xl font-bold text-brand-900">
           {sent ? 'Đã chuyển tiền' : 'Đã hủy giao dịch'}
         </h2>
-        <p className="text-2xl font-semibold tabular-nums">{formatVnd(body.amount)}</p>
-        <p className="text-md text-ink-muted">
+        <p className="text-2xl font-bold tabular-nums">{formatVnd(body.amount)}</p>
+        <p className="text-md text-ink-muted tabular-nums">
           {sent ? 'tới' : 'không chuyển tới'} {body.recipient_name} · {body.recipient_account}
         </p>
-        <p className="text-md text-ink-muted">{formatDateTime(at)}</p>
+        <p className="text-md text-ink-muted tabular-nums">{formatDateTime(at)}</p>
         <p className="rounded-full bg-ground px-3 py-1 text-md text-ink-muted">
           Giao dịch giả lập, không có tiền thật
         </p>
       </div>
 
       {passed && (
-        <p className="rounded-lg bg-brand-50 p-4 text-md text-brand-900">
+        <p className="rounded-[16px] bg-brand-50 p-4 text-md text-brand-900">
           Giao dịch này bình thường nên trợ lý không cần hỏi gì thêm.
         </p>
       )}
       {!sent && (
-        <p className="rounded-lg bg-brand-50 p-4 text-md text-brand-900">
+        <p className="rounded-[16px] bg-brand-50 p-4 text-md text-brand-900">
           Bạn đã làm đúng. Nếu người kia tiếp tục giục chuyển tiền hoặc đe dọa, bạn ngừng trả lời và
           kể với người thân.
         </p>
       )}
       {sent && caseId && (
-        <p className="rounded-lg bg-danger-soft p-4 text-md text-danger">
+        <p className="rounded-[16px] bg-danger-soft p-4 text-md text-danger">
           Nếu sau này bạn nghi mình bị lừa, mở mục "Tôi vừa bị lừa" ngay để làm các việc cần thiết
           trong giờ đầu.
         </p>

@@ -225,7 +225,7 @@ export default function ScanPage() {
           : null
 
   return (
-    <div className="on-dark relative mx-auto flex min-h-dvh w-full max-w-app flex-col justify-between overflow-hidden bg-[#120d14] text-white">
+    <div className="on-dark relative mx-auto flex min-h-dvh w-full max-w-app flex-col justify-between overflow-hidden bg-camera-bg text-white">
       {/* Camera nền toàn màn */}
       <video
         ref={videoRef}
@@ -253,19 +253,19 @@ export default function ScanPage() {
           type="button"
           onClick={goBack}
           aria-label="Quay lại"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-white/16 text-white backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-white/25 active:scale-[0.94]"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-white/16 text-white backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-white/25 active:scale-[0.96]"
         >
           <ArrowLeftIcon aria-hidden className="size-6" weight="bold" />
         </button>
         <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-[-0.01em] text-white">
           Quét mã QR
         </h1>
-        <div className="ml-auto flex h-10 shrink-0 items-center rounded-full bg-white/16 px-0.5 text-white backdrop-blur-md">
+        <div className="ml-auto flex h-11 shrink-0 items-center rounded-full bg-white/16 px-0.5 text-white backdrop-blur-md">
           <Link
             to="/about"
             onClick={stopCamera}
             aria-label="Hỗ trợ và thông tin ứng dụng"
-            className="grid size-10 place-items-center rounded-full transition-[background-color] duration-150 hover:bg-white/20"
+            className="grid size-11 place-items-center rounded-full transition-[background-color] duration-150 hover:bg-white/20"
           >
             <HeadsetIcon aria-hidden className="size-[1.375rem]" />
           </Link>
@@ -274,7 +274,7 @@ export default function ScanPage() {
             to="/"
             onClick={stopCamera}
             aria-label="Về trang chủ"
-            className="grid size-10 place-items-center rounded-full transition-[background-color] duration-150 hover:bg-white/20"
+            className="grid size-11 place-items-center rounded-full transition-[background-color] duration-150 hover:bg-white/20"
           >
             <HouseIcon aria-hidden className="size-[1.375rem]" />
           </Link>
@@ -321,7 +321,7 @@ export default function ScanPage() {
               <button
                 type="button"
                 onClick={retryScan}
-                className="min-h-10 rounded-full bg-white/18 px-4 text-sm font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-white/28 active:scale-[0.96]"
+                className="min-h-11 rounded-full bg-white/18 px-4 text-sm font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-white/28 active:scale-[0.96]"
               >
                 Thử bật lại camera
               </button>

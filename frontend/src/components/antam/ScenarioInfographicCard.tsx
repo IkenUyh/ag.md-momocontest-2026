@@ -28,7 +28,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
       {match && (
         <div
           className={cn(
-            'inline-flex items-center self-start rounded-full px-2.5 py-1 text-xs font-bold',
+            'inline-flex items-center self-start rounded-full px-2.5 py-1 text-xs font-bold tabular-nums',
             match.isDemo
               ? 'bg-brand-soft text-brand-strong ring-1 ring-brand-300'
               : 'bg-brand text-on-brand',
@@ -42,7 +42,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
 
       <Link
         to={`/an-tam/kich-ban/${scenario.id}`}
-        className="flex flex-1 flex-col gap-3 rounded-xl text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex flex-1 flex-col gap-3 rounded-[12px] text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <div className="flex flex-col gap-1">
           <h3 className="text-lg leading-snug font-bold text-brand-900">{scenario.name}</h3>
@@ -57,7 +57,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
               <li
                 key={step.index}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-xl px-2 py-1.5',
+                  'flex items-start gap-2.5 rounded-[12px] px-2 py-1.5',
                   isCurrent ? 'bg-brand-50 ring-1 ring-brand-300' : 'bg-ground/60',
                 )}
               >
@@ -103,7 +103,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
 
       <Link
         to="/cases?new=1"
-        className="mt-auto flex min-h-11 items-center justify-between gap-2 rounded-xl bg-ground px-3.5 text-sm font-semibold text-ink transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
+        className="mt-auto flex min-h-11 items-center justify-between gap-2 rounded-[12px] bg-ground px-3.5 text-sm font-semibold text-ink transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
       >
         <span>Gửi ảnh chat để kiểm tra</span>
         <CaretRightIcon aria-hidden className="size-4 shrink-0 text-ink-muted" weight="bold" />

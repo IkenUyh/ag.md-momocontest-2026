@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CameraIcon,
   CaretRightIcon,
@@ -44,14 +44,22 @@ export function VerdictPanel({
 }: Props) {
   const [confirming, setConfirming] = useState(false)
   const [screenshotSent, setScreenshotSent] = useState(false)
+  const [shown, setShown] = useState(false)
   const risky = verdict.risk_level !== 'safe'
   const reportHref = verdict.case_id ? `/help?case=${encodeURIComponent(verdict.case_id)}` : '/help'
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   return (
     <section aria-labelledby="ket-luan" className="flex flex-col gap-4">
       <div
+        data-open={shown ? 'true' : 'false'}
         className={cn(
-          'flex flex-col gap-3 rounded-[20px] p-4 shadow-raised',
+          't-panel-slide t-stagger flex flex-col gap-3 rounded-[20px] p-4 shadow-raised',
+          shown && 'is-shown',
           verdict.risk_level === 'danger'
             ? 'bg-[linear-gradient(160deg,var(--color-danger-soft),var(--color-surface)_68%)]'
             : verdict.risk_level === 'check'
@@ -67,7 +75,10 @@ export function VerdictPanel({
           </span>
         </div>
 
-        <h2 id="ket-luan" className="text-xl font-bold text-brand-900">
+        <h2
+          id="ket-luan"
+          className="t-stagger-line t-stagger-line--1 text-xl font-bold text-brand-900"
+        >
           {HEADLINE[verdict.risk_level]}
         </h2>
 
@@ -78,7 +89,7 @@ export function VerdictPanel({
           </p>
         )}
 
-        <p className="whitespace-pre-line">{verdict.explanation}</p>
+        <p className="t-stagger-line t-stagger-line--2 whitespace-pre-line">{verdict.explanation}</p>
 
         {verdict.fallback && (
           <p className="text-md text-ink-muted">
@@ -87,17 +98,17 @@ export function VerdictPanel({
         )}
 
         {verdict.seen_in_cases > 0 && (
-          <div className="flex gap-2.5 rounded-[14px] bg-check-soft p-3.5 text-md text-check">
+          <div className="flex gap-2.5 rounded-[12px] bg-check-soft p-3.5 text-md text-check">
             <WarningIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="duotone" />
             <div className="flex flex-col gap-1">
-              <p className="font-semibold">
+              <p className="font-semibold tabular-nums">
                 Số tài khoản này đã xuất hiện trong {verdict.seen_in_cases} hồ sơ nghi vấn khác do
                 người dùng báo.
               </p>
               {verdict.seen_scenarios && verdict.seen_scenarios.length > 0 && (
                 <ul className="flex flex-col gap-0.5 text-ink">
                   {verdict.seen_scenarios.map((s) => (
-                    <li key={s.id ?? 'chua-ro'}>
+                    <li key={s.id ?? 'chua-ro'} className="tabular-nums">
                       <span className="font-semibold tabular-nums">{s.count}</span> hồ sơ {s.name}
                       {s.furthest_step &&
                         `, xa nhất tới bước ${s.furthest_step.index}/${s.furthest_step.total}: ${s.furthest_step.name}`}
@@ -158,7 +169,7 @@ export function VerdictPanel({
         {risky && (
           <Link
             to={reportHref}
-            className="mt-1 flex min-h-12 items-center justify-between gap-2 rounded-[14px] bg-ground px-3.5 py-2.5 text-md font-medium text-ink-muted ring-1 ring-hairline transition-[background-color,color,scale] duration-150 hover:bg-hairline/70 hover:text-ink active:scale-[0.98]"
+            className="mt-1 flex min-h-12 items-center justify-between gap-2 rounded-[12px] bg-ground px-3.5 py-2.5 text-md font-medium text-ink-muted ring-1 ring-hairline transition-[background-color,color,scale] duration-150 hover:bg-hairline/70 hover:text-ink active:scale-[0.98]"
           >
             <span className="flex items-center gap-2">
               <FlagIcon aria-hidden className="size-4.5 shrink-0" weight="duotone" />
@@ -184,10 +195,13 @@ export function VerdictPanel({
             </div>
           </div>
           {screenshotSent ? (
-            <p className="flex items-center gap-2 rounded-[14px] bg-safe-soft px-4 py-3 font-medium text-safe">
+            <p className="flex flex-wrap items-center gap-2 rounded-[12px] bg-safe-soft px-4 py-3 font-medium text-safe">
               <CheckCircleIcon aria-hidden className="size-6 shrink-0" weight="fill" />
-              Đã thêm vào hồ sơ.{' '}
-              <Link to={`/cases/${verdict.case_id}`} className="underline underline-offset-4">
+              <span>Đã thêm vào hồ sơ.</span>
+              <Link
+                to={`/cases/${verdict.case_id}`}
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
                 Xem phân tích
               </Link>
             </p>

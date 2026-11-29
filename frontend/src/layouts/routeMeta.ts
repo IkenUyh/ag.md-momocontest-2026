@@ -51,7 +51,7 @@ export const ROUTE_META = {
   },
   about: {
     title: 'Thông tin ứng dụng',
-    tone: 'plain',
+    tone: 'me',
     icon: InfoIcon,
     tagline: 'Phiên bản, nguồn dữ liệu và cách hoạt động',
   },
@@ -106,7 +106,7 @@ export const ROUTE_META = {
   },
   ops: {
     title: 'Đội vận hành',
-    tone: 'plain',
+    tone: 'cases',
     icon: ChartPieSliceIcon,
     tagline: 'Hồ sơ nghi vấn và cụm đường dây',
   },
@@ -122,7 +122,7 @@ export const ROUTE_META = {
     icon: FilmStripIcon,
     tagline: 'Xem lại vụ thật theo từng lượt tin nhắn',
   },
-  '*': { title: 'Không tìm thấy trang', tone: 'plain', icon: QuestionIcon },
+  '*': { title: 'Không tìm thấy trang', tone: 'home', icon: QuestionIcon },
 } satisfies Record<string, RouteHandle>
 
 export type RoutePath = keyof typeof ROUTE_META

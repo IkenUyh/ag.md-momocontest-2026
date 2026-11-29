@@ -251,20 +251,34 @@ Backend giới hạn các endpoint gọi AI theo IP người dùng. CloudFront g
 
 Trên máy của mình, chạy `git log -p` và kiểm tra không có key, mật khẩu hay file `.env` nào trong lịch sử commit.
 
+Mở trình duyệt trên điện thoại hoặc ở khổ 360x780 để rà qua các màn chính sau khi dựng lại:
+
+- Kiểm tra `GET /api/health` trả HTTP 200 và mở `/about` để đối chiếu mã commit trùng với mục Bản đang chạy, rồi bấm nút kiểm tra kết nối máy chủ.
+- Mở trang chủ `/`: kiểm tra thanh tìm kiếm viên thuốc, hàng nút nhanh, thẻ số dư ví demo có nút ẩn hoặc hiện, lưới tiện ích 4 cột và thanh điều hướng 5 tab với nút Quét QR ở giữa.
+- Mở hướng dẫn dùng thử `/?tour=1`: đi đủ 4 bước từ `/cases/demo-cong-an` tới dòng thời gian, chuyển tiền mẫu `/transfer?demo=police` và giờ vàng `/help?case=demo-cong-an`.
+- Mở Hub Chống lừa đảo `/an-tam` và chi tiết một kịch bản `/an-tam/kich-ban/gia-danh-cong-an`: kiểm tra dải cuộn ngang 7 kịch bản tải từ `/api/scenarios`, nhãn bước trùng hồ sơ và thẻ Thử thách hôm nay.
+- Mở tra cứu nhanh `/lookup`: thử tra `0900 000 001`, `0000 1111 2222` và đường link mẫu để xác nhận ba trạng thái hiển thị cùng danh sách 7 kịch bản bên dưới.
+- Mở quét mã QR `/scan` từ nút tròn giữa thanh điều hướng: thử chọn ảnh mã QR VietQR để điền sẵn thông tin sang `/transfer` và thử ảnh QR chứa link để chuyển sang `/lookup`.
+- Mở chuyển tiền `/transfer`: kiểm tra bước chọn Ví khác hoặc ngân hàng chung (NH A tới NH F), bước nhập có tra cứu tự động dưới ô tài khoản, trò chuyện bong bóng với Trợ lý An Tâm, thẻ kết luận có nút "Báo cáo số tài khoản này" và hai lựa chọn tự quyết.
+- Mở lịch sử giao dịch `/transactions`: kiểm tra thẻ tổng quan tháng hiện tại, danh sách nhóm theo tháng và bấm vào một dòng gắn hồ sơ để mở `/cases/:id`.
+- Mở `/cases`, `/cases/:id`, `/help`, `/share/demo-share-cong-an`, `/tai-hien`, `/ops`, `/me` và một đường dẫn sai để kiểm tra bố cục thẻ trắng bo tròn, không tràn ngang và đủ nhãn `MẪU MÔ PHỎNG` ở dữ liệu demo.
+
 ## Thử trên điện thoại thật
 
 Làm trên hai máy: một Android mở bằng Chrome, một iPhone mở bằng Safari. Tắt Wi-Fi để chạy bằng 4G, vì giám khảo nhiều khả năng cũng mở bằng mạng di động.
 
-1. Mở link sản phẩm. Trang chủ hiện trong vài giây. Vào `/cases` rồi kéo xuống để tải lại trang, không bị lỗi 404.
-2. Bấm "Xem hồ sơ mẫu" ở trang chủ. Hồ sơ "Người tự xưng công an" hiện mức Nguy hiểm, bước 4/5 và các câu đáng ngờ.
-3. Chọn ảnh từ thư viện: vào Hồ sơ, Mở hồ sơ mới, đặt tên, chọn loại Ảnh chụp rồi chọn một ảnh chụp màn hình cuộc chat. Ảnh xem trước hiện kèm dung lượng tính bằng KB. Bấm "Gửi cho AI đọc", kết quả về trong khoảng 1 phút. Gửi thêm một ảnh có đánh dấu "Lưu ảnh này vào hồ sơ", ảnh đó hiện trong danh sách bằng chứng.
-4. Camera quét QR: trong cùng hồ sơ, chọn loại Mã QR rồi bấm "Chọn ảnh có mã QR". Android chọn Máy ảnh, iPhone chọn Chụp ảnh, rồi chụp một mã QR in ra giấy hoặc hiện trên màn hình máy khác. Nội dung mã tự điền vào ô bên dưới. Thử thêm một lần với ảnh QR có sẵn trong thư viện.
-5. Chuyển tiền: bấm mẫu "Chuyển 45 triệu cho người lạ" rồi Tiếp tục. Trả lời bằng nút gợi ý, có một câu tự gõ. Sau tối đa 3 câu phải thấy kết luận cùng hai nút "Hủy giao dịch" và "Tôi vẫn muốn chuyển". Thử thêm mẫu "Trả tiền hàng 150.000 đ", giao dịch này đi thẳng, trợ lý không hỏi.
-6. Bấm gọi điện: vào "Bị lừa?", bấm "Gọi 1900 0000" và "Gọi 113". Máy mở trình quay số với số đã điền sẵn. Đừng bấm nút gọi thật, nhất là với 113. Số 1900 0000 là số giả lập.
-7. Sao chép: chọn một hồ sơ, bấm "Lập hướng dẫn và đơn tố giác", rồi bấm "Chép đơn" và dán vào ứng dụng ghi chú. Đơn đủ chữ, dấu tiếng Việt đúng. Bấm "Tải về": Android lưu file `.txt`, iPhone mở file trong Safari để lưu vào ứng dụng Tệp.
-8. Chia sẻ: bấm "Tạo link cho người thân" rồi "Gửi". Bảng chia sẻ của điện thoại hiện ra. Bấm "Chép link" rồi mở link đó trên máy còn lại. Trang tóm tắt mở được và không có số tài khoản hay số điện thoại.
-9. Ở dòng cuối trang chủ, bấm "Xem danh sách hồ sơ". Danh sách của đội vận hành hiện ra và các nút lọc chạy đúng.
-10. Vào `/about`, mã commit trùng với mục "Bản đang chạy" bên dưới.
+1. Mở link sản phẩm. Trang chủ hiện trong vài giây với thanh tìm kiếm, thẻ số dư ví demo (bấm biểu tượng con mắt để ẩn hoặc hiện) và lưới tiện ích. Vào `/cases` rồi kéo xuống để tải lại trang, không bị lỗi 404.
+2. Bấm "Xem hồ sơ mẫu" ở trang chủ. Hồ sơ "Người tự xưng công an" hiện mức Nguy hiểm, bước 4/5 và các câu đáng ngờ. Tiếp tục bấm "Xem cách dùng" hoặc mở `/?tour=1` để đi hết 4 bước hướng dẫn.
+3. Mở Hub "Chống lừa đảo" (`/an-tam`) từ lưới tiện ích hoặc tab Tôi (`/me`). Lướt ngang các thẻ kịch bản, bấm vào một kịch bản để xem chi tiết từng bước, rồi trả lời một câu trong "Thử thách hôm nay".
+4. Bấm vào thanh tìm kiếm ở trang chủ để mở `/lookup`. Tra thử số `0000 1111 2222` hoặc `0900 000 001` để xem kết quả đối chiếu từ các hồ sơ nghi vấn.
+5. Chọn ảnh từ thư viện: vào Hồ sơ, Mở hồ sơ mới, đặt tên, chọn loại Ảnh chụp rồi chọn một ảnh chụp màn hình cuộc chat. Ảnh xem trước hiện kèm dung lượng tính bằng KB. Bấm "Gửi cho AI đọc", kết quả về trong khoảng 1 phút. Gửi thêm một ảnh có đánh dấu "Lưu ảnh này vào hồ sơ", ảnh đó hiện trong danh sách bằng chứng.
+6. Quét mã QR: bấm nút tròn Quét QR ở giữa thanh điều hướng (`/scan`). Nếu trình duyệt không cấp quyền camera trên máy thử, bấm "Chọn ảnh QR" ở đáy màn hình, chọn một ảnh VietQR để kiểm tra tự điền sang màn chuyển tiền và thử lại trong `/cases/:id` với loại Mã QR.
+7. Chuyển tiền 2 bước: vào `/transfer`, bấm mẫu "Chuyển 45 triệu cho người lạ" hoặc chọn ngân hàng chung rồi nhập số tài khoản `0000 1111 2222` để thấy cảnh báo tra cứu tự động bên dưới. Bấm Tiếp tục, trả lời bằng nút gợi ý và có một câu tự gõ trong khung chat bong bóng. Sau tối đa 3 câu phải thấy kết luận cùng hai nút "Hủy giao dịch" và "Tôi vẫn muốn chuyển". Thử thêm mẫu "Trả tiền hàng 150.000 đ", giao dịch này đi thẳng, trợ lý không hỏi.
+8. Kiểm tra lịch sử giao dịch (`/transactions`): mở tab Giao dịch dưới thanh điều hướng. Số lượng giao dịch đã kiểm tra, tiền đã giữ lại từ giao dịch cảnh báo đã hủy và các nhóm theo tháng hiện khớp với vừa thao tác.
+9. Bấm gọi điện: vào "Tôi vừa bị lừa" (`/help`), bấm "Gọi 1900 0000" và "Gọi 113". Máy mở trình quay số với số đã điền sẵn. Đừng bấm nút gọi thật, nhất là với 113. Số 1900 0000 là số giả lập.
+10. Sao chép và chia sẻ: chọn một hồ sơ, bấm "Lập hướng dẫn và đơn tố giác", rồi bấm "Chép đơn" và dán vào ứng dụng ghi chú. Đơn đủ chữ, dấu tiếng Việt đúng. Bấm "Tải về" (Android lưu file `.txt`, iPhone mở file trong Safari để lưu vào ứng dụng Tệp). Bấm "Tạo link cho người thân" rồi "Gửi" hoặc "Chép link" để mở trang `/share/:token` trên máy còn lại và xác nhận không lộ số tài khoản hay số điện thoại.
+11. Mở tab Tôi (`/me`) để kiểm tra mục "Tái hiện vụ thật" (`/tai-hien`) và "Đội vận hành chống gian lận" (`/ops`) lọc đúng theo cụm và trạng thái.
+12. Vào `/about` (hoặc bấm biểu tượng tai nghe trên thanh đầu trang), mã commit trùng với mục Bản đang chạy bên dưới và nút kiểm tra `/api/health` trả kết quả ổn định.
 
 Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang làm.
 

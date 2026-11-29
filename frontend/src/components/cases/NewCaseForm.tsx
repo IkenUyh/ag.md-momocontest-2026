@@ -39,7 +39,7 @@ export function NewCaseForm({ onCancel }: { onCancel: () => void }) {
     <form
       onSubmit={submit}
       noValidate
-      className="flex flex-col gap-5 rounded-xl bg-surface p-4 shadow-raised"
+      className="flex flex-col gap-5 rounded-[20px] bg-surface p-4 shadow-raised"
     >
       <div className="flex flex-col gap-2">
         <label htmlFor="case-title" className={labelClasses}>
@@ -71,7 +71,7 @@ export function NewCaseForm({ onCancel }: { onCancel: () => void }) {
             <label
               key={c}
               className={cn(
-                'inline-flex min-h-12 cursor-pointer items-center rounded-full px-4 text-md font-medium transition-[background-color,color,box-shadow] duration-150',
+                'inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-md font-medium transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96]',
                 'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
                 channel === c
                   ? 'bg-brand-strong text-on-brand'

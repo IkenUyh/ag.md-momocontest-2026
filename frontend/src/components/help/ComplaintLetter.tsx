@@ -29,7 +29,7 @@ export function ComplaintLetter({
       <div className="flex flex-col gap-0.5">
         <h2
           id="don-to-giac"
-          className="flex items-center gap-2 text-lg font-semibold text-brand-900"
+          className="flex items-center gap-2 text-lg font-bold text-brand-900"
         >
           <FileTextIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
           Đơn tố giác soạn sẵn
@@ -38,22 +38,23 @@ export function ComplaintLetter({
           Các chỗ tô vàng trong ngoặc vuông là phần bạn tự điền trước khi nộp cho công an.
         </p>
         {fallback && (
-          <p className="mt-1 rounded-md bg-check-soft px-3 py-2 text-md text-check">
+          <p className="mt-1 rounded-[12px] bg-check-soft px-3 py-2 text-md text-check">
             Đơn theo mẫu, bạn đọc kỹ và sửa lại
           </p>
         )}
       </div>
-      <div className="max-h-96 overflow-y-auto rounded-xl bg-surface p-4 text-md leading-relaxed whitespace-pre-wrap shadow-card">
+      <div className="max-h-96 overflow-y-auto rounded-[20px] bg-surface p-4 text-md leading-relaxed whitespace-pre-wrap shadow-card ring-1 ring-hairline">
         {highlightBlanks(text)}
       </div>
       {failed && (
-        <p role="alert" className="rounded-md bg-check-soft px-4 py-3 text-md text-check">
+        <p role="alert" className="rounded-[12px] bg-check-soft px-4 py-3 text-md text-check">
           Máy chưa cho chép tự động. Bạn bấm Tải về, hoặc nhấn giữ vào đơn để chép.
         </p>
       )}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Button
           variant="secondary"
+          className="px-3!"
           onClick={() => copy(text)}
           icon={
             copied ? (
@@ -67,6 +68,7 @@ export function ComplaintLetter({
         </Button>
         <Button
           variant="secondary"
+          className="px-3!"
           onClick={download}
           icon={<DownloadSimpleIcon aria-hidden className="size-5" weight="bold" />}
         >

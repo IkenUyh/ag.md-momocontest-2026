@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { SparkleIcon } from '@phosphor-icons/react'
 import { USE_MOCK } from '../api/client'
+import { Logo } from '../components/layout/Logo'
+import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { APP_NAME, DISCLAIMER } from '../config'
 
@@ -40,9 +43,18 @@ export default function AboutPage() {
   }
 
   return (
-    <section className="space-y-4 px-4 pt-4">
+    <section className="space-y-4 px-4 pt-2 pb-4">
       <Card as="section" className="space-y-3">
-        <h1 className="text-xl font-semibold text-ink">{APP_NAME}</h1>
+        <div className="flex items-center gap-3">
+          <Logo className="size-12 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-bold text-brand-900">{APP_NAME}</h2>
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold text-ai">
+              Bảo mật bởi AI
+              <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
+            </span>
+          </div>
+        </div>
         <p className="text-md leading-relaxed text-ink-muted">
           Hệ thống hỗ trợ nhận diện dấu hiệu lừa đảo và xử lý sự cố cho người dùng ví điện tử.
         </p>
@@ -50,42 +62,47 @@ export default function AboutPage() {
       </Card>
 
       <Card as="section" className="space-y-3">
-        <h2 className="text-lg font-semibold text-ink">Thông tin bản dựng</h2>
-        <dl className="space-y-2 text-md">
+        <h2 className="text-lg font-bold text-brand-900">Thông tin bản dựng</h2>
+        <dl className="space-y-2.5 text-md">
           <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
-            <dt className="text-ink-muted">Mã commit</dt>
-            <dd className="font-mono font-medium text-ink">{__BUILD_COMMIT__}</dd>
+            <dt className="shrink-0 text-ink-muted">Mã commit</dt>
+            <dd className="text-right font-mono font-medium text-ink tabular-nums">
+              {__BUILD_COMMIT__}
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
-            <dt className="text-ink-muted">Chế độ dữ liệu</dt>
-            <dd className="font-medium text-ink">
+            <dt className="shrink-0 text-ink-muted">Chế độ dữ liệu</dt>
+            <dd className="text-right font-medium text-ink">
               {USE_MOCK ? 'Dữ liệu giả lập trên trình duyệt' : 'Máy chủ thật'}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <dt className="text-ink-muted">Địa chỉ API</dt>
-            <dd className="truncate font-mono text-sm text-ink">{API_BASE_URL || 'Chưa đặt'}</dd>
+            <dt className="shrink-0 text-ink-muted">Địa chỉ API</dt>
+            <dd className="min-w-0 truncate text-right font-mono text-sm text-ink">
+              {API_BASE_URL || 'Chưa đặt'}
+            </dd>
           </div>
         </dl>
 
-        <button
-          type="button"
-          disabled={health.status === 'loading'}
+        <Button
+          variant="primary"
+          size="lg"
+          block
+          loading={health.status === 'loading'}
           onClick={checkHealth}
-          className="min-h-tap w-full rounded-lg bg-brand px-4 py-2 text-md font-medium text-on-brand disabled:opacity-50"
         >
           {health.status === 'loading'
             ? 'Đang kiểm tra…'
             : 'Kiểm tra kết nối máy chủ (/api/health)'}
-        </button>
+        </Button>
 
         {health.status === 'ok' && (
-          <p className="rounded-lg bg-safe-soft p-3 text-md text-safe">
+          <p className="rounded-[12px] bg-safe-soft p-3 text-md text-safe">
             Kết nối ổn định: {health.detail}
           </p>
         )}
         {health.status === 'error' && (
-          <p className="rounded-lg bg-danger-soft p-3 text-md text-danger">{health.detail}</p>
+          <p className="rounded-[12px] bg-danger-soft p-3 text-md text-danger">{health.detail}</p>
         )}
       </Card>
     </section>

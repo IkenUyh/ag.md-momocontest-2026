@@ -100,8 +100,10 @@ export function AssistantChat({
             <li
               key={i}
               className={cn(
-                'flex items-end gap-2',
-                t.from === 'me' ? 'justify-end' : 'justify-start',
+                't-bubble-in flex items-end gap-2',
+                t.from === 'me'
+                  ? 't-bubble-in--me justify-end'
+                  : 't-bubble-in--other justify-start',
               )}
             >
               {t.from === 'assistant' && (
@@ -126,7 +128,7 @@ export function AssistantChat({
           ))}
 
           {busy && (
-            <li className="flex items-end gap-2">
+            <li className="t-bubble-in t-bubble-in--other flex items-end gap-2">
               <span
                 aria-hidden
                 className="mb-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong"
@@ -181,7 +183,7 @@ export function AssistantChat({
               type="submit"
               aria-label="Gửi câu trả lời"
               disabled={!text.trim()}
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition-[background-color,opacity,scale] duration-150 hover:bg-brand-strong active:scale-[0.94] disabled:opacity-40"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition-[background-color,opacity,scale] duration-150 hover:bg-brand-strong active:scale-[0.96] disabled:opacity-40"
             >
               <PaperPlaneRightIcon aria-hidden className="size-5" weight="fill" />
             </button>

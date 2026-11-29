@@ -78,15 +78,15 @@ export default function ScenarioDetailPage() {
         <p className="text-base leading-relaxed text-ink">{scenario.summary}</p>
 
         {matchedCase && matchedCase.current_step && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-50 p-3 ring-1 ring-brand-300">
-            <p className="text-sm font-semibold text-brand-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-brand-50 p-3 ring-1 ring-brand-300">
+            <p className="text-sm font-semibold text-brand-900 tabular-nums">
               {matchedCase.is_demo
                 ? `Hồ sơ mẫu đang ở bước ${matchedCase.current_step.index}/${matchedCase.current_step.total}`
                 : `Hồ sơ của bạn đang ở bước ${matchedCase.current_step.index}/${matchedCase.current_step.total}`}
             </p>
             <Link
               to={`/cases/${matchedCase.id}`}
-              className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-brand-strong hover:underline"
+              className="inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-brand-strong hover:underline"
             >
               Mở hồ sơ
               <CaretRightIcon aria-hidden className="size-4" weight="bold" />
@@ -162,7 +162,7 @@ export default function ScenarioDetailPage() {
           </h2>
           <ul className="flex flex-col gap-2 text-base text-ink">
             {scenario.verification_questions.map((q) => (
-              <li key={q} className="rounded-xl bg-ground px-3.5 py-2.5 leading-snug">
+              <li key={q} className="rounded-[12px] bg-ground px-3.5 py-2.5 leading-snug">
                 “{q}”
               </li>
             ))}

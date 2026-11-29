@@ -7,17 +7,17 @@ export function FlaggedSentences({ items }: { items: FlaggedSentence[] }) {
 
   return (
     <section aria-labelledby="cau-dang-ngo" className="flex flex-col gap-3">
-      <h2 id="cau-dang-ngo" className="text-lg font-semibold text-brand-900">
+      <h2 id="cau-dang-ngo" className="text-lg font-bold text-brand-900 tabular-nums">
         Câu đáng ngờ ({items.length})
       </h2>
       <ul className="flex flex-col gap-3">
         {items.map((f, i) => (
-          <li key={i} className="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-card">
-            <span className="inline-flex items-center gap-1.5 self-start rounded-sm bg-danger-soft px-2.5 py-1 text-md font-semibold text-danger">
-              <WarningIcon aria-hidden className="size-5" weight="fill" />
+          <li key={i} className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
+            <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-danger-soft px-3 py-1 text-sm font-semibold text-danger">
+              <WarningIcon aria-hidden className="size-4.5" weight="fill" />
               {f.tactic}
             </span>
-            <blockquote className="flex gap-2 rounded-lg bg-ground p-3">
+            <blockquote className="flex gap-2 rounded-[12px] bg-ground p-3.5">
               <QuotesIcon aria-hidden className="size-5 shrink-0 text-ink-muted" weight="fill" />
               <p className="font-medium">{f.quote}</p>
             </blockquote>

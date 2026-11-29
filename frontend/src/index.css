@@ -77,6 +77,13 @@
   --color-tone-hub: #ebe3ff;
   --color-tone-hub-2: #fff0f8;
 
+  /* Đầu trang gradient đậm (tra cứu, giờ vàng, người thân, tái hiện) và nền camera */
+  --color-hero-from: #c41066;
+  --color-hero-mid: #7b1668;
+  --color-hero-to: #3f135c;
+  --color-hero-script: #ffd6eb;
+  --color-camera-bg: #120d14;
+
   /* Ba mức rủi ro. Luôn đi kèm biểu tượng và chữ */
   --color-safe: #1e6b34;
   --color-safe-soft: #e2f1e6;
@@ -262,6 +269,46 @@
 
 /* Chữ lấp lánh khi AI đang đọc (recipe "Shimmer text" của transitions.dev) */
 :root {
+  /* Motion tokens dùng chung (transitions-dev _root.css) */
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-linear: linear;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --distance-micro: 4px;
+  --distance-small: 6px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+  --distance-large: 30px;
+  --scale-large: 0.96;
+  --scale-medium: 0.97;
+  --scale-small: 0.98;
+  --scale-tiny: 0.99;
+  --blur-small: 2px;
+  --blur-medium: 3px;
+  --blur-large: 8px;
+
+  /* Page side-by-side (08-page-side-by-side.md) */
+  --page-slide-dur: 250ms;
+  --page-fade-dur: 250ms;
+  --page-slide-distance: 8px;
+  --page-blur: 3px;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Texts reveal (18-texts-reveal.md) */
+  --stagger-dur: 500ms;
+  --stagger-distance: 12px;
+  --stagger-stagger: 40ms;
+  --stagger-blur: 3px;
+  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   --shimmer-dur: 2000ms;
   --shimmer-base: var(--color-ink-muted);
   --shimmer-highlight: var(--color-brand-900);
@@ -466,6 +513,80 @@
     filter var(--badge-pop-close-dur) var(--badge-close-ease);
 }
 
+/* Chuyển trang theo recipe Page side-by-side (08-page-side-by-side.md) */
+@keyframes t-page-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-slide-distance));
+    filter: blur(var(--page-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+.t-page-enter {
+  animation: t-page-enter var(--page-slide-dur) var(--page-slide-ease) both;
+}
+
+/* Texts reveal (18-texts-reveal.md) cho thẻ kết luận */
+.t-stagger-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--stagger-distance));
+  filter: blur(var(--stagger-blur));
+  transition:
+    opacity var(--stagger-dur) var(--stagger-ease),
+    transform var(--stagger-dur) var(--stagger-ease),
+    filter var(--stagger-dur) var(--stagger-ease);
+  will-change: transform, opacity, filter;
+}
+.t-stagger-line--2 {
+  transition-delay: var(--stagger-stagger);
+}
+.t-stagger-line--3 {
+  transition-delay: calc(var(--stagger-stagger) * 2);
+}
+.t-stagger.is-shown .t-stagger-line {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+.t-stagger.is-hiding .t-stagger-line {
+  opacity: 0;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 200ms ease,
+    transform 0s linear,
+    filter 0s linear;
+  transition-delay: 0s;
+}
+
+/* Bong bóng chat hiện mượt theo motion token transitions-dev */
+@keyframes t-bubble-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--bubble-from-x, -8px), 6px, 0);
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+.t-bubble-in {
+  animation: t-bubble-in var(--duration-fast) var(--ease-smooth-out) both;
+}
+.t-bubble-in--me {
+  --bubble-from-x: var(--distance-base);
+}
+.t-bubble-in--other {
+  --bubble-from-x: calc(var(--distance-base) * -1);
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -474,25 +595,28 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .t-page-enter,
+  .t-bubble-in,
+  .animate-page-in,
+  .animate-splash-in,
+  .animate-progress,
+  .animate-pulse-soft,
+  .animate-scan-beam {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
   }
   .t-shimmer::before {
     animation: none !important;
   }
-  .t-panel-slide {
+  .t-panel-slide,
+  .t-toast,
+  .t-stagger-line {
     transition: none !important;
   }
   .t-input {
     animation: none !important;
     transform: none !important;
-  }
-  .t-toast {
-    transition: none !important;
   }
   .t-badge,
   .t-badge-dot {

@@ -102,7 +102,7 @@ export function BottomNav() {
         className={cn(
           'absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full text-on-brand',
           'bg-[linear-gradient(150deg,var(--color-brand-400),var(--color-brand)_55%,var(--color-brand-strong))]',
-          'shadow-fab transition-[scale] duration-150 active:scale-[0.92]',
+          'shadow-fab transition-[scale] duration-150 active:scale-[0.96]',
         )}
       >
         <ScanIcon aria-hidden className="size-7" weight="bold" />

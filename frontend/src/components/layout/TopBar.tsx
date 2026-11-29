@@ -71,7 +71,7 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
                 aria-label="Quay lại"
                 className={cn(
                   'grid size-11 shrink-0 place-items-center rounded-full',
-                  'transition-[background-color,color,scale] duration-150 active:scale-[0.94]',
+                  'transition-[background-color,color,scale] duration-150 active:scale-[0.96]',
                   darkSurface
                     ? 'bg-white/18 text-white hover:bg-white/28'
                     : scrolled
@@ -84,7 +84,7 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
             )}
             <h1
               className={cn(
-                'min-w-0 flex-1 truncate text-xl font-bold tracking-[-0.01em]',
+                'min-w-0 flex-1 truncate text-lg font-bold tracking-[-0.01em] min-[390px]:text-xl',
                 darkSurface ? 'text-white' : 'text-brand-900',
                 !showBack && 'pl-1',
               )}
@@ -97,7 +97,7 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
         {!bare && (
           <div
             className={cn(
-              'ml-auto flex h-10 shrink-0 items-center rounded-full px-0.5',
+              'ml-auto flex h-11 shrink-0 items-center rounded-full px-0.5',
               'transition-[background-color,box-shadow,color] duration-200',
               darkSurface
                 ? 'bg-white/18 text-white'
@@ -110,7 +110,7 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
               to="/about"
               aria-label="Hỗ trợ và thông tin ứng dụng"
               className={cn(
-                'grid size-10 place-items-center rounded-full transition-[background-color] duration-150',
+                'grid size-11 place-items-center rounded-full transition-[background-color] duration-150',
                 darkSurface ? 'hover:bg-white/20' : 'hover:bg-brand-50',
               )}
             >
@@ -123,7 +123,7 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
                   to="/"
                   aria-label="Về trang chủ"
                   className={cn(
-                    'grid size-10 place-items-center rounded-full transition-[background-color] duration-150',
+                    'grid size-11 place-items-center rounded-full transition-[background-color] duration-150',
                     darkSurface ? 'hover:bg-white/20' : 'hover:bg-brand-50',
                   )}
                 >
