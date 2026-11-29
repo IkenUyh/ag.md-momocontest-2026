@@ -7,7 +7,7 @@ import { RiskBadge } from '../components/ui/RiskBadge'
 import { firstDangerTurn, getReplay, REPLAY_CASES, transferTurn } from '../data/replay'
 import { formatVnd } from '../lib/format'
 
-/** Danh sách vụ lừa đảo dựng lại theo báo để xem ag.md báo động ở lượt nào. */
+/** Danh sách vụ lừa đảo dựng lại theo báo để xem app cảnh báo ở lượt nào. */
 export default function ReplayListPage() {
   return (
     <div className="flex flex-col pb-6">
@@ -21,8 +21,8 @@ export default function ReplayListPage() {
           <DemoBadge className="self-start" />
           <MoreText summary="Tên và số tài khoản đều là giả.">
             <p>
-              Bạn bấm qua từng lượt tin nhắn để thấy ag.md nói gì ở mỗi lượt, và nạn nhân thật đã
-              chuyển tiền ở đâu.
+              Bấm qua từng lượt tin nhắn để xem app cảnh báo lúc nào, và nạn nhân đã chuyển tiền ở
+              lượt nào.
             </p>
           </MoreText>
         </section>
