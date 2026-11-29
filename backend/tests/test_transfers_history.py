@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -366,6 +367,7 @@ def test_init_db_adds_outcome_column_for_legacy_transfers_table(tmp_path: Path) 
 
         cols = {col["name"] for col in inspect(test_engine).get_columns("transfers")}
         assert "outcome" in cols
+        assert "scheduled_at" in cols
 
         Session = sessionmaker(bind=test_engine, autoflush=False, autocommit=False)
         with Session() as session:
@@ -375,3 +377,79 @@ def test_init_db_adds_outcome_column_for_legacy_transfers_table(tmp_path: Path) 
             assert row.outcome is None
     finally:
         test_engine.dispose()
+
+
+def _new_pass_transfer(client: TestClient, headers: dict[str, str]) -> str:
+    return client.post(
+        "/api/transfers/check",
+        headers=headers,
+        json={
+            "amount": 150_000,
+            "recipient_name": "Tạp hóa Cô Giả",
+            "recipient_account": "0900 000 002",
+            "note": "mua do",
+        },
+    ).json()["transfer_id"]
+
+
+def _move_schedule_to_past(session_local, transfer_id: str) -> None:
+    with session_local() as session:
+        row = session.get(TransferModel, transfer_id)
+        assert row is not None
+        row.scheduled_at = "2026-01-01T00:00:00+07:00"
+        session.commit()
+
+
+def test_delayed_transfer_can_be_cancelled_while_waiting(env_setup) -> None:
+    client, _ = env_setup
+    headers = {"X-Device-Id": "dev-delay-a"}
+    tr = _new_pass_transfer(client, headers)
+
+    res = client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["outcome"] == "scheduled"
+    due = datetime.fromisoformat(body["scheduled_at"])
+    wait = (due - datetime.now(due.tzinfo)).total_seconds()
+    assert config.settings.delayed_transfer_seconds - 5 <= wait <= config.settings.delayed_transfer_seconds
+
+    # Gửi lại "scheduled" không dời giờ hẹn
+    again = client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"})
+    assert again.json()["scheduled_at"] == body["scheduled_at"]
+
+    listed = client.get("/api/transfers", headers=headers).json()["items"]
+    assert listed[0]["outcome"] == "scheduled"
+
+    cancel = client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "cancelled"})
+    assert cancel.status_code == 200
+    assert cancel.json()["outcome"] == "cancelled"
+
+
+def test_delayed_transfer_settles_as_sent_after_wait(env_setup) -> None:
+    client, session_local = env_setup
+    headers = {"X-Device-Id": "dev-delay-b"}
+    tr = _new_pass_transfer(client, headers)
+    client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"})
+    _move_schedule_to_past(session_local, tr)
+
+    listed = client.get("/api/transfers", headers=headers).json()["items"]
+    assert listed[0]["outcome"] == "sent"
+
+    late_cancel = client.post(
+        f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "cancelled"}
+    )
+    assert late_cancel.status_code == 409
+    assert late_cancel.json()["error"]["code"] == "TRANSFER_ALREADY_SENT"
+
+
+def test_delayed_transfer_send_now_records_time(env_setup) -> None:
+    client, _ = env_setup
+    headers = {"X-Device-Id": "dev-delay-c"}
+    tr = _new_pass_transfer(client, headers)
+    scheduled = client.post(
+        f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"}
+    ).json()
+    sent = client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "sent"})
+    assert sent.status_code == 200
+    assert sent.json()["outcome"] == "sent"
+    assert sent.json()["scheduled_at"] < scheduled["scheduled_at"]

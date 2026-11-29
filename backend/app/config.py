@@ -84,6 +84,8 @@ class Settings:
     rate_limit_window_seconds: int = 60
     image_retention_days: int = 30
     image_cleanup_interval_seconds: int = 86400
+    # Chuyển chậm: tiền nằm chờ bấy nhiêu giây trước khi đi, hủy được trong lúc chờ
+    delayed_transfer_seconds: int = 900
 
     @property
     def upload_path(self) -> Path:
@@ -116,6 +118,9 @@ def load_settings() -> Settings:
         ),
         image_cleanup_interval_seconds=max(
             1, _parse_int(os.getenv("IMAGE_CLEANUP_INTERVAL_SECONDS", ""), default=86400)
+        ),
+        delayed_transfer_seconds=max(
+            10, _parse_int(os.getenv("DELAYED_TRANSFER_SECONDS", ""), default=900)
         ),
     )
 

@@ -7,6 +7,7 @@ import json
 import logging
 import time
 import uuid
+from datetime import timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
@@ -60,7 +61,7 @@ from app.services.transfer_ai import (
     run_transfer_check_async,
 )
 from app.services.transfer_rules import evaluate_transfer_rules
-from app.time_utils import now_iso, parse_iso_vn
+from app.time_utils import format_iso_vn, now_iso, now_vn, parse_iso_vn
 
 logger = logging.getLogger("backend.transfers")
 
@@ -560,7 +561,9 @@ def _to_history_item(transfer: TransferModel) -> TransferHistoryItem:
         except (ValueError, TypeError):
             pass
 
-    outcome = transfer.outcome if transfer.outcome in {"sent", "cancelled"} else None
+    outcome = (
+        transfer.outcome if transfer.outcome in {"sent", "cancelled", "scheduled"} else None
+    )
     status = transfer.status if transfer.status in {"pass", "asking", "verdict"} else "verdict"
 
     return TransferHistoryItem(
@@ -574,7 +577,21 @@ def _to_history_item(transfer: TransferModel) -> TransferHistoryItem:
         scenario=scenario,
         case_id=transfer.case_id,
         outcome=outcome,  # type: ignore[arg-type]
+        scheduled_at=transfer.scheduled_at,
     )
+
+
+def _settle_if_due(transfer: TransferModel) -> bool:
+    """Giao dịch chuyển chậm đã hết giờ chờ thì coi như tiền đã đi. Trả True nếu vừa đổi.
+
+    Không cần tác vụ nền: mỗi lần đọc giao dịch thì so giờ hẹn với giờ hiện tại.
+    """
+    if transfer.outcome != "scheduled" or not transfer.scheduled_at:
+        return False
+    if parse_iso_vn(transfer.scheduled_at) > now_vn():
+        return False
+    transfer.outcome = "sent"
+    return True
 
 
 @router.get("", response_model=ListTransfersResponse)
@@ -589,6 +606,8 @@ def list_transfers(
     rows = list_transfers_for_device(db, device_id, limit=limit, cursor=decoded_cursor)
     has_more = len(rows) > limit
     page = rows[:limit]
+    if any([_settle_if_due(row) for row in page]):
+        db.commit()
     next_cursor = _encode_cursor(page[-1].created_at, page[-1].id) if has_more else None
     return ListTransfersResponse(
         items=[_to_history_item(row) for row in page],
@@ -603,10 +622,29 @@ def record_transfer_outcome(
     device_id: str = Depends(require_device_id),
     db: Session = Depends(get_db),
 ) -> TransferHistoryItem:
-    """Ghi nhận quyết định chuyển hoặc hủy của người dùng cho giao dịch."""
+    """Ghi nhận quyết định của người dùng: chuyển ngay, hủy, hoặc chuyển chậm.
+
+    Chuyển chậm (`scheduled`): tiền chờ `delayed_transfer_seconds` rồi mới đi. Trong lúc chờ
+    người dùng hủy được hoặc bấm chuyển ngay. Hết giờ thì giao dịch thành `sent` và không hủy
+    được nữa.
+    """
     transfer = get_transfer_for_device(db, transfer_id, device_id)
     if transfer is None:
         raise AppError(404, "TRANSFER_NOT_FOUND")
+    _settle_if_due(transfer)
+
+    if transfer.scheduled_at and transfer.outcome == "sent" and payload.outcome != "sent":
+        # Đã hết giờ chờ: tiền đã đi, không quay lại được
+        db.commit()
+        raise AppError(409, "TRANSFER_ALREADY_SENT")
+
+    if payload.outcome == "scheduled":
+        if transfer.outcome != "scheduled":
+            due = now_vn() + timedelta(seconds=config.settings.delayed_transfer_seconds)
+            transfer.scheduled_at = format_iso_vn(due)
+    elif payload.outcome == "sent" and transfer.outcome == "scheduled":
+        # Chuyển ngay trong lúc chờ: ghi lại giờ tiền đi thật
+        transfer.scheduled_at = now_iso()
     transfer.outcome = payload.outcome
     db.commit()
     db.refresh(transfer)

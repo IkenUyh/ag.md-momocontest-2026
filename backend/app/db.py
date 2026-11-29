@@ -72,16 +72,15 @@ def _ensure_schema_migrations(target_engine: Engine) -> None:
     if "transfers" not in inspector.get_table_names():
         return
     columns = {col["name"] for col in inspector.get_columns("transfers")}
-    if "outcome" in columns:
+    needed = {"outcome": "VARCHAR(16)", "scheduled_at": "VARCHAR(40)"}
+    missing = [(name, kind) for name, kind in needed.items() if name not in columns]
+    if not missing:
         return
 
-    ddl = (
-        "ALTER TABLE transfers ADD COLUMN IF NOT EXISTS outcome VARCHAR(16)"
-        if target_engine.dialect.name == "postgresql"
-        else "ALTER TABLE transfers ADD COLUMN outcome VARCHAR(16)"
-    )
+    if_not_exists = "IF NOT EXISTS " if target_engine.dialect.name == "postgresql" else ""
     with target_engine.begin() as conn:
-        conn.execute(text(ddl))
+        for name, kind in missing:
+            conn.execute(text(f"ALTER TABLE transfers ADD COLUMN {if_not_exists}{name} {kind}"))
 
 
 def init_db(target_engine: Engine | None = None) -> None:
