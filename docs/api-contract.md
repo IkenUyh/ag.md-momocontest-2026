@@ -128,7 +128,7 @@ Ví dụ:
 
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
-| `reason` | `message`, `answer` hoặc `step` | `message`: tin của kẻ gian hoặc câu AI đánh dấu có lời dặn giữ bí mật. `answer`: câu người dùng trả lời CP2 cho biết bị dặn không kể với ai. `step`: hồ sơ đã tới bước cô lập của kịch bản (bước 3 giả danh công an, bước 5 tình cảm qua mạng). Xét theo thứ tự này |
+| `reason` | `message`, `answer` hoặc `step` | `message`: tin của kẻ gian hoặc câu AI đánh dấu có lời dặn giữ bí mật. `answer`: câu người dùng trả lời CP2 cho biết bị dặn không kể với ai. `step`: hồ sơ đã tới bước cô lập của kịch bản (bước 3 giả danh công an, bước 5 tình cảm qua mạng, bước 2 bắt cóc online). Xét theo thứ tự này |
 | `quote` | chuỗi hoặc `null` | Câu trích (tối đa 200 ký tự), `null` khi `reason` là `step` |
 | `step` | `{index, total, name}` hoặc `null` | Bước hiện tại của hồ sơ |
 
@@ -621,7 +621,7 @@ Response `200`:
 
 ### GET /api/scenarios
 
-Danh sách 7 kịch bản lừa đảo đọc từ `ai/scenarios/*.json`. Endpoint công khai, không cần header `X-Device-Id`.
+Danh sách 10 kịch bản lừa đảo đọc từ `ai/scenarios/*.json`. Endpoint công khai, không cần header `X-Device-Id`.
 
 Response `200`:
 

@@ -81,14 +81,14 @@ export default function AnTamHubPage() {
           </ul>
         </nav>
 
-        {/* Thẻ Chiêu lừa đang gặp: cuộn ngang 7 kịch bản từ /api/scenarios */}
+        {/* Thẻ Chiêu lừa đang gặp: cuộn ngang các kịch bản từ /api/scenarios */}
         <section aria-labelledby="chieu-lua-dang-gap" className="flex flex-col gap-3">
           <div className="-mb-1 flex items-baseline justify-between gap-2">
             <h2 id="chieu-lua-dang-gap" className="text-lg font-bold text-brand-900">
               Chiêu lừa đang gặp
             </h2>
             <span className="shrink-0 whitespace-nowrap text-xs text-ink-muted tabular-nums">
-              7 kịch bản
+              {scenariosQuery.data ? `${scenariosQuery.data.items.length} kịch bản` : null}
             </span>
           </div>
 

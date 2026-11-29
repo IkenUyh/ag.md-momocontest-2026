@@ -11,7 +11,7 @@ import {
 } from '../../assets/icons'
 import type { TileIcon } from '../ui/ServiceTile'
 
-/** Icon tự vẽ cho 7 kịch bản lừa đảo, khóa là id kịch bản của backend */
+/** Icon tự vẽ cho các kịch bản lừa đảo, khóa là id kịch bản của backend. Kịch bản chưa có icon riêng dùng icon cảnh báo chung */
 const SCENARIO_ICONS: Record<string, TileIcon> = {
   'gia-danh-cong-an': GiaDanhCongAnIcon,
   'dau-tu-sinh-loi': DauTuSinhLoiIcon,

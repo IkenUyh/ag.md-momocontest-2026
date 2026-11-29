@@ -293,6 +293,66 @@ def _build_golden_hour_steps(
             notify_family,
             avoid_second_scam,
         ]
+    elif scenario_id == "tong-tien-hinh-anh-nhay-cam":
+        stop_paying = GoldenHourStep(
+            order=1,
+            title="Dừng chuyển tiền, chặn liên lạc với kẻ đe dọa",
+            detail=(
+                "Trả thêm tiền không làm kẻ gian xóa ảnh mà chỉ khiến chúng đòi tiếp. "
+                "Chụp lại toàn bộ tin nhắn, ảnh đe dọa và số tài khoản trước khi chặn."
+            ),
+        )
+        lock_profile = GoldenHourStep(
+            order=0,
+            title="Khóa trang cá nhân và báo gỡ nội dung",
+            detail=(
+                "Chuyển mạng xã hội sang chế độ riêng tư, ẩn danh sách bạn bè. "
+                "Nếu ảnh đã bị đăng, báo cáo bài đăng với nền tảng để gỡ."
+            ),
+        )
+        ordered = [
+            stop_paying,
+            report_police,
+            call_wallet,
+            lock_profile,
+            notify_family,
+            avoid_second_scam,
+        ]
+    elif scenario_id == "bat-coc-online":
+        find_child = GoldenHourStep(
+            order=1,
+            title="Gọi 113 và tìm người thân qua nhiều kênh",
+            detail=(
+                "Báo công an ngay để được hỗ trợ định vị. Cùng lúc gọi nhà trường, bạn bè, "
+                "chủ nhà trọ của người thân. Không chuyển thêm tiền chuộc."
+            ),
+            contact="Khẩn cấp gọi 113.",
+        )
+        ordered = [
+            find_child,
+            call_wallet,
+            call_bank,
+            report_police,
+            notify_family,
+            avoid_second_scam,
+        ]
+    elif scenario_id == "dat-hang-nho-ung-tien":
+        warn_introducer = GoldenHourStep(
+            order=0,
+            title="Báo người thân đã giới thiệu khách",
+            detail=(
+                "Gọi số điện thoại thường cho người đã giới thiệu để họ biết mình đang quen kẻ gian, "
+                "tránh giới thiệu thêm người khác. Không giao hàng khi tiền chưa về tài khoản."
+            ),
+        )
+        ordered = [
+            call_wallet,
+            call_bank,
+            warn_introducer,
+            report_police,
+            notify_family,
+            avoid_second_scam,
+        ]
     else:
         ordered = [
             call_wallet,

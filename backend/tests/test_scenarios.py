@@ -14,6 +14,9 @@ EXPECTED_SCENARIO_IDS = {
     "tinh-cam-qua-mang",
     "trung-thuong",
     "viec-nhe-luong-cao",
+    "tong-tien-hinh-anh-nhay-cam",
+    "bat-coc-online",
+    "dat-hang-nho-ung-tien",
 }
 
 
@@ -24,7 +27,7 @@ def test_list_scenarios_public_without_device_id() -> None:
     assert res.status_code == 200
     body = res.json()
     items = body["items"]
-    assert len(items) == 7
+    assert len(items) == len(EXPECTED_SCENARIO_IDS)
     assert {item["id"] for item in items} == EXPECTED_SCENARIO_IDS
 
     expected_item_keys = {
