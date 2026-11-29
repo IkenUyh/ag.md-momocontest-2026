@@ -6,15 +6,21 @@ import {
   SparkleIcon,
 } from '@phosphor-icons/react'
 import type { TransferQuestion } from '../../api/types'
+import { CP2_TYPING_SHIMMER_DELAY_MS } from '../../lib/aiWait'
 import { cn } from '../../lib/cn'
+import { usePrefersReducedMotion } from '../../lib/usePrefersReducedMotion'
 import { InlineError } from '../ui/InlineError'
 
 export type ChatTurn = { from: 'assistant' | 'me'; text: string }
+
+type WaitingMode = 'question' | 'verdict'
 
 type Props = {
   turns: ChatTurn[]
   current: TransferQuestion | null
   busy: boolean
+  /** Chế độ chờ của trợ lý: hỏi câu tiếp hay tổng hợp kết luận */
+  waitingMode?: WaitingMode
   /** Đang bỏ qua các câu hỏi để trợ lý kết luận luôn */
   skipping?: boolean
   error: unknown
@@ -27,11 +33,62 @@ type Props = {
 
 const ANSWER_MAX = 500
 
+function TypingBubble({ mode }: { mode: WaitingMode }) {
+  const reducedMotion = usePrefersReducedMotion()
+  const [longWait, setLongWait] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLongWait(true), CP2_TYPING_SHIMMER_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const longLabel = mode === 'verdict' ? 'Trợ lý đang tổng hợp' : 'Trợ lý đang nghĩ câu hỏi'
+
+  return (
+    <li
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="t-bubble-in t-bubble-in--other flex items-end gap-2"
+    >
+      <span
+        aria-hidden
+        className="mb-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong"
+      >
+        <ShieldCheckIcon className="size-4" weight="duotone" />
+      </span>
+      <div className="rounded-[18px] rounded-bl-[6px] bg-surface px-3.5 py-2.5 ring-1 ring-hairline">
+        {longWait ? (
+          reducedMotion ? (
+            <span className="text-md font-medium text-brand-900">{longLabel}</span>
+          ) : (
+            <span className="t-think-enter t-shimmer text-md font-medium" data-text={longLabel}>
+              {longLabel}
+            </span>
+          )
+        ) : reducedMotion ? (
+          <span className="text-md font-medium text-ink-muted">Trợ lý đang xem...</span>
+        ) : (
+          <>
+            <span aria-hidden className="t-typing-dots">
+              <span className="t-typing-dot" />
+              <span className="t-typing-dot" />
+              <span className="t-typing-dot" />
+            </span>
+            <span className="sr-only">Trợ lý đang nhập</span>
+          </>
+        )}
+      </div>
+    </li>
+  )
+}
+
 /** Khung trò chuyện kiểu bong bóng của Trợ lý An Tâm trước khi tiền rời ví. */
 export function AssistantChat({
   turns,
   current,
   busy,
+  waitingMode,
   skipping = false,
   error,
   onRetry,
@@ -58,7 +115,7 @@ export function AssistantChat({
     onAnswer(text.trim())
   }
 
-  const busyText = skipping ? 'Trợ lý đang kết luận...' : 'Trợ lý đang xem câu trả lời...'
+  const mode: WaitingMode = waitingMode ?? (skipping ? 'verdict' : 'question')
 
   return (
     <section
@@ -127,21 +184,7 @@ export function AssistantChat({
             </li>
           ))}
 
-          {busy && (
-            <li className="t-bubble-in t-bubble-in--other flex items-end gap-2">
-              <span
-                aria-hidden
-                className="mb-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-strong"
-              >
-                <ShieldCheckIcon className="size-4" weight="duotone" />
-              </span>
-              <div className="rounded-[18px] rounded-bl-[6px] bg-surface px-3.5 py-2.5 ring-1 ring-hairline">
-                <span className="t-shimmer text-md font-medium" data-text={busyText}>
-                  {busyText}
-                </span>
-              </div>
-            </li>
-          )}
+          {busy && <TypingBubble key={`${mode}-${turns.length}`} mode={mode} />}
         </ol>
         <div ref={endRef} />
       </div>
