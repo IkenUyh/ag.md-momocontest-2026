@@ -296,7 +296,7 @@ def test_transfer_risky_to_danger_verdict_opens_case_with_scenario_title(
         json={
             "amount": 45_000_000,
             "recipient_name": "TRAN VAN GIA",
-            "recipient_account": "0000 1111 2222",
+            "recipient_account": "1234 5678 9999",
             "note": "chuyen tien xac minh ho so",
         },
     ).json()
@@ -342,7 +342,7 @@ def test_transfer_risky_to_danger_verdict_opens_case_with_scenario_title(
     # Hồ sơ tự mở chưa có bằng chứng, số tài khoản người nhận lấy từ giao dịch
     ops_items = client.get("/api/ops/cases").json()["items"]
     ops_case = next(item for item in ops_items if item["id"] == opened_case_id)
-    assert ops_case["masked_accounts"] == ["******2222"]
+    assert ops_case["masked_accounts"] == ["******9999"]
 
     def failing_chat(*args, **kwargs):
         raise RuntimeError("không gọi AI khi soạn đơn trong test")
@@ -350,7 +350,7 @@ def test_transfer_risky_to_danger_verdict_opens_case_with_scenario_title(
     monkeypatch.setattr(ai_llm, "chat", failing_chat)
     rep = client.post(f"/api/cases/{opened_case_id}/report", headers=headers, json={})
     assert rep.status_code == 200
-    assert "- Tài khoản nhận tiền: 0000 1111 2222" in rep.json()["complaint_text"]
+    assert "- Tài khoản nhận tiền: 1234 5678 9999" in rep.json()["complaint_text"]
 
 
 def test_transfer_linked_case_preserves_id_passes_summary_and_raises_max_amount(

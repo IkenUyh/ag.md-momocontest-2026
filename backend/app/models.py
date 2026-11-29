@@ -12,11 +12,12 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     and_,
+    exists,
     func,
     or_,
     select,
 )
-from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
+from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, relationship
 
 from app.db import Base
 
@@ -192,6 +193,29 @@ class CaseEntityModel(Base):
 # ---------- Hàm truy vấn cơ bản ----------
 
 
+def not_test_traffic():
+    """Điều kiện lọc bỏ hồ sơ của lượt thử dùng dữ liệu mẫu, cho các trang và số đếm công khai.
+
+    Hồ sơ không phải mẫu mà chứa số tài khoản, số điện thoại hoặc tên miền của một hồ sơ mẫu là do
+    người thử tạo (chuyển tiền cho người nhận mẫu, gửi ảnh chat mẫu): các số đó là số giả nên người
+    dùng thật không thể có. Hồ sơ vẫn nằm trong danh sách của chính thiết bị đó, chỉ không hiện ở
+    trang vận hành, cụm đường dây, tra cứu và "Có trong N hồ sơ nghi vấn". Hồ sơ mẫu giữ nguyên.
+    """
+    own = aliased(CaseEntityModel)
+    demo_ent = aliased(CaseEntityModel)
+    demo_case = aliased(CaseModel)
+    touches_demo = exists().where(
+        own.case_id == CaseModel.id,
+        exists().where(
+            demo_ent.kind == own.kind,
+            demo_ent.value_norm == own.value_norm,
+            demo_ent.case_id == demo_case.id,
+            demo_case.is_demo.is_(True),
+        ),
+    )
+    return or_(CaseModel.is_demo.is_(True), ~touches_demo)
+
+
 def list_cases_for_device(db: Session, device_id: str) -> list[CaseModel]:
     """Lấy danh sách hồ sơ của thiết bị cộng hồ sơ demo, mới cập nhật đứng trước.
 
@@ -306,7 +330,7 @@ def list_ops_cases(db: Session) -> list[CaseModel]:
     """Lấy các hồ sơ có mức rủi ro check hoặc danger cho đội vận hành, mới cập nhật đứng trước."""
     stmt = (
         select(CaseModel)
-        .where(CaseModel.risk_level.in_(["check", "danger"]))
+        .where(CaseModel.risk_level.in_(["check", "danger"]), not_test_traffic())
         .order_by(CaseModel.updated_at.desc())
     )
     return list(db.scalars(stmt).all())
