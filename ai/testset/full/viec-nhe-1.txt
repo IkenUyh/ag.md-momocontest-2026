@@ -1,0 +1,19 @@
+style: messenger-like
+contact: Tuyển CTV Shop Giả
+---
+other: Shop mình cần thêm người đánh giá sản phẩm tại nhà, ngày kiếm 400 đến 700 nghìn
+me: Cần điều kiện gì không bạn
+other: Chỉ cần điện thoại, rảnh 30 phút mỗi ngày
+other: Bạn làm thử: theo dõi 3 gian hàng rồi gửi ảnh cho mình
+me: Mình gửi rồi đó
+other: Chuyển bạn 45.000đ tiền công nha, bạn kiểm tra
+me: Nhận được rồi, cảm ơn bạn
+other: Giờ bạn đủ điều kiện vào nhóm nhận đơn lớn, đơn đầu ứng 1.500.000đ nhận lại 1.950.000đ
+other: [Hình ảnh: nhóm chat nhiều người khoe tiền về]
+me: Mình chuyển rồi
+other: Đơn của bạn là đơn ghép ba, phải làm đủ ba lệnh mới rút được
+other: Bạn nhập sai nội dung nên hệ thống khóa, nạp thêm 9.000.000đ để mở
+me: Mình hết tiền rồi, trả lại vốn cho mình
+other: Quá hạn thì hệ thống hủy, bạn tự chịu
+other: [Hình ảnh: thông báo bạn đã bị mời ra khỏi nhóm]
+me: Alo sao không trả lời

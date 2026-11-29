@@ -1,0 +1,13 @@
+style: sms-like
+contact: 0900 000 033
+---
+other: TB: So thue bao cua quy khach trung giai nhat 200.000.000d chuong trinh khach hang than thiet
+me: That khong
+other: Quy khach nhan thu the cao 50.000d lam tin, xac nhan ho so tai nhangiai-vip.example
+me: Nhan duoc the roi
+other: De giai ngan giai thuong, quy khach nop le phi ho so 2.000.000d
+me: Nop roi
+other: Ngan hang yeu cau them phi chuyen khoan lon 3.500.000d
+other: Va phi xac minh chong rua tien 5.000.000d, hoan lai cung giai thuong
+other: Giai thuong dang xu ly, quy khach cho 30 ngay
+me: Hon mot thang roi, so nay sao khong goi duoc

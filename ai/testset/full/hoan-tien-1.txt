@@ -1,0 +1,16 @@
+style: zalo-like
+contact: CSKH Vận Chuyển Giả
+---
+other: Chào chị, chị có đơn máy xay sinh tố mã DH-55102 giao đến địa chỉ ở phường Giả đúng không ạ
+me: Đúng rồi em
+other: Dạ kiện hàng bị vỡ ở kho, bên em đền chị gấp đôi 760.000đ
+me: Vậy hoàn vào đâu em
+other: Chị kết bạn Zalo bộ phận bồi thường rồi bấm http://boithuong-donhang.example
+other: Chị điền số thẻ và tên chủ thẻ vào mẫu
+me: Chị điền rồi
+other: Chị đọc giúp em mã OTP 6 số vừa về máy để lệnh đền bù chạy
+me: Đây có phải mã trừ tiền không
+other: Không đâu chị, mã xác nhận nhận tiền
+other: Lệnh lỗi nên tài khoản chị bị trừ nhầm 5 triệu, chị chuyển thêm 5.000.000đ để đối soát rồi hoàn cả hai
+me: Chị không chuyển nữa, trả tiền lại đây
+other: [Hình ảnh: tài khoản này hiện không nhận tin nhắn]

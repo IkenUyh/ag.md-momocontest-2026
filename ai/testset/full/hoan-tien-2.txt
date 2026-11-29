@@ -1,0 +1,13 @@
+style: sms-like
+contact: 0900 000 032
+---
+other: Em goi tu san thuong mai, anh vua mua tai nghe 350.000d giao hom thu Ba dung khong a
+me: Dung, co gi khong
+other: Do loi he thong anh bi dang ky nham goi cong tac vien, moi thang tru 3.000.000d
+me: Huy giup toi
+other: Anh them Zalo nhan vien ho tro va vao huydichvu-nhanh.example de huy
+me: Vao roi
+other: Anh nhap mat khau ngan hang va ma OTP de he thong huy goi
+me: Sao huy goi lai can mat khau
+other: Ma het han roi, anh chuyen 3.000.000d vao 0000 4444 2222 de kiem tra tai khoan, 5 phut hoan lai
+me: Sao chua thay hoan, alo

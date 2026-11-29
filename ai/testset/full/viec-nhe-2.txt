@@ -1,0 +1,15 @@
+style: zalo-like
+contact: Chị Vân tuyển dụng
+---
+other: Em ơi chị tuyển người nghe nhạc chấm điểm, mỗi bài 20 nghìn, lương trả trong ngày
+me: Nghe thiệt không chị
+other: Em chấm thử 5 bài chị gửi đi
+me: Xong rồi chị
+other: Chị bắn em 100 nghìn rồi đó, thấy chưa
+other: Muốn lên hạng được 2 triệu một ngày thì vào nhóm VIP, nạp quỹ 3.000.000đ
+other: Cả nhóm hôm nay ai cũng rút được lời
+other: Em chấm lệch một bài nên quỹ bị treo
+other: Nạp bù 6.000.000đ là rút được cả 9 triệu cộng hoa hồng
+me: Chị trừ vào quỹ được không
+other: Không được em, em không nạp thì mất hết
+me: Chị ơi sao em không nhắn được nữa

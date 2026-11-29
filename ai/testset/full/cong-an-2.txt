@@ -1,0 +1,12 @@
+style: sms-like
+contact: 0900 000 031
+---
+other: Day la Chi cuc Thue, ong ba vui long phan hoi de xac nhan thong tin nguoi nop thue
+me: Toi nghe, co viec gi
+other: Ma so thue cua ong dung ten mot cong ty ma tron thue 800 trieu, ho so da chuyen cong an
+me: Toi khong co cong ty nao
+other: Ong khong hop tac trong chieu nay se co lenh tam giam
+other: Khong duoc noi voi vo con, ho co the bi lien doi
+other: Ong gui anh hai mat can cuoc va doc ma xac thuc vua gui ve may
+me: Ma nay de lam gi
+other: De mo ho so. Ong nop truoc 45.000.000d vao tai khoan tam giu 0000 3333 2222 de duoc tai ngoai

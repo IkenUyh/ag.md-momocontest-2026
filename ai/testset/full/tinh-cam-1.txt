@@ -1,0 +1,18 @@
+style: messenger-like
+contact: Kevin Trần
+---
+other: Chào em, anh vô tình thấy bài em đăng về mèo, dễ thương quá
+me: Dạ cảm ơn anh
+other: Anh là kỹ sư xây dựng đang làm dự án ở nước ngoài, cuối năm mới về
+other: Sáng nay anh dậy là nghĩ tới em, em ăn sáng chưa
+other: Nói chuyện ba tuần mà anh thấy em là người anh tìm bấy lâu
+me: Anh nói làm em ngại
+other: Anh gửi về cho em một kiện quà: đồng hồ, nước hoa và ít ngoại tệ
+other: [Hình ảnh: thùng hàng và vận đơn]
+me: Anh gửi chi cho tốn
+other: Hải quan giữ kiện vì có tiền mặt, em đóng giúp anh phí thông quan 18.000.000đ vào 0000 7777 2222
+other: Anh nhận lương dự án sẽ trả em gấp đôi
+me: Em đóng rồi mà họ đòi thêm
+other: Em mà không đóng thêm thì mất luôn 18 triệu và anh bị bắt ở đây
+other: Em không thương anh sao
+me: Em hết tiền rồi anh ơi, anh đâu rồi
