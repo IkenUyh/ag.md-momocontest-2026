@@ -92,6 +92,8 @@ class TransferModel(Base):
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     outcome: Mapped[str | None] = mapped_column(String(16), nullable=True, default=None)
+    # Giờ tiền đi khi người dùng chọn chuyển chậm, None nếu không hẹn
+    scheduled_at: Mapped[str | None] = mapped_column(String(40), nullable=True, default=None)
     verdict_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
 

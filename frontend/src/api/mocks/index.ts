@@ -68,19 +68,11 @@ function predictionKey(caseId: string, createdAt: string, text: string): string 
 }
 
 predictionMeta.set(
-  predictionKey(
-    'demo-cong-an',
-    '2026-11-23T10:05:00+07:00',
-    casePolice.predictions[0].text,
-  ),
+  predictionKey('demo-cong-an', '2026-11-23T10:05:00+07:00', casePolice.predictions[0].text),
   { scenarioId: 'gia-danh-cong-an', predictedStepIndex: 4 },
 )
 predictionMeta.set(
-  predictionKey(
-    'demo-dau-tu',
-    '2026-11-22T21:40:00+07:00',
-    initialCases[1].predictions[0].text,
-  ),
+  predictionKey('demo-dau-tu', '2026-11-22T21:40:00+07:00', initialCases[1].predictions[0].text),
   { scenarioId: 'dau-tu-sinh-loi', predictedStepIndex: 5 },
 )
 
@@ -153,7 +145,8 @@ function fakeAnalyze(input: AddEvidenceInput): Analysis {
         {
           quote: text.slice(0, 120),
           tactic: 'Giả danh cơ quan chức năng hoặc ép giữ bí mật',
-          explanation: 'Cơ quan công an không làm việc qua tin nhắn và không yêu cầu chuyển tiền xác minh.',
+          explanation:
+            'Cơ quan công an không làm việc qua tin nhắn và không yêu cầu chuyển tiền xác minh.',
         },
       ],
       risk_level: 'danger',
@@ -303,6 +296,7 @@ interface TransferState {
   scenario: ScenarioRef | null
   case_id: string | null
   outcome: TransferOutcome | null
+  scheduled_at: string | null
   done: boolean
 }
 const transfers = new Map<string, TransferState>()
@@ -320,6 +314,17 @@ function toHistoryItem(t: TransferState): TransferHistoryItem {
     scenario: t.scenario,
     case_id: t.case_id,
     outcome: t.outcome,
+    scheduled_at: t.scheduled_at,
+  }
+}
+
+/** Chuyển chậm: tiền chờ 15 phút rồi mới đi, giống DELAYED_TRANSFER_SECONDS ở BE */
+const DELAYED_TRANSFER_MS = 15 * 60 * 1000
+
+/** Giao dịch chuyển chậm đã qua giờ hẹn thì coi như tiền đã đi */
+function settleIfDue(t: TransferState) {
+  if (t.outcome === 'scheduled' && t.scheduled_at && Date.parse(t.scheduled_at) <= Date.now()) {
+    t.outcome = 'sent'
   }
 }
 
@@ -551,6 +556,7 @@ export const mockApi: Api = {
         scenario: null,
         case_id: null,
         outcome: null,
+        scheduled_at: null,
         done: true,
       })
       return { transfer_id: id, status: 'pass' }
@@ -567,6 +573,7 @@ export const mockApi: Api = {
       scenario: null,
       case_id: resolvedCaseId,
       outcome: null,
+      scheduled_at: null,
       done: false,
     })
     return question(id, 0)
@@ -678,6 +685,7 @@ export const mockApi: Api = {
       start = idx >= 0 ? idx + 1 : 0
     }
     const page = sorted.slice(start, start + limit)
+    page.forEach(settleIfDue)
     const hasMore = start + limit < sorted.length
     return {
       items: clone(page.map(toHistoryItem)),
@@ -689,12 +697,25 @@ export const mockApi: Api = {
     await delay()
     const t = transfers.get(id)
     if (!t) throw new ApiError('TRANSFER_NOT_FOUND', 'Không tìm thấy giao dịch này.', 404)
-    if (body.outcome !== 'sent' && body.outcome !== 'cancelled') {
+    if (!['sent', 'cancelled', 'scheduled'].includes(body.outcome)) {
       throw new ApiError(
         'VALIDATION_ERROR',
-        "Quyết định giao dịch chưa hợp lệ. Chỉ nhận 'sent' hoặc 'cancelled'.",
+        "Quyết định giao dịch chưa hợp lệ. Chỉ nhận 'sent', 'cancelled' hoặc 'scheduled'.",
         422,
       )
+    }
+    settleIfDue(t)
+    if (t.scheduled_at && t.outcome === 'sent' && body.outcome !== 'sent') {
+      throw new ApiError(
+        'TRANSFER_ALREADY_SENT',
+        'Đã hết giờ chờ, tiền đã chuyển đi nên không hủy được nữa.',
+        409,
+      )
+    }
+    if (body.outcome === 'scheduled' && t.outcome !== 'scheduled') {
+      t.scheduled_at = new Date(Date.now() + DELAYED_TRANSFER_MS).toISOString()
+    } else if (body.outcome === 'sent' && t.outcome === 'scheduled') {
+      t.scheduled_at = new Date().toISOString()
     }
     t.outcome = body.outcome
     return clone(toHistoryItem(t))
@@ -750,9 +771,11 @@ export const mockApi: Api = {
     const entityCounts = new Map<string, number>()
     for (const c of riskyCases) {
       const ents = caseEntitySets(c)
-      for (const a of ents.accounts) entityCounts.set(`a:${a}`, (entityCounts.get(`a:${a}`) ?? 0) + 1)
+      for (const a of ents.accounts)
+        entityCounts.set(`a:${a}`, (entityCounts.get(`a:${a}`) ?? 0) + 1)
       for (const p of ents.phones) entityCounts.set(`p:${p}`, (entityCounts.get(`p:${p}`) ?? 0) + 1)
-      for (const d of ents.domains) entityCounts.set(`d:${d}`, (entityCounts.get(`d:${d}`) ?? 0) + 1)
+      for (const d of ents.domains)
+        entityCounts.set(`d:${d}`, (entityCounts.get(`d:${d}`) ?? 0) + 1)
     }
 
     const fromCases: OpsCase[] = riskyCases.map((c) => {

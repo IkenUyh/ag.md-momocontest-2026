@@ -10,11 +10,13 @@ type Props = {
   caseId: string | null
   /** Giao dịch đi thẳng, trợ lý không hỏi gì */
   passed?: boolean
+  /** Người dùng đã chọn chuyển chậm trước đó */
+  delayed?: boolean
   onRestart: () => void
 }
 
 /** Màn kết quả giả lập. Không có tiền thật được chuyển. */
-export function TransferResult({ outcome, body, caseId, passed, onRestart }: Props) {
+export function TransferResult({ outcome, body, caseId, passed, delayed, onRestart }: Props) {
   const sent = outcome === 'sent'
   // Giờ ghi trên biên nhận cố định từ lúc màn này hiện ra
   const [at] = useState(() => new Date().toISOString())
@@ -48,6 +50,11 @@ export function TransferResult({ outcome, body, caseId, passed, onRestart }: Pro
       {passed && (
         <p className="rounded-[16px] bg-brand-50 p-4 text-md text-brand-900">
           Giao dịch bình thường, trợ lý không cần hỏi thêm.
+        </p>
+      )}
+      {!sent && delayed && (
+        <p className="rounded-[16px] bg-safe-soft p-4 text-md text-safe">
+          Mấy phút chờ vừa giữ lại {formatVnd(body.amount)} cho bạn.
         </p>
       )}
       {!sent && (

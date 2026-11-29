@@ -257,7 +257,7 @@ TransferStepResponse = Union[
 ]
 
 TransferStatus = Literal["pass", "asking", "verdict"]
-TransferOutcome = Literal["sent", "cancelled"]
+TransferOutcome = Literal["sent", "cancelled", "scheduled"]
 
 
 class TransferOutcomeRequest(StrictModel):
@@ -275,6 +275,7 @@ class TransferHistoryItem(StrictModel):
     scenario: ScenarioRef | None = None
     case_id: str | None = None
     outcome: TransferOutcome | None = None
+    scheduled_at: str | None = None
 
 
 class ListTransfersResponse(StrictModel):

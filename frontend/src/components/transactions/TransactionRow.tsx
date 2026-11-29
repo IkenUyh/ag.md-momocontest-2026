@@ -3,15 +3,18 @@ import {
   CaretRightIcon,
   ChatCircleDotsIcon,
   CheckCircleIcon,
+  HourglassMediumIcon,
   ShieldCheckIcon,
   WarningIcon,
   XCircleIcon,
   type Icon as PhIcon,
 } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
+import { errorMessage } from '../../api/client'
+import { useRecordTransferOutcome } from '../../api/queries'
 import type { TransferHistoryItem } from '../../api/types'
 import { cn } from '../../lib/cn'
-import { formatTransferTime, formatVnd } from '../../lib/format'
+import { formatDateTime, formatTransferTime, formatVnd } from '../../lib/format'
 
 type RowMeta = {
   label: string
@@ -24,6 +27,19 @@ type RowMeta = {
 
 function resolveRowMeta(item: TransferHistoryItem): RowMeta {
   const risky = item.risk_level === 'check' || item.risk_level === 'danger'
+
+  if (item.outcome === 'scheduled') {
+    return {
+      label: item.scheduled_at
+        ? `Chuyển chậm, tiền đi lúc ${formatDateTime(item.scheduled_at)}`
+        : 'Chuyển chậm, đang chờ',
+      circleClass: 'bg-check-soft text-check',
+      CircleIcon: HourglassMediumIcon,
+      badgeClass: 'bg-check-soft text-check',
+      BadgeIcon: HourglassMediumIcon,
+      amountClass: 'text-ink',
+    }
+  }
 
   if (item.outcome === 'cancelled' && risky) {
     return {
@@ -90,8 +106,31 @@ function resolveRowMeta(item: TransferHistoryItem): RowMeta {
   }
 }
 
+/** Hủy giao dịch chuyển chậm ngay từ lịch sử, khi người dùng đã rời màn đếm ngược */
+function CancelDelayed({ id }: { id: string }) {
+  const record = useRecordTransferOutcome()
+  return (
+    <div className="flex flex-col gap-1 px-4 pb-3.5 pl-[4.25rem]">
+      <button
+        type="button"
+        disabled={record.isPending}
+        onClick={() => record.mutate({ id, outcome: 'cancelled' })}
+        className="inline-flex min-h-11 items-center self-start rounded-full bg-brand px-4 text-md font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-strong active:scale-[0.97] disabled:opacity-60"
+      >
+        Hủy, không chuyển nữa
+      </button>
+      {record.isError && (
+        <p role="alert" className="text-xs text-danger">
+          {errorMessage(record.error)}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function TransactionRow({ item }: { item: TransferHistoryItem }) {
   const meta = resolveRowMeta(item)
+  const waiting = item.outcome === 'scheduled'
   const { CircleIcon, BadgeIcon } = meta
 
   const content = (
@@ -159,9 +198,15 @@ export function TransactionRow({ item }: { item: TransferHistoryItem }) {
         >
           {content}
         </Link>
+        {waiting && <CancelDelayed id={item.id} />}
       </li>
     )
   }
 
-  return <li className="px-4 py-3.5">{content}</li>
+  return (
+    <li>
+      <div className="px-4 py-3.5">{content}</div>
+      {waiting && <CancelDelayed id={item.id} />}
+    </li>
+  )
 }

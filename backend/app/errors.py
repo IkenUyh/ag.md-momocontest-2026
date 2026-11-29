@@ -20,6 +20,7 @@ DEFAULT_ERROR_MESSAGES: dict[str, str] = {
     "CASE_NOT_FOUND": "Không tìm thấy hồ sơ này.",
     "TRANSFER_NOT_FOUND": "Không tìm thấy giao dịch này.",
     "TRANSFER_FINISHED": "Giao dịch này đã có kết luận rồi.",
+    "TRANSFER_ALREADY_SENT": "Đã hết giờ chờ, tiền đã chuyển đi nên không hủy được nữa.",
     "SHARE_NOT_FOUND": "Link này không đúng hoặc đã bị xóa.",
     "SHARE_EXPIRED": "Link này đã hết hạn sau 7 ngày.",
     "FILE_TOO_LARGE": "Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.",

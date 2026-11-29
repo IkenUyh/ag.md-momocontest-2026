@@ -4,6 +4,7 @@ import {
   CaretRightIcon,
   CheckCircleIcon,
   FlagIcon,
+  HourglassMediumIcon,
   SparkleIcon,
   WarningIcon,
 } from '@phosphor-icons/react'
@@ -13,6 +14,7 @@ import { cn } from '../../lib/cn'
 import { confidenceText } from '../../lib/labels'
 import { AddEvidence } from '../cases/AddEvidence'
 import { Button } from '../ui/Button'
+import { InlineError } from '../ui/InlineError'
 import { RiskBadge } from '../ui/RiskBadge'
 import { CallRelativeCard } from './CallRelativeCard'
 import { VerdictShare } from './VerdictShare'
@@ -23,8 +25,12 @@ type Props = {
   recipientName: string
   /** Đang lưu quyết định để hiện trong lịch sử giao dịch */
   busy?: boolean
+  /** Lỗi khi lưu quyết định, ví dụ không đặt được giờ chuyển chậm */
+  error?: unknown
   onCancel: () => void
   onProceed: () => void
+  /** Chuyển chậm: tiền chờ một khoảng rồi mới đi, hủy được trong lúc chờ */
+  onDelay: () => void
 }
 
 const HEADLINE = {
@@ -39,8 +45,10 @@ export function VerdictPanel({
   amount,
   recipientName,
   busy = false,
+  error,
   onCancel,
   onProceed,
+  onDelay,
 }: Props) {
   const [confirming, setConfirming] = useState(false)
   const [screenshotSent, setScreenshotSent] = useState(false)
@@ -134,6 +142,7 @@ export function VerdictPanel({
 
       <div className="flex flex-col gap-2.5 rounded-[20px] bg-surface p-4 shadow-card">
         <p className="font-bold text-brand-900">Bạn quyết định</p>
+        {error != null && <InlineError error={error} />}
         {confirming ? (
           <>
             <p className="text-md text-danger">
@@ -141,10 +150,17 @@ export function VerdictPanel({
                 ? 'Bạn đã gọi người thân chưa? Họ dặn bạn giữ bí mật chính là để không ai kịp cản. Tiền đã chuyển cho kẻ gian rất khó lấy lại.'
                 : 'Bạn chắc chắn muốn chuyển? Tiền đã chuyển cho kẻ gian rất khó lấy lại.'}
             </p>
-            <Button variant="danger" block disabled={busy} onClick={onProceed}>
-              Tôi chắc chắn, chuyển tiền
+            <Button block size="lg" disabled={busy} onClick={onDelay}>
+              <HourglassMediumIcon aria-hidden className="size-5" weight="fill" />
+              Chuyển chậm 15 phút
             </Button>
-            <Button variant="secondary" block disabled={busy} onClick={onCancel}>
+            <p className="-mt-1 text-center text-md text-ink-muted">
+              Tiền chờ 15 phút rồi mới đi. Trong lúc chờ bạn hủy được bất cứ lúc nào.
+            </p>
+            <Button variant="danger" block disabled={busy} onClick={onProceed}>
+              Chuyển ngay
+            </Button>
+            <Button variant="ghost" block disabled={busy} onClick={onCancel}>
               Thôi, hủy giao dịch
             </Button>
           </>

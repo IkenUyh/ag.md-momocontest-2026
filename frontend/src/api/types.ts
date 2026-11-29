@@ -220,7 +220,8 @@ export interface TransferVerdictResponse extends TransferBase {
 export type TransferStepResponse = TransferPass | TransferQuestion | TransferVerdictResponse
 
 export type TransferStatus = 'pass' | 'asking' | 'verdict'
-export type TransferOutcome = 'sent' | 'cancelled'
+/** `scheduled`: chuyển chậm, tiền chờ một khoảng rồi mới đi, hủy được trong lúc chờ */
+export type TransferOutcome = 'sent' | 'cancelled' | 'scheduled'
 
 export interface TransferOutcomeRequest {
   outcome: TransferOutcome
@@ -237,6 +238,8 @@ export interface TransferHistoryItem {
   scenario: ScenarioRef | null
   case_id: string | null
   outcome: TransferOutcome | null
+  /** Giờ tiền đi của giao dịch chuyển chậm */
+  scheduled_at: IsoDateTime | null
 }
 
 export interface ListTransfersResponse {
@@ -394,6 +397,7 @@ export type ErrorCode =
   | 'CASE_NOT_FOUND'
   | 'TRANSFER_NOT_FOUND'
   | 'TRANSFER_FINISHED'
+  | 'TRANSFER_ALREADY_SENT'
   | 'SHARE_NOT_FOUND'
   | 'SHARE_EXPIRED'
   | 'FILE_TOO_LARGE'

@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { isClientError } from '../api/client'
+import { ApiError, isClientError } from '../api/client'
 import {
   useAnswerTransfer,
   useCase,
   useCheckTransfer,
+  transferKeys,
   useRecordTransferOutcome,
 } from '../api/queries'
 import type {
@@ -15,6 +17,7 @@ import type {
   TransferVerdict,
 } from '../api/types'
 import { AssistantChat, type ChatTurn } from '../components/transfer/AssistantChat'
+import { DelayedTransfer } from '../components/transfer/DelayedTransfer'
 import { DEMO_TRANSFERS } from '../components/transfer/demoTransfers'
 import { TransferForm, type TransferFormInitial } from '../components/transfer/TransferForm'
 import { TransferResult } from '../components/transfer/TransferResult'
@@ -42,7 +45,15 @@ type Stage =
   | { step: 'form' }
   | { step: 'asking'; transferId: string; current: TransferQuestion | null }
   | { step: 'verdict'; transferId: string; verdict: TransferVerdict }
-  | { step: 'result'; outcome: 'sent' | 'cancelled'; caseId: string | null; passed?: boolean }
+  | { step: 'waiting'; transferId: string; verdict: TransferVerdict; scheduledAt: string }
+  | {
+      step: 'result'
+      outcome: 'sent' | 'cancelled'
+      caseId: string | null
+      passed?: boolean
+      /** Người dùng đã chọn chuyển chậm trước đó */
+      delayed?: boolean
+    }
 
 /*
   Checkpoint 2: chuyển tiền.
@@ -80,6 +91,7 @@ export default function TransferPage() {
   const check = useCheckTransfer()
   const answer = useAnswerTransfer()
   const recordOutcome = useRecordTransferOutcome()
+  const qc = useQueryClient()
   const [stage, setStage] = useState<Stage>({ step: 'form' })
   const [body, setBody] = useState<Body | null>(null)
   const [turns, setTurns] = useState<ChatTurn[]>([])
@@ -91,7 +103,7 @@ export default function TransferPage() {
 
   async function finishTransfer(
     transferId: string,
-    outcome: TransferOutcome,
+    outcome: Exclude<TransferOutcome, 'scheduled'>,
     caseId: string | null,
     passed?: boolean,
   ) {
@@ -103,6 +115,42 @@ export default function TransferPage() {
       setStage({ step: 'result', outcome, caseId, passed })
     }
   }
+
+  /** Chuyển chậm. Phải lưu được giờ hẹn ở máy chủ thì mới hiện đếm ngược, lỗi thì ở lại màn kết luận. */
+  async function delayTransfer(transferId: string, verdict: TransferVerdict) {
+    try {
+      const item = await recordOutcome.mutateAsync({ id: transferId, outcome: 'scheduled' })
+      if (item.scheduled_at) {
+        setStage({ step: 'waiting', transferId, verdict, scheduledAt: item.scheduled_at })
+      }
+    } catch {
+      // Lỗi hiện ở màn kết luận qua recordOutcome.error
+    }
+  }
+
+  /** Trong lúc chờ: hủy hoặc chuyển ngay. Lỗi thì ở lại màn chờ để thử lại. */
+  async function settleDelayed(
+    transferId: string,
+    outcome: 'sent' | 'cancelled',
+    caseId: string | null,
+  ) {
+    try {
+      await recordOutcome.mutateAsync({ id: transferId, outcome })
+      setStage({ step: 'result', outcome, caseId, delayed: true })
+    } catch (err) {
+      // Hết giờ chờ ngay lúc bấm hủy: tiền đã đi
+      if (err instanceof ApiError && err.code === 'TRANSFER_ALREADY_SENT') {
+        setStage({ step: 'result', outcome: 'sent', caseId, delayed: true })
+      }
+    }
+  }
+
+  const waitingCase = stage.step === 'waiting' ? stage.verdict.case_id : null
+  const handleElapsed = useCallback(() => {
+    // Máy chủ tự coi giao dịch là đã chuyển khi qua giờ hẹn, chỉ cần tải lại lịch sử
+    void qc.invalidateQueries({ queryKey: transferKeys.all })
+    setStage({ step: 'result', outcome: 'sent', caseId: waitingCase, delayed: true })
+  }, [qc, waitingCase])
 
   function handleStep(res: TransferStepResponse, sent: Body) {
     setBody(sent)
@@ -282,10 +330,25 @@ export default function TransferPage() {
               amount={body?.amount ?? 0}
               recipientName={body?.recipient_name ?? ''}
               busy={recordOutcome.isPending}
+              error={recordOutcome.isError ? recordOutcome.error : null}
               onCancel={() => void finishTransfer(stage.transferId, 'cancelled', verdictCase)}
               onProceed={() => void finishTransfer(stage.transferId, 'sent', verdictCase)}
+              onDelay={() => void delayTransfer(stage.transferId, stage.verdict)}
             />
           </>
+        )}
+
+        {stage.step === 'waiting' && body && (
+          <DelayedTransfer
+            verdict={stage.verdict}
+            body={body}
+            scheduledAt={stage.scheduledAt}
+            busy={recordOutcome.isPending}
+            error={recordOutcome.isError ? recordOutcome.error : null}
+            onCancel={() => void settleDelayed(stage.transferId, 'cancelled', waitingCase)}
+            onSendNow={() => void settleDelayed(stage.transferId, 'sent', waitingCase)}
+            onElapsed={handleElapsed}
+          />
         )}
 
         {stage.step === 'result' && body && (
@@ -294,6 +357,7 @@ export default function TransferPage() {
             body={body}
             caseId={stage.caseId}
             passed={stage.passed}
+            delayed={stage.delayed}
             onRestart={restart}
           />
         )}

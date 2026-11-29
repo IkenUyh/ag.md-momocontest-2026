@@ -439,7 +439,7 @@ Response 200:
 }
 ```
 
-`recipient_account` luôn được che thành 4 chữ số cuối (`******2222`). `risk_level` và `scenario` lấy từ kết luận nếu giao dịch đã tới bước kết luận, nếu chưa thì là `null`. `outcome` nhận `"sent"`, `"cancelled"` hoặc `null` khi người dùng chưa chọn.
+`recipient_account` luôn được che thành 4 chữ số cuối (`******2222`). `risk_level` và `scenario` lấy từ kết luận nếu giao dịch đã tới bước kết luận, nếu chưa thì là `null`. `outcome` nhận `"sent"`, `"cancelled"`, `"scheduled"` (chuyển chậm, đang chờ) hoặc `null` khi người dùng chưa chọn. `scheduled_at` là giờ tiền đi của giao dịch chuyển chậm, `null` nếu không hẹn. Giao dịch `scheduled` đã qua giờ hẹn được trả về là `"sent"`.
 
 Lỗi: 422 `VALIDATION_ERROR` khi `limit` ngoài khoảng 1 đến 100 hoặc `cursor` không hợp lệ.
 
@@ -453,11 +453,13 @@ Request:
 { "outcome": "cancelled" }
 ```
 
-`outcome` chỉ nhận `"sent"` hoặc `"cancelled"`.
+`outcome` nhận `"sent"`, `"cancelled"` hoặc `"scheduled"`.
+
+`"scheduled"` là chuyển chậm: tiền chờ `DELAYED_TRANSFER_SECONDS` (mặc định 900 giây, tức 15 phút) rồi mới đi. Kẻ gian thắng nhờ giục chuyển ngay, nên khoảng chờ cho người dùng thời gian gọi người thân và tự kiểm chứng. Trong lúc chờ, gửi `"cancelled"` để hủy hoặc `"sent"` để chuyển ngay. Gửi lại `"scheduled"` không dời giờ hẹn. Không cần tác vụ nền: mỗi lần đọc giao dịch, máy chủ so giờ hẹn với giờ hiện tại.
 
 Response 200: một phần tử giao dịch giống một dòng trong `GET /api/transfers`.
 
-Lỗi: 404 `TRANSFER_NOT_FOUND` khi không có giao dịch hoặc giao dịch thuộc thiết bị khác. 422 `VALIDATION_ERROR` khi `outcome` sai giá trị.
+Lỗi: 404 `TRANSFER_NOT_FOUND` khi không có giao dịch hoặc giao dịch thuộc thiết bị khác. 409 `TRANSFER_ALREADY_SENT` khi hủy một giao dịch chuyển chậm đã qua giờ hẹn. 422 `VALIDATION_ERROR` khi `outcome` sai giá trị.
 
 ### POST /api/cases/{id}/report
 
