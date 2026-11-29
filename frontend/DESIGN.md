@@ -1,5 +1,5 @@
 ---
-name: Ví An Tâm
+name: Second Look
 description: Ví điện tử giả lập có ba điểm chặn lừa đảo, thiết kế cho điện thoại và người dùng lớn tuổi
 colors:
   brand-50: "#eef8f5"
@@ -131,13 +131,13 @@ components:
     rounded: "{rounded.sm}"
 ---
 
-# Design System: Ví An Tâm
+# Design System: Second Look
 
 Nguồn gốc của mọi token là khối `@theme` trong `src/index.css`. Khi đổi giá trị, sửa ở đó trước rồi cập nhật file này.
 
 ## Overview
 
-Ví An Tâm trông như một app ví điện tử Việt Nam bình thường: đầu trang màu thương hiệu, thẻ số dư trắng đè lên, hàng ô tác vụ, banner và thanh điều hướng dưới. Người dùng quen bố cục này nên không phải học lại. Đội chỉ mượn quy ước của loại app này. Logo, màu và chi tiết giao diện của MoMo, ZaloPay hay ngân hàng thật thì không chép.
+Second Look trông như một app ví điện tử Việt Nam bình thường: đầu trang màu thương hiệu, thẻ số dư trắng đè lên, hàng ô tác vụ, banner và thanh điều hướng dưới. Người dùng quen bố cục này nên không phải học lại. Đội chỉ mượn quy ước của loại app này. Logo, màu và chi tiết giao diện của MoMo, ZaloPay hay ngân hàng thật thì không chép.
 
 Người dùng có thể lớn tuổi và thường đang căng thẳng khi mở app. Vì vậy chữ to, tương phản cao, nút rộng, chuyển động nhẹ và lời lẽ bình tĩnh. Màu xanh lá được chia thành nhiều bậc đậm nhạt để giao diện có chiều sâu mà vẫn chỉ một tông. Màu đỏ chỉ dùng cho tình huống nguy hiểm hoặc khi người dùng đã bị lừa.
 

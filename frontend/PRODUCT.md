@@ -29,7 +29,7 @@ Ba điểm chặn nối bằng một hồ sơ chung: bằng chứng gom từ lú
 ## Operating Context
 
 - Chạy online trên trình duyệt điện thoại, không cài đặt, không đăng nhập. Mỗi trình duyệt có một mã thiết bị ngẫu nhiên.
-- Giao diện ví là ví giả lập của đội, tên tạm "Ví An Tâm". Số dư và giao dịch là giả.
+- Giao diện ví là ví giả lập của đội, tên "Second Look". Số dư và giao dịch là giả.
 - Người dùng thường đang căng thẳng hoặc bị hối thúc khi mở sản phẩm.
 
 ## Capabilities and Constraints
@@ -44,7 +44,7 @@ Ba điểm chặn nối bằng một hồ sơ chung: bằng chứng gom từ lú
 
 ## Brand Commitments
 
-- Tên tạm "Ví An Tâm", có thể đổi, nên để trong một hằng số.
+- Tên ứng dụng "Second Look", đặt trong hằng số `APP_NAME`.
 - Màu chủ đạo riêng của đội, không dùng màu hồng tím của MoMo.
 - Xưng "bạn", giọng nhẹ nhàng, bình tĩnh, dễ hiểu. Ví dụ đã có: "Bạn kiểm tra mạng rồi thử lại nhé."
 - Chân trang ghi: "Sản phẩm dự thi, không phải ứng dụng của ngân hàng hay ví điện tử nào."

@@ -1,6 +1,6 @@
 # Backend
 
-Backend của hệ thống Ví An Tâm, viết bằng Python 3.12, FastAPI, SQLAlchemy và PostgreSQL, hỗ trợ SQLite khi chạy thử hoặc kiểm thử nhanh.
+Backend của hệ thống Second Look, viết bằng Python 3.12, FastAPI, SQLAlchemy và PostgreSQL, hỗ trợ SQLite khi chạy thử hoặc kiểm thử nhanh.
 
 Danh sách endpoint và kiểu dữ liệu nằm trong [docs/api-contract.md](../docs/api-contract.md).
 

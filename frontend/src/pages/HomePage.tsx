@@ -18,12 +18,12 @@ import {
   TaiHienIcon,
   TraCuuIcon,
 } from '../assets/icons'
-import { HERO_OVERLAP, PageHero } from '../components/layout/PageHero'
+import { HERO_OVERLAP, HeroText, PageHero } from '../components/layout/PageHero'
 import { useDemoTour } from '../components/tour/tourContext'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { NotificationToast } from '../components/ui/NotificationToast'
 import { ServiceTile, type ServiceTileProps } from '../components/ui/ServiceTile'
-import { DEMO_BALANCE, DEMO_CASE_ID } from '../config'
+import { APP_TAGLINE, DEMO_BALANCE, DEMO_CASE_ID } from '../config'
 import { formatVnd } from '../lib/format'
 import {
   dismissPredictionNotice,
@@ -81,6 +81,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       <PageHero label="Tra cứu nhanh và số dư ví">
+        <HeroText className="-mt-1 mb-1">{APP_TAGLINE}</HeroText>
         {/* Ô tra cứu dạng viên thuốc + nút chuông */}
         <div className="flex w-full items-center gap-2.5">
           <Link

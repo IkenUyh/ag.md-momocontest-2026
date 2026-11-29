@@ -5,7 +5,7 @@ import { Logo } from '../components/layout/Logo'
 import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
-import { APP_NAME, DISCLAIMER } from '../config'
+import { APP_NAME, APP_TAGLINE, DISCLAIMER } from '../config'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 
@@ -67,13 +67,16 @@ export default function AboutPage() {
         <div className="flex w-full items-center gap-3">
           <Logo className="size-12 shrink-0 rounded-[14px] ring-1 ring-white/30" />
           <div className="flex min-w-0 flex-col items-start gap-1">
-            <h2 id="about-hero-title" className="text-xl font-bold text-white">
+            <h2
+              id="about-hero-title"
+              className="text-xl font-bold tracking-[-0.01em] whitespace-nowrap text-white"
+            >
               {APP_NAME}
             </h2>
             <HeroChip />
           </div>
         </div>
-        <HeroText>Nhận diện lừa đảo cho người dùng ví điện tử.</HeroText>
+        <HeroText>{APP_TAGLINE}</HeroText>
       </PageHero>
 
       <div className={`${HERO_OVERLAP} flex flex-col gap-4 px-4`}>
@@ -83,7 +86,7 @@ export default function AboutPage() {
           className="space-y-3 rounded-[24px] shadow-raised"
         >
           <h2 id="about-what" className="text-lg font-bold text-brand-900">
-            Ví An Tâm làm gì
+            {APP_NAME} làm gì
           </h2>
           <p className="text-md leading-relaxed text-ink">
             Đọc đoạn chat để nhận ra bạn đang ở bước mấy của một kịch bản lừa đảo, rồi theo bạn tới

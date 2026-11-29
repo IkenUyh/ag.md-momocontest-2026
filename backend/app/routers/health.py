@@ -22,7 +22,7 @@ router = APIRouter(tags=["health"])
 def root() -> dict[str, str]:
     """Trang gốc để mở thẳng địa chỉ backend không gặp lỗi 404 khó hiểu."""
     return {
-        "service": "Ví An Tâm API",
+        "service": "Second Look API",
         "status": "ok",
         "health": "/api/health",
         "docs": "/docs",

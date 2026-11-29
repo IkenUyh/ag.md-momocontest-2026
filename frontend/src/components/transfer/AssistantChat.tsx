@@ -83,7 +83,7 @@ function TypingBubble({ mode }: { mode: WaitingMode }) {
   )
 }
 
-/** Khung trò chuyện kiểu bong bóng của Trợ lý An Tâm trước khi tiền rời ví. */
+/** Khung trò chuyện kiểu bong bóng của Trợ lý Second Look trước khi tiền rời ví. */
 export function AssistantChat({
   turns,
   current,
@@ -119,17 +119,17 @@ export function AssistantChat({
 
   return (
     <section
-      aria-label="Trò chuyện với Trợ lý An Tâm"
+      aria-label="Trò chuyện với Trợ lý Second Look"
       className="overflow-hidden rounded-[20px] bg-surface shadow-card"
     >
-      {/* Đầu khung: avatar trợ lý, tên Trợ lý An Tâm, chip AI và nút bỏ qua */}
+      {/* Đầu khung: avatar trợ lý, tên Trợ lý, chip AI và nút bỏ qua */}
       <header className="flex items-center gap-3 border-b border-hairline bg-surface px-4 py-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--color-brand-400),var(--color-brand))] text-white shadow-card">
           <ShieldCheckIcon aria-hidden className="size-6" weight="duotone" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <h2 className="text-base font-bold text-brand-900">Trợ lý An Tâm</h2>
+            <h2 className="text-base font-bold whitespace-nowrap text-brand-900">Trợ lý</h2>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ai">
               Bảo mật bởi AI
               <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
@@ -219,7 +219,7 @@ export function AssistantChat({
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={ANSWER_MAX}
-              placeholder="Nhắn cho Trợ lý An Tâm..."
+              placeholder="Nhắn cho Trợ lý..."
               className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink outline-none placeholder:text-ink-muted"
             />
             <button
