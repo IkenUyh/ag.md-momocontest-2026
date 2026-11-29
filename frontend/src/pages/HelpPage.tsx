@@ -15,6 +15,7 @@ import { inputClasses, labelClasses } from '../components/ui/fieldClasses'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
+import { APP_NAME } from '../config'
 import { REPORT_LONG_WAIT_HINTS, REPORT_WAITING_STEPS, isAbortError } from '../lib/aiWait'
 import { CHANNEL_LABELS } from '../lib/labels'
 
@@ -209,7 +210,7 @@ export default function HelpPage() {
       <div className={`${HERO_OVERLAP} flex flex-col gap-5 px-4`}>
         {/* Giữ nguyên ý: sản phẩm không thu tiền, không hứa lấy lại tiền */}
         <p className="rounded-[20px] bg-surface p-4 text-md text-ink shadow-raised">
-          Ví An Tâm không thu tiền và không lấy lại tiền giúp bạn, chỉ chỉ đường tới ví, ngân hàng
+          {APP_NAME} không thu tiền và không lấy lại tiền giúp bạn, chỉ chỉ đường tới ví, ngân hàng
           và công an.
         </p>
         {caseId && selectedCase.data?.is_demo && (

@@ -71,6 +71,6 @@ export function HeroTitle({
 }
 
 /** Một dòng mô tả trong dải, tối đa khoảng 50 ký tự */
-export function HeroText({ children }: { children: ReactNode }) {
-  return <p className="text-md text-white">{children}</p>
+export function HeroText({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn('text-md text-white', className)}>{children}</p>
 }

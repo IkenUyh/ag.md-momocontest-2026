@@ -1,7 +1,7 @@
 {
-  "name": "Ví An Tâm",
-  "short_name": "Ví An Tâm",
-  "description": "Ví giả lập chống lừa đảo, sản phẩm dự thi MoMo Tech Contest 2026.",
+  "name": "Second Look",
+  "short_name": "Second Look",
+  "description": "Second Look: Nhìn lại một lần trước khi chuyển. Ví giả lập chống lừa đảo, sản phẩm dự thi MoMo Tech Contest 2026.",
   "lang": "vi",
   "start_url": "/",
   "display": "standalone",

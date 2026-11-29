@@ -9,6 +9,7 @@ import { DemoBanner } from '../components/ui/DemoMark'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
+import { APP_NAME } from '../config'
 import { formatDateTime } from '../lib/format'
 
 const WHAT_YOU_CAN_DO = [
@@ -79,7 +80,7 @@ export default function SharePage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <RiskBadge level={data.risk_level} size="lg" />
           </div>
-          <p className="text-md text-ink-muted">Tóm tắt do Ví An Tâm lập từ hồ sơ của họ.</p>
+          <p className="text-md text-ink-muted">Tóm tắt do {APP_NAME} lập từ hồ sơ của họ.</p>
         </section>
 
         {isDemo && (

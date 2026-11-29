@@ -1,6 +1,7 @@
 // Trang xem nhanh component dùng chung. Xóa trước khi nộp bài.
 import { useState } from 'react'
 import { FileMagnifyingGlassIcon } from '@phosphor-icons/react'
+import { useSearchParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { DemoBadge, DemoBanner } from '../components/ui/DemoMark'
@@ -8,12 +9,22 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
+import { SplashContent } from '../layouts/RouteSplash'
 
 export default function DevUiPage() {
+  const [params] = useSearchParams()
   const [loading, setLoading] = useState(false)
   const retry = () => {
     setLoading(true)
     setTimeout(() => setLoading(false), 1500)
+  }
+
+  if (params.get('splash') === '1') {
+    return (
+      <div className="fixed inset-0 z-50 mx-auto flex max-w-app flex-col bg-ground">
+        <SplashContent meta={null} />
+      </div>
+    )
   }
 
   return (
