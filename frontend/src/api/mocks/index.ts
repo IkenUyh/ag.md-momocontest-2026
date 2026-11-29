@@ -92,6 +92,188 @@ function toSummary(c: Case): CaseSummary {
 const RISKY_WORDS =
   /chuyển|chuyen|tài khoản|tai khoan|công an|cong an|otp|mã xác|đầu tư|dau tu|trúng thưởng|phạt|bắt|tạm giữ|http|www\./i
 
+const FINAL_STEP_ADVICE =
+  'Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.'
+const FINAL_STEP_WARNING_PREFIX =
+  'Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền.\n\n'
+const IMAGE_UNREADABLE_MSG =
+  'Ảnh này mình không đọc được. Bạn chụp lại màn hình đoạn chat rồi gửi nhé.'
+const MIN_IMAGE_DIM = 32
+
+function asciiAt(buf: Uint8Array, start: number, end: number): string {
+  let out = ''
+  for (let i = start; i < end; i += 1) out += String.fromCharCode(buf[i])
+  return out
+}
+
+function parsePngDims(buf: Uint8Array, dv: DataView): [number, number] {
+  if (buf.length < 33 || dv.getUint32(8, false) !== 13 || asciiAt(buf, 12, 16) !== 'IHDR') {
+    throw new Error('png')
+  }
+  const w = dv.getUint32(16, false)
+  const h = dv.getUint32(20, false)
+  let pos = 8
+  let hasIdat = false
+  let hasIend = false
+  while (pos < buf.length) {
+    if (pos + 12 > buf.length) throw new Error('png-chunk')
+    const len = dv.getUint32(pos, false)
+    const type = asciiAt(buf, pos + 4, pos + 8)
+    const crcEnd = pos + 12 + len
+    if (crcEnd > buf.length) throw new Error('png-eof')
+    if (type === 'IDAT') hasIdat = true
+    if (type === 'IEND') {
+      hasIend = true
+      break
+    }
+    pos = crcEnd
+  }
+  if (!hasIdat || !hasIend || w <= 0 || h <= 0) throw new Error('png-incomplete')
+  return [w, h]
+}
+
+function parseJpegDims(buf: Uint8Array, dv: DataView): [number, number] {
+  const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf])
+  const noLen = new Set([0x01, 0xd0, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xd9])
+  let pos = 2
+  let w = 0
+  let h = 0
+  let hasSos = false
+  let hasEoi = false
+  while (pos < buf.length) {
+    if (buf[pos] !== 0xff) throw new Error('jpg-align')
+    while (pos < buf.length && buf[pos] === 0xff) pos += 1
+    if (pos >= buf.length) break
+    const marker = buf[pos]
+    pos += 1
+    if (marker === 0x00) throw new Error('jpg-stuff')
+    if (marker === 0xd9) {
+      hasEoi = true
+      break
+    }
+    if (noLen.has(marker)) continue
+    if (pos + 2 > buf.length) throw new Error('jpg-len')
+    const segLen = dv.getUint16(pos, false)
+    if (segLen < 2 || pos + segLen > buf.length) throw new Error('jpg-seg')
+    if (sof.has(marker)) {
+      if (segLen < 7) throw new Error('jpg-sof')
+      h = dv.getUint16(pos + 3, false)
+      w = dv.getUint16(pos + 5, false)
+    }
+    if (marker === 0xda) {
+      hasSos = true
+      for (let i = pos + segLen; i < buf.length - 1; i += 1) {
+        if (buf[i] === 0xff) {
+          let j = i + 1
+          while (j < buf.length && buf[j] === 0xff) j += 1
+          if (j < buf.length && buf[j] === 0xd9) {
+            hasEoi = true
+            break
+          }
+        }
+      }
+      break
+    }
+    pos += segLen
+  }
+  if (w <= 0 || h <= 0 || !hasSos || !hasEoi) throw new Error('jpg-incomplete')
+  return [w, h]
+}
+
+function parseWebpDims(buf: Uint8Array, dv: DataView): [number, number] {
+  if (buf.length < 20) throw new Error('webp')
+  const riffSize = dv.getUint32(4, true)
+  if (riffSize < 12 || buf.length < riffSize + 8) throw new Error('webp-trunc')
+  const chunk = asciiAt(buf, 12, 16)
+  const chunkSize = dv.getUint32(16, true)
+  if (20 + chunkSize > buf.length) throw new Error('webp-chunk')
+  if (chunk === 'VP8 ') {
+    if (chunkSize < 10 || (buf[20] & 1) !== 0 || buf[23] !== 0x9d || buf[24] !== 0x01 || buf[25] !== 0x2a) {
+      throw new Error('vp8')
+    }
+    return [dv.getUint16(26, true) & 0x3fff, dv.getUint16(28, true) & 0x3fff]
+  }
+  if (chunk === 'VP8L') {
+    if (chunkSize < 5 || buf[20] !== 0x2f) throw new Error('vp8l')
+    const bits = dv.getUint32(21, true)
+    return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1]
+  }
+  if (chunk === 'VP8X') {
+    if (chunkSize < 10) throw new Error('vp8x')
+    const w = (buf[24] | (buf[25] << 8) | (buf[26] << 16)) + 1
+    const h = (buf[27] | (buf[28] << 8) | (buf[29] << 16)) + 1
+    return [w, h]
+  }
+  throw new Error('webp-type')
+}
+
+async function validateMockImage(file: File | Blob): Promise<void> {
+  if (file.size > 10 * 1024 * 1024) {
+    throw new ApiError(
+      'FILE_TOO_LARGE',
+      'Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.',
+      413,
+    )
+  }
+  if (file.size === 0) {
+    throw new ApiError('IMAGE_UNREADABLE', IMAGE_UNREADABLE_MSG, 422)
+  }
+  const buf = new Uint8Array(await file.arrayBuffer())
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
+  const isPng =
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
+  const isWebp =
+    buf.length >= 12 && asciiAt(buf, 0, 4) === 'RIFF' && asciiAt(buf, 8, 12) === 'WEBP'
+  if (!isPng && !isJpeg && !isWebp) {
+    throw new ApiError('UNSUPPORTED_FILE', 'Mình chỉ đọc được ảnh JPG, PNG hoặc WebP.', 415)
+  }
+  try {
+    const [w, h] = isPng
+      ? parsePngDims(buf, dv)
+      : isJpeg
+        ? parseJpegDims(buf, dv)
+        : parseWebpDims(buf, dv)
+    if (w < MIN_IMAGE_DIM || h < MIN_IMAGE_DIM) {
+      throw new Error('too-small')
+    }
+  } catch {
+    throw new ApiError('IMAGE_UNREADABLE', IMAGE_UNREADABLE_MSG, 422)
+  }
+}
+
+function buildMockRecallPrediction(linked: Case | undefined): string {
+  if (!linked) return ''
+  const step = linked.current_step ?? linked.analysis?.current_step ?? null
+  const atFinalStep = Boolean(step && step.index >= step.total)
+  const latestPred = linked.predictions[0]
+  if (latestPred) {
+    const text = latestPred.text.trim()
+    const meta = predictionMeta.get(predictionKey(linked.id, latestPred.created_at, latestPred.text))
+    const total = step?.total ?? MOCK_SCENARIOS.find((s) => s.id === meta?.scenarioId)?.steps.length
+    const isFinalText = text.toLowerCase().includes('đây là bước cuối')
+    const validStep =
+      !meta || (meta.predictedStepIndex >= 1 && (!total || meta.predictedStepIndex <= total))
+    if (text && !isFinalText && validStep && (!atFinalStep || latestPred.status === 'confirmed')) {
+      return latestPred.status === 'confirmed'
+        ? `Lúc ${formatTimeAndDate(latestPred.created_at)}, hồ sơ này đã báo trước: ${text.replace(/[.]+$/, '')}, và họ đã làm đúng như vậy.\n\n`
+        : `Lúc ${formatTimeAndDate(latestPred.created_at)}, hồ sơ này đã báo trước: ${text}\n\n`
+    }
+  }
+  if (atFinalStep) return FINAL_STEP_WARNING_PREFIX
+  const nextPred = linked.analysis?.next_step_prediction?.trim()
+  if (!nextPred || nextPred.toLowerCase().includes('đây là bước cuối')) return ''
+  return `Lúc ${formatTimeAndDate(linked.updated_at)}, hồ sơ này đã báo trước: ${nextPred}\n\n`
+}
+
 function fakeAnalyze(input: AddEvidenceInput): Analysis {
   if (input.kind === 'image') {
     // Ảnh nào cũng giả như đọc ra đoạn chat giục chuyển tiền
@@ -109,7 +291,7 @@ function fakeAnalyze(input: AddEvidenceInput): Analysis {
       entities: { amounts: [45000000], accounts: ['0000 1111 2222'], links: [], phones: [] },
       scenario: policeScenario(0.93),
       current_step: { index: 5, total: POLICE_STEPS.length, name: POLICE_STEPS[4] },
-      next_step_prediction: 'Sau khi nhận tiền, kẻ gian sẽ cắt liên lạc hoặc đòi chuyển thêm.',
+      next_step_prediction: null,
       flagged_sentences: [
         {
           quote: 'chuyển 45.000.000đ vào tài khoản tạm giữ',
@@ -123,7 +305,10 @@ function fakeAnalyze(input: AddEvidenceInput): Analysis {
         },
       ],
       risk_level: 'danger',
-      advice: ['Đừng chuyển tiền. Hãy gọi cho người thân hoặc công an phường ngay.'],
+      advice: [
+        FINAL_STEP_ADVICE,
+        'Đừng chuyển tiền. Hãy gọi cho người thân hoặc công an phường ngay.',
+      ],
       verification_question: 'Cho tôi số công văn, tôi mang đến công an phường đối chiếu trước.',
     })
   }
@@ -199,6 +384,8 @@ function mergeIntoCase(c: Case, ev: Evidence) {
       ? a.current_step
       : (prev?.current_step ?? null)
 
+  const atFinalStep = Boolean(currentStep && currentStep.index >= currentStep.total)
+
   c.analysis = analysis({
     messages: [...(prev?.messages ?? []), ...a.messages],
     entities: {
@@ -209,7 +396,9 @@ function mergeIntoCase(c: Case, ev: Evidence) {
     },
     scenario,
     current_step: currentStep,
-    next_step_prediction: a.next_step_prediction ?? prev?.next_step_prediction ?? null,
+    next_step_prediction: atFinalStep
+      ? null
+      : (a.next_step_prediction ?? prev?.next_step_prediction ?? null),
     flagged_sentences: [...(prev?.flagged_sentences ?? []), ...a.flagged_sentences],
     risk_level: risk,
     advice: a.risk_level === 'safe' && prev ? prev.advice : a.advice,
@@ -488,14 +677,9 @@ export const mockApi: Api = {
 
   async addEvidence(caseId, input) {
     const c = findCase(caseId)
-    if (input.kind === 'image' && input.file.size > 10 * 1024 * 1024) {
-      throw new ApiError(
-        'FILE_TOO_LARGE',
-        'Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.',
-        413,
-      )
-    }
-    if (input.kind !== 'image' && !input.content.trim()) {
+    if (input.kind === 'image') {
+      await validateMockImage(input.file)
+    } else if (!input.content.trim()) {
       throw new ApiError('VALIDATION_ERROR', 'Bạn chưa nhập nội dung.', 422)
     }
     await delay()
@@ -620,6 +804,7 @@ export const mockApi: Api = {
 
     t.done = true
     const seenInCases = countSeenInCasesForAccount(t.recipient_account, t.case_id)
+    const priorCase = t.case_id ? cases.get(t.case_id) : undefined
     if (!t.case_id) {
       const now = nowVn()
       const c: Case = {
@@ -649,13 +834,7 @@ export const mockApi: Api = {
     t.risk_level = 'danger'
     t.scenario = scenario
 
-    const linked = cases.get(t.case_id)
-    const latestPred = linked?.predictions[0]
-    const recall = latestPred
-      ? latestPred.status === 'confirmed'
-        ? `Lúc ${formatTimeAndDate(latestPred.created_at)}, hồ sơ này đã báo trước: ${latestPred.text.trim().replace(/[.]+$/, '')}, và họ đã làm đúng như vậy.\n\n`
-        : `Lúc ${formatTimeAndDate(latestPred.created_at)}, hồ sơ này đã báo trước: ${latestPred.text.trim()}\n\n`
-      : ''
+    const recall = buildMockRecallPrediction(priorCase)
     return {
       transfer_id: id,
       status: 'verdict',

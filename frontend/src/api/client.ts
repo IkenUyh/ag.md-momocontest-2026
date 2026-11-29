@@ -48,6 +48,8 @@ const FALLBACK_MESSAGES: Partial<Record<ErrorCode, string>> = {
   TIMEOUT: 'Máy chủ phản hồi quá lâu. Bạn thử lại sau ít phút nhé.',
   INTERNAL_ERROR: 'Hệ thống đang gặp sự cố. Bạn thử lại sau ít phút nhé.',
   FILE_TOO_LARGE: 'Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.',
+  UNSUPPORTED_FILE: 'Mình chỉ đọc được ảnh JPG, PNG hoặc WebP.',
+  IMAGE_UNREADABLE: 'Ảnh này mình không đọc được. Bạn chụp lại màn hình đoạn chat rồi gửi nhé.',
   RATE_LIMITED: 'Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.',
   AI_UNAVAILABLE: 'Trợ lý AI đang bận. Bạn thử lại sau ít phút nhé.',
   AI_TIMEOUT: 'Phân tích lâu hơn dự kiến. Bạn thử gửi lại nhé.',
@@ -82,6 +84,16 @@ export function errorMessage(e: unknown): string {
 /** Lỗi do dữ liệu người dùng gửi lên sai, gửi lại y nguyên cũng không khác. */
 export function isClientError(e: unknown): boolean {
   return e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429
+}
+
+/** Lỗi do file ảnh không hợp lệ, hỏng hoặc quá nhỏ, cần chọn ảnh khác thay vì thử lại. */
+export function isImageError(e: unknown): boolean {
+  return (
+    e instanceof ApiError &&
+    (e.code === 'IMAGE_UNREADABLE' ||
+      e.code === 'UNSUPPORTED_FILE' ||
+      e.code === 'FILE_TOO_LARGE')
+  )
 }
 
 // ---------- Đường dẫn do BE trả ----------

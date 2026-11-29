@@ -199,7 +199,19 @@ def merge_analysis(prev: dict[str, Any] | None, new: dict[str, Any]) -> dict[str
         new.get("current_step"),
     )
 
-    if source == "prev":
+    at_final_step = (
+        current_step is not None
+        and isinstance(current_step.get("index"), int)
+        and isinstance(current_step.get("total"), int)
+        and current_step["index"] >= current_step["total"]
+    )
+    if at_final_step:
+        next_step_prediction = None
+        if source == "prev":
+            verification_question = base.get("verification_question") or new.get("verification_question")
+        else:
+            verification_question = new.get("verification_question") or base.get("verification_question")
+    elif source == "prev":
         next_step_prediction = base.get("next_step_prediction") or new.get("next_step_prediction")
         verification_question = base.get("verification_question") or new.get("verification_question")
     else:

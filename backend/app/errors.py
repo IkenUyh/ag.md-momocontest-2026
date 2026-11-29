@@ -25,6 +25,7 @@ DEFAULT_ERROR_MESSAGES: dict[str, str] = {
     "SHARE_EXPIRED": "Link này đã hết hạn sau 7 ngày.",
     "FILE_TOO_LARGE": "Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé.",
     "UNSUPPORTED_FILE": "Mình chỉ đọc được ảnh JPG, PNG hoặc WebP.",
+    "IMAGE_UNREADABLE": "Ảnh này mình không đọc được. Bạn chụp lại màn hình đoạn chat rồi gửi nhé.",
     "RATE_LIMITED": "Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.",
     "AI_UNAVAILABLE": "Trợ lý AI đang bận. Bạn thử lại sau ít phút nhé.",
     "AI_TIMEOUT": "Phân tích lâu hơn dự kiến. Bạn thử gửi lại nhé.",

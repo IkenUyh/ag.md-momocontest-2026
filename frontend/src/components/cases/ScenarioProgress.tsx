@@ -17,6 +17,7 @@ export function ScenarioProgress({
   predictedAt?: string | null
 }) {
   if (!scenario) return null
+  const showNext = Boolean(next && !(step && step.index >= step.total))
 
   return (
     <section
@@ -57,7 +58,7 @@ export function ScenarioProgress({
         </div>
       )}
 
-      {next && (
+      {showNext && (
         <div className="flex gap-3 rounded-[12px] bg-check-soft p-3.5">
           <ArrowBendDownRightIcon
             aria-hidden
