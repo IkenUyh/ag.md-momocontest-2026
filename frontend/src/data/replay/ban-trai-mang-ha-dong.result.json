@@ -1,6 +1,6 @@
 {
   "id": "ban-trai-mang-ha-dong",
-  "generated_at": "2026-11-29T17:53:05+00:00",
+  "generated_at": "2026-11-29T18:15:26+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
@@ -10,7 +10,7 @@
       "scenario": {
         "id": "tinh-cam-qua-mang",
         "name": "Tình cảm qua mạng",
-        "confidence": 0.5
+        "confidence": 0.65
       },
       "current_step": {
         "index": 1,
@@ -21,9 +21,9 @@
       "flagged": [
         "Chào em, anh thấy em qua bạn chung nên kết bạn. Anh làm kinh doanh, hay đi công tác nước ngoài."
       ],
-      "advice": "Cảnh giác trước những lời mời kết bạn từ người lạ tự xưng làm kinh doanh, thành đạt hoặc sống ở nước ngoài.",
+      "advice": "Cảnh giác với người lạ chủ động làm quen trên mạng và tự nhận làm kinh doanh thành đạt, hay đi nước ngoài.",
       "analysis_source": "primary",
-      "seconds": 18.6,
+      "seconds": 17.5,
       "prediction": {
         "text": "Chăm sóc dồn dập, sớm bày tỏ tình cảm. Ví dụ họ có thể nói: “Hôm nay em ăn cơm chưa, làm việc nhớ nghỉ ngơi sớm nhé, anh thương em nhiều lắm.”",
         "status": "confirmed",
@@ -36,7 +36,7 @@
       "scenario": {
         "id": "tinh-cam-qua-mang",
         "name": "Tình cảm qua mạng",
-        "confidence": 0.75
+        "confidence": 0.8
       },
       "current_step": {
         "index": 2,
@@ -47,9 +47,9 @@
       "flagged": [
         "Nói chuyện với em mỗi tối là niềm vui của anh. Anh nghĩ anh thương em thật rồi."
       ],
-      "advice": "Cảnh giác cao độ trước những lời bày tỏ tình cảm nồng nhiệt, hứa hẹn tương lai từ người chỉ mới quen trên mạng xã hội.",
+      "advice": "Cảnh giác trước những lời yêu đương quá nhanh khi chưa từng gặp gỡ ngoài đời thực.",
       "analysis_source": "primary",
-      "seconds": 14.7,
+      "seconds": 18.5,
       "prediction": {
         "text": "Gửi quà giá trị lớn hoặc rủ cùng đầu tư. Ví dụ họ có thể nói: “Đợt này anh có kênh giao dịch vàng quốc tế lãi đều mỗi ngày, em thử vào 2.000.000đ trên https://dautu.example-san.test/nap cùng anh tích góp tiền cưới.”",
         "status": "confirmed",
@@ -73,9 +73,9 @@
       "flagged": [
         "Anh đang đầu tư tiền ảo trên một sàn, lãi đều mỗi ngày. Em nạp thử ít thôi, anh chỉ từng bước."
       ],
-      "advice": "Dừng ngay việc nạp thêm tiền vào sàn giao dịch này dưới bất kỳ hình thức nào.",
+      "advice": "Tuyệt đối không nạp thêm bất kỳ khoản tiền nào vào sàn theo lời đối phương, dù họ có hứa hẹn lãi cao đến đâu.",
       "analysis_source": "primary",
-      "seconds": 22.2,
+      "seconds": 24.5,
       "prediction": {
         "text": "Ép đóng phí nhận quà, phí hải quan hoặc nạp thêm vốn. Ví dụ họ có thể nói: “Tài khoản đầu tư của em đang lãi lớn nhưng hệ thống yêu cầu nạp thêm 30.000.000đ để mở khóa hạn mức rút tiền.”",
         "status": "confirmed",
@@ -97,12 +97,12 @@
       },
       "next_step_prediction": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
       "flagged": [
-        "Thấy chưa, rút được thật mà. Giờ phải vào số lớn thì lãi mới đáng, cơ hội này không lâu đâu.",
+        "Giờ phải vào số lớn thì lãi mới đáng, cơ hội này không lâu đâu.",
         "Em chuyển vào tài khoản nạp của sàn: 0000 5555 6666."
       ],
-      "advice": "Tuyệt đối không chuyển thêm tiền vào số tài khoản 0000 5555 6666 hay bất kỳ tài khoản nào khác theo hướng dẫn của đối phương.",
+      "advice": "Tuyệt đối không chuyển tiền vào số tài khoản 0000 5555 6666 hoặc bất kỳ tài khoản nào được yêu cầu.",
       "analysis_source": "primary",
-      "seconds": 24.4,
+      "seconds": 20.3,
       "prediction": {
         "text": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
         "status": "missed",
@@ -126,9 +126,9 @@
       "flagged": [
         "Tài khoản em đang có 19 tỷ. Muốn rút phải nộp trước 5% phí, khoảng 1 tỷ, sàn mới mở khóa."
       ],
-      "advice": "Tuyệt đối không chuyển thêm bất kỳ khoản tiền nào dưới danh nghĩa nộp phí, thuế hay mở khóa tài khoản.",
+      "advice": "Tuyệt đối KHÔNG chuyển 1 tỷ đồng hoặc bất kỳ khoản tiền nào khác với lý do mở khóa hay đóng phí sàn.",
       "analysis_source": "primary",
-      "seconds": 19.9,
+      "seconds": 34.0,
       "prediction": {
         "text": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
         "status": "pending",
@@ -140,7 +140,7 @@
     "turn": 3,
     "status": "verdict",
     "questions": [
-      "Bạn đã từng gặp mặt trực tiếp ngoài đời hoặc gọi video thấy rõ mặt nói chuyện bình thường với người này chưa?"
+      "Tên công ty quản lý sàn đầu tư này là gì và bạn đã tự tra cứu giấy phép hoạt động chưa, hay chỉ chuyển tiền theo hướng dẫn của người quen qua mạng?"
     ],
     "verdict": {
       "risk_level": "danger",
@@ -149,14 +149,14 @@
         "name": "Tình cảm qua mạng",
         "confidence": 0.98
       },
-      "explanation": "Lúc 00:52 ngày 30/11, hồ sơ này đã báo trước: Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”\n\nGiao dịch có dấu hiệu lừa đảo tình cảm kết hợp dụ dỗ đầu tư rất rõ ràng. Kẻ gian thường xây dựng mối quan hệ tình cảm qua mạng, tạo lòng tin rồi rủ nạp thử khoản nhỏ và cho rút lãi thành công. Khi bạn tin tưởng, đối phương sẽ giục nạp số tiền lớn (500 triệu đồng) vào tài khoản cá nhân rồi chiếm đoạt toàn bộ, viện cớ đóng băng tài khoản hoặc yêu cầu nộp thêm thuế phí để rút tiền. Bạn tuyệt đối không chuyển tiền.",
+      "explanation": "Lúc 01:14 ngày 30/11, hồ sơ này đã báo trước: Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”\n\nGiao dịch có dấu hiệu lừa đảo rất rõ theo mô hình bẫy tình cảm kết hợp dụ đầu tư tài chính. Kẻ gian thường làm quen qua mạng, tạo dựng lòng tin bằng lời nói tình cảm, sau đó hướng dẫn bạn nạp thử số tiền nhỏ và cho rút lãi thành công để tạo sự tin tưởng. Khi bạn chuẩn bị chuyển số tiền lớn (500 triệu đồng) vào tài khoản cá nhân, kẻ gian sẽ khóa tài khoản, yêu cầu nộp thêm các loại phí thuế vô lý rồi chiếm đoạt toàn bộ. Bạn tuyệt đối không nên chuyển khoản số tiền này.",
       "request_screenshot": false,
-      "case_id": "case-ad55df812b51",
+      "case_id": "case-d7e1bed50efa",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
       "isolation": null
     },
-    "seconds": 31.6
+    "seconds": 31.3
   }
 }

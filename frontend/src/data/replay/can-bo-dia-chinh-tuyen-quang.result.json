@@ -1,21 +1,21 @@
 {
   "id": "can-bo-dia-chinh-tuyen-quang",
-  "generated_at": "2026-11-29T17:54:55+00:00",
+  "generated_at": "2026-11-29T18:17:10+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
     {
-      "risk_level": "danger",
-      "case_risk_level": "danger",
+      "risk_level": "check",
+      "case_risk_level": "check",
       "scenario": null,
       "current_step": null,
       "next_step_prediction": null,
       "flagged": [
         "Chào bác, tôi là cán bộ địa chính UBND xã. Giấy chứng nhận đất nhà mình phải làm lại, tôi hướng dẫn bác đóng thuế đất luôn."
       ],
-      "advice": "Tuyệt đối không làm theo hướng dẫn qua tin nhắn, không bấm vào đường link hoặc tải bất kỳ ứng dụng nào được gửi qua mạng xã hội.",
+      "advice": "Không làm theo hướng dẫn nộp tiền hoặc cung cấp thông tin cá nhân qua tin nhắn.",
       "analysis_source": "primary",
-      "seconds": 26.6,
+      "seconds": 15.6,
       "prediction": null
     },
     {
@@ -27,9 +27,9 @@
       "flagged": [
         "Bác mở ứng dụng ngân hàng, vào cài đặt đổi ngôn ngữ sang tiếng Anh cho bảo mật nhé."
       ],
-      "advice": "Dừng ngay mọi thao tác, tuyệt đối không đổi ngôn ngữ ứng dụng ngân hàng hay làm theo hướng dẫn của người này.",
+      "advice": "Tuyệt đối không làm theo hướng dẫn đổi ngôn ngữ hoặc cấp bất kỳ quyền gì trong ứng dụng ngân hàng.",
       "analysis_source": "primary",
-      "seconds": 17.3,
+      "seconds": 18.7,
       "prediction": null
     },
     {
@@ -42,9 +42,9 @@
         "Bác bấm vào mục tra cứu, tra thông tin CIC, rồi bấm đăng ký theo tôi đọc từng bước.",
         "Không sao, bác cứ bấm nút xanh, đó là thủ tục của xã."
       ],
-      "advice": "Dừng ngay mọi thao tác trên ứng dụng ngân hàng và thoát ứng dụng lập tức.",
+      "advice": "Dừng ngay lập tức toàn bộ thao tác trên ứng dụng ngân hàng và thoát ứng dụng.",
       "analysis_source": "primary",
-      "seconds": 20.7,
+      "seconds": 21.9,
       "prediction": null
     },
     {
@@ -56,9 +56,9 @@
       "flagged": [
         "Xong rồi bác, giờ bác đặt căn cước lên điện thoại và quét khuôn mặt để xác thực hồ sơ đất."
       ],
-      "advice": "DỪNG NGAY mọi thao tác, tuyệt đối không đặt CCCD lên điện thoại và không quét khuôn mặt theo lời đối tượng.",
+      "advice": "Dừng ngay lập tức toàn bộ thao tác, tuyệt đối không đặt căn cước vào điện thoại và không quét khuôn mặt.",
       "analysis_source": "primary",
-      "seconds": 20.4,
+      "seconds": 18.3,
       "prediction": null
     }
   ],
@@ -66,23 +66,23 @@
     "turn": 3,
     "status": "verdict",
     "questions": [
-      "Có phải bạn đang được ai đó tự xưng là cán bộ xã, huyện hoặc cơ quan chức năng gọi điện hướng dẫn chuyển khoản để \"xác thực hồ sơ đất\" không?"
+      "Có phải đang có người tự xưng là cán bộ xã hoặc cơ quan chức năng hướng dẫn bạn thao tác trên điện thoại và chuyển tiền để 'xác thực hồ sơ đất' không?"
     ],
     "verdict": {
       "risk_level": "danger",
       "scenario": {
         "id": "gia-danh-cong-an",
         "name": "Giả danh công an điều tra",
-        "confidence": 0.98
+        "confidence": 0.95
       },
-      "explanation": "Đây là thủ đoạn lừa đảo giả danh cán bộ chính quyền hoặc cơ quan nhà nước. Cơ quan chức năng và UBND xã tuyệt đối không bao giờ gọi điện yêu cầu người dân đổi ngôn ngữ ứng dụng ngân hàng, hướng dẫn thao tác từ xa hay chuyển tiền vào tài khoản cá nhân để 'xác thực hồ sơ đất'. Bạn hãy lập tức dừng giao dịch và đến trực tiếp UBND xã/phường để kiểm tra.",
+      "explanation": "Cán bộ xã và cơ quan chức năng không bao giờ gọi điện hướng dẫn thao tác ngân hàng, đổi ngôn ngữ ứng dụng hay yêu cầu chuyển tiền vào tài khoản cá nhân để 'xác thực hồ sơ đất'. Kẻ gian đang lợi dụng danh nghĩa cán bộ để chiếm đoạt 50.000.000đ của bạn. Hãy dừng ngay giao dịch, tuyệt đối không làm theo và đến trực tiếp UBND xã để xác minh.",
       "request_screenshot": false,
-      "case_id": "case-5a6317fc0b4a",
+      "case_id": "case-f298457f0569",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
       "isolation": null
     },
-    "seconds": 18.9
+    "seconds": 23.1
   }
 }
