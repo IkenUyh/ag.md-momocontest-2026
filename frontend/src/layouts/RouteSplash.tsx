@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigation } from 'react-router-dom'
 import { Logo } from '../components/layout/Logo'
-import { APP_NAME } from '../config'
+import { APP_NAME, APP_TAGLINE } from '../config'
 import { cn } from '../lib/cn'
 import type { RouteHandle } from './routeHandle'
 import { metaForPath } from './routeMeta'
@@ -29,11 +29,12 @@ function Waves() {
 export function SplashContent({ meta }: { meta: RouteHandle | null }) {
   const Icon = meta?.icon
   const title = meta?.title ?? APP_NAME
+  const tagline = meta ? meta.tagline : APP_TAGLINE
   return (
     <div
       role="status"
       aria-live="polite"
-      className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-8 pb-24"
+      className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 pb-24"
     >
       <span className="grid size-20 place-items-center rounded-2xl bg-surface text-brand shadow-raised">
         {Icon ? (
@@ -42,10 +43,15 @@ export function SplashContent({ meta }: { meta: RouteHandle | null }) {
           <Logo className="size-12" />
         )}
       </span>
-      <p className="mt-5 text-xl font-bold text-brand-900">{title}</p>
-      {meta?.tagline && (
-        <p className="mt-1 max-w-[26ch] text-center text-md text-ink-muted">{meta.tagline}</p>
-      )}
+      <p
+        className={cn(
+          'mt-5 text-xl font-bold tracking-[-0.01em] text-brand-900',
+          !meta && 'whitespace-nowrap',
+        )}
+      >
+        {title}
+      </p>
+      {tagline && <p className="mt-1 max-w-[34ch] text-center text-md text-ink-muted">{tagline}</p>}
       <span aria-hidden className="mt-5 block h-1.5 w-40 overflow-hidden rounded-full bg-brand-100">
         <span className="animate-progress block h-full w-1/2 origin-left rounded-full bg-brand" />
       </span>

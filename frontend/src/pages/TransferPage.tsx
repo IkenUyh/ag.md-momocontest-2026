@@ -43,6 +43,7 @@ type Pending = { kind: 'answer'; text: string } | { kind: 'skip' }
 
 type Stage =
   | { step: 'form' }
+  | { step: 'checking' }
   | { step: 'asking'; transferId: string; current: TransferQuestion | null }
   | { step: 'verdict'; transferId: string; verdict: TransferVerdict }
   | { step: 'waiting'; transferId: string; verdict: TransferVerdict; scheduledAt: string }
@@ -95,6 +96,7 @@ export default function TransferPage() {
   const [stage, setStage] = useState<Stage>({ step: 'form' })
   const [body, setBody] = useState<Body | null>(null)
   const [turns, setTurns] = useState<ChatTurn[]>([])
+  const [waitingMode, setWaitingMode] = useState<'question' | 'verdict'>('question')
   const [skipping, setSkipping] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
   const [sampleUsed, setSampleUsed] = useState(false)
@@ -167,15 +169,21 @@ export default function TransferPage() {
   function start(b: Body) {
     setTurns([])
     setBody(b)
+    setWaitingMode('question')
+    setStage({ step: 'checking' })
     check.mutate(
       { ...b, case_id: linkedCaseId || undefined },
-      { onSuccess: (res) => handleStep(res, b) },
+      {
+        onSuccess: (res) => handleStep(res, b),
+        onError: () => setStage({ step: 'form' }),
+      },
     )
   }
 
   function reply(text: string) {
     if (stage.step !== 'asking' || !body || answer.isPending) return
     const asked = stage
+    setWaitingMode((asked.current?.question_number ?? 0) >= MAX_QUESTIONS ? 'verdict' : 'question')
     setPending({ kind: 'answer', text })
     setTurns((t) => [...t, { from: 'me', text }])
     setStage({ ...asked, current: null })
@@ -200,6 +208,7 @@ export default function TransferPage() {
     if (stage.step !== 'asking' || !stage.current || !body || answer.isPending) return
     let latest: TransferQuestion = stage.current
     const transferId = stage.transferId
+    setWaitingMode('verdict')
     setPending({ kind: 'skip' })
     setSkipping(true)
     setTurns((t) => [...t, { from: 'me', text: SKIP_TURN }])
@@ -239,6 +248,7 @@ export default function TransferPage() {
     setTurns([])
     setBody(null)
     setPending(null)
+    setWaitingMode('question')
     setSampleUsed(false)
     setStage({ step: 'form' })
   }
@@ -274,18 +284,31 @@ export default function TransferPage() {
           </div>
         )}
 
-        {stage.step === 'form' && (
-          <TransferForm
-            key={formKey}
-            busy={check.isPending || recordOutcome.isPending}
-            error={check.isError ? check.error : null}
-            onRetry={
-              check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
-            }
-            caseTitle={linkedCase.data?.title}
-            initial={formInitial}
-            onUseSample={() => setSampleUsed(true)}
-            onSubmit={start}
+        {(stage.step === 'form' || stage.step === 'checking') && (
+          <div className={stage.step === 'checking' ? 'hidden' : undefined}>
+            <TransferForm
+              key={formKey}
+              busy={check.isPending || recordOutcome.isPending}
+              error={check.isError ? check.error : null}
+              onRetry={
+                check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
+              }
+              caseTitle={linkedCase.data?.title}
+              initial={formInitial}
+              onUseSample={() => setSampleUsed(true)}
+              onSubmit={start}
+            />
+          </div>
+        )}
+
+        {stage.step === 'checking' && (
+          <AssistantChat
+            turns={[]}
+            current={null}
+            busy
+            waitingMode="question"
+            error={null}
+            onAnswer={() => {}}
           />
         )}
 
@@ -295,6 +318,7 @@ export default function TransferPage() {
               turns={turns}
               current={stage.current}
               busy={answer.isPending || skipping}
+              waitingMode={skipping ? 'verdict' : waitingMode}
               skipping={skipping}
               error={answer.isError ? answer.error : null}
               onRetry={answer.isError && !isClientError(answer.error) ? retryAnswer : undefined}

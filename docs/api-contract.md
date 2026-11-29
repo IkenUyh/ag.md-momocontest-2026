@@ -46,7 +46,7 @@ Các mục dưới chưa ai chốt. Ai thấy không ổn thì ghi vào cuối f
 | `entities` | `{amounts: number[], accounts: string[], links: string[], phones: string[]}` | Số tiền, số tài khoản, link, số điện thoại tìm thấy |
 | `scenario` | `{id, name, confidence}` hoặc `null` | Kịch bản lừa đảo khớp nhất. `id` trùng tên file trong `ai/scenarios/`, `confidence` từ 0 đến 1 |
 | `current_step` | `{index, total, name}` hoặc `null` | Bước hiện tại trong kịch bản, `index` đếm từ 1 |
-| `next_step_prediction` | chuỗi hoặc `null` | Bước kế tiếp lấy từ thư viện kịch bản (không do model viết). `null` khi không rõ bước hiện tại |
+| `next_step_prediction` | chuỗi hoặc `null` | Bước kế tiếp lấy từ thư viện kịch bản (không do model viết). `null` khi không rõ bước hiện tại hoặc đã ở bước cuối của kịch bản |
 | `flagged_sentences` | `{quote, tactic, explanation}[]` | Câu đáng ngờ trích nguyên văn, tên chiêu thao túng, lời giải thích ngắn |
 | `risk_level` | `RiskLevel` | Mức rủi ro |
 | `advice` | `string[]` | Lời khuyên, mỗi phần tử một câu |
@@ -312,6 +312,7 @@ Lỗi:
 - 422 `VALIDATION_ERROR` khi thiếu `kind`, thiếu `file` hoặc `content`, hoặc `content` rỗng.
 - 413 `FILE_TOO_LARGE` khi ảnh quá 10 MB.
 - 415 `UNSUPPORTED_FILE` khi không phải ảnh JPEG, PNG, WebP.
+- 422 `IMAGE_UNREADABLE` khi ảnh bị hỏng, cắt cụt hoặc quá nhỏ nên không đọc được.
 - 503 `AI_UNAVAILABLE` khi dịch vụ AI lỗi hoặc hết hạn mức.
 - 504 `AI_TIMEOUT` khi AI chạy quá 55 giây. BE nên tự cắt ở 55 giây để kịp trả lỗi tiếng Việt trước khi FE hết 60 giây.
 
@@ -713,6 +714,7 @@ Lỗi: 422 `VALIDATION_ERROR` khi `q` rỗng hoặc không nhận diện đượ
 | 410 | `SHARE_EXPIRED` | Link quá 7 ngày | Link này đã hết hạn sau 7 ngày. |
 | 413 | `FILE_TOO_LARGE` | Ảnh quá 10 MB | Ảnh lớn quá 10 MB. Bạn chụp lại hoặc cắt bớt ảnh nhé. |
 | 415 | `UNSUPPORTED_FILE` | Không phải JPEG, PNG, WebP | Mình chỉ đọc được ảnh JPG, PNG hoặc WebP. |
+| 422 | `IMAGE_UNREADABLE` | Ảnh hỏng, cắt cụt hoặc quá nhỏ không đọc được | Ảnh này mình không đọc được. Bạn chụp lại màn hình đoạn chat rồi gửi nhé. |
 | 429 | `RATE_LIMITED` | Gọi quá nhiều lần | Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé. |
 | 503 | `AI_UNAVAILABLE` | Dịch vụ AI lỗi hoặc hết hạn mức | Trợ lý AI đang bận. Bạn thử lại sau ít phút nhé. |
 | 504 | `AI_TIMEOUT` | AI chạy quá 55 giây | Phân tích lâu hơn dự kiến. Bạn thử gửi lại nhé. |

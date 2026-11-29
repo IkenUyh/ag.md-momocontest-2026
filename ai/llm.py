@@ -22,6 +22,10 @@ class LLMError(RuntimeError):
     """Lỗi gọi model hoặc cấu hình thiếu/sai, không kèm nội dung người dùng."""
 
 
+class InvalidImageError(LLMError):
+    """Model từ chối ảnh đầu vào vì không giải mã được hoặc định dạng ảnh không hợp lệ."""
+
+
 def _load_env():
     f = Path(__file__).with_name(".env")
     if f.exists():
@@ -70,7 +74,19 @@ def _bedrock(model, prompt, image_bytes, timeout):
         )
     except (ConnectTimeoutError, ReadTimeoutError) as e:
         raise TimeoutError(f"bedrock timeout: {type(e).__name__}") from e
-    except (ClientError, BotoCoreError) as e:
+    except ClientError as e:
+        err = e.response.get("Error") or {}
+        err_code = str(err.get("Code") or "")
+        status_code = (e.response.get("ResponseMetadata") or {}).get("HTTPStatusCode")
+        msg = str(err.get("Message") or "").lower()
+        if (
+            image_bytes
+            and (status_code == 400 or err_code == "ValidationException")
+            and any(k in msg for k in ("image", "format", "corrupt", "invalid", "decode", "dimension", "pixel", "bytes", "media"))
+        ):
+            raise InvalidImageError(f"bedrock rejected image: {err_code}") from e
+        raise LLMError(f"bedrock error: {type(e).__name__}") from e
+    except BotoCoreError as e:
         raise LLMError(f"bedrock error: {type(e).__name__}") from e
 
     u = d.get("usage", {})
@@ -132,6 +148,19 @@ def _chat_raw(prompt, image_bytes, model, timeout):
     try:
         d = json.load(urllib.request.urlopen(req, timeout=timeout))
     except TimeoutError:
+        raise
+    except urllib.error.HTTPError as e:
+        if image_bytes and e.code == 400:
+            try:
+                body_lower = e.read(2048).decode("utf-8", errors="ignore").lower()
+            except Exception:  # noqa: BLE001
+                body_lower = ""
+            config_markers = ("model", "api key", "quota", "billing", "unauthorized", "rate limit")
+            image_markers = ("image", "media", "pixel", "dimension", "decode")
+            if any(k in body_lower for k in image_markers) or not any(
+                k in body_lower for k in config_markers
+            ):
+                raise InvalidImageError("model rejected image (HTTP 400)") from e
         raise
     except urllib.error.URLError:
         raise

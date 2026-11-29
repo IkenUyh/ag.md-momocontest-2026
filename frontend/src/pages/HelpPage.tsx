@@ -8,12 +8,15 @@ import { HERO_OVERLAP, HeroText, HeroTitle, PageHero } from '../components/layou
 import { EmergencyBasics } from '../components/help/EmergencyBasics'
 import { GoldenSteps } from '../components/help/GoldenSteps'
 import { SharePanel } from '../components/help/SharePanel'
+import { AiWaitingCard } from '../components/ui/AiWaitingCard'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { DemoBadge, DemoBanner } from '../components/ui/DemoMark'
 import { inputClasses, labelClasses } from '../components/ui/fieldClasses'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { SkeletonList } from '../components/ui/Skeleton'
+import { APP_NAME } from '../config'
+import { REPORT_LONG_WAIT_HINTS, REPORT_WAITING_STEPS, isAbortError } from '../lib/aiWait'
 import { CHANNEL_LABELS } from '../lib/labels'
 
 const vnd = new Intl.NumberFormat('vi-VN')
@@ -109,73 +112,69 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
         </button>
       </div>
 
-      {!report.data && (
-        <form
-          onSubmit={submit}
-          className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card"
-        >
-          <p className="text-md text-ink-muted">Nhớ thì điền, không nhớ thì bỏ trống.</p>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="h-lost" className={labelClasses}>
-              Số tiền đã chuyển
-            </label>
-            <div className="relative">
+      {!report.data &&
+        (report.isPending ? (
+          <AiWaitingCard
+            title="Trợ lý đang soạn đơn"
+            steps={REPORT_WAITING_STEPS}
+            longWaitHints={REPORT_LONG_WAIT_HINTS}
+            onCancel={() => report.cancel()}
+          />
+        ) : (
+          <form
+            onSubmit={submit}
+            className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card"
+          >
+            <p className="text-md text-ink-muted">Nhớ thì điền, không nhớ thì bỏ trống.</p>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="h-lost" className={labelClasses}>
+                Số tiền đã chuyển
+              </label>
+              <div className="relative">
+                <input
+                  id="h-lost"
+                  value={lost}
+                  onChange={(e) => {
+                    const d = e.target.value.replace(/\D/g, '').slice(0, 12)
+                    setLost(d ? vnd.format(Number(d)) : '')
+                  }}
+                  inputMode="numeric"
+                  placeholder="0"
+                  className={`${inputClasses} pr-10 tabular-nums`}
+                />
+                <span
+                  aria-hidden
+                  className="absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
+                >
+                  đ
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="h-when" className={labelClasses}>
+                Lúc chuyển tiền
+              </label>
               <input
-                id="h-lost"
-                value={lost}
-                onChange={(e) => {
-                  const d = e.target.value.replace(/\D/g, '').slice(0, 12)
-                  setLost(d ? vnd.format(Number(d)) : '')
-                }}
-                inputMode="numeric"
-                placeholder="0"
-                className={`${inputClasses} pr-10 tabular-nums`}
+                id="h-when"
+                type="datetime-local"
+                value={when}
+                onChange={(e) => setWhen(e.target.value)}
+                className={inputClasses}
               />
-              <span
-                aria-hidden
-                className="absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
-              >
-                đ
-              </span>
             </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="h-when" className={labelClasses}>
-              Lúc chuyển tiền
-            </label>
-            <input
-              id="h-when"
-              type="datetime-local"
-              value={when}
-              onChange={(e) => setWhen(e.target.value)}
-              className={inputClasses}
-            />
-          </div>
-          {report.isError && (
-            <p role="alert" className="rounded-[12px] bg-danger-soft px-4 py-3 text-md text-danger">
-              {report.error.message}
-            </p>
-          )}
-          {report.isPending ? (
-            <div
-              role="status"
-              className="flex flex-col items-center gap-1 rounded-[12px] bg-brand-50 p-4 text-center"
-            >
-              <span
-                className="t-shimmer text-lg font-semibold"
-                data-text="Đang soạn hướng dẫn và đơn tố giác"
+            {report.isError && !isAbortError(report.error) && (
+              <p
+                role="alert"
+                className="rounded-[12px] bg-danger-soft px-4 py-3 text-md text-danger"
               >
-                Đang soạn hướng dẫn và đơn tố giác
-              </span>
-              <span className="text-md text-ink-muted">Có thể mất đến 1 phút.</span>
-            </div>
-          ) : (
+                {report.error.message}
+              </p>
+            )}
             <Button type="submit" size="lg" block>
               Lập hướng dẫn và đơn tố giác
             </Button>
-          )}
-        </form>
-      )}
+          </form>
+        ))}
 
       {report.data && (
         <>
@@ -211,7 +210,7 @@ export default function HelpPage() {
       <div className={`${HERO_OVERLAP} flex flex-col gap-5 px-4`}>
         {/* Giữ nguyên ý: sản phẩm không thu tiền, không hứa lấy lại tiền */}
         <p className="rounded-[20px] bg-surface p-4 text-md text-ink shadow-raised">
-          Ví An Tâm không thu tiền và không lấy lại tiền giúp bạn, chỉ chỉ đường tới ví, ngân hàng
+          {APP_NAME} không thu tiền và không lấy lại tiền giúp bạn, chỉ chỉ đường tới ví, ngân hàng
           và công an.
         </p>
         {caseId && selectedCase.data?.is_demo && (

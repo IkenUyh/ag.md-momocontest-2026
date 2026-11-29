@@ -162,28 +162,99 @@ def _extract_case_scenario_id(linked_case: CaseModel | None) -> str | None:
     return None
 
 
+FINAL_STEP_WARNING_PREFIX = (
+    "Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền.\n\n"
+)
+
+
+def _extract_case_step(linked_case: CaseModel) -> tuple[int, int] | None:
+    for raw_step in (linked_case.current_step_json, linked_case.analysis_json):
+        if not raw_step:
+            continue
+        try:
+            data = json.loads(raw_step)
+        except ValueError:
+            continue
+        step = data.get("current_step") if isinstance(data, dict) and "current_step" in data else data
+        if not isinstance(step, dict):
+            continue
+        idx = step.get("index")
+        total = step.get("total")
+        if (
+            isinstance(idx, int)
+            and not isinstance(idx, bool)
+            and isinstance(total, int)
+            and not isinstance(total, bool)
+            and total > 0
+            and idx >= 1
+        ):
+            return idx, total
+    return None
+
+
+def _scenario_total_steps(scenario_id: str | None, fallback_total: int | None = None) -> int | None:
+    if scenario_id:
+        try:
+            from ai import analyze as ai_analyze  # type: ignore[import-not-found]
+
+            sc_data = getattr(ai_analyze, "SCENARIOS", {}).get(scenario_id)
+            if isinstance(sc_data, dict) and isinstance(sc_data.get("steps"), list):
+                return len(sc_data["steps"])
+        except Exception:  # noqa: BLE001
+            pass
+    return fallback_total
+
+
+def _is_final_step_prediction_text(text: str) -> bool:
+    return "đây là bước cuối" in " ".join(text.split()).casefold()
+
+
 def _recall_prediction(db: Session, linked_case: CaseModel | None) -> str:
-    """Nhắc lại dự đoán hồ sơ đã báo trước đó. Ghép bằng code để model không bịa giờ hay nội dung."""
+    """Nhắc lại dự đoán bước tiếp theo thật, hoặc khuyên ngắn khi hồ sơ đã ở bước cuối."""
     if linked_case is None:
         return ""
+
+    case_step = _extract_case_step(linked_case)
+    at_final_step = case_step is not None and case_step[0] >= case_step[1]
+
     latest = get_latest_prediction_for_case(db, linked_case.id)
     if latest is not None:
-        at = parse_iso_vn(latest.created_at)
         pred_text = latest.text.strip()
-        if latest.status == "confirmed":
-            return (
-                f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: "
-                f"{pred_text.rstrip('.')}, và họ đã làm đúng như vậy.\n\n"
-            )
-        return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {pred_text}\n\n"
+        total_steps = _scenario_total_steps(
+            latest.scenario_id,
+            case_step[1] if case_step is not None else None,
+        )
+        is_valid_pred = (
+            bool(pred_text)
+            and not _is_final_step_prediction_text(pred_text)
+            and latest.predicted_step_index >= 1
+            and (total_steps is None or latest.predicted_step_index <= total_steps)
+        )
+        if is_valid_pred and (not at_final_step or latest.status == "confirmed"):
+            at = parse_iso_vn(latest.created_at)
+            if latest.status == "confirmed":
+                return (
+                    f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: "
+                    f"{pred_text.rstrip('.')}, và họ đã làm đúng như vậy.\n\n"
+                )
+            return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {pred_text}\n\n"
+
+    if at_final_step:
+        return FINAL_STEP_WARNING_PREFIX
 
     if not linked_case.analysis_json:
         return ""
-    prediction = json.loads(linked_case.analysis_json).get("next_step_prediction")
-    if not prediction:
+    try:
+        prediction = json.loads(linked_case.analysis_json).get("next_step_prediction")
+    except ValueError:
+        return ""
+    if not isinstance(prediction, str):
+        return ""
+    pred_clean = prediction.strip()
+    if not pred_clean or _is_final_step_prediction_text(pred_clean):
         return ""
     at = parse_iso_vn(linked_case.updated_at)
-    return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {prediction}\n\n"
+    return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {pred_clean}\n\n"
 
 
 def _build_verdict_response(

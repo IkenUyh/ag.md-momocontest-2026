@@ -29,7 +29,13 @@ export default function DevApiPage() {
     }
   }
 
-  const fakeImage = () => new Blob(['anh-gia'], { type: 'image/png' })
+  const fakeImage = () => {
+    const raw = atob(
+      'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAAAKUlEQVR42u3MQREAAAwCIPuX1hD77SAA6VEEAoFAIBAIBAKBQCAQfA8Gpwvw4qrwDDIAAAAASUVORK5CYII=',
+    )
+    const bytes = Uint8Array.from(raw, (ch) => ch.charCodeAt(0))
+    return new Blob([bytes], { type: 'image/png' })
+  }
 
   const buttons: [string, () => Promise<unknown>][] = [
     [

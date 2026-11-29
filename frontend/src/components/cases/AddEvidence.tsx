@@ -8,12 +8,14 @@ import {
   UploadSimpleIcon,
   type Icon as PhIcon,
 } from '@phosphor-icons/react'
-import { isClientError } from '../../api/client'
+import { isClientError, isImageError } from '../../api/client'
 import { useAddEvidence } from '../../api/queries'
 import type { AddEvidenceInput, EvidenceKind } from '../../api/types'
 import { cn } from '../../lib/cn'
+import { CP1_LONG_WAIT_HINTS, CP1_WAITING_STEPS, isAbortError } from '../../lib/aiWait'
 import { compressImage } from '../../lib/image'
 import { decodeQr } from '../../lib/qr'
+import { AiWaitingCard } from '../ui/AiWaitingCard'
 import { Button } from '../ui/Button'
 import { InlineError } from '../ui/InlineError'
 import { inputClasses, labelClasses } from '../ui/fieldClasses'
@@ -61,6 +63,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
 
   async function pickImage(f: File | undefined) {
     setProblem(null)
+    add.reset()
     if (!f) return
     // Thu nhỏ ảnh trước khi gửi. Ảnh HEIC hay định dạng khác cũng được đổi sang JPEG ở đây.
     setPreparing(true)
@@ -139,6 +142,17 @@ export function AddEvidence({ caseId, onAdded }: Props) {
 
   const busy = add.isPending
 
+  if (busy) {
+    return (
+      <AiWaitingCard
+        title="Trợ lý đang đọc"
+        steps={CP1_WAITING_STEPS}
+        longWaitHints={CP1_LONG_WAIT_HINTS}
+        onCancel={() => add.cancel()}
+      />
+    )
+  }
+
   return (
     <form
       onSubmit={submit}
@@ -160,6 +174,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
             onClick={() => {
               setKind(k)
               setProblem(null)
+              add.reset()
             }}
             className={cn(
               'flex min-h-16 flex-col items-center justify-center gap-1 rounded-[8px] px-1 text-sm font-medium transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96]',
@@ -344,33 +359,26 @@ export function AddEvidence({ caseId, onAdded }: Props) {
           {problem}
         </p>
       )}
-      {add.isError && !busy && (
+      {add.isError && !busy && !isAbortError(add.error) && (
         <InlineError
           error={add.error}
           onRetry={
-            isClientError(add.error) || !add.variables ? undefined : () => send(add.variables!)
+            isImageError(add.error) || isClientError(add.error) || !add.variables
+              ? undefined
+              : () => send(add.variables!)
           }
           retryLabel="Gửi lại"
+          action={
+            isImageError(add.error)
+              ? { label: 'Chọn ảnh khác', onClick: () => fileRef.current?.click() }
+              : undefined
+          }
         />
       )}
 
-      {busy ? (
-        <div
-          role="status"
-          className="flex flex-col items-center gap-1 rounded-[12px] bg-brand-50 px-4 py-4 text-center"
-        >
-          <span className="t-shimmer text-lg font-semibold" data-text="AI đang đọc bằng chứng">
-            AI đang đọc bằng chứng
-          </span>
-          <span className="text-md text-ink-muted">
-            Có thể mất đến 1 phút. Bạn giữ màn hình này nhé.
-          </span>
-        </div>
-      ) : (
-        <Button type="submit" size="lg" block disabled={preparing || qrReading}>
-          Gửi cho AI đọc
-        </Button>
-      )}
+      <Button type="submit" size="lg" block disabled={preparing || qrReading}>
+        Gửi cho AI đọc
+      </Button>
     </form>
   )
 }

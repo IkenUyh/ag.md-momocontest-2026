@@ -37,7 +37,9 @@ assert ("phải", "làm") not in analyze._words("anh sẽ phải lên làm việ
 
 last_step = {**example, "current_step": {"index": 5, "total": 5, "name": "x"}}
 analyze.chat = lambda *a, **k: (json.dumps(last_step), {}, 0)
-assert analyze.analyze_evidence(text="x")["next_step_prediction"].startswith("Đây là bước cuối")
+last_out = analyze.analyze_evidence(text="x")
+assert last_out["next_step_prediction"] is None
+assert any("Đây là bước cuối" in a for a in last_out["advice"])
 
 no_scenario = {**example, "scenario": None, "current_step": {"index": 1, "total": None, "name": None}}
 analyze.chat = lambda *a, **k: (json.dumps(no_scenario), {}, 0)
@@ -180,5 +182,44 @@ try:
     raise SystemExit("phải ném AIError")
 except analyze.AIError:
     pass
+
+# Ảnh model từ chối (InvalidImageError) -> ném ImageUnreadable ngay, không retry, không fallback
+seen_models.clear()
+
+
+def reject_image(*_a, **_k):
+    seen_models.append(_k.get("model"))
+    raise analyze.InvalidImageError("bad image")
+
+
+analyze.chat = reject_image
+try:
+    analyze.analyze_evidence(
+        image_bytes=b"\x89PNG\r\n\x1a\n",
+        model="ag/gemini-3.8-flash-low",
+        fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+    )
+    raise SystemExit("phải ném ImageUnreadable")
+except analyze.ImageUnreadable:
+    pass
+assert seen_models == ["ag/gemini-3.8-flash-low"]
+
+# Ảnh đọc được nhưng không phải đoạn chat -> trả bình thường với lời nhắc
+non_chat_reply = {
+    "messages": [],
+    "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+    "scenario": None,
+    "current_step": None,
+    "next_step_prediction": None,
+    "flagged_sentences": [],
+    "risk_level": "safe",
+    "advice": [],
+    "verification_question": None,
+    "link_checks": [],
+}
+analyze.chat = lambda *a, **k: (json.dumps(non_chat_reply, ensure_ascii=False), {}, 0)
+non_chat_out = analyze.analyze_evidence(image_bytes=b"\x89PNG\r\n\x1a\n")
+assert non_chat_out["risk_level"] == "safe"
+assert any("Ảnh này không giống đoạn chat" in a for a in non_chat_out["advice"])
 
 print("ok")

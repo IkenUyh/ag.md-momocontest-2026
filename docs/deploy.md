@@ -259,7 +259,7 @@ Mở trình duyệt trên điện thoại hoặc ở khổ 360x780 để rà qua
 - Mở Hub Chống lừa đảo `/an-tam` và chi tiết một kịch bản `/an-tam/kich-ban/gia-danh-cong-an`: kiểm tra dải cuộn ngang 7 kịch bản tải từ `/api/scenarios`, nhãn bước trùng hồ sơ và thẻ Thử thách hôm nay.
 - Mở tra cứu nhanh `/lookup`: thử tra `0900 000 001`, `0000 1111 2222` và đường link mẫu để xác nhận ba trạng thái hiển thị cùng danh sách 7 kịch bản bên dưới.
 - Mở quét mã QR `/scan` từ nút tròn giữa thanh điều hướng: thử chọn ảnh mã QR VietQR để điền sẵn thông tin sang `/transfer` và thử ảnh QR chứa link để chuyển sang `/lookup`.
-- Mở chuyển tiền `/transfer`: kiểm tra bước chọn Ví khác hoặc ngân hàng chung (NH A tới NH F), bước nhập có tra cứu tự động dưới ô tài khoản, trò chuyện bong bóng với Trợ lý An Tâm, thẻ kết luận có nút "Báo cáo số tài khoản này" và hai lựa chọn tự quyết.
+- Mở chuyển tiền `/transfer`: kiểm tra bước chọn Ví khác hoặc ngân hàng chung (NH A tới NH F), bước nhập có tra cứu tự động dưới ô tài khoản, trò chuyện bong bóng với Trợ lý Second Look, thẻ kết luận có nút "Báo cáo số tài khoản này" và hai lựa chọn tự quyết.
 - Mở lịch sử giao dịch `/transactions`: kiểm tra thẻ tổng quan tháng hiện tại, danh sách nhóm theo tháng và bấm vào một dòng gắn hồ sơ để mở `/cases/:id`.
 - Mở `/cases`, `/cases/:id`, `/help`, `/share/demo-share-cong-an`, `/tai-hien`, `/ops`, `/me` và một đường dẫn sai để kiểm tra bố cục thẻ trắng bo tròn, không tràn ngang và đủ nhãn `MẪU MÔ PHỎNG` ở dữ liệu demo.
 

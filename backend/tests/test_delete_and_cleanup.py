@@ -24,8 +24,9 @@ from app.models import (
 from app.seed import seed_demo_data
 from app.services.cleanup import cleanup_expired_images
 from app.time_utils import format_iso_vn, now_vn
+from image_fixtures import make_png
 
-PNG_MAGIC_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+PNG_MAGIC_BYTES = make_png()
 
 
 def _setup_isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

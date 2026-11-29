@@ -64,8 +64,8 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
       )}
       <p className="text-lg font-bold tabular-nums">
         {danger === null
-          ? 'ag.md chưa báo Nguy hiểm ở lượt nào'
-          : `ag.md báo Nguy hiểm từ lượt ${danger + 1}/${data.turns.length}`}
+          ? 'Chưa cảnh báo Nguy hiểm ở lượt nào'
+          : `Cảnh báo Nguy hiểm từ lượt ${danger + 1}/${data.turns.length}`}
       </p>
       {pay !== null && (
         <p className="text-md text-white/90 tabular-nums">
@@ -73,9 +73,11 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
             ? `Nạn nhân thật định chuyển tiền ở lượt ${pay + 1}.`
             : `Nạn nhân thật chuyển tiền lần đầu ở lượt ${pay + 1}.`}
           {danger !== null &&
-            (danger <= pay
-              ? ` ag.md đã báo trước ${pay - danger === 0 ? 'ngay ở lượt đó' : `${pay - danger} lượt`}.`
-              : ' ag.md báo muộn hơn lần chuyển tiền đó.')}
+            (danger < pay
+              ? ` Cảnh báo sớm hơn ${pay - danger} lượt so với lúc chuyển tiền.`
+              : danger === pay
+                ? ' Cảnh báo ngay ở lượt chuyển tiền đó.'
+                : ' Cảnh báo muộn hơn lần chuyển tiền đó.')}
           {verdict &&
             ` Lúc bấm chuyển, trợ lý kết luận: ${VERDICT_HEADLINE[verdict.risk_level].toLowerCase()}.`}
         </p>
@@ -127,7 +129,7 @@ function AgPanel({ r, turnCount }: { r: ReplayTurnResult; turnCount: number }) {
         <p className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 font-bold text-brand-strong">
             <ShieldCheckIcon aria-hidden className="size-5" weight="fill" />
-            ag.md
+            App
           </span>
           <RiskBadge level={r.case_risk_level} />
           {r.analysis_source === 'fallback' && (
