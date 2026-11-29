@@ -1,4 +1,5 @@
 // Hook TanStack Query cho mọi màn hình. Màn hình chỉ gọi các hook này, không gọi api trực tiếp.
+import { useCallback, useEffect, useRef } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from './client'
 import type {
@@ -54,13 +55,45 @@ export function useDeleteCase() {
 /** Thêm bằng chứng. Request chờ AI phân tích xong (tối đa 60 giây) rồi trả hồ sơ mới. */
 export function useAddEvidence(caseId: string) {
   const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (input: AddEvidenceInput) => api.addEvidence(caseId, input),
+  const controllerRef = useRef<AbortController | null>(null)
+  const requestSeqRef = useRef(0)
+
+  useEffect(
+    () => () => {
+      requestSeqRef.current += 1
+      controllerRef.current?.abort()
+      controllerRef.current = null
+    },
+    [],
+  )
+
+  const mutation = useMutation({
+    mutationFn: async (input: AddEvidenceInput) => {
+      controllerRef.current?.abort()
+      const controller = new AbortController()
+      controllerRef.current = controller
+      const seq = ++requestSeqRef.current
+      const res = await api.addEvidence(caseId, input, controller.signal)
+      if (controller.signal.aborted || seq !== requestSeqRef.current) {
+        throw new DOMException('Đã hủy yêu cầu', 'AbortError')
+      }
+      return res
+    },
     onSuccess: (res) => {
       qc.setQueryData(caseKeys.detail(caseId), res.case)
       void qc.invalidateQueries({ queryKey: caseKeys.list() })
     },
   })
+
+  const { reset } = mutation
+  const cancel = useCallback(() => {
+    requestSeqRef.current += 1
+    controllerRef.current?.abort()
+    controllerRef.current = null
+    reset()
+  }, [reset])
+
+  return { ...mutation, cancel }
 }
 
 export const transferKeys = {
@@ -116,9 +149,41 @@ export function useRecordTransferOutcome() {
 }
 
 export function useReport(caseId: string) {
-  return useMutation({
-    mutationFn: (body: ReportRequest) => api.createReport(caseId, body),
+  const controllerRef = useRef<AbortController | null>(null)
+  const requestSeqRef = useRef(0)
+
+  useEffect(
+    () => () => {
+      requestSeqRef.current += 1
+      controllerRef.current?.abort()
+      controllerRef.current = null
+    },
+    [],
+  )
+
+  const mutation = useMutation({
+    mutationFn: async (body: ReportRequest) => {
+      controllerRef.current?.abort()
+      const controller = new AbortController()
+      controllerRef.current = controller
+      const seq = ++requestSeqRef.current
+      const res = await api.createReport(caseId, body, controller.signal)
+      if (controller.signal.aborted || seq !== requestSeqRef.current) {
+        throw new DOMException('Đã hủy yêu cầu', 'AbortError')
+      }
+      return res
+    },
   })
+
+  const { reset } = mutation
+  const cancel = useCallback(() => {
+    requestSeqRef.current += 1
+    controllerRef.current?.abort()
+    controllerRef.current = null
+    reset()
+  }, [reset])
+
+  return { ...mutation, cancel }
 }
 
 export function useCreateShare(caseId: string) {
@@ -142,9 +207,13 @@ export function useOpsClusters() {
   return useQuery({ queryKey: ['ops', 'clusters'], queryFn: api.listOpsClusters })
 }
 
+export const scenarioKeys = {
+  all: ['scenarios'] as const,
+}
+
 export function useScenarios() {
   return useQuery({
-    queryKey: ['scenarios'],
+    queryKey: scenarioKeys.all,
     queryFn: api.listScenarios,
     staleTime: 10 * 60 * 1000,
   })
