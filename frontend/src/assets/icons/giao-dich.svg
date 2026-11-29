@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <g fill="var(--icon-soft, #ccece5)">
+    <path d="M14 13.5A4 4 0 0 1 18 9.5H34A4 4 0 0 1 38 13.5V40L34 36.5L30 40L26 36.5L22 40L18 36.5L14 40Z" />
+  </g>
+  <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 11A4 4 0 0 1 15 7H31A4 4 0 0 1 35 11V37.5L31 34L27 37.5L23 34L19 37.5L15 34L11 37.5Z" />
+    <path d="M16.5 15.5H29.5M16.5 21.5H29.5M16.5 27.5H24.5" />
+  </g>
+</svg>
