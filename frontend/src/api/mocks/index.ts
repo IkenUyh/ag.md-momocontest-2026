@@ -148,7 +148,7 @@ function fakeAnalyze(input: AddEvidenceInput): Analysis {
       scenario: policeScenario(0.91),
       current_step: { index: 3, total: POLICE_STEPS.length, name: POLICE_STEPS[2] },
       next_step_prediction:
-        'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
+        'Kẻ gian sẽ đòi bạn chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
       flagged_sentences: [
         {
           quote: text.slice(0, 120),

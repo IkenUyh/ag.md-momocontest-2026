@@ -118,7 +118,7 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
         },
         scenario=police_scenario,
         current_step=police_step,
-        next_step_prediction='Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
+        next_step_prediction='Kẻ gian sẽ đòi bạn chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
         flagged_sentences=[
             {
                 "quote": "Tuyệt đối không được kể với người nhà, kể cả con cái.",
@@ -168,7 +168,7 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
         ],
         scenario={"id": "dau-tu-sinh-loi", "name": "Lừa đầu tư sinh lời cao", "confidence": 0.35},
         current_step={"index": 1, "total": 5, "name": "Làm quen, tạo thiện cảm"},
-        next_step_prediction="Người này sẽ rủ anh vào một nhóm hoặc ứng dụng đầu tư.",
+        next_step_prediction="Người này sẽ rủ bạn vào một nhóm hoặc ứng dụng đầu tư.",
         flagged_sentences=[
             {
                 "quote": "tháng nào cũng lời thêm vài triệu, nhàn lắm anh",
@@ -203,7 +203,7 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
         },
         scenario={"id": "dau-tu-sinh-loi", "name": "Lừa đầu tư sinh lời cao", "confidence": 0.68},
         current_step={"index": 2, "total": 5, "name": "Mời vào nhóm đầu tư"},
-        next_step_prediction="Sau lần nạp đầu, anh sẽ được cho rút một khoản lời nhỏ để tin tưởng.",
+        next_step_prediction="Sau lần nạp đầu, bạn sẽ được cho rút một khoản lời nhỏ để tin tưởng.",
         flagged_sentences=[
             {
                 "quote": "thầy cam kết lãi 30% mỗi tuần",
@@ -614,7 +614,7 @@ def seed_demo_data(db: Session) -> None:
             "evidence_id": "ev-cong-an-2",
             "scenario_id": "gia-danh-cong-an",
             "predicted_step_index": 5,
-            "text": 'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
+            "text": 'Kẻ gian sẽ đòi bạn chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.',
             "created_at": "2026-11-23T10:05:00+07:00",
             "status": "pending",
             "confirmed_by_evidence_id": None,

@@ -7,7 +7,7 @@
   "entities": {"amounts": [], "accounts": [], "links": ["http://bocongan-xacminh.example/khai-bao"], "phones": []},
   "scenario": {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.91},
   "current_step": {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"},
-  "next_step_prediction": "Kẻ gian sẽ đòi bà chuyển tiền vào một \"tài khoản tạm giữ\" để chứng minh trong sạch.",
+  "next_step_prediction": "Kẻ gian sẽ đòi bạn chuyển tiền vào một \"tài khoản tạm giữ\" để chứng minh trong sạch.",
   "flagged_sentences": [
     {"quote": "Tuyệt đối không được kể với người nhà, kể cả con cái.", "tactic": "Cô lập nạn nhân", "explanation": "Kẻ gian sợ người nhà phát hiện nên bắt giữ bí mật."}
   ],

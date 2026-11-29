@@ -67,3 +67,23 @@ def test_seed_syncs_old_demo_rows(tmp_path: Path) -> None:
         ev_analysis = json.loads(session.get(EvidenceModel, "ev-cong-an-2").analysis_json)
         assert ev_analysis["current_step"]["index"] == 4
         assert session.get(PredictionModel, "pred-demo-cong-an-2").predicted_step_index == 5
+
+
+def test_demo_predictions_address_user_as_ban(tmp_path: Path) -> None:
+    # Dự đoán được ghép nguyên vào kết luận CP2, vốn gọi người dùng là "bạn"
+    import re
+
+    persona = re.compile(r"\b(bà|anh|chị|cô|chú)\b", re.IGNORECASE)
+    texts = [
+        ev["analysis"].get("next_step_prediction") or ""
+        for spec in _demo_seed_specs()
+        for ev in spec["evidences"]
+    ]
+    engine = db.build_engine(f"sqlite:///{tmp_path / 'seed.db'}")
+    session_local = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+    db.init_db(engine)
+    with session_local() as session:
+        seed_demo_data(session)
+        texts += [p.text for p in session.query(PredictionModel).all()]
+    for text in texts:
+        assert not persona.search(text), text

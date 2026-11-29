@@ -119,7 +119,7 @@ const police2 = analysis({
   scenario: policeScenario(0.91),
   current_step: step(POLICE_STEPS, 4),
   next_step_prediction:
-    'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch, hứa trả lại sau khi điều tra xong.',
+    'Kẻ gian sẽ đòi bạn chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch, hứa trả lại sau khi điều tra xong.',
   flagged_sentences: [
     {
       quote: 'Tuyệt đối không được kể với người nhà, kể cả con cái.',
@@ -270,7 +270,7 @@ const invest1 = analysis({
   ],
   scenario: investScenario(0.35),
   current_step: step(INVEST_STEPS, 1),
-  next_step_prediction: 'Người này sẽ rủ anh vào một nhóm hoặc ứng dụng đầu tư.',
+  next_step_prediction: 'Người này sẽ rủ bạn vào một nhóm hoặc ứng dụng đầu tư.',
   flagged_sentences: [
     {
       quote: 'tháng nào cũng lời thêm vài triệu, nhàn lắm anh',
@@ -299,7 +299,7 @@ const invest2 = analysis({
   },
   scenario: investScenario(0.68),
   current_step: step(INVEST_STEPS, 2),
-  next_step_prediction: 'Sau lần nạp đầu, anh sẽ được cho rút một khoản lời nhỏ để tin tưởng.',
+  next_step_prediction: 'Sau lần nạp đầu, bạn sẽ được cho rút một khoản lời nhỏ để tin tưởng.',
   flagged_sentences: [
     {
       quote: 'thầy cam kết lãi 30% mỗi tuần',
