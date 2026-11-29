@@ -86,7 +86,7 @@ _IMAGE_MOCK_ANALYSIS: dict[str, Any] = {
         "name": "Yêu cầu cài app, cung cấp thông tin",
     },
     "next_step_prediction": (
-        'Kẻ gian sẽ đòi bà chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.'
+        'Kẻ gian sẽ đòi bạn chuyển tiền vào một "tài khoản tạm giữ" để chứng minh trong sạch.'
     ),
     "flagged_sentences": [
         {
