@@ -1,0 +1,3 @@
+# Sản phẩm dự thi, chưa muốn hiện trên công cụ tìm kiếm. Người có link vẫn mở bình thường.
+User-agent: *
+Disallow: /
