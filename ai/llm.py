@@ -12,6 +12,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+if __package__:
+    from . import pii
+else:  # chạy trực tiếp trong thư mục ai/
+    import pii
+
 
 class LLMError(RuntimeError):
     """Lỗi gọi model hoặc cấu hình thiếu/sai, không kèm nội dung người dùng."""
@@ -79,10 +84,24 @@ def _bedrock(model, prompt, image_bytes, timeout):
 
 
 def chat(prompt, image_bytes=None, model=None, timeout=55):
-    """Trả về (text, usage, giây). Ảnh JPEG, PNG hoặc WebP."""
+    """Trả về (text, usage, giây). Ảnh JPEG, PNG hoặc WebP.
+
+    Số điện thoại và số tài khoản trong prompt được che trước khi gửi và trả lại trong kết quả
+    (xem pii.py). Đặt LLM_MASK_PII=false để tắt.
+    """
     model = (model or os.environ.get("LLM_MODEL", "")).strip()
     if not model:
         raise LLMError("chưa đặt LLM_MODEL")
+    mapping = {}
+    if os.environ.get("LLM_MASK_PII", "true").strip().lower() not in ("false", "0", "no"):
+        prompt, mapping = pii.mask(prompt)
+        if mapping:
+            prompt = pii.NOTE + "\n\n" + prompt
+    text, usage, secs = _chat_raw(prompt, image_bytes, model, timeout)
+    return pii.unmask(text, mapping), usage, secs
+
+
+def _chat_raw(prompt, image_bytes, model, timeout):
     if model.startswith("bedrock:"):
         t = time.time()
         text, usage = _bedrock(model.removeprefix("bedrock:"), prompt, image_bytes, timeout)
