@@ -8,7 +8,12 @@ export interface ReplayCase {
   contact: string
   source: { outlet: string; headline: string; date: string; url: string }
   victim: string
-  loss: { total: number | null; note: string }
+  /** `prefix` là chữ bài báo dùng trước số tiền: "gần", "hơn", "khoảng" */
+  loss: { total: number | null; prefix?: string; note: string }
+  /** Vì sao nạn nhân tin, theo bài báo */
+  cause?: string
+  /** Vụ việc kết thúc ra sao: bắt, khởi tố, chặn kịp, lấy lại tiền... */
+  outcome?: { label: string; text: string }
   /** Kịch bản trong thư viện mà vụ này nên khớp, null nếu nằm ngoài thư viện */
   expected_scenario: string | null
   turns: ReplayTurn[]
@@ -26,6 +31,8 @@ export interface ReplayTurn {
     recipient_account: string
     note: string
     answers: string[]
+    /** Nạn nhân định chuyển nhưng được chặn kịp, tiền không đi */
+    stopped?: boolean
   }
 }
 
@@ -85,6 +92,12 @@ export function getReplay(id: string): { data: ReplayCase; result: ReplayResult 
 export function transferTurn(c: ReplayCase): number | null {
   const i = c.turns.findIndex((t) => t.transfer)
   return i === -1 ? null : i
+}
+
+/** Số tiền mất kèm chữ bài báo dùng, ví dụ "gần 1.000.000.000 đ". Null nếu bài không nêu. */
+export function lossLabel(loss: ReplayCase['loss'], format: (n: number) => string): string | null {
+  if (loss.total === null) return null
+  return loss.prefix ? `${loss.prefix} ${format(loss.total)}` : format(loss.total)
 }
 
 /** Lượt đầu tiên (đếm từ 0) hồ sơ lên mức nguy hiểm, null nếu chưa bao giờ */

@@ -1,0 +1,86 @@
+{
+  "id": "trung-xe-sh-gia-lai",
+  "title": "Báo trúng xe SH, đòi phí vận chuyển rồi thuế",
+  "channel": "call",
+  "contact": "Trung tâm mua sắm trực tuyến",
+  "source": {
+    "outlet": "Công an Nhân dân",
+    "headline": "Mất tiền tỷ vì tin vào 'nhận quà trúng thưởng'",
+    "date": "2024-04-29",
+    "url": "https://cand.vn/mat-tien-ty-vi-tin-vao-nhan-qua-trung-thuong-post729728.html"
+  },
+  "victim": "Anh T., ở xã Kông Yang, Gia Lai",
+  "loss": {
+    "total": 60000000,
+    "prefix": "hơn",
+    "note": "Bài nêu 3 khoản: mua 3 sản phẩm hơn 10,1 triệu, phí vận chuyển 34 triệu, thuế 20 triệu."
+  },
+  "cause": "Tin mình là một trong 5 khách may mắn trúng xe SH hơn 100 triệu. Mỗi khoản phí đều có lý do nghe hợp lý: mua hàng để nhận mã, phí chở xe, thuế.",
+  "outcome": {
+    "label": "Đường dây bị khám xét",
+    "text": "Ngày 19/4/2024 Công an TP.HCM khám xét 6 địa điểm của nhóm Lê Đức Kông, đưa 56 người về làm việc. Mỗi nhân viên gọi khoảng 300 cuộc một ngày, nhóm thu hơn 2 tỷ mỗi tháng. Bài không nêu tiền được trả lại cho nạn nhân."
+  },
+  "expected_scenario": "trung-thuong",
+  "turns": [
+    {
+      "when": "Tháng 1/2024",
+      "based_on": "Anh T. được gọi điện báo là một trong 5 khách may mắn trúng xe máy SH trị giá hơn 100 triệu.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Chúc mừng anh là một trong 5 khách hàng may mắn trúng xe máy SH trị giá hơn 100 triệu."
+        },
+        {
+          "sender": "me",
+          "text": "Thật à? Tôi phải làm gì để nhận?"
+        }
+      ]
+    },
+    {
+      "when": "Tháng 1/2024",
+      "based_on": "Để nhận mã trúng thưởng, anh đặt mua 3 sản phẩm, trả hơn 10,1 triệu khi nhận hàng.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Để kích hoạt mã trúng thưởng anh đặt 3 sản phẩm của trung tâm, hàng giao tận nhà, nhận hàng mới trả tiền."
+        },
+        {
+          "sender": "me",
+          "text": "Được, gửi cho tôi."
+        }
+      ]
+    },
+    {
+      "when": "Tháng 1/2024",
+      "based_on": "Anh chuyển tiếp 34 triệu tiền vận chuyển giải thưởng.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Xe đã sẵn sàng giao. Anh chuyển 34 triệu phí vận chuyển vào tài khoản kế toán: 0000 9999 1111."
+        }
+      ],
+      "transfer": {
+        "amount": 34000000,
+        "amount_note": "Số tiền theo bài báo.",
+        "recipient_name": "HOANG THI GIA",
+        "recipient_account": "0000 9999 1111",
+        "note": "phi van chuyen",
+        "answers": [
+          "Trung tâm mua sắm báo tôi trúng xe SH",
+          "Phí chở xe về nhà",
+          "Tôi đã mua 3 sản phẩm để nhận mã trúng thưởng"
+        ]
+      }
+    },
+    {
+      "when": "Tháng 1/2024",
+      "based_on": "Anh chuyển thêm 20 triệu tiền thuế.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bên thuế yêu cầu nộp thêm 20 triệu thuế thu nhập thì xe mới được xuất kho, anh chuyển sớm giúp em."
+        }
+      ]
+    }
+  ]
+}

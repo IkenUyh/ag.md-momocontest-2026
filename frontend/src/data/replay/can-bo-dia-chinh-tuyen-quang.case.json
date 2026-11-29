@@ -14,6 +14,11 @@
     "total": null,
     "note": "Bài không nêu số tiền. Tiền là khoản vay vừa giải ngân, bị chuyển đi khi nạn nhân quét khuôn mặt."
   },
+  "cause": "Tin người gọi là cán bộ địa chính xã đang hướng dẫn thủ tục đất, nên làm theo từng bước trên ứng dụng ngân hàng, kể cả đăng ký vay và quét khuôn mặt.",
+  "outcome": {
+    "label": "Cảnh báo của công an",
+    "text": "Bài là cảnh báo của Công an tỉnh Tuyên Quang về thủ đoạn này, không nêu vụ bắt giữ hay số tiền lấy lại."
+  },
   "expected_scenario": null,
   "turns": [
     {

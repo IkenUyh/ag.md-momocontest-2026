@@ -14,6 +14,11 @@
     "total": 125000000,
     "note": "Từ 16/9 đến 11/11/2026: 5 lần giao tiền mặt, 2 lần chuyển khoản. Bài không nêu số tiền từng lần."
   },
+  "cause": "Sợ bị xử lý vì đơn tố cáo của vợ cũ, tin người xưng kiểm sát viên có thể dàn xếp cho dừng giải quyết đơn.",
+  "outcome": {
+    "label": "Đã trình báo, chưa rõ kết quả",
+    "text": "Ngày 26/11/2026, khi bị đòi giao thêm tiền, anh H. nghi bị lừa và đi trình báo. Bài không nêu bắt được ai hay lấy lại được tiền."
+  },
   "expected_scenario": "gia-danh-cong-an",
   "turns": [
     {

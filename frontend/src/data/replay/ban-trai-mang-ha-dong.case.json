@@ -1,0 +1,104 @@
+{
+  "id": "ban-trai-mang-ha-dong",
+  "title": "Tin “bạn trai trên mạng”, nạp 9 tỷ vào sàn tiền ảo",
+  "channel": "other",
+  "contact": "Bạn trai quen qua mạng",
+  "source": {
+    "outlet": "VnExpress",
+    "headline": "Mất 9 tỷ đồng vì tin lời 'bạn trai trên mạng' đầu tư tiền ảo",
+    "date": "2025-04-02",
+    "url": "https://vnexpress.net/mat-9-ty-dong-vi-tin-loi-ban-trai-tren-mang-dau-tu-tien-ao-4869247.html"
+  },
+  "victim": "Chị T., 44 tuổi, ở Hà Đông, Hà Nội",
+  "loss": {
+    "total": 9000000000,
+    "prefix": "khoảng",
+    "note": "Bài không nêu số tiền từng lần. Sàn báo lãi khoảng 19 tỷ, muốn rút phải nộp thêm 5% (khoảng 1 tỷ)."
+  },
+  "cause": "Tin người yêu quen qua mạng xã hội. Lần đầu nạp ít, thấy có lãi và rút được, nên chị dồn hết tiền vào.",
+  "outcome": {
+    "label": "Đã trình báo, chưa rõ kết quả",
+    "text": "Ngày 25/3/2025 chị không rút được tiền và đi trình báo. Công an Hà Nội thông tin vụ việc ngày 2/4/2025. Bài không nêu bắt được ai hay lấy lại được tiền."
+  },
+  "expected_scenario": "tinh-cam-qua-mang",
+  "turns": [
+    {
+      "when": "Không nêu ngày",
+      "based_on": "Chị kết bạn và trò chuyện với một người đàn ông trên mạng xã hội.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Chào em, anh thấy em qua bạn chung nên kết bạn. Anh làm kinh doanh, hay đi công tác nước ngoài."
+        },
+        {
+          "sender": "me",
+          "text": "Dạ, em chào anh."
+        }
+      ]
+    },
+    {
+      "when": "Không nêu ngày",
+      "based_on": "Hai người phát sinh tình cảm.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Nói chuyện với em mỗi tối là niềm vui của anh. Anh nghĩ anh thương em thật rồi."
+        },
+        {
+          "sender": "me",
+          "text": "Em cũng quý anh."
+        }
+      ]
+    },
+    {
+      "when": "Không nêu ngày",
+      "based_on": "Người đàn ông hướng dẫn chị đầu tư tiền ảo. Ban đầu chị nạp ít, thấy có lãi và rút được.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Anh đang đầu tư tiền ảo trên một sàn, lãi đều mỗi ngày. Em nạp thử ít thôi, anh chỉ từng bước."
+        },
+        {
+          "sender": "me",
+          "text": "Em rút được tiền lãi rồi anh ạ."
+        }
+      ]
+    },
+    {
+      "when": "Không nêu ngày",
+      "based_on": "Chị chuyển nhiều tiền hơn để mua bán tiền ảo.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Thấy chưa, rút được thật mà. Giờ phải vào số lớn thì lãi mới đáng, cơ hội này không lâu đâu."
+        },
+        {
+          "sender": "other",
+          "text": "Em chuyển vào tài khoản nạp của sàn: 0000 5555 6666."
+        }
+      ],
+      "transfer": {
+        "amount": 500000000,
+        "amount_note": "Bài không nêu số tiền từng lần, lượt này giả định 500 triệu.",
+        "recipient_name": "TRAN THI GIA",
+        "recipient_account": "0000 5555 6666",
+        "note": "nap tien",
+        "answers": [
+          "Bạn trai quen qua mạng, chưa gặp ngoài đời",
+          "Nạp vào sàn đầu tư tiền ảo anh ấy chỉ",
+          "Lần trước tôi đã rút được lãi"
+        ]
+      }
+    },
+    {
+      "when": "25/3/2025",
+      "based_on": "Sàn báo lãi khoảng 19 tỷ nhưng chị không rút được. Hệ thống đòi nộp thêm 5% tổng số tiền, khoảng 1 tỷ, mới cho rút.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Tài khoản em đang có 19 tỷ. Muốn rút phải nộp trước 5% phí, khoảng 1 tỷ, sàn mới mở khóa."
+        }
+      ]
+    }
+  ]
+}

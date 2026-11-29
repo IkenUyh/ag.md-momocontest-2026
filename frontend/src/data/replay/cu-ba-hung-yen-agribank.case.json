@@ -1,0 +1,86 @@
+{
+  "id": "cu-ba-hung-yen-agribank",
+  "title": "Bị dọa dính án ma túy, cụ bà được ngân hàng chặn kịp",
+  "channel": "call",
+  "contact": "Cán bộ công an",
+  "source": {
+    "outlet": "Sức khỏe & Đời sống",
+    "headline": "Biểu hiện bất thường của cụ bà khi đến ngân hàng chuyển tiền cho kẻ lạ mặt",
+    "date": "2026-11-27",
+    "url": "https://suckhoedoisong.vn/bieu-hien-bat-thuong-cua-cu-ba-khi-den-ngan-hang-chuyen-tien-cho-ke-la-mat-169261127093020398.htm"
+  },
+  "victim": "Bà T., sinh năm 1950, ở xã Bắc Tiên Hưng, Hưng Yên",
+  "loss": {
+    "total": null,
+    "note": "Không mất tiền. Kẻ gian đòi chuyển 55 triệu. Bài ghi số tiền tiết kiệm được giữ lại là gần 60 triệu."
+  },
+  "cause": "Bị dọa tài khoản dính vụ án ma túy, bị ép liên tục và dặn giữ bí mật với người thân.",
+  "outcome": {
+    "label": "Ngân hàng chặn kịp",
+    "text": "Chiều 25/11/2026, nhân viên Agribank thấy bà lúng túng, nói không rõ chuyển tiền cho ai, nên gọi Công an xã Quỳnh An. Bà dừng giao dịch và giữ được toàn bộ tiền tiết kiệm."
+  },
+  "expected_scenario": "gia-danh-cong-an",
+  "turns": [
+    {
+      "when": "Tháng 11/2026",
+      "based_on": "Một người lạ gọi điện, tự xưng cán bộ công an.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bà T. phải không? Tôi là cán bộ công an, đang điều tra một vụ án có liên quan tới bà."
+        },
+        {
+          "sender": "me",
+          "text": "Vâng, có chuyện gì vậy anh?"
+        }
+      ]
+    },
+    {
+      "when": "Tháng 11/2026",
+      "based_on": "Đối tượng nói tài khoản của bà liên quan tới một vụ án ma túy và liên tục đe dọa.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Tài khoản của bà liên quan đến đường dây ma túy. Không hợp tác thì bà sẽ bị bắt."
+        },
+        {
+          "sender": "me",
+          "text": "Tôi có biết gì đâu anh ơi."
+        }
+      ]
+    },
+    {
+      "when": "Tháng 11/2026",
+      "based_on": "Đối tượng yêu cầu bà giữ bí mật tuyệt đối, không nói với người thân.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Việc này phải giữ bí mật, bà không được nói với con cháu. Ai hỏi thì bảo đi gửi tiền."
+        }
+      ]
+    },
+    {
+      "when": "25/11/2026",
+      "based_on": "Đối tượng yêu cầu chuyển 55 triệu vào một tài khoản ngân hàng để phục vụ xác minh, điều tra. Bà ra phòng giao dịch Agribank để chuyển.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bà chuyển 55 triệu vào tài khoản này để phục vụ xác minh: 0000 8888 9999. Xác minh xong sẽ trả lại."
+        }
+      ],
+      "transfer": {
+        "amount": 55000000,
+        "amount_note": "Số tiền theo bài báo.",
+        "recipient_name": "NGUYEN VAN GIA",
+        "recipient_account": "0000 8888 9999",
+        "note": "xac minh",
+        "answers": [
+          "Công an gọi điện bảo tôi chuyển",
+          "Để xác minh tài khoản không liên quan ma túy",
+          "Họ dặn không được nói với con cháu"
+        ],
+        "stopped": true
+      }
+    }
+  ]
+}

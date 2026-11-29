@@ -110,6 +110,8 @@ Công cụ AI dùng để viết code: Claude Code (Anthropic), dùng khi viết
 
 Dữ liệu mẫu và 7 kịch bản lừa đảo trong `ai/scenarios/` tham khảo mô tả chiêu thức từ cảnh báo công khai của Bộ Công an, Cục An toàn thông tin và báo chí chính thống. Toàn bộ tên người, số điện thoại (`0900 000 00x`), số tài khoản (`0000 1111 2222`) và tên miền (`.example`, `.test`) trong dữ liệu demo và bộ test đều được tạo giả hoàn toàn.
 
+Trang "Vụ thật" (`/tai-hien`) dựng lại 9 vụ lừa đảo đã lên báo, mỗi kịch bản trong thư viện có ít nhất một vụ. Mỗi vụ trong `frontend/src/data/replay/*.case.json` ghi link bài gốc, số tiền mất, vì sao nạn nhân tin và kết quả xử lý theo đúng bài báo. Lời thoại do đội viết lại theo mô tả của bài. Lượt nào bài không nêu số tiền thì ghi rõ là số giả định.
+
 ## Quyền riêng tư và lưu trữ dữ liệu
 
 - Sản phẩm không yêu cầu đăng nhập. Trình duyệt tự sinh một mã thiết bị ngẫu nhiên gửi qua header `X-Device-Id`, máy chủ chỉ trả danh sách và chi tiết các hồ sơ thuộc mã thiết bị đó cùng các hồ sơ demo công khai.

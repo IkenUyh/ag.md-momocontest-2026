@@ -5,6 +5,15 @@ export function formatVnd(amount: number): string {
   return `${vnd.format(amount)} đ`
 }
 
+const vndShort = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
+
+/** Số tiền dễ đọc: 9000000000 thành "9 tỷ đồng", 1300000000 thành "1,3 tỷ đồng", 125000000 thành "125 triệu đồng" */
+export function formatVndShort(amount: number): string {
+  if (amount >= 1e9) return `${vndShort.format(amount / 1e9)} tỷ đồng`
+  if (amount >= 1e6) return `${vndShort.format(amount / 1e6)} triệu đồng`
+  return formatVnd(amount)
+}
+
 const timeAndDateParts = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
   minute: '2-digit',
@@ -50,9 +59,7 @@ const vnYearMonthFmt = new Intl.DateTimeFormat('en-CA', {
 /** Trích năm, tháng và khóa "YYYY-MM" theo giờ Việt Nam (+07:00). */
 export function vnYearMonth(input: string | Date): { year: number; month: number; key: string } {
   const date = typeof input === 'string' ? new Date(input) : input
-  const parts = Object.fromEntries(
-    vnYearMonthFmt.formatToParts(date).map((p) => [p.type, p.value]),
-  )
+  const parts = Object.fromEntries(vnYearMonthFmt.formatToParts(date).map((p) => [p.type, p.value]))
   const year = Number(parts.year)
   const month = Number(parts.month)
   return { year, month, key: `${parts.year}-${parts.month}` }
