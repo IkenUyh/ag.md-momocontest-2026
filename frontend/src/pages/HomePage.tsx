@@ -53,7 +53,12 @@ const SERVICES_GRID: ServiceTileProps[] = [
   { to: '/help', label: 'Tôi vừa bị lừa', Icon: ShieldWarningIcon, iconClassName: 'text-danger' },
   { to: '/tai-hien', label: 'Tái hiện vụ thật', Icon: FilmStripIcon, iconClassName: 'text-info' },
   { to: '/lookup', label: 'Tra cứu', Icon: MagnifyingGlassIcon, iconClassName: 'text-brand' },
-  { to: '/transactions', label: 'Lịch sử giao dịch', Icon: ReceiptIcon, iconClassName: 'text-info' },
+  {
+    to: '/transactions',
+    label: 'Lịch sử giao dịch',
+    Icon: ReceiptIcon,
+    iconClassName: 'text-info',
+  },
   { to: '/about', label: 'Thông tin ứng dụng', Icon: InfoIcon, iconClassName: 'text-ink-muted' },
 ]
 
@@ -188,7 +193,10 @@ export default function HomePage() {
       </section>
 
       {/* Khối trải nghiệm mẫu và hướng dẫn 4 bước */}
-      <section aria-labelledby="trai-nghiem-nhanh" className="rounded-[20px] bg-surface p-4 shadow-card">
+      <section
+        aria-labelledby="trai-nghiem-nhanh"
+        className="rounded-[20px] bg-surface p-4 shadow-card"
+      >
         <h2 id="trai-nghiem-nhanh" className="text-base font-bold text-brand-900">
           Trải nghiệm nhanh
         </h2>
@@ -212,7 +220,10 @@ export default function HomePage() {
 
       <p className="pb-1 text-center text-xs text-ink-muted">
         Đội vận hành chống gian lận?{' '}
-        <Link to="/ops" className="inline-flex min-h-11 items-center font-semibold text-info underline underline-offset-4">
+        <Link
+          to="/ops"
+          className="inline-flex min-h-11 items-center font-semibold text-info underline underline-offset-4"
+        >
           Xem danh sách hồ sơ
         </Link>
       </p>
@@ -220,9 +231,7 @@ export default function HomePage() {
       <NotificationToast
         open={showPredictionToast}
         title={
-          confirmedAlert
-            ? `Dự đoán của hồ sơ ${confirmedAlert.caseTitle} vừa thành sự thật`
-            : ''
+          confirmedAlert ? `Dự đoán của hồ sơ ${confirmedAlert.caseTitle} vừa thành sự thật` : ''
         }
         action={
           confirmedAlert ? { label: 'Xem hồ sơ', to: `/cases/${confirmedAlert.caseId}` } : undefined

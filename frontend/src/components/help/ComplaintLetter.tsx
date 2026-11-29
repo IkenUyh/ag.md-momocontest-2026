@@ -27,10 +27,7 @@ export function ComplaintLetter({
   return (
     <section aria-labelledby="don-to-giac" className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h2
-          id="don-to-giac"
-          className="flex items-center gap-2 text-lg font-bold text-brand-900"
-        >
+        <h2 id="don-to-giac" className="flex items-center gap-2 text-lg font-bold text-brand-900">
           <FileTextIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
           Đơn tố giác soạn sẵn
         </h2>

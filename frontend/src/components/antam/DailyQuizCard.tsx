@@ -1,12 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CaretRightIcon, CheckCircleIcon, XCircleIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import {
-  getTodayKey,
-  getTodayQuiz,
-  readQuizResult,
-  writeQuizResult,
-} from '../../data/dailyQuiz'
+import { getTodayKey, getTodayQuiz, readQuizResult, writeQuizResult } from '../../data/dailyQuiz'
 import { cn } from '../../lib/cn'
 import { Button } from '../ui/Button'
 
@@ -67,7 +62,10 @@ export function DailyQuizCard() {
                       : 'bg-surface ring-1 ring-hairline hover:bg-brand-50/40'),
                   answered && isRightOption && 'bg-safe-soft ring-1.5 ring-safe',
                   answered && isWrongPicked && 'bg-danger-soft ring-1.5 ring-danger',
-                  answered && !isRightOption && !isWrongPicked && 'bg-surface ring-1 ring-hairline opacity-75',
+                  answered &&
+                    !isRightOption &&
+                    !isWrongPicked &&
+                    'bg-surface ring-1 ring-hairline opacity-75',
                 )}
               >
                 <input

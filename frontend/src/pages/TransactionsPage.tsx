@@ -133,9 +133,7 @@ export default function TransactionsPage() {
               </div>
             </div>
 
-            <p className="text-xs text-ink-muted">
-              Tính từ các giao dịch thử trên thiết bị này.
-            </p>
+            <p className="text-xs text-ink-muted">Tính từ các giao dịch thử trên thiết bị này.</p>
           </section>
 
           <section aria-labelledby="giao-dich-gan-day" className="flex flex-col gap-3">

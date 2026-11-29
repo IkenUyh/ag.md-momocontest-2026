@@ -89,7 +89,9 @@ export function VerdictPanel({
           </p>
         )}
 
-        <p className="t-stagger-line t-stagger-line--2 whitespace-pre-line">{verdict.explanation}</p>
+        <p className="t-stagger-line t-stagger-line--2 whitespace-pre-line">
+          {verdict.explanation}
+        </p>
 
         {verdict.fallback && (
           <p className="text-md text-ink-muted">

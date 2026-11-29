@@ -50,9 +50,7 @@ export default function SharePage() {
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-2 pb-4">
-      {isDemo && (
-        <DemoBanner message="Link chia sẻ mẫu từ dữ liệu giả, không phải sự việc thật." />
-      )}
+      {isDemo && <DemoBanner message="Link chia sẻ mẫu từ dữ liệu giả, không phải sự việc thật." />}
       <div className="on-dark flex gap-3 rounded-[20px] bg-[linear-gradient(155deg,var(--color-hero-from)_0%,var(--color-hero-mid)_54%,var(--color-hero-to)_100%)] p-4 text-white shadow-raised">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/16 text-white">
           <HandHeartIcon aria-hidden className="size-6" weight="duotone" />

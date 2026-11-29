@@ -1,5 +1,10 @@
 import { useMemo } from 'react'
-import { CaretRightIcon, ChatsCircleIcon, CheckCircleIcon, QuestionIcon } from '@phosphor-icons/react'
+import {
+  CaretRightIcon,
+  ChatsCircleIcon,
+  CheckCircleIcon,
+  QuestionIcon,
+} from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router-dom'
 import { useCases, useScenarios } from '../api/queries'
 import { ButtonLink } from '../components/ui/Button'
@@ -117,9 +122,7 @@ export default function ScenarioDetailPage() {
                     aria-hidden
                     className={cn(
                       'grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums',
-                      isCurrent
-                        ? 'bg-brand text-on-brand'
-                        : 'bg-brand-soft text-brand-strong',
+                      isCurrent ? 'bg-brand text-on-brand' : 'bg-brand-soft text-brand-strong',
                     )}
                   >
                     {step.index}

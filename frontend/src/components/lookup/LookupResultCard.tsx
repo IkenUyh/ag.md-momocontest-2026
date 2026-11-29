@@ -69,10 +69,7 @@ export function LookupResultCard({
           </div>
           <Skeleton className="h-24 w-full rounded-[14px]" />
           <p className="text-md font-medium">
-            <span
-              className="t-shimmer"
-              data-text="Đang kiểm tra dữ liệu và đường link..."
-            >
+            <span className="t-shimmer" data-text="Đang kiểm tra dữ liệu và đường link...">
               Đang kiểm tra dữ liệu và đường link...
             </span>
           </p>

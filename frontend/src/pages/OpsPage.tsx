@@ -1,11 +1,5 @@
 import { useState } from 'react'
-import {
-  CheckCircleIcon,
-  ClockIcon,
-  EyeSlashIcon,
-  GraphIcon,
-  XIcon,
-} from '@phosphor-icons/react'
+import { CheckCircleIcon, ClockIcon, EyeSlashIcon, GraphIcon, XIcon } from '@phosphor-icons/react'
 import { useOpsCases, useOpsClusters } from '../api/queries'
 import type { OpsCase, OpsCluster } from '../api/types'
 import { Button } from '../components/ui/Button'
@@ -137,9 +131,7 @@ function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
         )}
       </div>
       <div className="flex flex-col gap-0.5">
-        <p className="font-bold text-brand-900">
-          {c.scenario?.name ?? 'Chưa nhận ra kịch bản'}
-        </p>
+        <p className="font-bold text-brand-900">{c.scenario?.name ?? 'Chưa nhận ra kịch bản'}</p>
         <p className="text-md text-ink-muted tabular-nums">
           {c.current_step && `Bước ${c.current_step.index}/${c.current_step.total} · `}
           {CHANNEL_LABELS[c.channel]} · {c.evidence_count} bằng chứng · cập nhật{' '}
@@ -198,8 +190,8 @@ export default function OpsPage() {
           weight="duotone"
         />
         <span>
-          Dữ liệu đã che: tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối,
-          link chỉ giữ tên miền. Không có tiêu đề hồ sơ, tin nhắn hay ảnh.
+          Dữ liệu đã che: tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối, link
+          chỉ giữ tên miền. Không có tiêu đề hồ sơ, tin nhắn hay ảnh.
         </span>
       </p>
 

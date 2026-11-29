@@ -108,9 +108,7 @@ export default function LookupPage() {
               ref={inputBoxRef}
               className={cn(
                 't-input flex min-h-tap items-center gap-2 rounded-[10px] border-[1.5px] bg-ground/70 px-3 focus-within:bg-surface',
-                fieldError
-                  ? 'is-error border-danger'
-                  : 'border-hairline focus-within:border-brand',
+                fieldError ? 'is-error border-danger' : 'border-hairline focus-within:border-brand',
               )}
             >
               <MagnifyingGlassIcon

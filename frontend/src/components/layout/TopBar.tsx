@@ -118,7 +118,10 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
             </Link>
             {!isHome && (
               <>
-                <span aria-hidden className={cn('h-5 w-px', darkSurface ? 'bg-white/30' : 'bg-hairline')} />
+                <span
+                  aria-hidden
+                  className={cn('h-5 w-px', darkSurface ? 'bg-white/30' : 'bg-hairline')}
+                />
                 <Link
                   to="/"
                   aria-label="Về trang chủ"

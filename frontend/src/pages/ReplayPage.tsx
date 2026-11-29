@@ -74,7 +74,8 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
             (danger <= pay
               ? ` ag.md đã báo trước ${pay - danger === 0 ? 'ngay ở lượt đó' : `${pay - danger} lượt`}.`
               : ' ag.md báo muộn hơn lần chuyển tiền đó.')}
-          {verdict && ` Lúc bấm chuyển, CP2 kết luận: ${VERDICT_HEADLINE[verdict.risk_level].toLowerCase()}.`}
+          {verdict &&
+            ` Lúc bấm chuyển, CP2 kết luận: ${VERDICT_HEADLINE[verdict.risk_level].toLowerCase()}.`}
         </p>
       )}
       <p className="text-xs text-white/75 tabular-nums">
@@ -85,7 +86,15 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
   )
 }
 
-function Bubble({ sender, text, contact }: { sender: 'me' | 'other'; text: string; contact: string }) {
+function Bubble({
+  sender,
+  text,
+  contact,
+}: {
+  sender: 'me' | 'other'
+  text: string
+  contact: string
+}) {
   const mine = sender === 'me'
   return (
     <div

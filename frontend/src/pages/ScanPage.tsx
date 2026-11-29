@@ -306,9 +306,7 @@ export default function ScanPage() {
             <div className="flex size-full flex-col items-center justify-center gap-2 px-4 text-center text-white/85">
               <CameraSlashIcon className="size-9 text-white/75" weight="duotone" />
               <p className="text-sm font-medium">
-                {camState === 'starting'
-                  ? 'Đang bật camera...'
-                  : 'Camera chưa sẵn sàng'}
+                {camState === 'starting' ? 'Đang bật camera...' : 'Camera chưa sẵn sàng'}
               </p>
             </div>
           )}

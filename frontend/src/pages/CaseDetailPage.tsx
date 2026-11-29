@@ -187,7 +187,11 @@ export default function CaseDetailPage() {
         </>
       )}
       {(a || c.scenario) && <SharePanel caseId={c.id} isDemo={c.is_demo} />}
-      <Timeline items={c.timeline} currentStep={a?.current_step ?? null} predictions={c.predictions} />
+      <Timeline
+        items={c.timeline}
+        currentStep={a?.current_step ?? null}
+        predictions={c.predictions}
+      />
       <EvidenceList items={c.evidence} />
 
       <section

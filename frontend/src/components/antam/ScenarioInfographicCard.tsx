@@ -84,9 +84,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
                       {step.name}
                     </p>
                     {isCurrent && (
-                      <span className="shrink-0 text-xs font-bold text-brand-strong">
-                        Hiện tại
-                      </span>
+                      <span className="shrink-0 text-xs font-bold text-brand-strong">Hiện tại</span>
                     )}
                   </div>
                   {firstSign && (

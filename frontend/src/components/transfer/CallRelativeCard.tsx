@@ -46,7 +46,13 @@ function Lead({ alert }: { alert: IsolationAlert }) {
   Hiện khi kẻ gian đang cô lập nạn nhân (dặn giữ bí mật, cấm báo người nhà).
   Gợi ý gọi một người thân trước khi chuyển tiền. Số người thân chỉ lưu trên máy này.
 */
-export function CallRelativeCard({ alert, className }: { alert: IsolationAlert; className?: string }) {
+export function CallRelativeCard({
+  alert,
+  className,
+}: {
+  alert: IsolationAlert
+  className?: string
+}) {
   const [contact, setContact] = useState<TrustedContact | null>(() => loadTrustedContact())
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(contact?.name ?? '')
@@ -66,7 +72,10 @@ export function CallRelativeCard({ alert, className }: { alert: IsolationAlert; 
   return (
     <section
       aria-labelledby="goi-nguoi-than"
-      className={cn('flex flex-col gap-3 rounded-[20px] bg-danger-soft p-4 text-ink shadow-card', className)}
+      className={cn(
+        'flex flex-col gap-3 rounded-[20px] bg-danger-soft p-4 text-ink shadow-card',
+        className,
+      )}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-danger">
@@ -86,7 +95,10 @@ export function CallRelativeCard({ alert, className }: { alert: IsolationAlert; 
 
       {contact && !editing ? (
         <div className="flex flex-col gap-2">
-          <a href={telHref(contact.phone)} className={buttonClasses({ variant: 'danger', size: 'lg', block: true })}>
+          <a
+            href={telHref(contact.phone)}
+            className={buttonClasses({ variant: 'danger', size: 'lg', block: true })}
+          >
             <PhoneCallIcon aria-hidden className="size-6" weight="fill" />
             Gọi {contact.name || contact.phone} trước khi chuyển
           </a>
