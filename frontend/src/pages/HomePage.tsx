@@ -122,7 +122,11 @@ export default function HomePage() {
               Tiền giả lập
             </p>
             <div className="mt-1 flex items-center gap-1">
-              <p className="text-2xl font-bold text-white tabular-nums" aria-label="Số dư">
+              {/* Giữ số dư một dòng: chữ "đ" không được rơi xuống dòng riêng ở màn 360px */}
+              <p
+                className="text-[1.5rem] leading-tight font-bold whitespace-nowrap text-white tabular-nums min-[390px]:text-2xl"
+                aria-label="Số dư"
+              >
                 {hidden ? '••••••••' : formatVnd(DEMO_BALANCE)}
               </p>
               <button
