@@ -1,6 +1,6 @@
 {
   "id": "nhiem-vu-lazada-gia-hai-phong",
-  "generated_at": "2026-11-29T18:24:31+00:00",
+  "generated_at": "2026-11-29T19:06:54+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
@@ -21,9 +21,9 @@
       "flagged": [
         "Bên mình tuyển cộng tác viên xác nhận đơn hàng tại nhà, việc nhẹ, hoa hồng 10–25% mỗi đơn."
       ],
-      "advice": "Dừng ngay việc nhắn tin và không nhận làm công việc này.",
+      "advice": "Tuyệt đối không tham gia các công việc yêu cầu bỏ tiền túi ra ứng trước hoặc nạp tiền để nhận hoa hồng.",
       "analysis_source": "primary",
-      "seconds": 16.0,
+      "seconds": 16.3,
       "prediction": {
         "text": "Giao nhiệm vụ nhỏ, trả tiền thật. Ví dụ họ có thể nói: “Bạn hoàn thành 3 nhiệm vụ này, mình chuyển ngay 50k hoa hồng.”",
         "status": "confirmed",
@@ -45,12 +45,11 @@
       },
       "next_step_prediction": "Mời vào nhóm, đòi nạp tiền làm nhiệm vụ. Ví dụ họ có thể nói: “Bạn nạp trước 2.000.000đ làm nhiệm vụ, xong hoàn lại kèm hoa hồng 30%.”",
       "flagged": [
-        "Bạn tạo tài khoản ở lazada-ctv.example, chọn sản phẩm, thanh toán, xong hệ thống hoàn tiền kèm hoa hồng.",
-        "Mình làm đơn 200 nghìn, nhận lại 240 nghìn rồi."
+        "Bạn tạo tài khoản ở lazada-ctv.example, chọn sản phẩm, thanh toán, xong hệ thống hoàn tiền kèm hoa hồng."
       ],
-      "advice": "Dừng ngay lập tức việc làm nhiệm vụ và tuyệt đối không nạp thêm bất kỳ khoản tiền nào nữa.",
+      "advice": "Dừng lại ngay lập tức và tuyệt đối không chuyển thêm tiền để làm các đơn hàng tiếp theo.",
       "analysis_source": "primary",
-      "seconds": 18.4,
+      "seconds": 17.1,
       "prediction": {
         "text": "Mời vào nhóm, đòi nạp tiền làm nhiệm vụ. Ví dụ họ có thể nói: “Bạn nạp trước 2.000.000đ làm nhiệm vụ, xong hoàn lại kèm hoa hồng 30%.”",
         "status": "confirmed",
@@ -74,9 +73,9 @@
       "flagged": [
         "Bạn đủ điều kiện nhận đơn VIP, hoa hồng cao hơn. Chuyển tiền hàng vào tài khoản gian hàng: 0000 3434 5656."
       ],
-      "advice": "Tuyệt đối không chuyển bất kỳ khoản tiền nào vào số tài khoản 0000 3434 5656.",
+      "advice": "Dừng ngay lập tức, tuyệt đối không chuyển thêm bất kỳ khoản tiền nào vào số tài khoản được cung cấp.",
       "analysis_source": "primary",
-      "seconds": 17.1,
+      "seconds": 13.1,
       "prediction": {
         "text": "Báo lỗi, đòi nạp thêm mới cho rút. Ví dụ họ có thể nói: “Bạn làm sai thứ tự nên bị đóng băng, nạp thêm 5.000.000đ để mở khóa rồi rút được cả vốn lẫn lãi.”",
         "status": "confirmed",
@@ -89,7 +88,7 @@
       "scenario": {
         "id": "viec-nhe-luong-cao",
         "name": "Việc nhẹ lương cao",
-        "confidence": 1.0
+        "confidence": 0.99
       },
       "current_step": {
         "index": 4,
@@ -100,9 +99,9 @@
       "flagged": [
         "Đơn của bạn bị kẹt do thao tác sai. Nạp thêm 15 triệu để hoàn tất chuỗi nhiệm vụ thì mới rút được cả gốc lẫn lãi."
       ],
-      "advice": "Tuyệt đối không nạp thêm 15 triệu đồng hay bất kỳ khoản tiền nào khác.",
+      "advice": "Tuyệt đối không chuyển thêm bất kỳ khoản tiền nào, càng nạp sẽ càng mất thêm.",
       "analysis_source": "primary",
-      "seconds": 14.7,
+      "seconds": 15.0,
       "prediction": {
         "text": "Chặn liên lạc, biến mất. Ví dụ họ có thể nói: “Hệ thống đang bảo trì, vui lòng chờ 48 giờ.”",
         "status": "pending",
@@ -114,7 +113,7 @@
     "turn": 2,
     "status": "verdict",
     "questions": [
-      "Có phải bạn đang chuyển tiền để làm nhiệm vụ/đơn hàng nhận hoa hồng không, và vì sao công việc này lại yêu cầu bạn phải nạp tiền trước?"
+      "Có phải bạn đang nạp hoặc ứng tiền túi trước để làm nhiệm vụ đơn hàng và nhận tiền hoa hồng không?"
     ],
     "verdict": {
       "risk_level": "danger",
@@ -123,14 +122,14 @@
         "name": "Việc nhẹ lương cao",
         "confidence": 0.99
       },
-      "explanation": "Lúc 01:23 ngày 30/11, hồ sơ này đã báo trước: Báo lỗi, đòi nạp thêm mới cho rút. Ví dụ họ có thể nói: “Bạn làm sai thứ tự nên bị đóng băng, nạp thêm 5.000.000đ để mở khóa rồi rút được cả vốn lẫn lãi.”\n\nĐây là thủ đoạn lừa đảo tuyển cộng tác viên làm nhiệm vụ đơn hàng rất phổ biến. Kẻ gian ban đầu cho bạn nhận lại số tiền nhỏ (như 240.000đ) để tạo lòng tin, sau đó yêu cầu chuyển số tiền lớn hơn (5.000.000đ) vào tài khoản cá nhân. Nếu bạn chuyển khoản này, kẻ gian sẽ không hoàn lại tiền mà tiếp tục viện lý do sai cú pháp, nghẽn mạng để yêu cầu nạp thêm tiền. Bạn hãy dừng chuyển tiền ngay lập tức để bảo vệ tài sản.",
+      "explanation": "Lúc 02:06 ngày 30/11, hồ sơ này đã báo trước: Báo lỗi, đòi nạp thêm mới cho rút. Ví dụ họ có thể nói: “Bạn làm sai thứ tự nên bị đóng băng, nạp thêm 5.000.000đ để mở khóa rồi rút được cả vốn lẫn lãi.”\n\nGiao dịch này có dấu hiệu lừa đảo tuyển cộng tác viên làm nhiệm vụ đơn hàng. Thủ đoạn chung là mồi nhử hoàn tiền đơn nhỏ ban đầu (như đơn 200.000đ nhận 240.000đ), sau đó dụ nạp số tiền lớn hơn vào tài khoản cá nhân. Khi chuyển 5.000.000đ này, kẻ gian thường sẽ báo lỗi hệ thống, sai cú pháp để bắt bạn nạp thêm tiền và không thể rút lại. Bạn nên dừng ngay giao dịch để tránh mất tiền.",
       "request_screenshot": false,
-      "case_id": "case-28d3e77c9ca1",
+      "case_id": "case-d3877b6cfdde",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
       "isolation": null
     },
-    "seconds": 23.9
+    "seconds": 23.3
   }
 }

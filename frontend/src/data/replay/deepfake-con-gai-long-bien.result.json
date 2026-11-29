@@ -1,6 +1,6 @@
 {
   "id": "deepfake-con-gai-long-bien",
-  "generated_at": "2026-11-29T18:20:46+00:00",
+  "generated_at": "2026-11-29T19:03:21+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
@@ -10,7 +10,7 @@
       "scenario": {
         "id": "muon-tien-nguoi-quen",
         "name": "Mượn tiền bằng tài khoản người quen bị chiếm",
-        "confidence": 0.85
+        "confidence": 0.75
       },
       "current_step": {
         "index": 3,
@@ -21,9 +21,9 @@
       "flagged": [
         "Sóng yếu quá mẹ ơi, hình giật nên con phải tắt. Mình nhắn tin nhé."
       ],
-      "advice": "Tuyệt đối không chuyển tiền hay cung cấp thông tin nhạy cảm qua tin nhắn lúc này.",
+      "advice": "Dừng ngay việc nhắn tin qua ứng dụng và gọi trực tiếp vào số điện thoại di động thông thường (mạng viễn thông) của con gái để xác minh.",
       "analysis_source": "primary",
-      "seconds": 22.6,
+      "seconds": 20.5,
       "prediction": {
         "text": "Gửi số tài khoản lạ và giục chuyển ngay. Ví dụ họ có thể nói: “Mẹ chuyển vào tài khoản này giúp con nhé, bên kia đang chờ, xong mẹ chụp màn hình gửi con.”",
         "status": "confirmed",
@@ -36,7 +36,7 @@
       "scenario": {
         "id": "muon-tien-nguoi-quen",
         "name": "Mượn tiền bằng tài khoản người quen bị chiếm",
-        "confidence": 0.9
+        "confidence": 0.85
       },
       "current_step": {
         "index": 4,
@@ -47,9 +47,9 @@
       "flagged": [
         "Con đang cần gấp tiền đổi ngoại tệ, phải trả phí chiết khấu. Mẹ chuyển giúp con trước nhé."
       ],
-      "advice": "Tuyệt đối không chuyển tiền vào lúc này, dù đối phương hối thúc gấp thế nào.",
+      "advice": "Dừng lại ngay, tuyệt đối không chuyển tiền dưới bất kỳ hình thức nào.",
       "analysis_source": "primary",
-      "seconds": 24.0,
+      "seconds": 24.8,
       "prediction": {
         "text": "Xin vay thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Cảm ơn em nhé, nhưng bên bệnh viện báo thiếu thêm 4.000.000đ tiền thuốc, em gửi nốt giúp anh một lần nữa chiều anh trả gộp.”",
         "status": "missed",
@@ -73,9 +73,9 @@
       "flagged": [
         "Mẹ chuyển vào tài khoản bên đổi tiền giúp con: 0000 6666 7777. Xong mẹ chụp lại cho con."
       ],
-      "advice": "Tuyệt đối không chuyển tiền vào số tài khoản 0000 6666 7777.",
+      "advice": "Tuyệt đối không chuyển tiền vào số tài khoản 0000 6666 7777 này.",
       "analysis_source": "primary",
-      "seconds": 14.5,
+      "seconds": 16.0,
       "prediction": {
         "text": "Xin vay thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Cảm ơn em nhé, nhưng bên bệnh viện báo thiếu thêm 4.000.000đ tiền thuốc, em gửi nốt giúp anh một lần nữa chiều anh trả gộp.”",
         "status": "confirmed",
@@ -101,7 +101,7 @@
       ],
       "advice": "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.",
       "analysis_source": "primary",
-      "seconds": 16.2,
+      "seconds": 28.7,
       "prediction": {
         "text": "Xin vay thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Cảm ơn em nhé, nhưng bên bệnh viện báo thiếu thêm 4.000.000đ tiền thuốc, em gửi nốt giúp anh một lần nữa chiều anh trả gộp.”",
         "status": "confirmed",
@@ -113,7 +113,7 @@
     "turn": 2,
     "status": "verdict",
     "questions": [
-      "Bác/Bạn đã gọi lại thẳng vào số điện thoại di động thông thường (lưu trong danh bạ) để nghe giọng xác nhận đúng là con mình nhờ chuyển tiền chưa?"
+      "Bác đã gọi điện thoại trực tiếp vào số SIM thông thường lưu trong danh bạ để nghe giọng con xác nhận chưa, hay chỉ đang nhắn tin qua mạng?"
     ],
     "verdict": {
       "risk_level": "danger",
@@ -122,14 +122,14 @@
         "name": "Mượn tiền bằng tài khoản người quen bị chiếm",
         "confidence": 0.95
       },
-      "explanation": "Lúc 01:19 ngày 30/11, hồ sơ này đã báo trước: Xin vay thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Cảm ơn em nhé, nhưng bên bệnh viện báo thiếu thêm 4.000.000đ tiền thuốc, em gửi nốt giúp anh một lần nữa chiều anh trả gộp.”\n\nGiao dịch có dấu hiệu lừa đảo rất cao. Kẻ gian thường chiếm đoạt tài khoản mạng xã hội (như Viber, Facebook) rồi viện cớ 'sóng yếu' để né tránh gọi thoại/video, sau đó giục người thân chuyển gấp số tiền lớn vào tài khoản người lạ (PHAM VAN GIA). Bác/Bạn tuyệt đối không chuyển 300.000.000đ này, hãy bấm dừng lại và gọi điện thoại trực tiếp vào số viễn thông thông thường của con gái để kiểm tra.",
+      "explanation": "Lúc 02:02 ngày 30/11, hồ sơ này đã báo trước: Xin vay thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Cảm ơn em nhé, nhưng bên bệnh viện báo thiếu thêm 4.000.000đ tiền thuốc, em gửi nốt giúp anh một lần nữa chiều anh trả gộp.”\n\nGiao dịch có nguy cơ lừa đảo rất cao. Kẻ gian thường chiếm đoạt tài khoản mạng xã hội (Viber, Facebook, Zalo) của người thân, sau đó lấy cớ sóng yếu không thể gọi video để ép nhắn tin và giục chuyển tiền gấp vào số tài khoản người lạ. Bác tuyệt đối không chuyển 300.000.000đ này, hãy dừng lại và gọi trực tiếp vào số điện thoại SIM di động thông thường của con gái để kiểm tra.",
       "request_screenshot": false,
-      "case_id": "case-b7b5e771aad5",
+      "case_id": "case-b7119904578d",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
       "isolation": null
     },
-    "seconds": 27.7
+    "seconds": 24.2
   }
 }

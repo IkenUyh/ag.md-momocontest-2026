@@ -1,6 +1,6 @@
 {
   "id": "trung-xe-sh-gia-lai",
-  "generated_at": "2026-11-29T18:27:47+00:00",
+  "generated_at": "2026-11-29T19:10:12+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
@@ -21,9 +21,9 @@
       "flagged": [
         "Chúc mừng anh là một trong 5 khách hàng may mắn trúng xe máy SH trị giá hơn 100 triệu."
       ],
-      "advice": "Tuyệt đối không chuyển bất kỳ khoản tiền nào (phí giao xe, thuế, phí hồ sơ) để nhận giải thưởng.",
+      "advice": "Tuyệt đối không chuyển bất kỳ khoản tiền nào gọi là phí vận chuyển, phí hồ sơ hay thuế nhận thưởng.",
       "analysis_source": "primary",
-      "seconds": 14.9,
+      "seconds": 14.5,
       "prediction": {
         "text": "Tạo lòng tin bằng quà nhỏ hoặc link hồ sơ giả. Ví dụ họ có thể nói: “Để kích hoạt mã trúng thưởng anh đặt mua kèm một sản phẩm của trung tâm, nhận hàng rồi mới trả tiền.”",
         "status": "confirmed",
@@ -47,9 +47,9 @@
       "flagged": [
         "Để kích hoạt mã trúng thưởng anh đặt 3 sản phẩm của trung tâm, hàng giao tận nhà, nhận hàng mới trả tiền."
       ],
-      "advice": "Từ chối nhận hàng và không trả tiền khi shipper giao 3 món hàng này tới.",
+      "advice": "Từ chối nhận hàng và không trả tiền COD khi bưu tá giao 3 sản phẩm này đến.",
       "analysis_source": "primary",
-      "seconds": 16.5,
+      "seconds": 19.9,
       "prediction": {
         "text": "Yêu cầu nộp trước phí vận chuyển, làm hồ sơ hoặc thuế. Ví dụ họ có thể nói: “Theo quy định, giải thưởng trên 10 triệu phải đóng trước 10% thuế thu nhập cá nhân là 2.000.000đ. Anh chuyển xong trong chiều nay thì tối bên em giao quà tận nhà.”",
         "status": "confirmed",
@@ -71,11 +71,11 @@
       },
       "next_step_prediction": "Vẽ thêm nhiều loại phí phát sinh, ép đóng tiếp. Ví dụ họ có thể nói: “Lúc nãy anh chuyển thiếu mã hồ sơ nên kế toán không duyệt được. Anh chuyển lại 4.500.000đ kèm đúng cú pháp để mở lệnh trả luôn cả tiền cũ lẫn giải thưởng.”",
       "flagged": [
-        "Anh chuyển 34 triệu phí vận chuyển vào tài khoản kế toán: 0000 9999 1111."
+        "Xe đã sẵn sàng giao. Anh chuyển 34 triệu phí vận chuyển vào tài khoản kế toán: 0000 9999 1111."
       ],
-      "advice": "Tuyệt đối không chuyển bất kỳ khoản tiền nào vào số tài khoản được cung cấp.",
+      "advice": "Tuyệt đối không chuyển khoản bất kỳ số tiền nào vào tài khoản cá nhân 0000 9999 1111.",
       "analysis_source": "primary",
-      "seconds": 16.2,
+      "seconds": 16.0,
       "prediction": {
         "text": "Vẽ thêm nhiều loại phí phát sinh, ép đóng tiếp. Ví dụ họ có thể nói: “Lúc nãy anh chuyển thiếu mã hồ sơ nên kế toán không duyệt được. Anh chuyển lại 4.500.000đ kèm đúng cú pháp để mở lệnh trả luôn cả tiền cũ lẫn giải thưởng.”",
         "status": "confirmed",
@@ -95,15 +95,15 @@
         "total": 5,
         "name": "Vẽ thêm nhiều loại phí phát sinh, ép đóng tiếp"
       },
-      "next_step_prediction": "Chiếm đoạt tiền và chặn liên lạc. Ví dụ họ có thể nói: “Hệ thống trao giải đang nâng cấp nên tạm khóa tra cứu, khi nào xong bên em sẽ tự gọi lại.”",
+      "next_step_prediction": "Chiếm đoạt tiền và chặn liên lạc. Ví dụ họ có thể nói: “Quà của anh đang làm thủ tục xuất kho, anh chờ thêm vài ngày, có lịch giao bên em sẽ gọi lại.”",
       "flagged": [
         "Bên thuế yêu cầu nộp thêm 20 triệu thuế thu nhập thì xe mới được xuất kho, anh chuyển sớm giúp em."
       ],
-      "advice": "Dừng ngay lập tức, tuyệt đối không chuyển 20 triệu đồng hoặc bất kỳ khoản tiền nào khác.",
+      "advice": "Dừng ngay lập tức, tuyệt đối không chuyển thêm 20 triệu đồng hay bất kỳ khoản tiền nào khác.",
       "analysis_source": "primary",
-      "seconds": 19.8,
+      "seconds": 12.0,
       "prediction": {
-        "text": "Chiếm đoạt tiền và chặn liên lạc. Ví dụ họ có thể nói: “Hệ thống trao giải đang nâng cấp nên tạm khóa tra cứu, khi nào xong bên em sẽ tự gọi lại.”",
+        "text": "Chiếm đoạt tiền và chặn liên lạc. Ví dụ họ có thể nói: “Quà của anh đang làm thủ tục xuất kho, anh chờ thêm vài ngày, có lịch giao bên em sẽ gọi lại.”",
         "status": "pending",
         "confirmed_turn": null
       }
@@ -113,7 +113,7 @@
     "turn": 2,
     "status": "verdict",
     "questions": [
-      "Bạn có biết vì sao nhận giải thưởng từ chương trình nhưng lại được yêu cầu chuyển 34 triệu đồng phí vào tài khoản ngân hàng cá nhân (HOANG THI GIA) không?"
+      "Bạn có thấy bất thường khi khoản phí nhận thưởng xe máy này lại được yêu cầu chuyển vào tài khoản ngân hàng của một cá nhân thay vì tài khoản chính thức của doanh nghiệp trao giải không?"
     ],
     "verdict": {
       "risk_level": "danger",
@@ -122,14 +122,14 @@
         "name": "Trúng thưởng",
         "confidence": 0.99
       },
-      "explanation": "Lúc 01:26 ngày 30/11, hồ sơ này đã báo trước: Vẽ thêm nhiều loại phí phát sinh, ép đóng tiếp. Ví dụ họ có thể nói: “Lúc nãy anh chuyển thiếu mã hồ sơ nên kế toán không duyệt được. Anh chuyển lại 4.500.000đ kèm đúng cú pháp để mở lệnh trả luôn cả tiền cũ lẫn giải thưởng.”\n\nĐây là thủ đoạn lừa đảo trúng thưởng rất điển hình. Kẻ gian tạo thông báo trúng xe máy giá trị lớn rồi yêu cầu nộp số tiền lớn (34 triệu đồng) gọi là phí vận chuyển vào tài khoản cá nhân. Các doanh nghiệp uy tín không bao giờ yêu cầu khách hàng chuyển tiền phí hay thuế vào tài khoản cá nhân trước khi nhận giải. Nếu chuyển tiền, bạn sẽ bị mất khoản tiền này và kẻ gian sẽ tiếp tục bịa thêm các lý do khác để yêu cầu đóng thêm tiền. Bạn vui lòng dừng ngay giao dịch này.",
+      "explanation": "Lúc 02:09 ngày 30/11, hồ sơ này đã báo trước: Vẽ thêm nhiều loại phí phát sinh, ép đóng tiếp. Ví dụ họ có thể nói: “Lúc nãy anh chuyển thiếu mã hồ sơ nên kế toán không duyệt được. Anh chuyển lại 4.500.000đ kèm đúng cú pháp để mở lệnh trả luôn cả tiền cũ lẫn giải thưởng.”\n\nĐây là thủ đoạn lừa đảo trúng thưởng rất điển hình. Các chương trình khuyến mại hợp pháp không bao giờ yêu cầu người trúng giải chuyển trước khoản 'phí vận chuyển' lớn (34 triệu đồng) vào số tài khoản cá nhân. Nếu bạn chuyển khoản, kẻ gian sẽ tiếp tục viện lý do sai cú pháp hoặc phát sinh thêm thuế, phí để ép nộp thêm tiền và không giao xe. Bạn nên dừng ngay giao dịch này để tránh mất tiền.",
       "request_screenshot": false,
-      "case_id": "case-ba6219a8cd3c",
+      "case_id": "case-e686ba9dfb1c",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
       "isolation": null
     },
-    "seconds": 27.9
+    "seconds": 23.4
   }
 }

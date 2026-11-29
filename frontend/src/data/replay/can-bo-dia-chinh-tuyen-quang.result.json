@@ -1,6 +1,6 @@
 {
   "id": "can-bo-dia-chinh-tuyen-quang",
-  "generated_at": "2026-11-29T18:17:10+00:00",
+  "generated_at": "2026-11-29T18:59:26+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
@@ -13,9 +13,9 @@
       "flagged": [
         "Chào bác, tôi là cán bộ địa chính UBND xã. Giấy chứng nhận đất nhà mình phải làm lại, tôi hướng dẫn bác đóng thuế đất luôn."
       ],
-      "advice": "Không làm theo hướng dẫn nộp tiền hoặc cung cấp thông tin cá nhân qua tin nhắn.",
+      "advice": "Tuyệt đối không nhấn vào đường link lạ hoặc tải bất kỳ ứng dụng nào theo hướng dẫn qua tin nhắn.",
       "analysis_source": "primary",
-      "seconds": 15.6,
+      "seconds": 18.0,
       "prediction": null
     },
     {
@@ -27,9 +27,9 @@
       "flagged": [
         "Bác mở ứng dụng ngân hàng, vào cài đặt đổi ngôn ngữ sang tiếng Anh cho bảo mật nhé."
       ],
-      "advice": "Tuyệt đối không làm theo hướng dẫn đổi ngôn ngữ hoặc cấp bất kỳ quyền gì trong ứng dụng ngân hàng.",
+      "advice": "Dừng ngay việc nhắn tin và tuyệt đối không làm theo hướng dẫn thao tác trên ứng dụng ngân hàng.",
       "analysis_source": "primary",
-      "seconds": 18.7,
+      "seconds": 18.8,
       "prediction": null
     },
     {
@@ -42,9 +42,9 @@
         "Bác bấm vào mục tra cứu, tra thông tin CIC, rồi bấm đăng ký theo tôi đọc từng bước.",
         "Không sao, bác cứ bấm nút xanh, đó là thủ tục của xã."
       ],
-      "advice": "Dừng ngay lập tức toàn bộ thao tác trên ứng dụng ngân hàng và thoát ứng dụng.",
+      "advice": "Dừng ngay cuộc gọi và không làm theo bất kỳ hướng dẫn nào trên ứng dụng ngân hàng.",
       "analysis_source": "primary",
-      "seconds": 21.9,
+      "seconds": 20.5,
       "prediction": null
     },
     {
@@ -56,9 +56,9 @@
       "flagged": [
         "Xong rồi bác, giờ bác đặt căn cước lên điện thoại và quét khuôn mặt để xác thực hồ sơ đất."
       ],
-      "advice": "Dừng ngay lập tức toàn bộ thao tác, tuyệt đối không đặt căn cước vào điện thoại và không quét khuôn mặt.",
+      "advice": "Dừng ngay lập tức, tuyệt đối không quét khuôn mặt hay chạm căn cước công dân vào điện thoại.",
       "analysis_source": "primary",
-      "seconds": 18.3,
+      "seconds": 19.2,
       "prediction": null
     }
   ],
@@ -66,23 +66,23 @@
     "turn": 3,
     "status": "verdict",
     "questions": [
-      "Có phải đang có người tự xưng là cán bộ xã hoặc cơ quan chức năng hướng dẫn bạn thao tác trên điện thoại và chuyển tiền để 'xác thực hồ sơ đất' không?"
+      "Có phải đang có người hướng dẫn bạn đổi ngôn ngữ máy và yêu cầu chuyển 50 triệu này vào tài khoản cá nhân để 'xác thực hồ sơ đất' không?"
     ],
     "verdict": {
       "risk_level": "danger",
       "scenario": {
         "id": "gia-danh-cong-an",
         "name": "Giả danh công an điều tra",
-        "confidence": 0.95
+        "confidence": 0.98
       },
-      "explanation": "Cán bộ xã và cơ quan chức năng không bao giờ gọi điện hướng dẫn thao tác ngân hàng, đổi ngôn ngữ ứng dụng hay yêu cầu chuyển tiền vào tài khoản cá nhân để 'xác thực hồ sơ đất'. Kẻ gian đang lợi dụng danh nghĩa cán bộ để chiếm đoạt 50.000.000đ của bạn. Hãy dừng ngay giao dịch, tuyệt đối không làm theo và đến trực tiếp UBND xã để xác minh.",
+      "explanation": "Cán bộ xã hoặc cơ quan nhà nước tuyệt đối không yêu cầu người dân đổi ngôn ngữ app ngân hàng hay chuyển tiền vào tài khoản cá nhân để 'xác thực hồ sơ đất'. Đây là thủ đoạn giả danh cơ quan chức năng để chiếm đoạt tiền, bạn hãy dừng ngay giao dịch và đến trực tiếp UBND xã để kiểm tra.",
       "request_screenshot": false,
-      "case_id": "case-f298457f0569",
+      "case_id": "case-e08627765c1b",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
       "isolation": null
     },
-    "seconds": 23.1
+    "seconds": 22.4
   }
 }
