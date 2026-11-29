@@ -115,7 +115,19 @@ def _words(s):
     return {w for w in raw if w}, {(a, b) for a, b in zip(raw, raw[1:]) if a and b}
 
 
-_ADDRESS = {"bà", "ông", "cô", "chú", "anh", "chị", "em", "mẹ", "bố", "con", "bạn"}
+# Không có "con": chữ này hay đi với nghĩa khác ("con cái", "con số") nên dễ trừ điểm oan
+_ADDRESS = {"bà", "ông", "cô", "chú", "anh", "chị", "em", "mẹ", "bố", "bạn"}
+# Dòng trong văn bản dán vào hoặc tóm tắt hồ sơ là lời của chính người dùng
+_OWN_PREFIXES = ("tôi:", "- người dùng:", "người dùng:")
+# Dòng tin nhắn trong tóm tắt hồ sơ do backend viết (build_case_summary)
+_SUMMARY_CHAT_PREFIXES = ("- đối phương:", "- người dùng:")
+
+
+def _summary_chat(case_summary):
+    """Chỉ giữ dòng tin nhắn trong tóm tắt hồ sơ. Các dòng hệ thống như "Kịch bản hiện tại: ... điều tra",
+    "Bước hiện tại: ... Liên lạc" hay câu dự đoán cũ sẽ làm câu mẫu trùng chữ với chúng được cộng điểm oan."""
+    lines = (case_summary or "").splitlines()
+    return "\n".join(ln for ln in lines if ln.strip().lower().startswith(_SUMMARY_CHAT_PREFIXES))
 
 
 def _address(s):
@@ -159,8 +171,8 @@ def _next_step(out, context=""):
     msgs = out.get("messages") or []
     quotes = [f.get("quote") or "" for f in out.get("flagged_sentences") or []]
     seen = [m.get("text") or "" for m in msgs] + quotes
-    # Phần chữ của phía bên kia: bỏ dòng "Tôi: ..." trong văn bản dán vào và tin của chính người dùng
-    theirs = [ln for ln in context.splitlines() if not ln.lstrip().lower().startswith("tôi:")]
+    # Phần chữ của phía bên kia: bỏ lời của chính người dùng trong văn bản dán vào và tóm tắt hồ sơ
+    theirs = [ln for ln in context.splitlines() if not ln.strip().lower().startswith(_OWN_PREFIXES)]
     theirs += [m.get("text") or "" for m in msgs if m.get("sender") != "me"] + quotes
     sample = _pick_sample(nxt["sample_lines"], "\n".join([context, *seen]), "\n".join(theirs))
     return f"{nxt['name']}. Ví dụ họ có thể nói: “{sample}”"
@@ -199,7 +211,7 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
     try:
         out = call_model(prompt, image_bytes, primary_model, _parse, deadline=primary_deadline)
         # _parse chỉ thấy đầu ra của model, chọn lại câu ví dụ khi có cả bằng chứng và hồ sơ trước đó
-        out["next_step_prediction"] = _next_step(out, f"{text or ''}\n{case_summary or ''}")
+        out["next_step_prediction"] = _next_step(out, f"{text or ''}\n{_summary_chat(case_summary)}")
         if image_bytes:
             _ensure_non_chat_image_advice(out)
         out["analysis_source"] = "primary"

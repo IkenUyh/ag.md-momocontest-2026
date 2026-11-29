@@ -32,6 +32,19 @@ assert analyze._pick_sample(lines, "") == lines[0]
 police = analyze.SCENARIOS["gia-danh-cong-an"]["steps"][1]["sample_lines"]
 picked = analyze._pick_sample(police, "Chào anh, tôi là kiểm sát viên. Anh có phải anh H. không?\nĐúng rồi.")
 assert "bà" not in picked.lower().split(), picked
+# Tóm tắt hồ sơ từ backend: bỏ lời người dùng khi xét xưng hô, bỏ câu dự đoán cũ, "con cái" không phải xưng hô
+# (dòng "Kịch bản hiện tại: ... điều tra" từng làm câu "Em ra nhà nghỉ ... phục vụ điều tra" thắng)
+summary = ("Kịch bản hiện tại: Giả danh công an điều tra (gia-danh-cong-an, độ tin cậy 0.85)\n"
+           "Bước hiện tại: 1/5 - Liên lạc, tự xưng cơ quan chức năng\n"
+           "Dự đoán bước tiếp theo đã báo cho người dùng: Ví dụ: “Em ra nhà nghỉ ở một mình, tắt liên lạc”\n"
+           "Tin nhắn gần nhất:\n- Đối phương: Chào anh, tôi là kiểm sát viên. Anh có phải anh H. không?\n"
+           "- Người dùng: Em không biết gì cả, có việc gì vậy anh?")
+police2 = {**example, "scenario": {"id": "gia-danh-cong-an", "name": "x", "confidence": 0.9},
+           "current_step": {"index": 2, "total": 5, "name": "x"}, "messages": [], "flagged_sentences": []}
+analyze.chat = lambda *a, **k: (json.dumps(police2), {}, 0)
+out = analyze.analyze_evidence(text="Kiểm sát viên: Viện đang thụ lý đơn tố cáo anh.\nTôi: Tôi có làm gì đâu?",
+                               case_summary=summary)
+assert "Tuyệt đối không được kể" in out["next_step_prediction"], out["next_step_prediction"]
 # "phải lên làm" không được tính trùng với "phải làm"
 assert ("phải", "làm") not in analyze._words("anh sẽ phải lên làm việc")[1]
 
