@@ -217,11 +217,11 @@ export default function ScanPage() {
 
   const fallbackText =
     camState === 'insecure'
-      ? 'Trình duyệt chỉ bật camera khi chạy qua HTTPS. Bạn chọn ảnh có mã QR ở nút bên dưới để kiểm tra ngay.'
+      ? 'Camera chưa bật được ở đây. Bạn chọn ảnh mã QR bên dưới nhé.'
       : camState === 'denied'
-        ? 'Bạn chưa cấp quyền dùng camera cho trang này. Hãy cho phép camera trong trình duyệt hoặc chọn ảnh QR ở nút bên dưới.'
+        ? 'Bạn chưa cho phép camera. Bật trong trình duyệt hoặc chọn ảnh QR bên dưới.'
         : camState === 'unavailable'
-          ? 'Không mở được camera trên thiết bị này. Bạn dùng nút Chọn ảnh QR ở bên dưới để kiểm tra mã QR.'
+          ? 'Không mở được camera. Bạn chọn ảnh QR bên dưới nhé.'
           : null
 
   return (

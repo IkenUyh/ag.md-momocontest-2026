@@ -191,8 +191,7 @@ export function VerdictPanel({
             <div className="flex flex-col gap-0.5">
               <h3 className="text-lg font-bold text-brand-900">Gửi ảnh chụp cuộc chat</h3>
               <p className="text-md text-ink-muted">
-                Trợ lý đã mở một hồ sơ cho người nhận này. Bạn gửi ảnh chụp cuộc trò chuyện để AI
-                xem kỹ hơn họ đang dùng chiêu gì.
+                Đã mở hồ sơ cho người nhận này. Gửi ảnh để xem họ dùng chiêu gì.
               </p>
             </div>
           </div>

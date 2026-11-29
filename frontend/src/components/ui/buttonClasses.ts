@@ -16,9 +16,9 @@ export type StyleProps = {
 */
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'on-dark bg-brand text-on-brand hover:bg-brand-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_4px_12px_-4px_var(--color-brand-strong)] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_4px_-2px_var(--color-brand-strong)]',
+    'on-dark bg-brand text-on-brand hover:bg-brand-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_var(--color-hero-home-mid)] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_4px_-2px_var(--color-hero-home-mid)]',
   secondary:
-    'bg-surface text-brand-strong shadow-[inset_0_0_0_1.5px_var(--color-brand),0_1px_2px_rgb(61_10_36/0.06)] hover:bg-brand-soft',
+    'bg-surface text-brand-strong shadow-[inset_0_0_0_1.5px_var(--color-brand),0_1px_2px_rgb(48_24_34/0.06)] hover:bg-brand-soft',
   danger:
     'on-dark bg-danger text-on-danger hover:bg-danger-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_4px_12px_-4px_var(--color-danger-strong)] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_4px_-2px_var(--color-danger-strong)]',
   ghost: 'bg-transparent text-brand-strong hover:bg-brand-soft',

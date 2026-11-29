@@ -1,8 +1,12 @@
 import type { Icon as PhIcon } from '@phosphor-icons/react'
 import { useMatches } from 'react-router-dom'
 
-/** Màu nền đầu trang theo tab, khai trong index.css (.app-tone[data-tone]) */
-export type RouteTone = 'home' | 'cases' | 'transactions' | 'me' | 'hub' | 'plain'
+/**
+  Biến thể màu của dải đầu trang, khai trong index.css (.page-hero[data-hero]).
+  'plain' là trang không có dải đầu trang (trang dev).
+*/
+export type RouteTone =
+  'home' | 'cases' | 'transactions' | 'me' | 'hub' | 'help' | 'lookup' | 'plain'
 
 /** Thông tin gắn vào route để layout dựng thanh trên, nền đầu trang và màn chờ. */
 export type RouteHandle = {
@@ -12,9 +16,7 @@ export type RouteHandle = {
   noBack?: boolean
   /** Ẩn cụm nút hỗ trợ và về trang chủ, cho trang người ngoài ví mở (người thân) */
   bare?: boolean
-  /** Đầu trang dùng nền đậm (chữ và nút trên thanh trên chuyển sang trắng khi chưa cuộn) */
-  darkTop?: boolean
-  /** Nền gradient đầu trang */
+  /** Biến thể màu của dải đầu trang. Mọi route trừ 'plain' có dải đậm nên thanh trên chữ trắng khi ở đỉnh */
   tone?: RouteTone
   /** Biểu tượng lớn trên màn chờ khi trang đang tải */
   icon?: PhIcon

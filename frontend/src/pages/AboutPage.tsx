@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { SparkleIcon } from '@phosphor-icons/react'
 import { USE_MOCK } from '../api/client'
 import { Logo } from '../components/layout/Logo'
+import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { APP_NAME, DISCLAIMER } from '../config'
@@ -43,68 +43,70 @@ export default function AboutPage() {
   }
 
   return (
-    <section className="space-y-4 px-4 pt-2 pb-4">
-      <Card as="section" className="space-y-3">
-        <div className="flex items-center gap-3">
-          <Logo className="size-12 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-brand-900">{APP_NAME}</h2>
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold text-ai">
-              Bảo mật bởi AI
-              <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
-            </span>
+    <div className="flex flex-col pb-4">
+      <PageHero labelledBy="about-hero-title">
+        <div className="flex w-full items-center gap-3">
+          <Logo className="size-12 shrink-0 rounded-[14px] ring-1 ring-white/30" />
+          <div className="flex min-w-0 flex-col items-start gap-1">
+            <h2 id="about-hero-title" className="text-xl font-bold text-white">
+              {APP_NAME}
+            </h2>
+            <HeroChip />
           </div>
         </div>
-        <p className="text-md leading-relaxed text-ink-muted">
-          Hệ thống hỗ trợ nhận diện dấu hiệu lừa đảo và xử lý sự cố cho người dùng ví điện tử.
-        </p>
-        <p className="text-md leading-relaxed text-ink-muted">{DISCLAIMER}</p>
-      </Card>
+        <HeroText>Nhận diện lừa đảo cho người dùng ví điện tử.</HeroText>
+      </PageHero>
 
-      <Card as="section" className="space-y-3">
-        <h2 className="text-lg font-bold text-brand-900">Thông tin bản dựng</h2>
-        <dl className="space-y-2.5 text-md">
-          <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
-            <dt className="shrink-0 text-ink-muted">Mã commit</dt>
-            <dd className="text-right font-mono font-medium text-ink tabular-nums">
-              {__BUILD_COMMIT__}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
-            <dt className="shrink-0 text-ink-muted">Chế độ dữ liệu</dt>
-            <dd className="text-right font-medium text-ink">
-              {USE_MOCK ? 'Dữ liệu giả lập trên trình duyệt' : 'Máy chủ thật'}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="shrink-0 text-ink-muted">Địa chỉ API</dt>
-            <dd className="min-w-0 truncate text-right font-mono text-sm text-ink">
-              {API_BASE_URL || 'Chưa đặt'}
-            </dd>
-          </div>
-        </dl>
+      <div className={`${HERO_OVERLAP} flex flex-col gap-4 px-4`}>
+        <Card as="section" className="rounded-[24px] shadow-raised">
+          <p className="text-md leading-relaxed text-ink-muted">{DISCLAIMER}</p>
+        </Card>
 
-        <Button
-          variant="primary"
-          size="lg"
-          block
-          loading={health.status === 'loading'}
-          onClick={checkHealth}
-        >
-          {health.status === 'loading'
-            ? 'Đang kiểm tra…'
-            : 'Kiểm tra kết nối máy chủ (/api/health)'}
-        </Button>
+        <Card as="section" className="space-y-3">
+          <h2 className="text-lg font-bold text-brand-900">Thông tin bản dựng</h2>
+          <dl className="space-y-2.5 text-md">
+            <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
+              <dt className="shrink-0 text-ink-muted">Mã commit</dt>
+              <dd className="text-right font-mono font-medium text-ink tabular-nums">
+                {__BUILD_COMMIT__}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2">
+              <dt className="shrink-0 text-ink-muted">Chế độ dữ liệu</dt>
+              <dd className="text-right font-medium text-ink">
+                {USE_MOCK ? 'Dữ liệu giả lập trên trình duyệt' : 'Máy chủ thật'}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="shrink-0 text-ink-muted">Địa chỉ API</dt>
+              <dd className="min-w-0 truncate text-right font-mono text-sm text-ink">
+                {API_BASE_URL || 'Chưa đặt'}
+              </dd>
+            </div>
+          </dl>
 
-        {health.status === 'ok' && (
-          <p className="rounded-[12px] bg-safe-soft p-3 text-md text-safe">
-            Kết nối ổn định: {health.detail}
-          </p>
-        )}
-        {health.status === 'error' && (
-          <p className="rounded-[12px] bg-danger-soft p-3 text-md text-danger">{health.detail}</p>
-        )}
-      </Card>
-    </section>
+          <Button
+            variant="primary"
+            size="lg"
+            block
+            loading={health.status === 'loading'}
+            onClick={checkHealth}
+          >
+            {health.status === 'loading'
+              ? 'Đang kiểm tra…'
+              : 'Kiểm tra kết nối máy chủ (/api/health)'}
+          </Button>
+
+          {health.status === 'ok' && (
+            <p className="rounded-[12px] bg-safe-soft p-3 text-md text-safe">
+              Kết nối ổn định: {health.detail}
+            </p>
+          )}
+          {health.status === 'error' && (
+            <p className="rounded-[12px] bg-danger-soft p-3 text-md text-danger">{health.detail}</p>
+          )}
+        </Card>
+      </div>
+    </div>
   )
 }

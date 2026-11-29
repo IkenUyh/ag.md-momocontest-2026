@@ -30,7 +30,7 @@ type Props = {
 export function SharePanel({
   caseId,
   heading = 'Báo cho người thân',
-  intro = 'Gửi link tóm tắt để người nhà biết chuyện và giúp bạn. Link không có ảnh, số tài khoản hay số điện thoại, và tự hết hạn sau 7 ngày.',
+  intro = 'Link không có ảnh, số tài khoản, số điện thoại. Hết hạn sau 7 ngày.',
   ctaLabel = 'Tạo link cho người thân',
   shareText = 'Mình vừa gặp chuyện đáng ngờ, bạn xem giúp mình tóm tắt này nhé.',
   ctaIcon = true,

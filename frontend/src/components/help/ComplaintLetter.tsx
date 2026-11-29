@@ -31,9 +31,7 @@ export function ComplaintLetter({
           <FileTextIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
           Đơn tố giác soạn sẵn
         </h2>
-        <p className="text-md text-ink-muted">
-          Các chỗ tô vàng trong ngoặc vuông là phần bạn tự điền trước khi nộp cho công an.
-        </p>
+        <p className="text-md text-ink-muted">Tự điền các chỗ tô vàng trước khi nộp cho công an.</p>
         {fallback && (
           <p className="mt-1 rounded-[12px] bg-check-soft px-3 py-2 text-md text-check">
             Đơn theo mẫu, bạn đọc kỹ và sửa lại

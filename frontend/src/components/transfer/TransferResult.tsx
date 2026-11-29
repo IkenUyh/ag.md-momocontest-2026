@@ -47,7 +47,7 @@ export function TransferResult({ outcome, body, caseId, passed, onRestart }: Pro
 
       {passed && (
         <p className="rounded-[16px] bg-brand-50 p-4 text-md text-brand-900">
-          Giao dịch này bình thường nên trợ lý không cần hỏi gì thêm.
+          Giao dịch bình thường, trợ lý không cần hỏi thêm.
         </p>
       )}
       {!sent && (
@@ -58,8 +58,7 @@ export function TransferResult({ outcome, body, caseId, passed, onRestart }: Pro
       )}
       {sent && caseId && (
         <p className="rounded-[16px] bg-danger-soft p-4 text-md text-danger">
-          Nếu sau này bạn nghi mình bị lừa, mở mục "Tôi vừa bị lừa" ngay để làm các việc cần thiết
-          trong giờ đầu.
+          Nghi mình bị lừa? Mở ngay mục "Tôi vừa bị lừa" để làm việc cần thiết trong giờ đầu.
         </p>
       )}
 

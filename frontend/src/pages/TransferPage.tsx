@@ -20,6 +20,7 @@ import { TransferForm, type TransferFormInitial } from '../components/transfer/T
 import { TransferResult } from '../components/transfer/TransferResult'
 import { VerdictPanel } from '../components/transfer/VerdictPanel'
 import { Button } from '../components/ui/Button'
+import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
 import { DemoBanner } from '../components/ui/DemoMark'
 import { formatVnd } from '../lib/format'
 
@@ -73,7 +74,8 @@ export default function TransferPage() {
   const formInitial: TransferFormInitial | undefined = demo
     ? { ...demo.value, bankBin: '970401' }
     : qrInitial
-  const formKey = demoKey || (qrAccount ? `qr:${qrAccount}:${qrBank}:${qrAmountRaw || ''}` : 'blank')
+  const formKey =
+    demoKey || (qrAccount ? `qr:${qrAccount}:${qrBank}:${qrAmountRaw || ''}` : 'blank')
 
   const check = useCheckTransfer()
   const answer = useAnswerTransfer()
@@ -196,99 +198,106 @@ export default function TransferPage() {
   const verdictCase = stage.step === 'verdict' ? stage.verdict.case_id : null
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-3 pb-4">
-      {isDemoTransfer && (
-        <DemoBanner
-          message={
-            demo?.notice ?? 'Giao dịch mẫu bằng tên và số tài khoản giả, không có tiền thật.'
-          }
-        />
-      )}
+    <div className="flex flex-col pb-4">
+      <PageHero label="Chuyển tiền có trợ lý kiểm tra">
+        <HeroChip />
+        <HeroText>Hỏi vài câu trước khi tiền rời ví.</HeroText>
+      </PageHero>
 
-      {stage.step !== 'form' && stage.step !== 'result' && body && (
-        <div className="flex items-center justify-between gap-3 rounded-[20px] bg-surface p-4 shadow-card">
-          <div className="flex min-w-0 flex-col">
-            <span className="text-sm text-ink-muted">Chuyển tới</span>
-            <span className="truncate font-bold text-brand-900">{body.recipient_name}</span>
-            <span className="truncate text-sm text-ink-muted">{body.recipient_account}</span>
-          </div>
-          <span className="shrink-0 text-xl font-bold text-brand-900 tabular-nums">
-            {formatVnd(body.amount)}
-          </span>
-        </div>
-      )}
-
-      {stage.step === 'form' && (
-        <TransferForm
-          key={formKey}
-          busy={check.isPending || recordOutcome.isPending}
-          error={check.isError ? check.error : null}
-          onRetry={
-            check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
-          }
-          caseTitle={linkedCase.data?.title}
-          initial={formInitial}
-          onUseSample={() => setSampleUsed(true)}
-          onSubmit={start}
-        />
-      )}
-
-      {stage.step === 'asking' && (
-        <>
-          <AssistantChat
-            turns={turns}
-            current={stage.current}
-            busy={answer.isPending || skipping}
-            skipping={skipping}
-            error={answer.isError ? answer.error : null}
-            onRetry={answer.isError && !isClientError(answer.error) ? retryAnswer : undefined}
-            onAnswer={reply}
-            onSkip={() => void skip()}
-          />
-          <Button
-            variant="ghost"
-            block
-            disabled={answer.isPending || skipping || recordOutcome.isPending}
-            onClick={() =>
-              void finishTransfer(stage.transferId, 'cancelled', linkedCaseId || null)
+      <div className={`${HERO_OVERLAP} flex flex-col gap-5 px-4`}>
+        {isDemoTransfer && (
+          <DemoBanner
+            message={
+              demo?.notice ?? 'Giao dịch mẫu bằng tên và số tài khoản giả, không có tiền thật.'
             }
-          >
-            Hủy giao dịch
-          </Button>
-        </>
-      )}
+          />
+        )}
 
-      {stage.step === 'verdict' && (
-        <>
-          {turns.length > 0 && (
+        {stage.step !== 'form' && stage.step !== 'result' && body && (
+          <div className="flex items-center justify-between gap-3 rounded-[20px] bg-surface p-4 shadow-card">
+            <div className="flex min-w-0 flex-col">
+              <span className="text-sm text-ink-muted">Chuyển tới</span>
+              <span className="truncate font-bold text-brand-900">{body.recipient_name}</span>
+              <span className="truncate text-sm text-ink-muted">{body.recipient_account}</span>
+            </div>
+            <span className="shrink-0 text-xl font-bold text-brand-900 tabular-nums">
+              {formatVnd(body.amount)}
+            </span>
+          </div>
+        )}
+
+        {stage.step === 'form' && (
+          <TransferForm
+            key={formKey}
+            busy={check.isPending || recordOutcome.isPending}
+            error={check.isError ? check.error : null}
+            onRetry={
+              check.isError && !isClientError(check.error) && body ? () => start(body) : undefined
+            }
+            caseTitle={linkedCase.data?.title}
+            initial={formInitial}
+            onUseSample={() => setSampleUsed(true)}
+            onSubmit={start}
+          />
+        )}
+
+        {stage.step === 'asking' && (
+          <>
             <AssistantChat
               turns={turns}
-              current={null}
-              busy={false}
-              error={null}
-              onAnswer={() => {}}
+              current={stage.current}
+              busy={answer.isPending || skipping}
+              skipping={skipping}
+              error={answer.isError ? answer.error : null}
+              onRetry={answer.isError && !isClientError(answer.error) ? retryAnswer : undefined}
+              onAnswer={reply}
+              onSkip={() => void skip()}
             />
-          )}
-          <VerdictPanel
-            verdict={stage.verdict}
-            amount={body?.amount ?? 0}
-            recipientName={body?.recipient_name ?? ''}
-            busy={recordOutcome.isPending}
-            onCancel={() => void finishTransfer(stage.transferId, 'cancelled', verdictCase)}
-            onProceed={() => void finishTransfer(stage.transferId, 'sent', verdictCase)}
-          />
-        </>
-      )}
+            <Button
+              variant="ghost"
+              block
+              disabled={answer.isPending || skipping || recordOutcome.isPending}
+              onClick={() =>
+                void finishTransfer(stage.transferId, 'cancelled', linkedCaseId || null)
+              }
+            >
+              Hủy giao dịch
+            </Button>
+          </>
+        )}
 
-      {stage.step === 'result' && body && (
-        <TransferResult
-          outcome={stage.outcome}
-          body={body}
-          caseId={stage.caseId}
-          passed={stage.passed}
-          onRestart={restart}
-        />
-      )}
+        {stage.step === 'verdict' && (
+          <>
+            {turns.length > 0 && (
+              <AssistantChat
+                turns={turns}
+                current={null}
+                busy={false}
+                error={null}
+                onAnswer={() => {}}
+              />
+            )}
+            <VerdictPanel
+              verdict={stage.verdict}
+              amount={body?.amount ?? 0}
+              recipientName={body?.recipient_name ?? ''}
+              busy={recordOutcome.isPending}
+              onCancel={() => void finishTransfer(stage.transferId, 'cancelled', verdictCase)}
+              onProceed={() => void finishTransfer(stage.transferId, 'sent', verdictCase)}
+            />
+          </>
+        )}
+
+        {stage.step === 'result' && body && (
+          <TransferResult
+            outcome={stage.outcome}
+            body={body}
+            caseId={stage.caseId}
+            passed={stage.passed}
+            onRestart={restart}
+          />
+        )}
+      </div>
     </div>
   )
 }

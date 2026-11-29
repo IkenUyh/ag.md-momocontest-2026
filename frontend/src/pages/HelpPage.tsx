@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { CaretRightIcon, HeartbeatIcon } from '@phosphor-icons/react'
+import { CaretRightIcon } from '@phosphor-icons/react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useCase, useCases, useReport } from '../api/queries'
 import type { CaseSummary } from '../api/types'
 import { ComplaintLetter } from '../components/help/ComplaintLetter'
+import { HERO_OVERLAP, HeroText, HeroTitle, PageHero } from '../components/layout/PageHero'
 import { EmergencyBasics } from '../components/help/EmergencyBasics'
 import { GoldenSteps } from '../components/help/GoldenSteps'
 import { SharePanel } from '../components/help/SharePanel'
@@ -113,9 +114,7 @@ function CaseReport({ caseId, onChange }: { caseId: string; onChange: () => void
           onSubmit={submit}
           className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card"
         >
-          <p className="text-md text-ink-muted">
-            Điền thêm nếu bạn nhớ, để đơn tố giác đầy đủ hơn. Không nhớ thì bỏ trống.
-          </p>
+          <p className="text-md text-ink-muted">Nhớ thì điền, không nhớ thì bỏ trống.</p>
           <div className="flex flex-col gap-2">
             <label htmlFor="h-lost" className={labelClasses}>
               Số tiền đã chuyển
@@ -203,59 +202,56 @@ export default function HelpPage() {
   const selectedCase = useCase(caseId ?? '')
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-2 pb-4">
-      {caseId && selectedCase.data?.is_demo && (
-        <DemoBanner message="Đang xem giờ vàng trên hồ sơ mẫu. Tên, số tài khoản và đơn tố giác đều từ dữ liệu giả." />
-      )}
-      <div className="on-dark flex gap-3 rounded-[20px] bg-[linear-gradient(155deg,var(--color-hero-from)_0%,var(--color-hero-mid)_54%,var(--color-hero-to)_100%)] p-4 text-white shadow-raised">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/16 text-white">
-          <HeartbeatIcon aria-hidden className="size-6" weight="duotone" />
-        </span>
-        <div className="flex flex-col gap-1">
-          <p className="font-bold text-white">Bình tĩnh, bạn không có lỗi</p>
-          <p className="text-md text-white/90">
-            Làm theo từng bước, càng sớm càng tốt. Ví An Tâm không thu tiền và không lấy lại tiền
-            giúp bạn, chỉ chỉ đường tới đúng nơi: ví, ngân hàng và công an.
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col pb-4">
+      <PageHero labelledBy="help-hero-title">
+        <HeroTitle id="help-hero-title">Bình tĩnh, bạn không có lỗi</HeroTitle>
+        <HeroText>Làm từng bước, càng sớm càng tốt.</HeroText>
+      </PageHero>
 
-      {!caseId && <EmergencyBasics />}
-
-      <section aria-labelledby="tu-ho-so" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 id="tu-ho-so" className="text-lg font-bold text-brand-900">
-            {caseId ? 'Hướng dẫn từ hồ sơ của bạn' : 'Bạn bị lừa trong vụ nào?'}
-          </h2>
-          {!caseId && (
-            <p className="text-md text-ink-muted">
-              Chọn hồ sơ của người đã lừa bạn. AI sẽ soạn danh sách việc cần làm và đơn tố giác từ
-              những gì có trong hồ sơ.
-            </p>
-          )}
-        </div>
-        {caseId ? (
-          <CaseReport
-            key={caseId}
-            caseId={caseId}
-            onChange={() => setParams({}, { replace: true })}
-          />
-        ) : (
-          <CasePicker onPick={(id) => setParams({ case: id })} />
-        )}
-      </section>
-
-      {!caseId && (
-        <p className="text-center text-md text-ink-muted">
-          Chưa có hồ sơ?{' '}
-          <Link
-            to="/cases"
-            className="inline-flex min-h-12 items-center font-semibold text-brand-strong underline underline-offset-4"
-          >
-            Mở hồ sơ mới
-          </Link>
+      <div className={`${HERO_OVERLAP} flex flex-col gap-5 px-4`}>
+        {/* Giữ nguyên ý: sản phẩm không thu tiền, không hứa lấy lại tiền */}
+        <p className="rounded-[20px] bg-surface p-4 text-md text-ink shadow-raised">
+          Ví An Tâm không thu tiền và không lấy lại tiền giúp bạn, chỉ chỉ đường tới ví, ngân hàng
+          và công an.
         </p>
-      )}
+        {caseId && selectedCase.data?.is_demo && (
+          <DemoBanner message="Đang xem giờ vàng trên hồ sơ mẫu. Tên, số tài khoản và đơn tố giác đều từ dữ liệu giả." />
+        )}
+
+        {!caseId && <EmergencyBasics />}
+
+        <section aria-labelledby="tu-ho-so" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-0.5">
+            <h2 id="tu-ho-so" className="text-lg font-bold text-brand-900">
+              {caseId ? 'Hướng dẫn từ hồ sơ của bạn' : 'Bạn bị lừa trong vụ nào?'}
+            </h2>
+            {!caseId && (
+              <p className="text-md text-ink-muted">Chọn hồ sơ để lập hướng dẫn và đơn.</p>
+            )}
+          </div>
+          {caseId ? (
+            <CaseReport
+              key={caseId}
+              caseId={caseId}
+              onChange={() => setParams({}, { replace: true })}
+            />
+          ) : (
+            <CasePicker onPick={(id) => setParams({ case: id })} />
+          )}
+        </section>
+
+        {!caseId && (
+          <p className="text-center text-md text-ink-muted">
+            Chưa có hồ sơ?{' '}
+            <Link
+              to="/cases"
+              className="inline-flex min-h-12 items-center font-semibold text-brand-strong underline underline-offset-4"
+            >
+              Mở hồ sơ mới
+            </Link>
+          </p>
+        )}
+      </div>
     </div>
   )
 }

@@ -12,9 +12,14 @@
 
 /*
   Token thiết kế của Ví An Tâm.
-  Bố cục và cảm giác tham khảo app ví MoMo (hồng cánh sen, nền xám hồng, thẻ trắng bo lớn).
+  Bố cục theo quy ước app ví Việt Nam: mỗi trang có dải đầu trang gradient đậm (hồng sang mận),
+  thẻ trắng đầu tiên đè lên mép dưới dải đó, thân trang nền sáng trung tính hơi ấm.
   Màu, icon và hình minh họa do đội tự chọn, tự vẽ. Không dùng logo hay tài sản thương hiệu.
   Mọi cặp chữ/nền ghi dưới đây đạt WCAG AA (đã đo). Đo lại khi đổi màu.
+
+  Chữ trắng trên dải đầu trang (đo ở 21 điểm dọc mỗi đoạn gradient, tính cả lớp sáng 10% ở góc):
+  trang chủ thấp nhất 4,99:1, hồ sơ 6,91:1, giao dịch 5,75:1, tôi 4,92:1, chống lừa đảo 6,06:1,
+  bị lừa 6,49:1, tra cứu 5,16:1. Chữ viết tay hero-script là chữ lớn (28px đậm), ngưỡng 3:1.
 */
 @theme {
   /* Xoá bảng màu mặc định của Tailwind, chỉ dùng màu của đội */
@@ -41,11 +46,18 @@
   /* Link phụ và thông tin: xanh dương. 6,3:1 trên nền trắng */
   --color-info: #1d5fb4;
   --color-info-soft: #e8f0fc;
+  --color-info-200: #cddff7;
 
-  /* Chip "Bảo mật bởi AI": tím nhạt. Chữ ai trên ai-soft 5,6:1 */
+  /* Tím: icon và nhãn liên quan đến AI. Chữ ai trên ai-soft 5,6:1 */
   --color-ai: #6a3fc8;
   --color-ai-soft: #efe8ff;
   --color-ai-soft-2: #ffe6f2;
+  --color-ai-200: #ddd0fb;
+
+  /* Mận: một tông phụ cho ô chức năng, cùng họ với dải đầu trang. plum trên plum-soft 9,6:1 */
+  --color-plum: #7b1668;
+  --color-plum-soft: #f7edf4;
+  --color-plum-200: #ebd2e4;
 
   /* Ô tác vụ ở trang chủ: nền chuyển màu, biểu tượng trắng.
      Mỗi ô luôn có nhãn chữ bên dưới, màu chỉ để phân biệt nhanh */
@@ -56,31 +68,41 @@
   --color-tile-red-from: #ff6a5c;
   --color-tile-red-to: #cf2a1e;
 
-  /* Nền và chữ. muted trên ground 5,9:1, trên brand-50 6,0:1 */
-  --color-backdrop: #ebe5e9; /* ngoài khung app trên máy tính */
-  --color-ground: #f6f3f5;
+  /* Nền thân trang: sáng trung tính hơi ấm, không ngả hồng.
+     ink-muted trên ground 6,2:1, trên surface 6,7:1. ink trên ground 15,5:1 */
+  --color-backdrop: #e8e4df; /* ngoài khung app trên máy tính */
+  --color-ground: #f7f5f2;
   --color-surface: #ffffff;
   --color-ink: #241a20;
-  --color-ink-muted: #675a62;
-  --color-hairline: #eee5ea;
-  --color-skeleton: #efe7ec;
+  --color-ink-muted: #625a56;
+  --color-hairline: #ebe6e1;
+  --color-skeleton: #ebe6e1;
 
-  /* Đầu trang theo tab: gradient nhạt chảy từ trên xuống rồi tan vào ground */
-  --color-tone-home: #ffd6e9;
-  --color-tone-home-2: #ffeef6;
-  --color-tone-cases: #dfe9ff;
-  --color-tone-cases-2: #f1f5ff;
-  --color-tone-transactions: #ffe0ee;
-  --color-tone-transactions-2: #fff3f8;
-  --color-tone-me: #ffd2e6;
-  --color-tone-me-2: #fff0f7;
-  --color-tone-hub: #ebe3ff;
-  --color-tone-hub-2: #fff0f8;
-
-  /* Đầu trang gradient đậm (tra cứu, giờ vàng, người thân, tái hiện) và nền camera */
-  --color-hero-from: #c41066;
+  /* Dải đầu trang gradient đậm, mỗi trang một biến thể cùng họ hồng sang mận.
+     Ba điểm dừng from / mid / to, góc 155 độ. Số đo tương phản ở comment đầu file */
+  --color-hero-from: #c41066; /* tra cứu, giữ nguyên màu gốc */
   --color-hero-mid: #7b1668;
   --color-hero-to: #3f135c;
+  --color-hero-home-from: #c8126a; /* hồng cánh sen sang mận */
+  --color-hero-home-mid: #951462;
+  --color-hero-home-to: #5e1150;
+  --color-hero-cases-from: #8e1a62; /* mận sang tím than */
+  --color-hero-cases-mid: #5a1a63;
+  --color-hero-cases-to: #2e1a4f;
+  --color-hero-transactions-from: #b3164f; /* hồng rượu vang sang mận */
+  --color-hero-transactions-mid: #851457;
+  --color-hero-transactions-to: #521048;
+  --color-hero-me-from: #bf2858; /* hồng đào đậm sang mận */
+  --color-hero-me-mid: #93195a;
+  --color-hero-me-to: #5c124c;
+  --color-hero-hub-from: #7a2bb0; /* tím sang mận */
+  --color-hero-hub-mid: #77197a;
+  --color-hero-hub-to: #4a1052;
+  --color-hero-help-from: #a3172f; /* đỏ rượu vang sang mận, khẩn cấp mà không chói */
+  --color-hero-help-mid: #7d1240;
+  --color-hero-help-to: #4a0e36;
+  /* Chữ trên dải đậm: trắng cho mọi chữ, hồng nhạt chỉ cho chữ viết tay cỡ lớn */
+  --color-on-hero: #ffffff;
   --color-hero-script: #ffd6eb;
   --color-camera-bg: #120d14;
 
@@ -92,6 +114,7 @@
   --color-danger: #c62828;
   --color-danger-strong: #a01f1f;
   --color-danger-soft: #fdeceb;
+  --color-danger-200: #f8cfcb;
   --color-on-danger: #ffffff;
 
   --color-focus: #d4136f;
@@ -129,12 +152,13 @@
   --spacing-navbar: 4.5rem;
   --container-app: 30rem; /* 480px */
 
-  /* Độ nổi: rất nhẹ, ngả ấm theo nền hồng */
-  --shadow-card: 0 1px 2px rgb(61 10 36 / 0.04), 0 4px 14px rgb(61 10 36 / 0.05);
-  --shadow-raised: 0 2px 6px rgb(61 10 36 / 0.05), 0 12px 28px rgb(61 10 36 / 0.09);
-  --shadow-bar: 0 -1px 0 rgb(61 10 36 / 0.05), 0 -6px 20px rgb(61 10 36 / 0.05);
-  --shadow-fab: 0 6px 16px rgb(212 19 111 / 0.35), 0 2px 4px rgb(122 11 64 / 0.2);
-  --shadow-topbar: 0 1px 0 rgb(61 10 36 / 0.06), 0 6px 16px rgb(61 10 36 / 0.04);
+  /* Độ nổi: rất nhẹ, ngả ấm theo nền thân trang */
+  --shadow-card: 0 1px 2px rgb(48 24 34 / 0.05), 0 4px 14px rgb(48 24 34 / 0.05);
+  --shadow-raised: 0 2px 6px rgb(48 24 34 / 0.06), 0 14px 32px rgb(48 24 34 / 0.12);
+  --shadow-tile: 0 1px 2px rgb(48 24 34 / 0.06), 0 3px 10px rgb(48 24 34 / 0.06);
+  --shadow-bar: 0 -1px 0 rgb(48 24 34 / 0.05), 0 -6px 20px rgb(48 24 34 / 0.05);
+  --shadow-fab: 0 6px 16px rgb(200 18 106 / 0.38), 0 2px 4px rgb(94 17 80 / 0.25);
+  --shadow-topbar: 0 1px 0 rgb(48 24 34 / 0.06), 0 6px 16px rgb(48 24 34 / 0.04);
 
   /* Chuyển động, theo motion token của transitions.dev */
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -235,36 +259,112 @@
 }
 
 /*
-  Nền đầu trang theo tab: gradient nhạt ở trên, tan dần vào ground.
-  AppLayout gắn data-tone theo handle của route.
+  Dải đầu trang gradient đậm (component PageHero). Kéo lên nằm dưới thanh trên trong suốt.
+  Lớp sáng rất mờ ở góc trên phải cho có chiều sâu, không dùng kính mờ hay blur.
+  data-hero lấy theo tone của route.
 */
-.app-tone {
-  --tone: var(--color-tone-home);
-  --tone-2: var(--color-tone-home-2);
+.page-hero {
+  --hero-from: var(--color-hero-home-from);
+  --hero-mid: var(--color-hero-home-mid);
+  --hero-to: var(--color-hero-home-to);
   background:
-    linear-gradient(180deg, var(--tone) 0, var(--tone-2) 9rem, var(--color-ground) 17rem) top / 100%
-      17rem no-repeat,
-    var(--color-ground);
+    radial-gradient(110% 80% at 100% 0%, rgb(255 255 255 / 0.1), transparent 60%),
+    linear-gradient(155deg, var(--hero-from) 0%, var(--hero-mid) 54%, var(--hero-to) 100%);
+  color: var(--color-on-hero);
 }
-.app-tone[data-tone='cases'] {
-  --tone: var(--color-tone-cases);
-  --tone-2: var(--color-tone-cases-2);
+.page-hero[data-hero='cases'] {
+  --hero-from: var(--color-hero-cases-from);
+  --hero-mid: var(--color-hero-cases-mid);
+  --hero-to: var(--color-hero-cases-to);
 }
-.app-tone[data-tone='transactions'] {
-  --tone: var(--color-tone-transactions);
-  --tone-2: var(--color-tone-transactions-2);
+.page-hero[data-hero='transactions'] {
+  --hero-from: var(--color-hero-transactions-from);
+  --hero-mid: var(--color-hero-transactions-mid);
+  --hero-to: var(--color-hero-transactions-to);
 }
-.app-tone[data-tone='me'] {
-  --tone: var(--color-tone-me);
-  --tone-2: var(--color-tone-me-2);
+.page-hero[data-hero='me'] {
+  --hero-from: var(--color-hero-me-from);
+  --hero-mid: var(--color-hero-me-mid);
+  --hero-to: var(--color-hero-me-to);
 }
-.app-tone[data-tone='hub'] {
-  --tone: var(--color-tone-hub);
-  --tone-2: var(--color-tone-hub-2);
+.page-hero[data-hero='hub'] {
+  --hero-from: var(--color-hero-hub-from);
+  --hero-mid: var(--color-hero-hub-mid);
+  --hero-to: var(--color-hero-hub-to);
 }
-.app-tone[data-tone='plain'] {
-  --tone: var(--color-ground);
-  --tone-2: var(--color-ground);
+.page-hero[data-hero='help'] {
+  --hero-from: var(--color-hero-help-from);
+  --hero-mid: var(--color-hero-help-mid);
+  --hero-to: var(--color-hero-help-to);
+}
+.page-hero[data-hero='lookup'] {
+  --hero-from: var(--color-hero-from);
+  --hero-mid: var(--color-hero-mid);
+  --hero-to: var(--color-hero-to);
+}
+
+/*
+  Dải cuộn ngang (thẻ kịch bản, ngân hàng, chip). overflow-x: auto kéo theo cắt overflow-y,
+  nên chừa đệm trên dưới đủ cho viền và bóng, kéo vùng cuộn ra sát mép màn để thẻ đầu
+  vẫn căn theo lề 16px, và bắt dính từng thẻ khi vuốt.
+*/
+.h-scroller {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  margin-inline: -1rem;
+  padding: 0.375rem 1rem 1.125rem;
+  scrollbar-width: none;
+}
+.h-scroller::-webkit-scrollbar {
+  display: none;
+}
+.h-scroller > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Accordion "Xem thêm" (recipe 21-accordion của transitions.dev) */
+:root {
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open='true'] .t-acc-panel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+}
+.t-acc-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open='true'] .t-acc-panel-inner {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+.t-acc-chevron {
+  display: inline-flex;
+  transform: scaleY(1);
+  transform-origin: center;
+  transition: transform var(--acc-chevron) var(--acc-ease);
+}
+.t-acc[data-open='true'] .t-acc-chevron {
+  transform: scaleY(-1);
 }
 
 /* Chữ lấp lánh khi AI đang đọc (recipe "Shimmer text" của transitions.dev) */
@@ -621,6 +721,11 @@
   .t-badge,
   .t-badge-dot {
     animation: none !important;
+    transition: none !important;
+  }
+  .t-acc-panel,
+  .t-acc-panel-inner,
+  .t-acc-chevron {
     transition: none !important;
   }
 }

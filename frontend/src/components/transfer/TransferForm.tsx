@@ -302,8 +302,7 @@ export function TransferForm({
         )}
         {caseTitle && (
           <p className="rounded-[16px] bg-brand-50 px-4 py-3 text-md text-brand-900">
-            Giao dịch gắn với hồ sơ <span className="font-semibold">{caseTitle}</span>. Trợ lý sẽ
-            dùng những gì đã biết trong hồ sơ để xem giúp bạn.
+            Gắn với hồ sơ <span className="font-semibold">{caseTitle}</span>.
           </p>
         )}
 
@@ -393,10 +392,6 @@ export function TransferForm({
             >
               Chuyển tiền đến
             </h2>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ai">
-              Bảo mật bởi AI
-              <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
-            </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -436,13 +431,13 @@ export function TransferForm({
             </button>
           </div>
 
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pt-1 pb-0.5 no-scrollbar">
+          <div className="h-scroller gap-3">
             {DEMO_BANKS.map((bank) => (
               <button
                 key={bank.bin}
                 type="button"
                 onClick={() => openInputStep({ channel: 'bank', bank, account: '', name: '' })}
-                className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-[14px] py-1.5 text-center transition-[background-color,scale] duration-150 hover:bg-ground active:scale-[0.96]"
+                className="flex w-[72px] flex-col items-center gap-1.5 rounded-[14px] py-1.5 text-center transition-[background-color,scale] duration-150 hover:bg-ground active:scale-[0.96]"
               >
                 <span
                   aria-hidden
@@ -512,7 +507,7 @@ export function TransferForm({
             className="flex items-center gap-1.5 text-md font-semibold text-brand-strong"
           >
             <SparkleIcon aria-hidden className="size-5" weight="duotone" />
-            Thử nhanh với giao dịch mẫu
+            Thử giao dịch mẫu
           </p>
           <div className="flex flex-wrap gap-2">
             {SAMPLES.map((s) => (
@@ -551,8 +546,7 @@ export function TransferForm({
       )}
       {caseTitle && (
         <p className="rounded-[16px] bg-brand-50 px-4 py-3 text-md text-brand-900">
-          Giao dịch gắn với hồ sơ <span className="font-semibold">{caseTitle}</span>. Trợ lý sẽ dùng
-          những gì đã biết trong hồ sơ để xem giúp bạn.
+          Gắn với hồ sơ <span className="font-semibold">{caseTitle}</span>.
         </p>
       )}
 
@@ -566,10 +560,6 @@ export function TransferForm({
           <ArrowLeftIcon aria-hidden className="size-4" weight="bold" />
           Đổi người nhận
         </button>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-3 py-1 text-xs font-semibold whitespace-nowrap text-ai">
-          Bảo mật bởi AI
-          <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
-        </span>
       </div>
 
       {/* Thẻ ngân hàng/ví có đầu màu + ô STK/SĐT + tên + dòng tra cứu tự động */}
@@ -608,7 +598,7 @@ export function TransferForm({
 
         {bankPickerOpen && (
           <div className="flex flex-col gap-2 border-b border-hairline bg-ground/60 px-4 py-3">
-            <div className="flex gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+            <div className="h-scroller gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -692,7 +682,7 @@ export function TransferForm({
                 lookupQuery.data.seen_in_cases === 0 && lookupQuery.data.risk_level === 'safe' ? (
                   <p className="flex items-start gap-2 rounded-xl bg-safe-soft px-3.5 py-2.5 text-sm font-medium text-safe">
                     <ShieldCheckIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="fill" />
-                    <span>✓ Chưa thấy trong hồ sơ nghi vấn nào · Bảo mật bởi AI</span>
+                    <span>Chưa thấy trong hồ sơ nghi vấn nào</span>
                   </p>
                 ) : (
                   <div

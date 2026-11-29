@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ReceiptIcon, SparkleIcon } from '@phosphor-icons/react'
+import { ReceiptIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { useTransfers } from '../api/queries'
 import type { TransferHistoryItem } from '../api/types'
+import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
 import { TransactionRow } from '../components/transactions/TransactionRow'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -88,114 +89,115 @@ export default function TransactionsPage() {
   const monthGroups = groupByMonth(items)
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-2 pb-6">
-      {query.isPending ? (
-        <TransactionsSkeleton />
-      ) : query.isError ? (
-        <ErrorState
-          title="Chưa tải được giao dịch"
-          message={errorMessage(query.error)}
-          onRetry={() => void query.refetch()}
-          retrying={query.isRefetching}
-        />
-      ) : (
-        <>
-          <section
-            aria-labelledby="tong-quan-thang"
-            className="flex flex-col gap-3 rounded-[20px] bg-surface p-3.5 shadow-raised"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-col pb-6">
+      <PageHero label="Giao dịch đã kiểm tra">
+        <HeroChip />
+        <HeroText>Mọi lần chuyển tiền đều được kiểm tra.</HeroText>
+      </PageHero>
+
+      <div className={`${HERO_OVERLAP} flex flex-col gap-5 px-4`}>
+        {query.isPending ? (
+          <TransactionsSkeleton />
+        ) : query.isError ? (
+          <ErrorState
+            title="Chưa tải được giao dịch"
+            message={errorMessage(query.error)}
+            onRetry={() => void query.refetch()}
+            retrying={query.isRefetching}
+          />
+        ) : (
+          <>
+            <section
+              aria-labelledby="tong-quan-thang"
+              className="flex flex-col gap-3 rounded-[24px] bg-surface p-4 shadow-raised"
+            >
               <h2 id="tong-quan-thang" className="text-lg font-bold text-brand-900 tabular-nums">
                 Tổng quan tháng {nowYm.month}
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(90deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-2.5 py-1 text-xs font-medium text-ai">
-                Bảo mật bởi AI
-                <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
-              </span>
-            </div>
 
-            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2.5">
-              <div className="flex flex-col gap-1 rounded-[10px] bg-brand-50 p-3">
-                <span className="text-xs text-ink-muted">Đã kiểm tra</span>
-                <p className="flex items-baseline gap-1.5">
-                  <span className="text-xl font-bold text-brand-900 tabular-nums">
-                    {checkedCount}
-                  </span>
-                  <span className="text-xs text-ink-muted">giao dịch</span>
-                </p>
+              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2.5">
+                <div className="flex flex-col gap-1 rounded-[10px] bg-brand-50 p-3">
+                  <span className="text-xs text-ink-muted">Đã kiểm tra</span>
+                  <p className="flex items-baseline gap-1.5">
+                    <span className="text-xl font-bold text-brand-900 tabular-nums">
+                      {checkedCount}
+                    </span>
+                    <span className="text-xs text-ink-muted">giao dịch</span>
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-1 rounded-[10px] bg-safe-soft/75 p-3">
+                  <span className="text-xs text-safe">Tiền đã giữ lại</span>
+                  <p className="text-lg font-bold whitespace-nowrap text-safe tabular-nums">
+                    {formatVnd(savedAmount)}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1 rounded-[10px] bg-safe-soft/75 p-3">
-                <span className="text-xs text-safe">Tiền đã giữ lại</span>
-                <p className="text-lg font-bold whitespace-nowrap text-safe tabular-nums">
-                  {formatVnd(savedAmount)}
-                </p>
+              <p className="text-xs text-ink-muted">Tính trên thiết bị này.</p>
+            </section>
+
+            <section aria-labelledby="giao-dich-gan-day" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="giao-dich-gan-day" className="text-lg font-bold text-brand-900">
+                  Giao dịch gần đây
+                </h2>
+                <Link
+                  to="/transfer"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline"
+                >
+                  Chuyển tiền mới
+                </Link>
               </div>
-            </div>
 
-            <p className="text-xs text-ink-muted">Tính từ các giao dịch thử trên thiết bị này.</p>
-          </section>
-
-          <section aria-labelledby="giao-dich-gan-day" className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="giao-dich-gan-day" className="text-lg font-bold text-brand-900">
-                Giao dịch gần đây
-              </h2>
-              <Link
-                to="/transfer"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline"
-              >
-                Chuyển tiền mới
-              </Link>
-            </div>
-
-            {items.length === 0 ? (
-              <EmptyState
-                icon={ReceiptIcon}
-                title="Chưa có giao dịch nào"
-                description="Thử kiểm tra một giao dịch chuyển tiền để xem cách trợ lý hỏi chuyện và lưu lại tại đây."
-                action={
-                  <ButtonLink to="/transfer" size="lg">
-                    Thử chuyển tiền mẫu
-                  </ButtonLink>
-                }
-              />
-            ) : (
-              <div className="flex flex-col gap-4">
-                {monthGroups.map((group) => (
-                  <div
-                    key={group.key}
-                    className="overflow-hidden rounded-[20px] bg-surface shadow-card"
-                  >
-                    <div className="flex items-center justify-between bg-info-soft px-4 py-2 text-sm font-semibold text-info">
-                      <span>{group.heading}</span>
-                      <span className="text-xs font-medium tabular-nums">
-                        {group.items.length} giao dịch
-                      </span>
+              {items.length === 0 ? (
+                <EmptyState
+                  icon={ReceiptIcon}
+                  title="Chưa có giao dịch nào"
+                  description="Thử chuyển tiền mẫu để xem trợ lý hỏi chuyện."
+                  action={
+                    <ButtonLink to="/transfer" size="lg">
+                      Thử chuyển tiền mẫu
+                    </ButtonLink>
+                  }
+                />
+              ) : (
+                <div className="flex flex-col gap-4">
+                  {monthGroups.map((group) => (
+                    <div
+                      key={group.key}
+                      className="overflow-hidden rounded-[20px] bg-surface shadow-card"
+                    >
+                      <div className="flex items-center justify-between bg-info-soft px-4 py-2 text-sm font-semibold text-info">
+                        <span>{group.heading}</span>
+                        <span className="text-xs font-medium tabular-nums">
+                          {group.items.length} giao dịch
+                        </span>
+                      </div>
+                      <ul className="divide-y divide-hairline">
+                        {group.items.map((item) => (
+                          <TransactionRow key={item.id} item={item} />
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="divide-y divide-hairline">
-                      {group.items.map((item) => (
-                        <TransactionRow key={item.id} item={item} />
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                  ))}
 
-                {query.hasNextPage && (
-                  <Button
-                    variant="secondary"
-                    block
-                    loading={query.isFetchingNextPage}
-                    onClick={() => void query.fetchNextPage()}
-                  >
-                    Xem thêm giao dịch
-                  </Button>
-                )}
-              </div>
-            )}
-          </section>
-        </>
-      )}
+                  {query.hasNextPage && (
+                    <Button
+                      variant="secondary"
+                      block
+                      loading={query.isFetchingNextPage}
+                      onClick={() => void query.fetchNextPage()}
+                    >
+                      Xem thêm giao dịch
+                    </Button>
+                  )}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
     </div>
   )
 }

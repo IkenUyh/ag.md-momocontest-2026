@@ -83,7 +83,7 @@ export function CallRelativeCard({
         </span>
         <div className="flex flex-col gap-1">
           <h2 id="goi-nguoi-than" className="text-lg font-semibold text-danger-strong">
-            Họ đang tách bạn khỏi người thân
+            Họ tách bạn khỏi người thân
           </h2>
           <Lead alert={alert} />
           <p className="text-md">

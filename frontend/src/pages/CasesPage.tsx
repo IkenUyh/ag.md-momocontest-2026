@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
-import { FileMagnifyingGlassIcon, PlusIcon, SparkleIcon } from '@phosphor-icons/react'
+import { FileMagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCases } from '../api/queries'
 import { CaseCard } from '../components/cases/CaseCard'
 import { NewCaseForm } from '../components/cases/NewCaseForm'
+import {
+  HERO_OVERLAP,
+  HeroChip,
+  HeroText,
+  HeroTitle,
+  PageHero,
+} from '../components/layout/PageHero'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
@@ -44,100 +51,99 @@ export default function CasesPage() {
   const demos = data?.items.filter((c) => c.is_demo) ?? []
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-2 pb-2">
-      <NotificationToast
-        open={Boolean(deletedTitle)}
-        title={deletedTitle ? `Đã xóa hồ sơ “${deletedTitle}”` : ''}
-        onDismiss={() => setDeletedTitle(null)}
-        withNav
-      />
+    <div className="flex flex-col pb-2">
+      <PageHero labelledBy="cases-hero-title">
+        <HeroChip />
+        <HeroTitle id="cases-hero-title">Người lạ có đang lừa bạn?</HeroTitle>
+        <HeroText>Mỗi hồ sơ dành cho một người lạ.</HeroText>
+      </PageHero>
 
-      <section
-        aria-label="Giới thiệu hồ sơ nghi vấn"
-        className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card"
-      >
-        <span className="inline-flex items-center gap-1 self-start rounded-full bg-[linear-gradient(135deg,var(--color-ai-soft),var(--color-ai-soft-2))] px-3 py-1 text-xs font-semibold text-ai ring-1 ring-ai/15">
-          Bảo mật bởi AI
-          <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
-        </span>
-        <p className="text-md text-ink-muted">
-          Mỗi hồ sơ dành cho một người lạ. Bạn thêm dần ảnh chụp chat, tin nhắn hay đường link, AI
-          sẽ đọc và cho biết người đó có đang lừa bạn không.
-        </p>
-        {!creating && (
-          <Button
-            size="lg"
-            block
-            onClick={() => setCreatingManual(true)}
-            icon={<PlusIcon aria-hidden className="size-5" weight="bold" />}
-          >
-            Mở hồ sơ mới
-          </Button>
-        )}
-      </section>
+      <div className="flex flex-col gap-5 px-4">
+        <NotificationToast
+          open={Boolean(deletedTitle)}
+          title={deletedTitle ? `Đã xóa hồ sơ “${deletedTitle}”` : ''}
+          onDismiss={() => setDeletedTitle(null)}
+          withNav
+        />
 
-      {creating && <NewCaseForm onCancel={closeCreateForm} />}
-
-      {isPending ? (
-        <SkeletonList count={3} label="Đang tải danh sách hồ sơ" />
-      ) : isError ? (
-        <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
-      ) : (
-        <>
-          <section aria-labelledby="ho-so-cua-ban" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="ho-so-cua-ban" className="text-lg font-bold text-brand-900">
-                Hồ sơ của bạn
-              </h2>
-              {mine.length > 0 && (
-                <span className="text-xs font-medium text-ink-muted tabular-nums">
-                  {mine.length} hồ sơ
-                </span>
-              )}
-            </div>
-            {mine.length === 0 ? (
-              <EmptyState
-                icon={FileMagnifyingGlassIcon}
-                title="Bạn chưa mở hồ sơ nào"
-                description="Khi có người lạ nhắn tin hỏi tiền, đòi chuyển khoản hay gửi link, hãy mở một hồ sơ để kiểm tra."
-              />
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {mine.map((c) => (
-                  <li key={c.id}>
-                    <CaseCard item={c} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {demos.length > 0 && (
-            <section aria-labelledby="ho-so-mau" className="flex flex-col gap-3">
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h2 id="ho-so-mau" className="text-lg font-bold text-brand-900">
-                    Hồ sơ mẫu
-                  </h2>
-                  <span className="text-xs font-medium text-ink-muted tabular-nums">
-                    {demos.length} hồ sơ
-                  </span>
-                </div>
-                <p className="text-md text-ink-muted">
-                  Các vụ lừa dựng sẵn bằng dữ liệu giả để bạn xem AI làm việc ra sao.
-                </p>
-              </div>
-              <ul className="flex flex-col gap-3">
-                {demos.map((c) => (
-                  <li key={c.id}>
-                    <CaseCard item={c} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <section
+          aria-label="Mở hồ sơ mới"
+          className={`${HERO_OVERLAP} flex flex-col gap-3 rounded-[24px] bg-surface p-4 shadow-raised`}
+        >
+          <p className="text-md text-ink-muted">Gửi ảnh chat hay link để AI đọc giúp.</p>
+          {!creating && (
+            <Button
+              size="lg"
+              block
+              onClick={() => setCreatingManual(true)}
+              icon={<PlusIcon aria-hidden className="size-5" weight="bold" />}
+            >
+              Mở hồ sơ mới
+            </Button>
           )}
-        </>
-      )}
+        </section>
+
+        {creating && <NewCaseForm onCancel={closeCreateForm} />}
+
+        {isPending ? (
+          <SkeletonList count={3} label="Đang tải danh sách hồ sơ" />
+        ) : isError ? (
+          <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
+        ) : (
+          <>
+            <section aria-labelledby="ho-so-cua-ban" className="flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 id="ho-so-cua-ban" className="text-lg font-bold text-brand-900">
+                  Hồ sơ của bạn
+                </h2>
+                {mine.length > 0 && (
+                  <span className="text-xs font-medium text-ink-muted tabular-nums">
+                    {mine.length} hồ sơ
+                  </span>
+                )}
+              </div>
+              {mine.length === 0 ? (
+                <EmptyState
+                  icon={FileMagnifyingGlassIcon}
+                  title="Bạn chưa mở hồ sơ nào"
+                  description="Người lạ hỏi tiền hay gửi link? Mở hồ sơ để kiểm tra."
+                />
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {mine.map((c) => (
+                    <li key={c.id}>
+                      <CaseCard item={c} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {demos.length > 0 && (
+              <section aria-labelledby="ho-so-mau" className="flex flex-col gap-3">
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h2 id="ho-so-mau" className="text-lg font-bold text-brand-900">
+                      Hồ sơ mẫu
+                    </h2>
+                    <span className="text-xs font-medium text-ink-muted tabular-nums">
+                      {demos.length} hồ sơ
+                    </span>
+                  </div>
+                  <p className="text-md text-ink-muted">Vụ lừa dựng sẵn bằng dữ liệu giả.</p>
+                </div>
+                <ul className="flex flex-col gap-3">
+                  {demos.map((c) => (
+                    <li key={c.id}>
+                      <CaseCard item={c} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }

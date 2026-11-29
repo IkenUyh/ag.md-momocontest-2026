@@ -58,7 +58,12 @@ export function TopBar({ title, showBack = false, bare = false, onDarkTop = fals
             aria-label={`${APP_NAME}, trang chủ`}
           >
             <Logo className="size-9 shrink-0" />
-            <span className="truncate text-xl font-bold tracking-[-0.01em] text-brand-900">
+            <span
+              className={cn(
+                'truncate text-xl font-bold tracking-[-0.01em] transition-[color] duration-200',
+                darkSurface ? 'text-white' : 'text-brand-900',
+              )}
+            >
               {APP_NAME}
             </span>
           </Link>

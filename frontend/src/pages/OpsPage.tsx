@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { CheckCircleIcon, ClockIcon, EyeSlashIcon, GraphIcon, XIcon } from '@phosphor-icons/react'
 import { useOpsCases, useOpsClusters } from '../api/queries'
 import type { OpsCase, OpsCluster } from '../api/types'
+import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
+import { MoreText } from '../components/ui/MoreText'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { DemoBadge } from '../components/ui/DemoMark'
@@ -182,99 +184,108 @@ export default function OpsPage() {
   )
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-2 pb-4">
-      <p className="flex gap-2.5 rounded-[16px] bg-brand-50 p-3.5 text-md text-brand-900 ring-1 ring-brand-200/70">
-        <EyeSlashIcon
-          aria-hidden
-          className="mt-0.5 size-5 shrink-0 text-brand-strong"
-          weight="duotone"
-        />
-        <span>
-          Dữ liệu đã che: tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối, link
-          chỉ giữ tên miền. Không có tiêu đề hồ sơ, tin nhắn hay ảnh.
-        </span>
-      </p>
+    <div className="flex flex-col pb-4">
+      <PageHero label="Đội vận hành">
+        <HeroChip />
+        <HeroText>Hồ sơ nghi vấn người dùng gửi về.</HeroText>
+      </PageHero>
 
-      {clusters.length > 0 && (
-        <section aria-labelledby="cum-duong-day" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="cum-duong-day" className="text-lg font-bold text-brand-900">
-              Cụm đường dây
-            </h2>
-            <p className="text-md text-ink-muted">
-              Hồ sơ của nhiều người dùng chung tài khoản nhận, số điện thoại hoặc tên miền. Đây là
-              dữ liệu người dùng báo, chưa phải kết luận của ngân hàng hay công an.
+      <div className={`${HERO_OVERLAP} flex flex-col gap-4 px-4`}>
+        <div className="flex gap-2.5 rounded-[24px] bg-surface p-4 text-md text-ink shadow-raised">
+          <EyeSlashIcon
+            aria-hidden
+            className="mt-0.5 size-5 shrink-0 text-brand-strong"
+            weight="duotone"
+          />
+          <MoreText summary="Dữ liệu đã che, không có tin nhắn hay ảnh." className="min-w-0 flex-1">
+            <p className="text-ink-muted">
+              Tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối, link chỉ giữ tên
+              miền. Không có tiêu đề hồ sơ.
             </p>
-          </div>
+          </MoreText>
+        </div>
+
+        {clusters.length > 0 && (
+          <section aria-labelledby="cum-duong-day" className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h2 id="cum-duong-day" className="text-lg font-bold text-brand-900">
+                Cụm đường dây
+              </h2>
+              <p className="text-md text-ink-muted">
+                Nhiều hồ sơ dùng chung tài khoản, số hoặc tên miền. Dữ liệu người dùng báo, chưa
+                phải kết luận của ngân hàng hay công an.
+              </p>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {clusters.map((cl) => (
+                <ClusterCard
+                  key={cl.id}
+                  cluster={cl}
+                  active={cl.id === clusterId}
+                  onToggle={() => setClusterId(cl.id === clusterId ? null : cl.id)}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {activeCluster && (
+          <p className="flex items-center justify-between gap-2 rounded-[16px] bg-check-soft p-3 text-md text-check">
+            <span className="font-semibold tabular-nums">
+              Đang xem {activeCluster.case_count} hồ sơ trong một cụm
+            </span>
+            <button
+              type="button"
+              onClick={() => setClusterId(null)}
+              className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 font-semibold transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.96]"
+            >
+              <XIcon aria-hidden className="size-5" weight="bold" />
+              Bỏ lọc
+            </button>
+          </p>
+        )}
+
+        <div role="group" aria-label="Lọc hồ sơ" className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => {
+            const n = items.filter(f.test).length
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-md font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]',
+                  filter === f.id
+                    ? 'bg-brand-strong text-on-brand'
+                    : 'bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--color-hairline)] hover:bg-brand-50',
+                )}
+              >
+                {f.label}
+                {data && <span className="tabular-nums opacity-80">{n}</span>}
+              </button>
+            )
+          })}
+        </div>
+
+        {isPending ? (
+          <SkeletonList count={3} label="Đang tải hồ sơ" />
+        ) : isError ? (
+          <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
+        ) : shown.length === 0 ? (
+          <EmptyState title="Không có hồ sơ nào" description="Thử chọn bộ lọc khác." />
+        ) : (
           <ul className="flex flex-col gap-3">
-            {clusters.map((cl) => (
-              <ClusterCard
-                key={cl.id}
-                cluster={cl}
-                active={cl.id === clusterId}
-                onToggle={() => setClusterId(cl.id === clusterId ? null : cl.id)}
+            {shown.map((c) => (
+              <OpsCard
+                key={c.id}
+                c={c}
+                clusterSize={c.cluster_id ? sizeById.get(c.cluster_id) : undefined}
               />
             ))}
           </ul>
-        </section>
-      )}
-
-      {activeCluster && (
-        <p className="flex items-center justify-between gap-2 rounded-[16px] bg-check-soft p-3 text-md text-check">
-          <span className="font-semibold tabular-nums">
-            Đang xem {activeCluster.case_count} hồ sơ trong một cụm
-          </span>
-          <button
-            type="button"
-            onClick={() => setClusterId(null)}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 font-semibold transition-[background-color,scale] duration-150 hover:bg-surface active:scale-[0.96]"
-          >
-            <XIcon aria-hidden className="size-5" weight="bold" />
-            Bỏ lọc
-          </button>
-        </p>
-      )}
-
-      <div role="group" aria-label="Lọc hồ sơ" className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => {
-          const n = items.filter(f.test).length
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className={cn(
-                'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-md font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]',
-                filter === f.id
-                  ? 'bg-brand-strong text-on-brand'
-                  : 'bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--color-hairline)] hover:bg-brand-50',
-              )}
-            >
-              {f.label}
-              {data && <span className="tabular-nums opacity-80">{n}</span>}
-            </button>
-          )
-        })}
+        )}
       </div>
-
-      {isPending ? (
-        <SkeletonList count={3} label="Đang tải hồ sơ" />
-      ) : isError ? (
-        <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
-      ) : shown.length === 0 ? (
-        <EmptyState title="Không có hồ sơ nào" description="Thử chọn bộ lọc khác." />
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {shown.map((c) => (
-            <OpsCard
-              key={c.id}
-              c={c}
-              clusterSize={c.cluster_id ? sizeById.get(c.cluster_id) : undefined}
-            />
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

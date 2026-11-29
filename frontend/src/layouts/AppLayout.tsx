@@ -9,11 +9,12 @@ import { RouteSplash } from './RouteSplash'
 
 /**
   Khung chung: thanh trên, nội dung, chân trang, thanh điều hướng dưới. Rộng tối đa 480px.
-  Nền đầu trang đổi màu theo tab (handle.tone), thanh trên nằm trong suốt bên trên nền đó.
+  Mỗi trang tự vẽ dải đầu trang gradient (PageHero) theo handle.tone. Thanh trên nằm trong suốt
+  trên dải đó với chữ trắng, cuộn xuống thì thành nền trắng chữ đậm.
 */
 export function AppLayout({ withNav = true }: { withNav?: boolean }) {
   const { pathname } = useLocation()
-  const { title, noBack, bare, darkTop, tone } = useRouteHandle()
+  const { title, noBack, bare, tone } = useRouteHandle()
   const [prevPath, setPrevPath] = useState(pathname)
   const [hasNavigated, setHasNavigated] = useState(false)
 
@@ -23,11 +24,13 @@ export function AppLayout({ withNav = true }: { withNav?: boolean }) {
   }
 
   return (
-    <div
-      data-tone={tone ?? (withNav ? 'home' : 'plain')}
-      className="app-tone mx-auto flex min-h-dvh max-w-app flex-col"
-    >
-      <TopBar title={title} showBack={!!title && !noBack} bare={bare} onDarkTop={darkTop} />
+    <div className="mx-auto flex min-h-dvh max-w-app flex-col bg-ground">
+      <TopBar
+        title={title}
+        showBack={!!title && !noBack}
+        bare={bare}
+        onDarkTop={(tone ?? 'home') !== 'plain'}
+      />
       <main
         className={
           withNav

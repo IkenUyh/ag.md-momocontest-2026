@@ -248,8 +248,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
             <span className="flex flex-col gap-0.5">
               <span className="font-semibold">Lưu ảnh này vào hồ sơ</span>
               <span className="text-md text-ink-muted">
-                Nếu không chọn, AI chỉ đọc ảnh rồi bỏ đi, ảnh không được lưu lại. Chọn lưu thì bạn
-                xem lại được ảnh trong hồ sơ. Ảnh tự xóa sau 30 ngày. Bạn xóa hồ sơ bất cứ lúc nào.
+                Không chọn thì ảnh đọc xong bỏ đi, không lưu. Có lưu thì ảnh tự xóa sau 30 ngày.
               </span>
             </span>
           </label>
@@ -321,7 +320,7 @@ export function AddEvidence({ caseId, onAdded }: Props) {
             </span>
           </label>
           <p className="text-md text-ink-muted">
-            Mã được đọc ngay trên điện thoại của bạn. Chỉ nội dung mã được gửi cho AI.
+            Mã được đọc ngay trên máy. Chỉ nội dung mã được gửi đi.
           </p>
           <div className="flex flex-col gap-2">
             <label htmlFor={`${ids}-qr`} className={labelClasses}>

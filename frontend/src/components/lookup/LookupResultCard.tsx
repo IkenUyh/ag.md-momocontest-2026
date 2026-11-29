@@ -32,9 +32,9 @@ const KIND_META: Record<LookupKind, { label: string; Icon: typeof PhoneIcon }> =
 
 const THREAT_LABELS: Record<string, string> = {
   MALWARE: 'Mã độc (MALWARE)',
-  SOCIAL_ENGINEERING: 'Lừa đảo giả mạo (SOCIAL_ENGINEERING)',
-  UNWANTED_SOFTWARE: 'Phần mềm không mong muốn (UNWANTED_SOFTWARE)',
-  POTENTIALLY_HARMFUL_APPLICATION: 'Ứng dụng có hại (POTENTIALLY_HARMFUL_APPLICATION)',
+  SOCIAL_ENGINEERING: 'Lừa đảo giả mạo',
+  UNWANTED_SOFTWARE: 'Phần mềm không mong muốn',
+  POTENTIALLY_HARMFUL_APPLICATION: 'Ứng dụng có hại',
   APK_MALWARE: 'Tệp cài đặt .apk ngoài kho ứng dụng',
   IP_ADDRESS_URL: 'Đường link dùng địa chỉ IP trần',
   IMPERSONATION: 'Tên miền nhái tổ chức chính thức',
@@ -196,9 +196,7 @@ function LookupResultPanel({ data }: { data: LookupResponse }) {
               >
                 Có trong {data.seen_in_cases} hồ sơ nghi vấn
               </p>
-              <p className="text-md text-ink">
-                Số liệu tổng hợp ẩn danh từ các hồ sơ do người dùng tạo trên hệ thống.
-              </p>
+              <p className="text-md text-ink">Tổng hợp ẩn danh từ hồ sơ người dùng.</p>
             </div>
           </div>
 

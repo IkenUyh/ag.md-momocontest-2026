@@ -1,23 +1,24 @@
-import {
-  FileMagnifyingGlassIcon,
-  HouseSimpleIcon,
-  ReceiptIcon,
-  ScanIcon,
-  UserCircleIcon,
-  type Icon as PhIcon,
-} from '@phosphor-icons/react'
+import type { CSSProperties } from 'react'
 import { NavLink, useMatch } from 'react-router-dom'
+import {
+  TabGiaoDichIcon,
+  TabHoSoIcon,
+  TabQuetQrIcon,
+  TabToiIcon,
+  TabTrangChuIcon,
+} from '../../assets/icons'
 import { cn } from '../../lib/cn'
+import type { TileIcon } from '../ui/ServiceTile'
 
-type NavItem = { to: string; label: string; Icon: PhIcon; end?: boolean }
+type NavItem = { to: string; label: string; Icon: TileIcon; end?: boolean }
 
 const LEFT: NavItem[] = [
-  { to: '/', label: 'Trang chủ', Icon: HouseSimpleIcon, end: true },
-  { to: '/cases', label: 'Hồ sơ', Icon: FileMagnifyingGlassIcon },
+  { to: '/', label: 'Trang chủ', Icon: TabTrangChuIcon, end: true },
+  { to: '/cases', label: 'Hồ sơ', Icon: TabHoSoIcon },
 ]
 const RIGHT: NavItem[] = [
-  { to: '/transactions', label: 'Giao dịch', Icon: ReceiptIcon },
-  { to: '/me', label: 'Tôi', Icon: UserCircleIcon },
+  { to: '/transactions', label: 'Giao dịch', Icon: TabGiaoDichIcon },
+  { to: '/me', label: 'Tôi', Icon: TabToiIcon },
 ]
 
 function Tab({ to, label, Icon, end }: NavItem) {
@@ -44,11 +45,17 @@ function Tab({ to, label, Icon, end }: NavItem) {
                 isActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0',
               )}
             />
-            <Icon
-              aria-hidden
-              className="size-[1.625rem]"
-              weight={isActive ? 'duotone' : 'regular'}
-            />
+            {/* Tab đang mở tô mảng nhạt hồng, tab khác chỉ còn nét */}
+            <span
+              style={
+                {
+                  '--icon-soft': isActive ? 'var(--color-brand-100)' : 'transparent',
+                } as CSSProperties
+              }
+              className="contents"
+            >
+              <Icon className="size-7" />
+            </span>
             <span className="max-w-full truncate">{label}</span>
           </>
         )}
@@ -100,12 +107,17 @@ export function BottomNav() {
         to="/scan"
         aria-label="Quét mã QR"
         className={cn(
-          'absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full text-on-brand',
-          'bg-[linear-gradient(150deg,var(--color-brand-400),var(--color-brand)_55%,var(--color-brand-strong))]',
+          'on-dark absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full text-on-brand ring-4 ring-surface',
+          'bg-[linear-gradient(150deg,var(--color-brand-400),var(--color-brand)_50%,var(--color-hero-home-mid))]',
           'shadow-fab transition-[scale] duration-150 active:scale-[0.96]',
         )}
       >
-        <ScanIcon aria-hidden className="size-7" weight="bold" />
+        <span
+          style={{ '--icon-soft': 'rgb(255 255 255 / 0.2)' } as CSSProperties}
+          className="contents"
+        >
+          <TabQuetQrIcon className="size-8" />
+        </span>
       </NavLink>
     </nav>
   )

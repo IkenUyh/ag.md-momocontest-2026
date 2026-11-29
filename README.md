@@ -63,7 +63,8 @@ backend/.venv/bin/python ai/test_analyze.py
 ## Tài sản có sẵn
 
 - Font Be Vietnam Pro (SIL Open Font License 1.1), lấy qua gói `@fontsource/be-vietnam-pro`.
-- Bộ icon Phosphor (MIT), lấy qua gói `@phosphor-icons/react`.
+- Bộ icon Phosphor (MIT), lấy qua gói `@phosphor-icons/react`. Dùng cho icon nhỏ trong nội dung (mũi tên, dấu tích, cảnh báo) và nút trên thanh trên.
+- Bộ 25 icon SVG tự vẽ trong `frontend/src/assets/icons/` (xem trước ở `preview.html`), do đội giữ bản quyền. Dùng cho ô chức năng, 7 kịch bản lừa đảo và thanh điều hướng dưới.
 - Font Roboto (SIL Open Font License 1.1), chỉ dùng trong `tools/chat-render/` để dựng ảnh chat giả.
 - Font Dancing Script (SIL Open Font License 1.1), lấy qua gói `@fontsource/dancing-script`, chỉ dùng cho vài từ nhấn trong tiêu đề lớn.
 - Bố cục giao diện tham khảo ứng dụng MoMo. Đội không dùng logo, linh vật hay tài sản thương hiệu của MoMo hoặc ngân hàng. Icon và hình minh họa do đội tự vẽ, gồm icon app `frontend/public/icon.svg`, hình minh họa ở trang chủ và ảnh chat mẫu `frontend/public/mock/chat-cong-an.svg`.
@@ -75,7 +76,7 @@ Thư viện phía frontend khai báo trong [frontend/package.json](frontend/pack
 - `react`, `react-dom` (MIT)
 - `react-router-dom` (MIT)
 - `@tanstack/react-query` (MIT)
-- `@phosphor-icons/react` (MIT)
+- `@phosphor-icons/react` (MIT), icon nhỏ trong nội dung. Icon ô chức năng, kịch bản và thanh điều hướng là bộ SVG tự vẽ của đội, không cần thư viện
 - `@fontsource/be-vietnam-pro` (SIL Open Font License 1.1)
 - `@fontsource/dancing-script` (SIL Open Font License 1.1)
 - `jsqr` (Apache-2.0), đọc mã QR trong ảnh ngay trên điện thoại khi trình duyệt không có sẵn `BarcodeDetector`

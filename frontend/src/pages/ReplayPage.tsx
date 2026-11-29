@@ -9,6 +9,8 @@ import {
   SparkleIcon,
 } from '@phosphor-icons/react'
 import { useParams } from 'react-router-dom'
+import { HERO_OVERLAP, HeroText, HeroTitle, PageHero } from '../components/layout/PageHero'
+import { MoreText } from '../components/ui/MoreText'
 import { Button } from '../components/ui/Button'
 import { DemoBadge } from '../components/ui/DemoMark'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -42,11 +44,8 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
     return (
       <p className="flex gap-2 rounded-[16px] bg-info-soft p-3.5 text-md text-ink">
         <InfoIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-info" weight="duotone" />
-        <span>
-          Vụ này chưa được chạy qua ag.md. Chạy{' '}
-          <code className="font-mono">tools/replay/run.py</code> với backend có model thật để có kết
-          quả.
-        </span>
+        {/* Đội chạy tools/replay/run.py với máy chủ thật để có kết quả */}
+        <span>Vụ này chưa có kết quả.</span>
       </p>
     )
   }
@@ -75,12 +74,11 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
               ? ` ag.md đã báo trước ${pay - danger === 0 ? 'ngay ở lượt đó' : `${pay - danger} lượt`}.`
               : ' ag.md báo muộn hơn lần chuyển tiền đó.')}
           {verdict &&
-            ` Lúc bấm chuyển, CP2 kết luận: ${VERDICT_HEADLINE[verdict.risk_level].toLowerCase()}.`}
+            ` Lúc bấm chuyển, trợ lý kết luận: ${VERDICT_HEADLINE[verdict.risk_level].toLowerCase()}.`}
         </p>
       )}
       <p className="text-xs text-white/75 tabular-nums">
         Chạy ngày {result.generated_at.slice(0, 10)}
-        {result.model && ` · model ${result.model}`}
       </p>
     </section>
   )
@@ -197,7 +195,7 @@ function TransferBlock({
       </div>
       <div className="flex flex-col gap-2 rounded-[12px] bg-surface p-3.5 ring-1 ring-hairline">
         <p className="font-semibold text-brand-strong tabular-nums">
-          CP2 khi bấm chuyển {formatVnd(t.amount)} tới {t.recipient_account}
+          Trợ lý khi bấm chuyển {formatVnd(t.amount)} tới {t.recipient_account}
         </p>
         <p className="text-md text-ink-muted">{t.amount_note}</p>
         {cp2?.verdict ? (
@@ -224,7 +222,7 @@ function TransferBlock({
             </p>
           </>
         ) : cp2 ? (
-          <p className="text-md">CP2 cho qua, không hỏi thêm.</p>
+          <p className="text-md">Trợ lý cho qua, không hỏi thêm.</p>
         ) : (
           <p className="text-md text-ink-muted">Chưa có kết quả.</p>
         )}
@@ -246,8 +244,11 @@ export default function ReplayPage() {
 
   if (!replay) {
     return (
-      <div className="px-4 pt-4">
-        <EmptyState title="Không tìm thấy vụ này" description="Bạn quay lại danh sách nhé." />
+      <div className="flex flex-col">
+        <PageHero label="Vụ thật" />
+        <div className={`${HERO_OVERLAP} px-4`}>
+          <EmptyState title="Không tìm thấy vụ này" description="Bạn quay lại danh sách nhé." />
+        </div>
       </div>
     )
   }
@@ -256,78 +257,89 @@ export default function ReplayPage() {
   const done = shown >= total
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-2 pb-4">
-      <header className="flex flex-col gap-2.5 rounded-[20px] bg-surface p-4 shadow-card">
-        <DemoBadge className="self-start" />
-        <h2 className="text-xl font-bold text-brand-900">{data.title}</h2>
-        <a
-          href={data.source.url}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 self-start text-md font-semibold text-info underline underline-offset-4"
-        >
-          <NewspaperIcon aria-hidden className="size-5" weight="duotone" />
-          <span className="tabular-nums">
-            {data.source.outlet}, {formatDate(data.source.date)}
-          </span>
-          <ArrowSquareOutIcon aria-hidden className="size-4" />
-        </a>
-        <p className="text-md text-ink-muted">
-          {data.victim}. Lời thoại do đội viết lại theo mô tả của bài, không phải tin nhắn gốc. Mỗi
-          lượt ghi rõ bài báo nói gì. Tên và số tài khoản là dữ liệu giả.
-        </p>
-      </header>
+    <div className="flex flex-col pb-4">
+      <PageHero labelledBy="replay-title">
+        <HeroTitle id="replay-title">{data.title}</HeroTitle>
+        <HeroText>
+          <a
+            href={data.source.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-white underline underline-offset-4"
+          >
+            <NewspaperIcon aria-hidden className="size-5" weight="duotone" />
+            <span className="tabular-nums">
+              {data.source.outlet}, {formatDate(data.source.date)}
+            </span>
+            <ArrowSquareOutIcon aria-hidden className="size-4" />
+          </a>
+        </HeroText>
+      </PageHero>
 
-      <Summary data={data} result={result} />
+      <div className={`${HERO_OVERLAP} flex flex-col gap-4 px-4`}>
+        <header className="flex flex-col gap-2.5 rounded-[24px] bg-surface p-4 text-md text-ink-muted shadow-raised">
+          <DemoBadge className="self-start" />
+          <MoreText summary={`${data.victim}. Tên và số tài khoản là dữ liệu giả.`}>
+            <p>
+              Lời thoại do đội viết lại theo mô tả của bài, không phải tin nhắn gốc. Mỗi lượt ghi rõ
+              bài báo nói gì.
+            </p>
+          </MoreText>
+        </header>
 
-      <ol className="flex flex-col gap-4" aria-live="polite">
-        {data.turns.slice(0, shown).map((turn, i) => {
-          const r = result?.turns[i]
-          return (
-            <li
-              key={i}
-              ref={i === shown - 1 ? lastRef : undefined}
-              className="flex scroll-mt-20 flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card"
-            >
-              <p className="flex items-baseline justify-between gap-2">
-                <span className="font-bold text-brand-900 tabular-nums">
-                  Lượt {i + 1}/{total}
+        <Summary data={data} result={result} />
+
+        <ol className="flex flex-col gap-4" aria-live="polite">
+          {data.turns.slice(0, shown).map((turn, i) => {
+            const r = result?.turns[i]
+            return (
+              <li
+                key={i}
+                ref={i === shown - 1 ? lastRef : undefined}
+                className="flex scroll-mt-20 flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card"
+              >
+                <p className="flex items-baseline justify-between gap-2">
+                  <span className="font-bold text-brand-900 tabular-nums">
+                    Lượt {i + 1}/{total}
+                  </span>
+                  <span className="text-xs font-medium text-ink-muted tabular-nums">
+                    {turn.when}
+                  </span>
+                </p>
+                <p className="rounded-[12px] bg-ground px-3 py-2 text-md text-ink-muted">
+                  <span className="font-semibold text-ink">Theo bài báo: </span>
+                  {turn.based_on}
+                </p>
+                <div className="flex flex-col gap-2">
+                  {turn.messages.map((m, j) => (
+                    <Bubble key={j} sender={m.sender} text={m.text} contact={data.contact} />
+                  ))}
+                </div>
+                {r && <AgPanel r={r} turnCount={total} />}
+                {turn.transfer && <TransferBlock turn={turn} result={result} loss={data.loss} />}
+              </li>
+            )
+          })}
+        </ol>
+
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-md">
+          {done ? (
+            <Button variant="secondary" size="lg" block onClick={() => setShown(1)}>
+              Xem lại từ đầu
+            </Button>
+          ) : (
+            <>
+              <Button size="lg" block onClick={() => setShown((n) => n + 1)}>
+                <span className="tabular-nums">
+                  Lượt tiếp theo ({shown + 1}/{total})
                 </span>
-                <span className="text-xs font-medium text-ink-muted tabular-nums">{turn.when}</span>
-              </p>
-              <p className="rounded-[12px] bg-ground px-3 py-2 text-md text-ink-muted">
-                <span className="font-semibold text-ink">Theo bài báo: </span>
-                {turn.based_on}
-              </p>
-              <div className="flex flex-col gap-2">
-                {turn.messages.map((m, j) => (
-                  <Bubble key={j} sender={m.sender} text={m.text} contact={data.contact} />
-                ))}
-              </div>
-              {r && <AgPanel r={r} turnCount={total} />}
-              {turn.transfer && <TransferBlock turn={turn} result={result} loss={data.loss} />}
-            </li>
-          )
-        })}
-      </ol>
-
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-md">
-        {done ? (
-          <Button variant="secondary" size="lg" block onClick={() => setShown(1)}>
-            Xem lại từ đầu
-          </Button>
-        ) : (
-          <>
-            <Button size="lg" block onClick={() => setShown((n) => n + 1)}>
-              <span className="tabular-nums">
-                Lượt tiếp theo ({shown + 1}/{total})
-              </span>
-            </Button>
-            <Button variant="ghost" block onClick={() => setShown(total)}>
-              Xem hết
-            </Button>
-          </>
-        )}
+              </Button>
+              <Button variant="ghost" block onClick={() => setShown(total)}>
+                Xem hết
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

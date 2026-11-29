@@ -1,7 +1,9 @@
+import type { CSSProperties } from 'react'
 import { CaretRightIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import type { ScenarioInfo } from '../../api/types'
 import { cn } from '../../lib/cn'
+import { ScenarioIcon } from './ScenarioIcon'
 
 export type ScenarioCaseMatch = {
   caseId: string
@@ -21,7 +23,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
   return (
     <article
       className={cn(
-        'flex w-[288px] shrink-0 snap-start flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card',
+        'flex w-[288px] flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card',
         match && 'ring-2 ring-brand/45',
       )}
     >
@@ -44,9 +46,17 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
         to={`/an-tam/kich-ban/${scenario.id}`}
         className="flex flex-1 flex-col gap-3 rounded-[12px] text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <div className="flex flex-col gap-1">
-          <h3 className="text-lg leading-snug font-bold text-brand-900">{scenario.name}</h3>
-          <p className="line-clamp-2 text-xs leading-snug text-ink-muted">{scenario.summary}</p>
+        <div className="flex items-start gap-3">
+          <span
+            style={{ '--icon-soft': 'var(--color-brand-100)' } as CSSProperties}
+            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand"
+          >
+            <ScenarioIcon id={scenario.id} className="size-7" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <h3 className="text-lg leading-snug font-bold text-brand-900">{scenario.name}</h3>
+            <p className="line-clamp-2 text-xs leading-snug text-ink-muted">{scenario.summary}</p>
+          </div>
         </div>
 
         <ol className="flex flex-col gap-2">
@@ -103,7 +113,7 @@ export function ScenarioInfographicCard({ scenario, match }: Props) {
         to="/cases?new=1"
         className="mt-auto flex min-h-11 items-center justify-between gap-2 rounded-[12px] bg-ground px-3.5 text-sm font-semibold text-ink transition-[background-color,scale] duration-150 hover:bg-brand-50 active:scale-[0.98]"
       >
-        <span>Gửi ảnh chat để kiểm tra</span>
+        <span>Gửi ảnh chat kiểm tra</span>
         <CaretRightIcon aria-hidden className="size-4 shrink-0 text-ink-muted" weight="bold" />
       </Link>
     </article>

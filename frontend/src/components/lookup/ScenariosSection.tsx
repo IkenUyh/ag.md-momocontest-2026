@@ -1,30 +1,11 @@
-import { useState } from 'react'
-import {
-  BriefcaseIcon,
-  CaretRightIcon,
-  GiftIcon,
-  HeartBreakIcon,
-  ShieldWarningIcon,
-  ShoppingBagIcon,
-  TrendUpIcon,
-  UserSwitchIcon,
-  WarningOctagonIcon,
-} from '@phosphor-icons/react'
+import { useState, type CSSProperties } from 'react'
+import { CaretRightIcon } from '@phosphor-icons/react'
 import { useScenarios } from '../../api/queries'
 import { cn } from '../../lib/cn'
+import { ScenarioIcon } from '../antam/ScenarioIcon'
 import { ButtonLink } from '../ui/Button'
 import { ErrorState } from '../ui/ErrorState'
 import { Skeleton } from '../ui/Skeleton'
-
-const SCENARIO_ICONS: Record<string, typeof ShieldWarningIcon> = {
-  'gia-danh-cong-an': ShieldWarningIcon,
-  'dau-tu-sinh-loi': TrendUpIcon,
-  'hoan-tien-don-hang-ao': ShoppingBagIcon,
-  'muon-tien-nguoi-quen': UserSwitchIcon,
-  'tinh-cam-qua-mang': HeartBreakIcon,
-  'trung-thuong': GiftIcon,
-  'viec-nhe-luong-cao': BriefcaseIcon,
-}
 
 export function ScenariosSection() {
   const { data, isPending, isError, error, refetch, isRefetching } = useScenarios()
@@ -59,7 +40,6 @@ export function ScenariosSection() {
       ) : (
         <ul className="flex flex-col gap-2.5">
           {items.map((scenario) => {
-            const Icon = SCENARIO_ICONS[scenario.id] ?? WarningOctagonIcon
             const isOpen = expandedId === scenario.id
 
             return (
@@ -73,14 +53,15 @@ export function ScenariosSection() {
                   onClick={() => setExpandedId(isOpen ? null : scenario.id)}
                   className="flex w-full items-center gap-3 p-3.5 text-left transition-[background-color,scale] duration-150 hover:bg-brand-50/40 active:scale-[0.98]"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
-                    <Icon aria-hidden className="size-6" weight="duotone" />
+                  <span
+                    style={{ '--icon-soft': 'var(--color-brand-100)' } as CSSProperties}
+                    className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand"
+                  >
+                    <ScenarioIcon id={scenario.id} className="size-7" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-bold text-ink">{scenario.name}</p>
-                    <p className="mt-0.5 line-clamp-2 text-md text-ink-muted">
-                      {scenario.summary}
-                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-md text-ink-muted">{scenario.summary}</p>
                   </div>
                   <CaretRightIcon
                     aria-hidden
@@ -95,7 +76,7 @@ export function ScenariosSection() {
                 {isOpen && (
                   <div className="border-t border-hairline bg-ground/55 px-3.5 py-3">
                     <p className="text-xs font-semibold text-brand-strong">
-                      Diễn biến thường gặp ({scenario.steps.length} bước)
+                      Diễn biến ({scenario.steps.length} bước)
                     </p>
                     <ol className="mt-2 flex flex-col gap-1.5 text-md text-ink">
                       {scenario.steps.map((step) => (
@@ -121,7 +102,7 @@ export function ScenariosSection() {
 
                     <div className="mt-3">
                       <ButtonLink to="/cases?new=1" variant="secondary" block>
-                        Kiểm tra đoạn chat theo kịch bản này
+                        Kiểm tra đoạn chat
                       </ButtonLink>
                     </div>
                   </div>

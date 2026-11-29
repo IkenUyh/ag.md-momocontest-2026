@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { MagnifyingGlassIcon, SparkleIcon, XIcon } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
 import { useSearchParams } from 'react-router-dom'
 import { isClientError } from '../api/client'
 import { useLookup } from '../api/queries'
+import {
+  HERO_OVERLAP,
+  HeroChip,
+  HeroText,
+  HeroTitle,
+  PageHero,
+} from '../components/layout/PageHero'
 import { LookupResultCard } from '../components/lookup/LookupResultCard'
 import { ScenariosSection } from '../components/lookup/ScenariosSection'
 import { Button } from '../components/ui/Button'
@@ -51,7 +58,7 @@ export default function LookupPage() {
     e.preventDefault()
     const trimmed = input.trim()
     if (!trimmed) {
-      setLocalError('Vui lòng nhập số điện thoại, số tài khoản hoặc đường link cần tra cứu.')
+      setLocalError('Bạn nhập SĐT, số tài khoản hoặc link cần tra cứu nhé.')
       replayShake()
       return
     }
@@ -72,34 +79,21 @@ export default function LookupPage() {
   return (
     <div className="flex flex-col pb-4">
       {/* Đầu trang gradient hồng đậm sang tím đậm, kéo lên nằm dưới thanh trên */}
-      <section
-        aria-labelledby="lookup-hero-title"
-        className="on-dark -mt-topbar rounded-b-[28px] bg-[linear-gradient(155deg,var(--color-hero-from)_0%,var(--color-hero-mid)_54%,var(--color-hero-to)_100%)] px-4 pt-[calc(var(--spacing-topbar)+0.35rem)] pb-13 text-white"
-      >
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/16 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
-          Bảo mật bởi AI
-          <SparkleIcon aria-hidden className="size-3.5" weight="fill" />
-        </span>
-
-        <h2 id="lookup-hero-title" className="mt-2 text-xl leading-snug font-bold text-white">
-          Kiểm tra nhanh trước khi{' '}
-          <span className="font-script text-2xl leading-[1.15] font-bold text-hero-script">
-            chuyển tiền
-          </span>
-        </h2>
-
-        <p className="mt-1.5 text-md text-white/90">
-          ✦ Thử tìm: Số điện thoại, Tài khoản ngân hàng, Link
-        </p>
-      </section>
+      <PageHero labelledBy="lookup-hero-title">
+        <HeroChip />
+        <HeroTitle id="lookup-hero-title" script="chuyển tiền">
+          Kiểm tra trước khi
+        </HeroTitle>
+        <HeroText>SĐT, số tài khoản hay đường link.</HeroText>
+      </PageHero>
 
       {/* Thẻ tìm kiếm trắng nổi chồng lên đáy đầu trang */}
-      <div className="relative z-10 -mt-9 px-4">
+      <div className={`${HERO_OVERLAP} px-4`}>
         <form
           onSubmit={handleSubmit}
           noValidate
           className={cn(
-            't-input-wrap flex flex-col gap-3 rounded-[20px] bg-surface p-3.5 shadow-raised',
+            't-input-wrap flex flex-col gap-3 rounded-[24px] bg-surface p-3.5 shadow-raised',
             fieldError && 'is-error',
           )}
         >

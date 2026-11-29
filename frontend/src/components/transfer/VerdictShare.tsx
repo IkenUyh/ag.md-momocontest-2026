@@ -32,7 +32,7 @@ export function VerdictShare({ verdict, amount, recipientName }: Props) {
       <SharePanel
         caseId={verdict.case_id}
         heading={HEADING}
-        intro="Trước khi quyết định, bạn gọi cho một người thân bạn tin, hoặc gửi họ link tóm tắt giao dịch này. Link không có ảnh, số tài khoản hay số điện thoại, và tự hết hạn sau 7 ngày."
+        intro="Gọi hoặc gửi link cho người thân trước khi quyết định."
         ctaLabel={CTA}
         ctaIcon={false}
         shareText={message}
@@ -72,10 +72,7 @@ function TextShare({ message }: { message: string }) {
         <UsersThreeIcon aria-hidden className="size-6 text-brand-strong" weight="duotone" />
         {HEADING}
       </h2>
-      <p className="text-md text-brand-900">
-        Trước khi quyết định, bạn gọi cho một người thân bạn tin, hoặc gửi họ lời nhắn kèm nhận xét
-        của trợ lý.
-      </p>
+      <p className="text-md text-brand-900">Gọi hoặc nhắn người thân trước khi quyết định.</p>
       {copyResult && (
         <>
           <p className="rounded-lg bg-surface p-3 text-md shadow-card">{message}</p>
