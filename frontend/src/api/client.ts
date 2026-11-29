@@ -265,10 +265,11 @@ const http = {
       json: body,
     }),
 
-  createReport: (caseId: string, body: ReportRequest = {}) =>
+  createReport: (caseId: string, body: ReportRequest = {}, signal?: AbortSignal) =>
     request<Report>(`/api/cases/${encodeURIComponent(caseId)}/report`, {
       json: body,
       timeoutMs: EVIDENCE_TIMEOUT_MS,
+      signal,
     }),
 
   createShare: async (caseId: string) => {

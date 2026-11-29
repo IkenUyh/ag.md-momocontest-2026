@@ -34,9 +34,31 @@ import { formatTimeAndDate } from '../../lib/format'
 
 const RISK_ORDER: RiskLevel[] = ['safe', 'check', 'danger']
 
-function delay(): Promise<void> {
-  const ms = 600 + Math.random() * 900
-  return new Promise((r) => setTimeout(r, ms))
+function slowDelayMs(defaultMs: number): number | null {
+  if (typeof window === 'undefined') return null
+  const raw = new URLSearchParams(window.location.search).get('slow')
+  if (!raw) return null
+  const n = Number(raw)
+  if (n === 1) return defaultMs
+  if (Number.isFinite(n) && n > 1) return Math.min(n, 120) * 1000
+  return null
+}
+
+function delay(ms = 600 + Math.random() * 900, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException('Đã hủy yêu cầu', 'AbortError'))
+  }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(new DOMException('Đã hủy yêu cầu', 'AbortError'))
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
 }
 
 /** Giờ hiện tại dạng ISO 8601 +07:00 */
@@ -675,15 +697,20 @@ export const mockApi: Api = {
     }
   },
 
-  async addEvidence(caseId, input) {
+  async addEvidence(caseId, input, signal) {
     const c = findCase(caseId)
     if (input.kind === 'image') {
       await validateMockImage(input.file)
     } else if (!input.content.trim()) {
       throw new ApiError('VALIDATION_ERROR', 'Bạn chưa nhập nội dung.', 422)
     }
-    await delay()
-    await delay() // AI chạy lâu hơn các API khác
+    const slowMs = slowDelayMs(8000)
+    if (slowMs !== null) {
+      await delay(slowMs, signal)
+    } else {
+      await delay(undefined, signal)
+      await delay(undefined, signal) // AI chạy lâu hơn các API khác
+    }
 
     const a = fakeAnalyze(input)
     const ev: Evidence = {
@@ -704,7 +731,7 @@ export const mockApi: Api = {
   },
 
   async checkTransfer(body) {
-    await delay()
+    await delay(slowDelayMs(6000) ?? undefined)
     if (!Number.isInteger(body.amount) || body.amount <= 0) {
       throw new ApiError('VALIDATION_ERROR', 'Số tiền chưa đúng. Bạn nhập lại giúp mình nhé.', 422)
     }
@@ -764,7 +791,7 @@ export const mockApi: Api = {
   },
 
   async answerTransfer(id, body) {
-    await delay()
+    await delay(slowDelayMs(6000) ?? undefined)
     const t = transfers.get(id)
     if (!t) throw new ApiError('TRANSFER_NOT_FOUND', 'Không tìm thấy giao dịch này.', 404)
     if (t.done) {
@@ -900,8 +927,8 @@ export const mockApi: Api = {
     return clone(toHistoryItem(t))
   },
 
-  async createReport(caseId, body = {}) {
-    await delay()
+  async createReport(caseId, body = {}, signal) {
+    await delay(slowDelayMs(8000) ?? undefined, signal)
     const c = findCase(caseId)
     if (c.evidence.length === 0 && !c.scenario) {
       throw new ApiError(
