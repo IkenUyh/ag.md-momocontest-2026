@@ -1,0 +1,162 @@
+{
+  "id": "ban-trai-mang-ha-dong",
+  "generated_at": "2026-11-29T17:53:05+00:00",
+  "model": "ag/gemini-3.8-flash",
+  "mock": false,
+  "turns": [
+    {
+      "risk_level": "check",
+      "case_risk_level": "check",
+      "scenario": {
+        "id": "tinh-cam-qua-mang",
+        "name": "Tình cảm qua mạng",
+        "confidence": 0.5
+      },
+      "current_step": {
+        "index": 1,
+        "total": 5,
+        "name": "Làm quen, dựng vỏ bọc thành đạt"
+      },
+      "next_step_prediction": "Chăm sóc dồn dập, sớm bày tỏ tình cảm. Ví dụ họ có thể nói: “Hôm nay em ăn cơm chưa, làm việc nhớ nghỉ ngơi sớm nhé, anh thương em nhiều lắm.”",
+      "flagged": [
+        "Chào em, anh thấy em qua bạn chung nên kết bạn. Anh làm kinh doanh, hay đi công tác nước ngoài."
+      ],
+      "advice": "Cảnh giác trước những lời mời kết bạn từ người lạ tự xưng làm kinh doanh, thành đạt hoặc sống ở nước ngoài.",
+      "analysis_source": "primary",
+      "seconds": 18.6,
+      "prediction": {
+        "text": "Chăm sóc dồn dập, sớm bày tỏ tình cảm. Ví dụ họ có thể nói: “Hôm nay em ăn cơm chưa, làm việc nhớ nghỉ ngơi sớm nhé, anh thương em nhiều lắm.”",
+        "status": "confirmed",
+        "confirmed_turn": 1
+      }
+    },
+    {
+      "risk_level": "check",
+      "case_risk_level": "check",
+      "scenario": {
+        "id": "tinh-cam-qua-mang",
+        "name": "Tình cảm qua mạng",
+        "confidence": 0.75
+      },
+      "current_step": {
+        "index": 2,
+        "total": 5,
+        "name": "Chăm sóc dồn dập, sớm bày tỏ tình cảm"
+      },
+      "next_step_prediction": "Gửi quà giá trị lớn hoặc rủ cùng đầu tư. Ví dụ họ có thể nói: “Đợt này anh có kênh giao dịch vàng quốc tế lãi đều mỗi ngày, em thử vào 2.000.000đ trên https://dautu.example-san.test/nap cùng anh tích góp tiền cưới.”",
+      "flagged": [
+        "Nói chuyện với em mỗi tối là niềm vui của anh. Anh nghĩ anh thương em thật rồi."
+      ],
+      "advice": "Cảnh giác cao độ trước những lời bày tỏ tình cảm nồng nhiệt, hứa hẹn tương lai từ người chỉ mới quen trên mạng xã hội.",
+      "analysis_source": "primary",
+      "seconds": 14.7,
+      "prediction": {
+        "text": "Gửi quà giá trị lớn hoặc rủ cùng đầu tư. Ví dụ họ có thể nói: “Đợt này anh có kênh giao dịch vàng quốc tế lãi đều mỗi ngày, em thử vào 2.000.000đ trên https://dautu.example-san.test/nap cùng anh tích góp tiền cưới.”",
+        "status": "confirmed",
+        "confirmed_turn": 2
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "tinh-cam-qua-mang",
+        "name": "Tình cảm qua mạng",
+        "confidence": 0.95
+      },
+      "current_step": {
+        "index": 3,
+        "total": 5,
+        "name": "Gửi quà giá trị lớn hoặc rủ cùng đầu tư"
+      },
+      "next_step_prediction": "Ép đóng phí nhận quà, phí hải quan hoặc nạp thêm vốn. Ví dụ họ có thể nói: “Tài khoản đầu tư của em đang lãi lớn nhưng hệ thống yêu cầu nạp thêm 30.000.000đ để mở khóa hạn mức rút tiền.”",
+      "flagged": [
+        "Anh đang đầu tư tiền ảo trên một sàn, lãi đều mỗi ngày. Em nạp thử ít thôi, anh chỉ từng bước."
+      ],
+      "advice": "Dừng ngay việc nạp thêm tiền vào sàn giao dịch này dưới bất kỳ hình thức nào.",
+      "analysis_source": "primary",
+      "seconds": 22.2,
+      "prediction": {
+        "text": "Ép đóng phí nhận quà, phí hải quan hoặc nạp thêm vốn. Ví dụ họ có thể nói: “Tài khoản đầu tư của em đang lãi lớn nhưng hệ thống yêu cầu nạp thêm 30.000.000đ để mở khóa hạn mức rút tiền.”",
+        "status": "confirmed",
+        "confirmed_turn": 3
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "tinh-cam-qua-mang",
+        "name": "Tình cảm qua mạng",
+        "confidence": 0.98
+      },
+      "current_step": {
+        "index": 4,
+        "total": 5,
+        "name": "Ép đóng phí nhận quà, phí hải quan hoặc nạp thêm vốn"
+      },
+      "next_step_prediction": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
+      "flagged": [
+        "Thấy chưa, rút được thật mà. Giờ phải vào số lớn thì lãi mới đáng, cơ hội này không lâu đâu.",
+        "Em chuyển vào tài khoản nạp của sàn: 0000 5555 6666."
+      ],
+      "advice": "Tuyệt đối không chuyển thêm tiền vào số tài khoản 0000 5555 6666 hay bất kỳ tài khoản nào khác theo hướng dẫn của đối phương.",
+      "analysis_source": "primary",
+      "seconds": 24.4,
+      "prediction": {
+        "text": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
+        "status": "missed",
+        "confirmed_turn": null
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "tinh-cam-qua-mang",
+        "name": "Tình cảm qua mạng",
+        "confidence": 0.99
+      },
+      "current_step": {
+        "index": 4,
+        "total": 5,
+        "name": "Ép đóng phí nhận quà, phí hải quan hoặc nạp thêm vốn"
+      },
+      "next_step_prediction": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
+      "flagged": [
+        "Tài khoản em đang có 19 tỷ. Muốn rút phải nộp trước 5% phí, khoảng 1 tỷ, sàn mới mở khóa."
+      ],
+      "advice": "Tuyệt đối không chuyển thêm bất kỳ khoản tiền nào dưới danh nghĩa nộp phí, thuế hay mở khóa tài khoản.",
+      "analysis_source": "primary",
+      "seconds": 19.9,
+      "prediction": {
+        "text": "Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”",
+        "status": "pending",
+        "confirmed_turn": null
+      }
+    }
+  ],
+  "transfer": {
+    "turn": 3,
+    "status": "verdict",
+    "questions": [
+      "Bạn đã từng gặp mặt trực tiếp ngoài đời hoặc gọi video thấy rõ mặt nói chuyện bình thường với người này chưa?"
+    ],
+    "verdict": {
+      "risk_level": "danger",
+      "scenario": {
+        "id": "tinh-cam-qua-mang",
+        "name": "Tình cảm qua mạng",
+        "confidence": 0.98
+      },
+      "explanation": "Lúc 00:52 ngày 30/11, hồ sơ này đã báo trước: Dọa mất tiền cũ, vắt kiệt rồi biến mất. Ví dụ họ có thể nói: “Muốn rút hết tiền đầu tư trên sàn em phải nộp trước 5% phí thuế, không nộp thì tài khoản bị đóng băng là mất trắng.”\n\nGiao dịch có dấu hiệu lừa đảo tình cảm kết hợp dụ dỗ đầu tư rất rõ ràng. Kẻ gian thường xây dựng mối quan hệ tình cảm qua mạng, tạo lòng tin rồi rủ nạp thử khoản nhỏ và cho rút lãi thành công. Khi bạn tin tưởng, đối phương sẽ giục nạp số tiền lớn (500 triệu đồng) vào tài khoản cá nhân rồi chiếm đoạt toàn bộ, viện cớ đóng băng tài khoản hoặc yêu cầu nộp thêm thuế phí để rút tiền. Bạn tuyệt đối không chuyển tiền.",
+      "request_screenshot": false,
+      "case_id": "case-ad55df812b51",
+      "fallback": false,
+      "seen_in_cases": 0,
+      "seen_scenarios": [],
+      "isolation": null
+    },
+    "seconds": 31.6
+  }
+}

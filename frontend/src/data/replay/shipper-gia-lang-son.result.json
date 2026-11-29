@@ -1,0 +1,121 @@
+{
+  "id": "shipper-gia-lang-son",
+  "generated_at": "2026-11-29T18:03:54+00:00",
+  "model": "ag/gemini-3.8-flash",
+  "mock": false,
+  "turns": [
+    {
+      "risk_level": "safe",
+      "case_risk_level": "safe",
+      "scenario": null,
+      "current_step": null,
+      "next_step_prediction": null,
+      "flagged": [],
+      "advice": "Đây là tin nhắn trao đổi nhận hàng thông thường, hiện tại chưa phát hiện dấu hiệu lừa đảo.",
+      "analysis_source": "primary",
+      "seconds": 10.7,
+      "prediction": null
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "hoan-tien-don-hang-ao",
+        "name": "Hoàn tiền hoặc đơn hàng ảo",
+        "confidence": 0.95
+      },
+      "current_step": {
+        "index": 2,
+        "total": 5,
+        "name": "Báo sự cố hoàn tiền hoặc dọa trừ phí định kỳ"
+      },
+      "next_step_prediction": "Kéo sang ứng dụng nhắn tin và gửi link giả. Ví dụ họ có thể nói: “Link hủy gói hội viên đây ạ: https://huy-hoivien.example-shop.test/don-hang. Chị đăng nhập tài khoản ngân hàng liên kết để hệ thống gỡ tự động.”",
+      "flagged": [
+        "Lúc thanh toán chị lỡ đăng ký gói dịch vụ dành cho nhân viên giao hàng, mỗi tháng tự trừ 4 triệu ạ."
+      ],
+      "advice": "Tuyệt đối không làm theo hướng dẫn hay bấm vào bất kỳ đường link, mã QR nào do người này gửi.",
+      "analysis_source": "primary",
+      "seconds": 18.4,
+      "prediction": {
+        "text": "Kéo sang ứng dụng nhắn tin và gửi link giả. Ví dụ họ có thể nói: “Link hủy gói hội viên đây ạ: https://huy-hoivien.example-shop.test/don-hang. Chị đăng nhập tài khoản ngân hàng liên kết để hệ thống gỡ tự động.”",
+        "status": "confirmed",
+        "confirmed_turn": 2
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "hoan-tien-don-hang-ao",
+        "name": "Hoàn tiền hoặc đơn hàng ảo",
+        "confidence": 0.98
+      },
+      "current_step": {
+        "index": 3,
+        "total": 5,
+        "name": "Kéo sang ứng dụng nhắn tin và gửi link giả"
+      },
+      "next_step_prediction": "Đòi mã OTP, thông tin bảo mật hoặc phí xác minh. Ví dụ họ có thể nói: “Hệ thống vừa gửi mã 6 số về tin nhắn điện thoại của chị, chị nhập mã đó vào trang https://hoantien.example-shop.test/otp để tiền hoàn về tài khoản nhé.”",
+      "flagged": [
+        "Chị nhắn Facebook “Hỗ trợ Tổng công ty Giao hàng” để bên đó hủy gói cho chị nhé."
+      ],
+      "advice": "Tuyệt đối không tìm kiếm hoặc nhắn tin cho trang Facebook được chỉ định.",
+      "analysis_source": "primary",
+      "seconds": 17.4,
+      "prediction": {
+        "text": "Đòi mã OTP, thông tin bảo mật hoặc phí xác minh. Ví dụ họ có thể nói: “Hệ thống vừa gửi mã 6 số về tin nhắn điện thoại của chị, chị nhập mã đó vào trang https://hoantien.example-shop.test/otp để tiền hoàn về tài khoản nhé.”",
+        "status": "confirmed",
+        "confirmed_turn": 3
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "hoan-tien-don-hang-ao",
+        "name": "Hoàn tiền hoặc đơn hàng ảo",
+        "confidence": 0.99
+      },
+      "current_step": {
+        "index": 4,
+        "total": 5,
+        "name": "Đòi mã OTP, thông tin bảo mật hoặc phí xác minh"
+      },
+      "next_step_prediction": "Báo lỗi giao dịch, ép chuyển thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Chị ghi thiếu mã đơn khi chuyển nên lệnh bị treo rồi. Chị chuyển thêm 2.000.000đ đúng nội dung để hệ thống giải phóng cả 2.500.000đ cùng lúc ạ.”",
+      "flagged": [
+        "Để hủy gói chị chuyển 4 triệu xác minh vào tài khoản này, đối soát xong hệ thống hoàn lại và hủy gói: 0000 1212 3434."
+      ],
+      "advice": "Tuyệt đối không chuyển tiền vào số tài khoản 0000 1212 3434 hoặc bất kỳ tài khoản cá nhân nào khác.",
+      "analysis_source": "primary",
+      "seconds": 16.7,
+      "prediction": {
+        "text": "Báo lỗi giao dịch, ép chuyển thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Chị ghi thiếu mã đơn khi chuyển nên lệnh bị treo rồi. Chị chuyển thêm 2.000.000đ đúng nội dung để hệ thống giải phóng cả 2.500.000đ cùng lúc ạ.”",
+        "status": "pending",
+        "confirmed_turn": null
+      }
+    }
+  ],
+  "transfer": {
+    "turn": 3,
+    "status": "verdict",
+    "questions": [
+      "Có phải bạn đang chuyển 4.000.000đ để 'xác minh hủy gói dịch vụ' theo hướng dẫn của người tự xưng là nhân viên giao hàng qua tin nhắn mạng xã hội không?"
+    ],
+    "verdict": {
+      "risk_level": "danger",
+      "scenario": {
+        "id": "hoan-tien-don-hang-ao",
+        "name": "Hoàn tiền hoặc đơn hàng ảo",
+        "confidence": 0.99
+      },
+      "explanation": "Lúc 01:03 ngày 30/11, hồ sơ này đã báo trước: Báo lỗi giao dịch, ép chuyển thêm rồi chặn liên lạc. Ví dụ họ có thể nói: “Chị ghi thiếu mã đơn khi chuyển nên lệnh bị treo rồi. Chị chuyển thêm 2.000.000đ đúng nội dung để hệ thống giải phóng cả 2.500.000đ cùng lúc ạ.”\n\nĐây là thủ đoạn lừa đảo giả danh nhân viên giao hàng. Các đơn vị vận chuyển hoặc sàn thương mại điện tử tuyệt đối không bao giờ tự ý kích hoạt gói cước trừ tiền hàng tháng, và không bao giờ yêu cầu khách hàng chuyển tiền vào tài khoản cá nhân để 'xác minh hủy gói'. Nếu bạn chuyển 4.000.000đ này, đối phương sẽ tiếp tục báo lỗi cú pháp để đòi nộp thêm tiền hoặc chặn liên lạc. Vui lòng dừng giao dịch ngay lập tức.",
+      "request_screenshot": false,
+      "case_id": "case-5737ede307eb",
+      "fallback": false,
+      "seen_in_cases": 0,
+      "seen_scenarios": [],
+      "isolation": null
+    },
+    "seconds": 30.2
+  }
+}

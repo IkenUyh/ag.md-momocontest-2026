@@ -28,7 +28,8 @@
       "sample_lines": [
         "Bên em gửi trước cho chị một phần quà tri ân nhỏ, chị chỉ trả 35.000đ phí giao hàng rồi chụp ảnh phiếu bên trong để kích hoạt giải lớn nhé.",
         "Anh vào https://trungthuong.example-shop.test/ho-so điền họ tên, địa chỉ và chụp căn cước công dân hai mặt để ban tổ chức làm biên bản trao thưởng.",
-        "Mấy khách trúng cùng đợt sáng nay đã nhận đủ tiền về tài khoản rồi đó cô, cô làm sớm kẻo hết lượt trong ngày."
+        "Mấy khách trúng cùng đợt sáng nay đã nhận đủ tiền về tài khoản rồi đó cô, cô làm sớm kẻo hết lượt trong ngày.",
+        "Để kích hoạt mã trúng thưởng anh đặt mua kèm một sản phẩm của trung tâm, nhận hàng rồi mới trả tiền."
       ]
     },
     {
@@ -68,7 +69,8 @@
       ],
       "sample_lines": [
         "Hồ sơ của chị đang chờ giám đốc ký duyệt, chị vui lòng đợi thêm 72 giờ làm việc nhé.",
-        "Hệ thống trao giải đang nâng cấp nên tạm khóa tra cứu, khi nào xong bên em sẽ tự gọi lại."
+        "Hệ thống trao giải đang nâng cấp nên tạm khóa tra cứu, khi nào xong bên em sẽ tự gọi lại.",
+        "Quà của anh đang làm thủ tục xuất kho, anh chờ thêm vài ngày, có lịch giao bên em sẽ gọi lại."
       ]
     }
   ],

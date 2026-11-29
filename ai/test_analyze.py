@@ -18,6 +18,23 @@ assert out["current_step"] == {"index": 4, "total": 5, "name": "Yêu cầu cài 
 assert out["next_step_prediction"].startswith("Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ")
 assert out["analysis_source"] == "primary"
 
+# Câu ví dụ chọn theo ngữ cảnh: vụ tiền ảo không bị nhắc câu mẫu về phí hải quan
+romance = {**example, "scenario": {"id": "tinh-cam-qua-mang", "name": "x", "confidence": 0.9},
+           "current_step": {"index": 3, "total": 5, "name": "x"}, "messages": [], "flagged_sentences": []}
+analyze.chat = lambda *a, **k: (json.dumps(romance), {}, 0)
+out = analyze.analyze_evidence(text="Anh: Em nạp thêm vào sàn tiền ảo đi, lãi đều mà, rút tiền lúc nào cũng được.")
+sample = out["next_step_prediction"].split("Ví dụ họ có thể nói:")[1]  # tên bước có chữ "hải quan"
+assert "rút tiền" in sample and "hải quan" not in sample, sample
+# Không có ngữ cảnh khớp thì giữ câu mẫu đầu tiên như trước
+lines = analyze.SCENARIOS["tinh-cam-qua-mang"]["steps"][3]["sample_lines"]
+assert analyze._pick_sample(lines, "") == lines[0]
+# Nạn nhân được gọi là "anh" thì không chọn câu gọi "bà"
+police = analyze.SCENARIOS["gia-danh-cong-an"]["steps"][1]["sample_lines"]
+picked = analyze._pick_sample(police, "Chào anh, tôi là kiểm sát viên. Anh có phải anh H. không?\nĐúng rồi.")
+assert "bà" not in picked.lower().split(), picked
+# "phải lên làm" không được tính trùng với "phải làm"
+assert ("phải", "làm") not in analyze._words("anh sẽ phải lên làm việc")[1]
+
 last_step = {**example, "current_step": {"index": 5, "total": 5, "name": "x"}}
 analyze.chat = lambda *a, **k: (json.dumps(last_step), {}, 0)
 assert analyze.analyze_evidence(text="x")["next_step_prediction"].startswith("Đây là bước cuối")

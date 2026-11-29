@@ -1,108 +1,72 @@
 {
   "id": "can-bo-dia-chinh-tuyen-quang",
-  "generated_at": "2026-11-29T08:03:48+00:00",
-  "model": "ag/gemini-3.8-flash-low",
+  "generated_at": "2026-11-29T17:54:55+00:00",
+  "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
     {
-      "risk_level": "check",
-      "case_risk_level": "check",
+      "risk_level": "danger",
+      "case_risk_level": "danger",
       "scenario": null,
       "current_step": null,
       "next_step_prediction": null,
       "flagged": [
         "Chào bác, tôi là cán bộ địa chính UBND xã. Giấy chứng nhận đất nhà mình phải làm lại, tôi hướng dẫn bác đóng thuế đất luôn."
       ],
-      "advice": "Không làm theo hướng dẫn qua tin nhắn, tuyệt đối không bấm vào link lạ hoặc cài đặt ứng dụng lạ theo hướng dẫn của người này.",
+      "advice": "Tuyệt đối không làm theo hướng dẫn qua tin nhắn, không bấm vào đường link hoặc tải bất kỳ ứng dụng nào được gửi qua mạng xã hội.",
       "analysis_source": "primary",
-      "seconds": 8.2,
+      "seconds": 26.6,
       "prediction": null
     },
     {
       "risk_level": "danger",
       "case_risk_level": "danger",
-      "scenario": {
-        "id": "gia-danh-cong-an",
-        "name": "Giả danh công an điều tra",
-        "confidence": 0.85
-      },
-      "current_step": {
-        "index": 4,
-        "total": 5,
-        "name": "Yêu cầu cài app, cung cấp thông tin"
-      },
-      "next_step_prediction": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”",
+      "scenario": null,
+      "current_step": null,
+      "next_step_prediction": null,
       "flagged": [
         "Bác mở ứng dụng ngân hàng, vào cài đặt đổi ngôn ngữ sang tiếng Anh cho bảo mật nhé."
       ],
-      "advice": "Tuyệt đối không làm theo hướng dẫn đổi ngôn ngữ hoặc cài đặt ứng dụng lạ từ người tự xưng cán bộ.",
+      "advice": "Dừng ngay mọi thao tác, tuyệt đối không đổi ngôn ngữ ứng dụng ngân hàng hay làm theo hướng dẫn của người này.",
       "analysis_source": "primary",
-      "seconds": 8.3,
-      "prediction": {
-        "text": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”",
-        "status": "missed",
-        "confirmed_turn": null
-      }
+      "seconds": 17.3,
+      "prediction": null
     },
     {
       "risk_level": "danger",
       "case_risk_level": "danger",
-      "scenario": {
-        "id": "gia-danh-cong-an",
-        "name": "Giả danh công an điều tra",
-        "confidence": 0.88
-      },
-      "current_step": {
-        "index": 4,
-        "total": 5,
-        "name": "Yêu cầu cài app, cung cấp thông tin"
-      },
-      "next_step_prediction": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”",
+      "scenario": null,
+      "current_step": null,
+      "next_step_prediction": null,
       "flagged": [
         "Bác bấm vào mục tra cứu, tra thông tin CIC, rồi bấm đăng ký theo tôi đọc từng bước.",
         "Không sao, bác cứ bấm nút xanh, đó là thủ tục của xã."
       ],
-      "advice": "Dừng ngay mọi thao tác trên ứng dụng ngân hàng và không bấm thêm bất kỳ nút nào theo lời đối phương.",
+      "advice": "Dừng ngay mọi thao tác trên ứng dụng ngân hàng và thoát ứng dụng lập tức.",
       "analysis_source": "primary",
-      "seconds": 9.5,
-      "prediction": {
-        "text": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”",
-        "status": "missed",
-        "confirmed_turn": null
-      }
+      "seconds": 20.7,
+      "prediction": null
     },
     {
       "risk_level": "danger",
       "case_risk_level": "danger",
-      "scenario": {
-        "id": "gia-danh-cong-an",
-        "name": "Giả danh công an điều tra",
-        "confidence": 0.95
-      },
-      "current_step": {
-        "index": 4,
-        "total": 5,
-        "name": "Yêu cầu cài app, cung cấp thông tin"
-      },
-      "next_step_prediction": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”",
+      "scenario": null,
+      "current_step": null,
+      "next_step_prediction": null,
       "flagged": [
         "Xong rồi bác, giờ bác đặt căn cước lên điện thoại và quét khuôn mặt để xác thực hồ sơ đất."
       ],
-      "advice": "Dừng ngay thao tác, tuyệt đối không quét khuôn mặt hay chạm CCCD gắn chip vào điện thoại.",
+      "advice": "DỪNG NGAY mọi thao tác, tuyệt đối không đặt CCCD lên điện thoại và không quét khuôn mặt theo lời đối tượng.",
       "analysis_source": "primary",
-      "seconds": 7.9,
-      "prediction": {
-        "text": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”",
-        "status": "pending",
-        "confirmed_turn": null
-      }
+      "seconds": 20.4,
+      "prediction": null
     }
   ],
   "transfer": {
     "turn": 3,
     "status": "verdict",
     "questions": [
-      "Có phải cán bộ công an hoặc cơ quan chức năng qua điện thoại đang yêu cầu bạn chuyển khoản số tiền này để 'xác thực hồ sơ' hay 'phục vụ điều tra' không?"
+      "Có phải bạn đang được ai đó tự xưng là cán bộ xã, huyện hoặc cơ quan chức năng gọi điện hướng dẫn chuyển khoản để \"xác thực hồ sơ đất\" không?"
     ],
     "verdict": {
       "risk_level": "danger",
@@ -111,22 +75,14 @@
         "name": "Giả danh công an điều tra",
         "confidence": 0.98
       },
-      "explanation": "Lúc 15:03 ngày 29/11, hồ sơ này đã báo trước: Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.”\n\nCơ quan công an, chính quyền xã tuyệt đối không làm việc qua điện thoại, không hướng dẫn cài app lạ và không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân để 'xác thực hồ sơ'. Bạn đang bị kẻ lừa đảo thao túng, hãy dừng ngay việc chuyển tiền và đến trực tiếp UBND xã/Công an địa phương để kiểm tra.",
+      "explanation": "Đây là thủ đoạn lừa đảo giả danh cán bộ chính quyền hoặc cơ quan nhà nước. Cơ quan chức năng và UBND xã tuyệt đối không bao giờ gọi điện yêu cầu người dân đổi ngôn ngữ ứng dụng ngân hàng, hướng dẫn thao tác từ xa hay chuyển tiền vào tài khoản cá nhân để 'xác thực hồ sơ đất'. Bạn hãy lập tức dừng giao dịch và đến trực tiếp UBND xã/phường để kiểm tra.",
       "request_screenshot": false,
-      "case_id": "case-dea69460b6a8",
+      "case_id": "case-5a6317fc0b4a",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
-      "isolation": {
-        "reason": "step",
-        "quote": null,
-        "step": {
-          "index": 4,
-          "total": 5,
-          "name": "Yêu cầu cài app, cung cấp thông tin"
-        }
-      }
+      "isolation": null
     },
-    "seconds": 8.9
+    "seconds": 18.9
   }
 }

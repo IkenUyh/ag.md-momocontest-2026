@@ -5,6 +5,7 @@ import logging
 import os
 import time
 import urllib.error
+from collections import Counter
 from pathlib import Path
 
 import jsonschema
@@ -80,8 +81,57 @@ def _parse(raw):
     return out
 
 
-def _next_step(out):
-    """Dự đoán lấy từ thư viện kịch bản, không để model tự viết."""
+# Chữ xuất hiện trong gần như mọi câu, không giúp phân biệt câu mẫu nào hợp ngữ cảnh
+_STOP = set(
+    "anh chị em bạn mình tôi họ ông bà cô chú con cháu ạ nhé nha ơi à này đó kia thì là mà và với của cho để "
+    "được không có đã đang sẽ rồi nữa vẫn cũng thôi lại ra vào lên về đi các những một hai ba nếu khi sau trước "
+    "giúp nào gì sao vậy thế này ngay xong luôn hết đây đâu như rất lắm "
+    "người chuyện hay tin báo vui chỉ cùng trên dưới muốn phải làm việc biết thấy nói bảo còn mới".split()
+)
+
+
+def _words(s):
+    """(âm tiết, cặp âm tiết liền nhau) đã thường hóa, bỏ dấu câu, số và chữ chung chung.
+    Cặp chỉ ghép hai âm tiết đứng sát nhau trong câu gốc, để "phải lên làm" không thành "phải làm"."""
+    clean = "".join(ch.lower() if ch.isalpha() else " " for ch in s)
+    raw = [w if w not in _STOP and len(w) > 1 else None for w in clean.split()]
+    return {w for w in raw if w}, {(a, b) for a, b in zip(raw, raw[1:]) if a and b}
+
+
+_ADDRESS = {"bà", "ông", "cô", "chú", "anh", "chị", "em", "mẹ", "bố", "con", "bạn"}
+
+
+def _address(s):
+    """Các từ xưng hô có trong câu, đếm số lần."""
+    clean = "".join(ch.lower() if ch.isalpha() else " " for ch in s)
+    return Counter(w for w in clean.split() if w in _ADDRESS)
+
+
+def _pick_sample(lines, context, their_words=None):
+    """Chọn câu mẫu gần ngữ cảnh nhất: tính cặp âm tiết liền nhau ("tiền ảo", "hải quan") gấp đôi
+    âm tiết lẻ, trừ điểm câu dùng cách gọi mà kẻ gian gần như không dùng (gọi "bà" khi nạn nhân là "anh").
+    their_words là phần chữ của phía bên kia, mặc định là cả context.
+    Hòa điểm hoặc không có ngữ cảnh thì giữ câu đầu như trước."""
+    ctx_uni, ctx_bi = _words(context)
+    if len(lines) == 1 or not ctx_uni:
+        return lines[0]
+    # Cách gọi kẻ gian dùng từ 2 lần trở lên. Chuyện tình cảm có cả "anh" lẫn "em", còn vụ cụ bà
+    # kẻ gian chỉ gọi "bà", nên câu mẫu gọi "anh" bị trừ điểm dù chính bà gọi kẻ gian là "anh".
+    counts = _address(context if their_words is None else their_words)
+    used = {w for w, n in counts.items() if n >= 2} or set(counts)
+
+    def score(line):
+        uni, bi = _words(line)
+        line_addr = set(_address(line))
+        wrong_address = bool(used and line_addr and not line_addr & used)
+        return 2 * len(bi & ctx_bi) + len(uni & ctx_uni) - 3 * wrong_address
+
+    return max(lines, key=score)  # max giữ phần tử đầu khi hòa điểm
+
+
+def _next_step(out, context=""):
+    """Dự đoán lấy từ thư viện kịch bản, không để model tự viết. Câu ví dụ chọn theo ngữ cảnh
+    đoạn chat để vụ đầu tư tiền ảo không bị nhắc câu mẫu về phí hải quan."""
     step = out["current_step"]
     if not step:
         return None
@@ -90,7 +140,14 @@ def _next_step(out):
         # Không trả null: khi gộp hồ sơ, backend sẽ lấy lại dự đoán của bước sớm hơn
         return "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay."
     nxt = steps[step["index"]]  # index đếm từ 1 nên đây là bước kế tiếp
-    return f"{nxt['name']}. Ví dụ họ có thể nói: “{nxt['sample_lines'][0]}”"
+    msgs = out.get("messages") or []
+    quotes = [f.get("quote") or "" for f in out.get("flagged_sentences") or []]
+    seen = [m.get("text") or "" for m in msgs] + quotes
+    # Phần chữ của phía bên kia: bỏ dòng "Tôi: ..." trong văn bản dán vào và tin của chính người dùng
+    theirs = [ln for ln in context.splitlines() if not ln.lstrip().lower().startswith("tôi:")]
+    theirs += [m.get("text") or "" for m in msgs if m.get("sender") != "me"] + quotes
+    sample = _pick_sample(nxt["sample_lines"], "\n".join([context, *seen]), "\n".join(theirs))
+    return f"{nxt['name']}. Ví dụ họ có thể nói: “{sample}”"
 
 
 def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None, fallback_model=None):
@@ -111,6 +168,8 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
 
     try:
         out = call_model(prompt, image_bytes, primary_model, _parse, deadline=primary_deadline)
+        # _parse chỉ thấy đầu ra của model, chọn lại câu ví dụ khi có cả bằng chứng và hồ sơ trước đó
+        out["next_step_prediction"] = _next_step(out, f"{text or ''}\n{case_summary or ''}")
         out["analysis_source"] = "primary"
         return out
     except AIError as primary_err:
