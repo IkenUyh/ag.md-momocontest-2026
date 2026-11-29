@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import CaseEntityModel, CaseModel
+from app.models import CaseEntityModel, CaseModel, not_test_traffic
 
 
 def normalize_account_entity(value: str) -> str:
@@ -168,6 +168,7 @@ def count_other_risky_cases_for_account(
             CaseEntityModel.kind == "account",
             CaseEntityModel.value_norm == norm,
             CaseModel.risk_level.in_(["check", "danger"]),
+            not_test_traffic(),
         )
     )
     if exclude_case_id:
@@ -201,7 +202,7 @@ def load_ops_entities_and_counts(
             func.count(func.distinct(CaseEntityModel.case_id)),
         )
         .join(CaseModel, CaseModel.id == CaseEntityModel.case_id)
-        .where(CaseModel.risk_level.in_(["check", "danger"]))
+        .where(CaseModel.risk_level.in_(["check", "danger"]), not_test_traffic())
         .group_by(CaseEntityModel.kind, CaseEntityModel.value_norm)
     )
     entity_counts: dict[tuple[str, str], int] = {

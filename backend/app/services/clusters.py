@@ -15,7 +15,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import CaseEntityModel, CaseModel, list_ops_cases
+from app.models import CaseEntityModel, CaseModel, list_ops_cases, not_test_traffic
 from app.services.cases_service import compute_max_amount
 from app.services.entities import normalize_account_entity
 from app.services.masking import mask_account, mask_phone
@@ -74,6 +74,7 @@ def summarize_other_cases_for_account(
             CaseEntityModel.kind == "account",
             CaseEntityModel.value_norm == norm,
             CaseModel.risk_level.in_(RISKY_LEVELS),
+            not_test_traffic(),
         )
         .distinct()
     )
@@ -99,6 +100,7 @@ def summarize_risky_cases_for_entity(
             CaseEntityModel.kind == kind,
             CaseEntityModel.value_norm == value_norm,
             CaseModel.risk_level.in_(RISKY_LEVELS),
+            not_test_traffic(),
         )
         .distinct()
     )

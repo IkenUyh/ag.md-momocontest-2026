@@ -409,8 +409,8 @@ def test_ops_cases_filtering_sorting_and_masking(env_setup) -> None:
         data={
             "kind": "text",
             "content": (
-                "Công an yêu cầu chuyển 20.000.000đ vào 0000 1111 2222 "
-                "theo https://bocongan-xacminh.example/khai-bao hoặc gọi +84 900 000 008"
+                "Công an yêu cầu chuyển 20.000.000đ vào 1234 5678 9999 "
+                "theo https://xacminh-hoso.example/khai-bao hoặc gọi +84 900 000 008"
             ),
         },
     )
@@ -435,9 +435,9 @@ def test_ops_cases_filtering_sorting_and_masking(env_setup) -> None:
     assert target["reported"] is True
     assert target["is_demo"] is False
     assert target["max_amount"] == 35_000_000
-    assert target["masked_accounts"] == ["******2222"]
+    assert target["masked_accounts"] == ["******9999"]
     assert target["masked_phones"] == ["0900 *** 008"]
-    assert target["link_domains"] == ["bocongan-xacminh.example"]
+    assert target["link_domains"] == ["xacminh-hoso.example"]
     assert "title" not in target
     assert "messages" not in target
 

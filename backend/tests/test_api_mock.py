@@ -327,8 +327,8 @@ def test_report_share_and_ops_endpoints(client: TestClient) -> None:
         data={
             "kind": "text",
             "content": (
-                "Công an yêu cầu chuyển 15.000.000đ vào 0000 1111 2222 "
-                "qua http://bocongan-xacminh.example/khai-bao, gọi 0900 000 009"
+                "Công an yêu cầu chuyển 15.000.000đ vào 1234 5678 9999 "
+                "qua http://xacminh-hoso.example/khai-bao, gọi 0900 000 009"
             ),
         },
     )
@@ -389,8 +389,56 @@ def test_report_share_and_ops_endpoints(client: TestClient) -> None:
     target_ops = next(item for item in ops_items if item["id"] == empty_case_id)
     assert target_ops["reported"] is True
     assert target_ops["max_amount"] == 15_000_000
-    assert target_ops["masked_accounts"] == ["******2222"]
+    assert target_ops["masked_accounts"] == ["******9999"]
     assert target_ops["masked_phones"] == ["0900 *** 009"]
-    assert target_ops["link_domains"] == ["bocongan-xacminh.example"]
+    assert target_ops["link_domains"] == ["xacminh-hoso.example"]
     assert "title" not in target_ops
 
+
+
+def _demo_transfer_to_verdict(client: TestClient, device: str, account: str) -> dict:
+    headers = {"X-Device-Id": device}
+    start = client.post(
+        "/api/transfers/check",
+        headers=headers,
+        json={
+            "amount": 45_000_000,
+            "recipient_name": "TRAN VAN GIA",
+            "recipient_account": account,
+            "note": "chuyen tien xac minh ho so",
+        },
+    ).json()
+    body = start
+    for answer in ("Chỉ quen qua mạng", "Có, họ bảo phải chuyển ngay", "Có"):
+        if body["status"] != "question":
+            break
+        body = client.post(
+            f"/api/transfers/{start['transfer_id']}/answer", headers=headers, json={"answer": answer}
+        ).json()
+    assert body["status"] == "verdict"
+    return body["verdict"]
+
+
+def test_demo_recipient_transfers_do_not_pollute_public_ops(client: TestClient) -> None:
+    """Lượt thử chuyển tiền cho người nhận mẫu vẫn tự mở hồ sơ cho người thử,
+    nhưng không hiện ở trang vận hành, cụm đường dây hay số "Có trong N hồ sơ"."""
+    first = _demo_transfer_to_verdict(client, "dev-thu-1", "0000 1111 2222")
+    assert first["case_id"] is not None
+    own = client.get("/api/cases", headers={"X-Device-Id": "dev-thu-1"}).json()["items"]
+    assert first["case_id"] in [c["id"] for c in own]
+
+    second = _demo_transfer_to_verdict(client, "dev-thu-2", "0000 1111 2222")
+    assert second["seen_in_cases"] == first["seen_in_cases"]
+
+    ops = client.get("/api/ops/cases").json()
+    ops_ids = [c["id"] for c in ops["items"]]
+    assert first["case_id"] not in ops_ids and second["case_id"] not in ops_ids
+    clusters = client.get("/api/ops/clusters").json()["items"]
+    assert clusters, "cụm mẫu vẫn phải còn"
+    for cluster in clusters:
+        assert first["case_id"] not in cluster["case_ids"]
+        assert second["case_id"] not in cluster["case_ids"]
+
+    # Tài khoản không thuộc dữ liệu mẫu thì vẫn lên trang vận hành như cũ
+    real = _demo_transfer_to_verdict(client, "dev-that", "1234 5678 9999")
+    assert real["case_id"] in [c["id"] for c in client.get("/api/ops/cases").json()["items"]]
