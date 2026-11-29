@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { USE_MOCK } from '../api/client'
 import { Logo } from '../components/layout/Logo'
 import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
@@ -7,6 +8,24 @@ import { Card } from '../components/ui/Card'
 import { APP_NAME, DISCLAIMER } from '../config'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+
+const CHECKPOINTS = [
+  {
+    title: 'Đọc chat, mở hồ sơ nghi vấn',
+    body: 'Gửi ảnh chụp cuộc chat. AI chỉ ra kịch bản, bước hiện tại và đoán trước bước kẻ gian sẽ làm tiếp.',
+    to: '/cases?new=1',
+  },
+  {
+    title: 'Hỏi lại lúc chuyển tiền',
+    body: 'Trước khi tiền rời ví, hỏi tối đa 3 câu theo đúng kịch bản. Có thể chuyển chậm 15 phút để kịp hủy.',
+    to: '/transfer',
+  },
+  {
+    title: 'Giờ vàng sau khi bị lừa',
+    body: 'Lỡ chuyển rồi thì có sẵn việc cần làm ngay, đơn tố giác soạn từ hồ sơ và link gửi người thân.',
+    to: '/help',
+  },
+] as const
 
 type HealthState =
   | { status: 'idle' }
@@ -58,8 +77,43 @@ export default function AboutPage() {
       </PageHero>
 
       <div className={`${HERO_OVERLAP} flex flex-col gap-4 px-4`}>
-        <Card as="section" className="rounded-[24px] shadow-raised">
-          <p className="text-md leading-relaxed text-ink-muted">{DISCLAIMER}</p>
+        <Card
+          as="section"
+          aria-labelledby="about-what"
+          className="space-y-3 rounded-[24px] shadow-raised"
+        >
+          <h2 id="about-what" className="text-lg font-bold text-brand-900">
+            Ví An Tâm làm gì
+          </h2>
+          <p className="text-md leading-relaxed text-ink">
+            Đọc đoạn chat để nhận ra bạn đang ở bước mấy của một kịch bản lừa đảo, rồi theo bạn tới
+            lúc chuyển tiền và cả sau khi lỡ bị lừa.
+          </p>
+          <ol className="space-y-2">
+            {CHECKPOINTS.map((cp, i) => (
+              <li key={cp.to}>
+                <Link
+                  to={cp.to}
+                  className="flex gap-3 rounded-[14px] bg-brand-50 p-3 transition-[background-color] duration-150 hover:bg-brand-100/70"
+                >
+                  <span
+                    aria-hidden
+                    className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white"
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-md font-semibold text-brand-900">{cp.title}</span>
+                    <span className="block text-sm leading-snug text-ink-muted">{cp.body}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p className="text-sm text-ink-muted">
+            Đội ag.md, 3 thành viên. Dữ liệu trong ứng dụng là mẫu mô phỏng, không có tiền thật.
+          </p>
+          <p className="text-sm leading-relaxed text-ink-muted">{DISCLAIMER}</p>
         </Card>
 
         <Card as="section" className="space-y-3">
