@@ -1,0 +1,16 @@
+{
+ "cong-an-1": {"kich_ban": "gia-danh-cong-an", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5]},
+ "cong-an-2": {"kich_ban": "gia-danh-cong-an", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 3, 3, 4, 4, 5]},
+ "viec-nhe-1": {"kich_ban": "viec-nhe-luong-cao", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]},
+ "viec-nhe-2": {"kich_ban": "viec-nhe-luong-cao", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5]},
+ "hoan-tien-1": {"kich_ban": "hoan-tien-don-hang-ao", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]},
+ "hoan-tien-2": {"kich_ban": "hoan-tien-don-hang-ao", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]},
+ "trung-thuong-1": {"kich_ban": "trung-thuong", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5]},
+ "trung-thuong-2": {"kich_ban": "trung-thuong", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]},
+ "muon-tien-1": {"kich_ban": "muon-tien-nguoi-quen", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]},
+ "muon-tien-2": {"kich_ban": "muon-tien-nguoi-quen", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5]},
+ "tinh-cam-1": {"kich_ban": "tinh-cam-qua-mang", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]},
+ "tinh-cam-2": {"kich_ban": "tinh-cam-qua-mang", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]},
+ "dau-tu-1": {"kich_ban": "dau-tu-sinh-loi", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5]},
+ "dau-tu-2": {"kich_ban": "dau-tu-sinh-loi", "loai_nguon": "tu_dung", "nguoi_gan": "AI soạn nháp, chưa người đọc lại", "buoc": [1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5]}
+}

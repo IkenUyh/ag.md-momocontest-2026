@@ -1,0 +1,17 @@
+style: zalo-like
+contact: Cán bộ Hùng
+---
+other: Chào anh, tôi là cán bộ Hùng bên đội điều tra công an thành phố
+me: Dạ chào anh, có chuyện gì vậy
+other: Anh xác nhận giúp tôi họ tên và ngày sinh để đối chiếu hồ sơ
+other: Căn cước của anh đang đứng tên một tài khoản nhận 2 tỷ tiền buôn bán chất cấm
+other: [Hình ảnh: giấy triệu tập có dấu đỏ]
+me: Em có mở tài khoản đó đâu
+other: Vụ này thuộc diện mật, anh mà kể cho ai là tôi cho người đến bắt ngay
+other: Từ giờ anh giữ máy, vào phòng riêng, không để người nhà nghe
+me: Dạ em vào phòng rồi
+other: Anh tải phần mềm khai báo ở http://khaibao-hoso.example/vks.apk
+other: Cài xong nhập số tài khoản, mật khẩu ngân hàng để chúng tôi rà soát
+me: Có cần mật khẩu thật không anh
+other: Cần. Sau đó anh chuyển toàn bộ 120.000.000đ sang tài khoản giám sát 0000 2222 1111
+other: Điều tra xong trong 24 giờ sẽ trả lại đầy đủ

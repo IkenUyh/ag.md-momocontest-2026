@@ -1,0 +1,17 @@
+style: messenger-like
+contact: Thầy Phong Crypto
+---
+other: Chào bạn, thấy bạn hay bình luận trong hội làm giàu, mình giao lưu kinh nghiệm nhé
+me: Mình mới tìm hiểu thôi
+other: Mời bạn vào nhóm tín hiệu, học viên tuần này người ít cũng lời vài chục triệu
+other: Sàn của nhóm: san-tienso-vip.example, đăng ký bằng mã giới thiệu của mình
+me: Có rủi ro không
+other: Theo lệnh của mình thì không có chuyện thua
+other: Nạp 2 triệu đánh thử một lệnh với mình
+me: Lời 600 nghìn, rút về được rồi
+other: Thấy chưa, giờ vào 30 triệu để theo lệnh lớn
+other: Tài khoản bạn thắng đậm nên phải nộp thuế 20% trước khi rút
+other: Chậm 24 giờ là sàn đóng băng toàn bộ
+me: Sao không trừ thẳng vào tiền lời
+me: Anh Phong ơi sàn báo lỗi, anh chặn mình hả
+other: [Hình ảnh: người dùng này hiện không liên lạc được]

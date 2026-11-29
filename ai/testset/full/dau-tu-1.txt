@@ -1,0 +1,19 @@
+style: zalo-like
+contact: Thu Trang trợ lý
+---
+other: Anh Long ơi tối nay họp nhóm câu cá vẫn 7h nha
+me: Nhầm số rồi bạn
+other: Ôi em xin lỗi, tiện anh cũng thích câu cá không, em hay đi với chú em
+other: Chú em là chuyên gia phân tích chứng khoán, em thêm anh vào nhóm nghe chú chia sẻ
+other: Theo mã chú đọc là lãi 25% một tháng, cam kết bù lỗ
+me: Đầu tư ở đâu
+other: Trên ứng dụng của quỹ, anh tải ở quydautu-gia.example
+other: Anh nạp thử 10 triệu cho quen
+other: [Hình ảnh: tài khoản hiện 11.800.000đ]
+me: Rút thử 2 triệu được không
+other: Được liền anh, tiền về rồi đó. Tuần sau có đợt IPO, nạp 200 triệu mới được mua
+me: Anh đặt lệnh rút mà báo bị treo
+other: Anh cần đóng phí xác minh nguồn tiền 35.000.000đ thì quỹ mới giải ngân
+other: Chuyển vào 0000 8888 2222, không trừ vào số dư được
+me: Em ơi ứng dụng đăng nhập không được, nhóm cũng mất
+other: Hệ thống đang nâng cấp anh chờ nhé

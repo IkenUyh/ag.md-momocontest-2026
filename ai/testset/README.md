@@ -5,9 +5,20 @@ Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do côn
 - `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 38 hội thoại bình thường (30 mẫu `thuong-009` trở đi thuộc loại dễ nhầm, thêm ngày 28/11, nhãn chưa được người khác đọc lại). Số đo cả bộ ở mục ngày 28/11. Nhãn theo `../labeling.md`.
 - Thêm ngày 28/11, nhãn chưa được người khác đọc lại: 4 mẫu đầu tư (`lua-013`–`016`) và 8 mẫu lừa đảo ngoài thư viện, nhãn `khac` (`lua-017`–`024`).
 - Thêm tối 28/11, dựng theo vụ trên báo (link ở cột `nguon`, đọc lại từ ảnh chụp trong video, chưa mở bài gốc kiểm), nhãn chưa được người khác đọc lại, **chưa có trong số đo bên dưới**: `lua-025` công an đòi "chuẩn hóa VNeID", cài app (kịch bản công an, bước 4); `lua-026` thi hộ IELTS đòi cọc và `lua-027` đòi tiền chuộc người thân ở Campuchia (ngoài thư viện, `khac`); `thuong-039` thông báo VNeID thật của công an phường và `thuong-040` con ở Hàn nhờ chuyển tiền nhà trọ (bình thường dễ nhầm).
+- `full/`: 14 hội thoại đầy đủ (2 mỗi kịch bản) có nhãn bước từng tin, thêm ngày 29/11. Tự dựng, nhãn chưa được người đọc lại. Dùng cho `evaluate.py dudoan`.
 - `transfers.json`: 30 tình huống chuyển tiền (18 đáng ngờ, 12 bình thường).
 
 Đo: `python ai/bench/evaluate.py` (cần thư viện trong `ai/requirements.txt` và `backend/requirements.txt`).
+
+## Cách đo
+
+```
+python ai/bench/evaluate.py                 # chat, transfer, dudoan trên máy
+python ai/bench/evaluate.py --url <link>    # qua link deploy, tự xóa hồ sơ đã tạo
+python ai/bench/evaluate.py chat --limit 3  # chạy thử
+```
+
+Toàn bộ mẫu hiện tại là tự dựng, chưa có mẫu thật. Đo qua link vẫn để lại lịch sử giao dịch của thiết bị đo trên server (không có API xóa).
 
 ## Số đo ngày 28/11/2026, `ag/gemini-3.8-flash-low`, cả bộ
 

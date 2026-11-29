@@ -1,0 +1,18 @@
+style: messenger-like
+contact: Bảo Ngọc
+---
+other: Lâu quá không gặp, dạo này bà khỏe không
+me: Khỏe, bà biến đâu mấy tháng
+other: Bận quá trời, bà còn xài số cũ không
+other: Mà tui đang kẹt, bà cho tui mượn 7 triệu đóng tiền hàng gấp, tối trả
+me: Gấp dữ vậy
+other: Trong 30 phút không đóng là mất cọc
+me: Gọi video cho tui coi mặt cái
+other: [Hình ảnh: cuộc gọi video 4 giây, hình mờ]
+other: Mạng yếu quá, tui đang chỗ ồn không nghe được, nhắn thôi nha
+other: Bà chuyển vô số 0000 5555 2222 tên Le Van Gia, kế toán bên hàng giữ giùm
+other: Chuyển lẹ rồi chụp bill gửi tui
+me: Rồi đó
+other: Còn thiếu 3 triệu nữa, bà giúp tui nốt
+me: Để tui gọi số cũ của bà đã
+other: [Hình ảnh: tin nhắn đã bị thu hồi, không gửi được thêm]

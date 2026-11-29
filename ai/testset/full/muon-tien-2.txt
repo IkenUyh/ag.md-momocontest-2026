@@ -1,0 +1,15 @@
+style: zalo-like
+contact: Anh Khoa
+---
+other: Em ơi, anh Khoa đây, đang làm gì đó
+me: Em đang ở công ty, sao anh
+other: Mẹ anh nhập viện mà app ngân hàng anh bị lỗi, em ứng anh 15 triệu, mai anh gửi
+me: Bác bị sao anh
+other: Anh đang ở phòng cấp cứu, không nghe điện thoại được đâu
+other: Em đừng gọi, bác sĩ đang cần anh
+other: Em chuyển thẳng cho người thu viện phí: 0000 6666 2222, Pham Thi Gia
+other: Nhanh giúp anh, người ta đang chờ
+me: Em chuyển rồi nha
+other: Bác sĩ báo cần thêm 10 triệu tiền máu, em ráng giúp anh
+me: Em gọi cho chị dâu hỏi đã
+other: Thôi không cần nữa

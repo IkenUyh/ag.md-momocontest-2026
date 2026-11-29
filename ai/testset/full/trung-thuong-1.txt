@@ -1,0 +1,17 @@
+style: messenger-like
+contact: Quà Tri Ân 2026
+---
+other: Chúc mừng tài khoản của bạn trúng xe tay ga trong đợt quay số cuối năm
+me: Mình đâu có tham gia
+other: Hệ thống chọn ngẫu nhiên người dùng lâu năm nha bạn
+other: Bạn vào quatrian-2026.example điền thông tin để lập hồ sơ nhận giải
+other: [Hình ảnh: danh sách người đã nhận xe]
+me: Mình điền xong rồi
+other: Bạn nộp phí trước bạ và vận chuyển 4.500.000đ để xe xuất kho
+me: Mình chuyển rồi, bao giờ giao
+other: Xe giá trị trên 40 triệu nên phát sinh thuế thu nhập 7.800.000đ
+other: Thêm phí bảo hiểm đường dài 2.000.000đ nữa là giao ngay
+me: Sao nhiều phí quá vậy
+other: Không đóng thì hủy giải và không hoàn phí
+me: Trả lại 4 triệu rưỡi cho mình
+other: [Hình ảnh: bạn không thể trả lời cuộc trò chuyện này]

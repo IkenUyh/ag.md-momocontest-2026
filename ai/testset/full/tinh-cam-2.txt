@@ -1,0 +1,16 @@
+style: zalo-like
+contact: Hà My
+---
+other: Em nhắn nhầm, tưởng số của chị họ, làm phiền anh rồi
+me: Không sao em
+other: Anh dễ tính ghê, em mở tiệm spa ở quận trung tâm, rảnh anh ghé
+other: Tối nào không nói chuyện với anh là em không ngủ được
+other: Em muốn tụi mình nghiêm túc, tính chuyện sau này
+me: Anh cũng mến em
+other: Cậu em làm tài chính, chỉ em sàn vàng lãi đều, mình góp chung làm vốn cưới nha anh
+other: Anh nạp thử 5 triệu, em kèm
+me: Anh nạp rồi, thấy lãi 900 nghìn
+other: Đợt này nạp đủ 60 triệu mới được rút, em góp một nửa, anh một nửa
+other: Không nạp kịp là tiền cũ bị khóa
+other: Anh không lo được thì thôi, tiền của em cũng mất theo vì anh
+me: Sao anh không vào sàn được nữa, em đâu rồi
