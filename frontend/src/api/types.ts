@@ -402,6 +402,7 @@ export type ErrorCode =
   | 'SHARE_EXPIRED'
   | 'FILE_TOO_LARGE'
   | 'UNSUPPORTED_FILE'
+  | 'IMAGE_UNREADABLE'
   | 'CASE_EMPTY'
   | 'RATE_LIMITED'
   | 'AI_UNAVAILABLE'

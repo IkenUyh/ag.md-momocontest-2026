@@ -13,6 +13,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app import config, db, main
 from app.seed import seed_demo_data
+from image_fixtures import make_jpeg, make_png, make_webp
 
 REPO_ROOT = config.REPO_ROOT
 ANALYZE_SCHEMA = json.loads(
@@ -22,9 +23,9 @@ TRANSFER_SCHEMA = json.loads(
     (REPO_ROOT / "ai" / "schemas" / "transfer_check.schema.json").read_text(encoding="utf-8")
 )
 
-PNG_MAGIC_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
-JPEG_MAGIC_BYTES = b"\xff\xd8\xff\xe0" + b"\x00" * 32
-WEBP_MAGIC_BYTES = b"RIFF\x24\x00\x00\x00WEBP" + b"\x00" * 32
+PNG_MAGIC_BYTES = make_png()
+JPEG_MAGIC_BYTES = make_jpeg()
+WEBP_MAGIC_BYTES = make_webp()
 
 
 @pytest.fixture()

@@ -48,6 +48,9 @@ def run_analyze_evidence(
     except (ai_analyze.AITimeout, TimeoutError) as exc:
         logger.warning("AI analyze_evidence timed out (%s)", type(exc).__name__)
         raise AppError(504, "AI_TIMEOUT") from exc
+    except ai_analyze.ImageUnreadable as exc:
+        logger.warning("AI analyze_evidence rejected unreadable image (%s)", type(exc).__name__)
+        raise AppError(422, "IMAGE_UNREADABLE") from exc
     except ai_analyze.AIError as exc:
         logger.warning("AI analyze_evidence failed (%s)", type(exc).__name__)
         raise AppError(503, "AI_UNAVAILABLE") from exc

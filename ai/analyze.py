@@ -10,9 +10,9 @@ from pathlib import Path
 import jsonschema
 
 if __package__:
-    from .llm import LLMError, chat
+    from .llm import InvalidImageError, LLMError, chat
 else:  # chạy trực tiếp trong thư mục ai/
-    from llm import LLMError, chat
+    from llm import InvalidImageError, LLMError, chat
 
 HERE = Path(__file__).parent
 SCHEMA = json.loads((HERE / "schemas" / "analyze_evidence.schema.json").read_text(encoding="utf-8"))
@@ -20,6 +20,8 @@ SCENARIOS = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((
 DEADLINE = 55  # giây, tổng ngân sách kể cả model dự phòng
 PRIMARY_TIMEOUT_WITH_FALLBACK = 30.0
 MIN_FALLBACK_SECONDS = 10.0
+NON_CHAT_IMAGE_ADVICE = "Ảnh này không giống đoạn chat. Bạn chụp màn hình đoạn chat rồi gửi nhé."
+FINAL_STEP_ADVICE = "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay."
 
 logger = logging.getLogger("ai")
 
@@ -30,6 +32,10 @@ class AIError(Exception):
 
 class AITimeout(AIError):
     code = "AI_TIMEOUT"
+
+
+class ImageUnreadable(AIError):
+    code = "IMAGE_UNREADABLE"
 
 
 def _prompt(text, case_summary):
@@ -47,7 +53,11 @@ def _prompt(text, case_summary):
         "Quy tắc: viết tiếng Việt dễ hiểu; quote trích nguyên văn; tin bình thường thì risk_level=safe, scenario và current_step là null; "
         "không có thông tin thì dùng null hoặc []; không bịa số tài khoản, số điện thoại, link. "
         "Lừa đảo không khớp mã nào thì scenario và current_step là null nhưng vẫn đặt risk_level đúng. "
-        "Rủ đầu tư thông qua chuyện yêu đương là tinh-cam-qua-mang; mời đầu tư không có yếu tố tình cảm là dau-tu-sinh-loi.",
+        "Rủ đầu tư thông qua chuyện yêu đương là tinh-cam-qua-mang; mời đầu tư không có yếu tố tình cảm là dau-tu-sinh-loi. "
+        "Nếu ảnh trắng, không có chữ hoặc không phải ảnh chụp đoạn chat thì vẫn bắt buộc trả JSON đúng schema với "
+        "messages=[], entities rỗng, scenario=null, current_step=null, next_step_prediction=null, flagged_sentences=[], "
+        "risk_level=\"safe\", advice=[\"Ảnh này không giống đoạn chat. Bạn chụp màn hình đoạn chat rồi gửi nhé.\"], "
+        "verification_question=null, link_checks=[].",
         "Tóm tắt hồ sơ trước đó: " + (case_summary or "(chưa có)"),
         "Bằng chứng dạng chữ:\n<evidence>\n" + text + "\n</evidence>" if text else "Bằng chứng là ảnh đính kèm.",
     ])
@@ -77,6 +87,13 @@ def _parse(raw):
         else:
             out["current_step"] = None
     out["next_step_prediction"] = _next_step(out)
+    step = out["current_step"]
+    if step and scn:
+        steps = SCENARIOS[scn["id"]]["steps"]
+        if step["index"] >= len(steps):
+            advice = list(out.get("advice") or [])
+            if not any("bước cuối" in str(a).casefold() for a in advice):
+                out["advice"] = [FINAL_STEP_ADVICE] + advice
     return out
 
 
@@ -87,14 +104,27 @@ def _next_step(out):
         return None
     steps = SCENARIOS[out["scenario"]["id"]]["steps"]
     if step["index"] >= len(steps):
-        # Không trả null: khi gộp hồ sơ, backend sẽ lấy lại dự đoán của bước sớm hơn
-        return "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay."
+        return None
     nxt = steps[step["index"]]  # index đếm từ 1 nên đây là bước kế tiếp
     return f"{nxt['name']}. Ví dụ họ có thể nói: “{nxt['sample_lines'][0]}”"
 
 
+def _ensure_non_chat_image_advice(out):
+    """Nhắc người dùng khi ảnh đọc được nhưng không có đoạn chat hay dấu hiệu nào."""
+    if out.get("messages") or out.get("scenario") is not None or out.get("flagged_sentences"):
+        return
+    if out.get("risk_level") != "safe":
+        return
+    entities = out.get("entities") or {}
+    if any(entities.get(k) for k in ("amounts", "accounts", "links", "phones")):
+        return
+    advice = list(out.get("advice") or [])
+    if not any("không giống đoạn chat" in str(a).casefold() for a in advice):
+        out["advice"] = [NON_CHAT_IMAGE_ADVICE] + advice
+
+
 def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None, fallback_model=None):
-    """text dùng cho văn bản, link hoặc nội dung QR. Ném AITimeout / AIError (BE đổi thành 504 / 503)."""
+    """text dùng cho văn bản, link hoặc nội dung QR. Ném ImageUnreadable / AITimeout / AIError."""
     if not image_bytes and not (text and text.strip()):
         raise ValueError("cần image_bytes hoặc text")
 
@@ -111,8 +141,12 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
 
     try:
         out = call_model(prompt, image_bytes, primary_model, _parse, deadline=primary_deadline)
+        if image_bytes:
+            _ensure_non_chat_image_advice(out)
         out["analysis_source"] = "primary"
         return out
+    except ImageUnreadable:
+        raise
     except AIError as primary_err:
         if not fb_model:
             raise
@@ -128,6 +162,8 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
         out = call_model(prompt, image_bytes, fb_model, _parse, deadline=remaining)
         # Nova Pro hay bịa câu trích (KET_QUA.md), nên bỏ flagged_sentences khi dùng kết quả dự phòng
         out["flagged_sentences"] = []
+        if image_bytes:
+            _ensure_non_chat_image_advice(out)
         # Nova hay sai bước (7/12) và có lúc xếp nhầm lừa đảo thành bình thường (22/25 đúng),
         # nên kết quả dự phòng không bao giờ báo "An toàn" và không đưa ra dự đoán bước tiếp theo
         if out.get("risk_level") == "safe":
@@ -163,6 +199,8 @@ def call_model(prompt, image_bytes, model, parse, deadline=DEADLINE):
             if isinstance(e.reason, TimeoutError):
                 raise AITimeout() from e
             raise AIError(type(e).__name__) from e
+        except InvalidImageError as e:
+            raise ImageUnreadable("model không đọc được ảnh") from e
         except (LLMError, http.client.HTTPException, OSError) as e:
             raise AIError(type(e).__name__) from e
         except (ValueError, KeyError, IndexError, jsonschema.ValidationError) as e:
