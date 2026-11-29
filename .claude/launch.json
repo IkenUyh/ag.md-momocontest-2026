@@ -1,0 +1,43 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "D:\\ag.md-momocontest-2026\\backend\\.venv\\Scripts\\uvicorn.exe",
+      "runtimeArgs": [
+        "app.main:app",
+        "--reload",
+        "--port",
+        "8000",
+        "--app-dir",
+        "D:\\ag.md-momocontest-2026\\backend"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+      "runtimeArgs": [
+        "--prefix",
+        "D:\\ag.md-momocontest-2026\\frontend",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "frontend-5174",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/ag.md-momocontest-2026/frontend/node_modules/vite/bin/vite.js",
+        "D:/ag.md-momocontest-2026/frontend",
+        "--port",
+        "5174",
+        "--strictPort",
+        "--mode",
+        "mock"
+      ],
+      "port": 5174
+    }
+  ]
+}
