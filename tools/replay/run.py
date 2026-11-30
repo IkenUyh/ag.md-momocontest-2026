@@ -78,13 +78,18 @@ def run_case(api, case):
             a = ev["analysis"]
             evidence_turn[ev["id"]] = i
             latest = merged["predictions"][0] if merged.get("predictions") else None
+            created_here = (
+                latest is not None
+                and a.get("next_step_prediction") is not None
+                and latest["created_at"] == ev["created_at"]
+            )
             turns.append({
                 "risk_level": a["risk_level"],
                 "case_risk_level": merged["risk_level"],
                 "scenario": merged.get("scenario"),
                 "current_step": merged.get("current_step"),
                 "next_step_prediction": a.get("next_step_prediction"),
-                "prediction_created_at": latest["created_at"] if latest else None,
+                "prediction_created_at": latest["created_at"] if created_here else None,
                 "flagged": [f["quote"] for f in a.get("flagged_sentences", [])][:3],
                 "advice": (a.get("advice") or [None])[0],
                 "analysis_source": a.get("analysis_source", "primary"),
