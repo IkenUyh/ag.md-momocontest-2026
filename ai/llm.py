@@ -117,6 +117,16 @@ def chat(prompt, image_bytes=None, model=None, timeout=55):
     return pii.unmask(text, mapping), usage, secs
 
 
+def _chat_completions_url(base_url):
+    """Ghép đường dẫn /chat/completions tương thích cả proxy gốc lẫn endpoint /v1 hoặc /openai."""
+    base = base_url.strip().rstrip("/")
+    if base.endswith("/chat/completions"):
+        return base
+    if base.endswith(("/v1", "/openai")):
+        return base + "/chat/completions"
+    return base + "/v1/chat/completions"
+
+
 def _chat_raw(prompt, image_bytes, model, timeout):
     if model.startswith("bedrock:"):
         t = time.time()
@@ -136,7 +146,7 @@ def _chat_raw(prompt, image_bytes, model, timeout):
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": content}]}).encode()
     try:
         req = urllib.request.Request(
-            base_url + "/v1/chat/completions",
+            _chat_completions_url(base_url),
             body,
             # User-Agent riêng vì Cloudflare chặn mặc định của Python (lỗi 1010)
             {"Authorization": "Bearer " + api_key, "Content-Type": "application/json", "User-Agent": "momo-contest/0.1"},
@@ -146,26 +156,39 @@ def _chat_raw(prompt, image_bytes, model, timeout):
 
     t = time.time()
     try:
-        d = json.load(urllib.request.urlopen(req, timeout=timeout))
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            d = json.load(resp)
     except TimeoutError:
         raise
     except urllib.error.HTTPError as e:
-        if image_bytes and e.code == 400:
-            try:
-                body_lower = e.read(2048).decode("utf-8", errors="ignore").lower()
-            except Exception:  # noqa: BLE001
-                body_lower = ""
-            config_markers = ("model", "api key", "quota", "billing", "unauthorized", "rate limit")
-            image_markers = ("image", "media", "pixel", "dimension", "decode")
-            if any(k in body_lower for k in image_markers) or not any(
-                k in body_lower for k in config_markers
-            ):
-                raise InvalidImageError("model rejected image (HTTP 400)") from e
-        raise
-    except urllib.error.URLError:
-        raise
-    except (http.client.HTTPException, ConnectionError, ValueError) as e:
+        try:
+            if image_bytes and e.code == 400:
+                try:
+                    body_lower = e.read(2048).decode("utf-8", errors="ignore").lower()
+                except Exception:  # noqa: BLE001
+                    body_lower = ""
+                config_markers = ("model", "api key", "quota", "billing", "unauthorized", "rate limit")
+                image_markers = ("image", "media", "pixel", "dimension", "decode")
+                if any(k in body_lower for k in image_markers) or not any(
+                    k in body_lower for k in config_markers
+                ):
+                    raise InvalidImageError("model rejected image (HTTP 400)") from e
+            raise LLMError(f"HTTP {e.code}") from e
+        finally:
+            e.close()
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, TimeoutError):
+            raise TimeoutError(f"http timeout: {type(e.reason).__name__}") from e
+        raise LLMError(f"URLError: {type(e.reason).__name__}") from e
+    except (http.client.HTTPException, ConnectionError, OSError, ValueError) as e:
         raise LLMError(type(e).__name__) from e
 
+    try:
+        content_text = d["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as e:
+        raise LLMError("invalid response payload") from e
+    if not isinstance(content_text, str):
+        raise LLMError("invalid response payload")
+
     logging.getLogger("ai").info("model=%s tokens=%s secs=%.1f", model, d.get("usage"), time.time() - t)
-    return d["choices"][0]["message"]["content"], d.get("usage", {}), time.time() - t
+    return content_text, d.get("usage", {}), time.time() - t
