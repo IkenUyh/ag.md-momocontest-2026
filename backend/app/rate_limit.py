@@ -65,6 +65,7 @@ class SlidingWindowRateLimiter:
 
 ai_rate_limiter = SlidingWindowRateLimiter()
 lookup_rate_limiter = SlidingWindowRateLimiter()
+write_rate_limiter = SlidingWindowRateLimiter()
 
 
 def get_client_ip(request: Request) -> str:
@@ -89,36 +90,37 @@ def get_client_ip(request: Request) -> str:
     return "unknown"
 
 
-def require_ai_rate_limit(request: Request) -> None:
-    """Dependency kiểm tra giới hạn tần suất cho các endpoint có gọi AI."""
-    limit = config.settings.rate_limit_ai_per_minute
+def _enforce_rate_limit(
+    request: Request,
+    limiter: SlidingWindowRateLimiter,
+    limit: int,
+) -> None:
+    """Kiểm tra giới hạn tần suất theo IP trên cửa sổ trượt dùng chung cho các dependency."""
     window_seconds = config.settings.rate_limit_window_seconds
     if limit <= 0 or window_seconds <= 0:
         return
 
     client_ip = get_client_ip(request)
-    allowed, _retry_after = ai_rate_limiter.check_and_record(
+    allowed, _retry_after = limiter.check_and_record(
         client_ip,
         limit=limit,
         window_seconds=float(window_seconds),
     )
     if not allowed:
         raise AppError(429, "RATE_LIMITED")
+
+
+def require_ai_rate_limit(request: Request) -> None:
+    """Dependency kiểm tra giới hạn tần suất cho các endpoint có gọi AI."""
+    _enforce_rate_limit(request, ai_rate_limiter, config.settings.rate_limit_ai_per_minute)
 
 
 def require_lookup_rate_limit(request: Request) -> None:
     """Dependency kiểm tra giới hạn tần suất cho endpoint tra cứu công khai."""
-    limit = config.settings.rate_limit_lookup_per_minute
-    window_seconds = config.settings.rate_limit_window_seconds
-    if limit <= 0 or window_seconds <= 0:
-        return
+    _enforce_rate_limit(request, lookup_rate_limiter, config.settings.rate_limit_lookup_per_minute)
 
-    client_ip = get_client_ip(request)
-    allowed, _retry_after = lookup_rate_limiter.check_and_record(
-        client_ip,
-        limit=limit,
-        window_seconds=float(window_seconds),
-    )
-    if not allowed:
-        raise AppError(429, "RATE_LIMITED")
+
+def require_write_rate_limit(request: Request) -> None:
+    """Dependency kiểm tra giới hạn tần suất cho các endpoint ghi cơ sở dữ liệu không gọi AI."""
+    _enforce_rate_limit(request, write_rate_limiter, config.settings.rate_limit_write_per_minute)
 

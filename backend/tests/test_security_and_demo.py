@@ -38,6 +38,7 @@ def env_setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             upload_dir=str(upload_dir),
             frontend_url="",
             rate_limit_ai_per_minute=20,
+            rate_limit_write_per_minute=30,
             rate_limit_window_seconds=60,
         ),
     )
@@ -190,6 +191,86 @@ def test_rate_limit_enforced_per_ip_on_ai_endpoints(
     # Các endpoint đọc không gọi AI vẫn hoạt động với IP đang bị giới hạn AI
     assert client.get("/api/health", headers={"X-Forwarded-For": "203.0.113.10"}).status_code == 200
     assert client.get("/api/ops/cases", headers={"X-Forwarded-For": "203.0.113.10"}).status_code == 200
+
+
+def test_rate_limit_enforced_per_ip_on_write_endpoints(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _session_local = env_setup
+    monkeypatch.setenv("RATE_LIMIT_WRITE_PER_MINUTE", "15")
+    assert config.load_settings().rate_limit_write_per_minute == 15
+
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(
+            config.settings,
+            rate_limit_ai_per_minute=20,
+            rate_limit_write_per_minute=2,
+            rate_limit_window_seconds=60,
+        ),
+    )
+
+    device_headers = {"X-Device-Id": "dev-write-rate-limit"}
+    ip_a = {**device_headers, "X-Forwarded-For": "203.0.113.20"}
+    ip_b = {**device_headers, "X-Forwarded-For": "203.0.113.21"}
+
+    # 2 lượt ghi đầu tiên trên IP A qua được ngưỡng 2 lượt/phút
+    create_res = client.post(
+        "/api/cases",
+        headers=ip_a,
+        json={"title": "Hồ sơ test write limit", "channel": "zalo"},
+    )
+    assert create_res.status_code == 201
+    case_id = create_res.json()["id"]
+
+    share_res = client.post(f"/api/cases/{case_id}/share", headers=ip_a)
+    assert share_res.status_code == 201
+
+    # Vượt ngưỡng: cả tạo hồ sơ và tạo link chia sẻ đều trả 429 RATE_LIMITED dù giả mạo đầu X-Forwarded-For
+    blocked_create = client.post(
+        "/api/cases",
+        headers={**device_headers, "X-Forwarded-For": "198.51.100.1, 203.0.113.20"},
+        json={"title": "Spam tạo hồ sơ", "channel": "zalo"},
+    )
+    assert blocked_create.status_code == 429
+    assert blocked_create.json() == {
+        "error": {
+            "code": "RATE_LIMITED",
+            "message": "Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.",
+        }
+    }
+
+    blocked_share = client.post(
+        f"/api/cases/{case_id}/share",
+        headers={**device_headers, "X-Forwarded-For": "198.51.100.2, 203.0.113.20"},
+    )
+    assert blocked_share.status_code == 429
+    assert blocked_share.json()["error"]["code"] == "RATE_LIMITED"
+
+    # IP khác không bị ảnh hưởng
+    other_create = client.post(
+        "/api/cases",
+        headers=ip_b,
+        json={"title": "Hồ sơ từ IP khác", "channel": "sms"},
+    )
+    assert other_create.status_code == 201
+    other_share = client.post(
+        f"/api/cases/{other_create.json()['id']}/share",
+        headers=ip_b,
+    )
+    assert other_share.status_code == 201
+
+    # Endpoint đọc và endpoint AI vẫn hoạt động độc lập với write_rate_limiter
+    assert client.get(f"/api/cases/{case_id}", headers=ip_a).status_code == 200
+    assert (
+        client.post(
+            f"/api/cases/{case_id}/evidence",
+            headers=ip_a,
+            data={"kind": "text", "content": "Bằng chứng vẫn gửi được"},
+        ).status_code
+        == 200
+    )
 
 
 def test_backend_source_has_no_print_or_secret_literals() -> None:
