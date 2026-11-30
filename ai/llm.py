@@ -26,6 +26,9 @@ class InvalidImageError(LLMError):
     """Model từ chối ảnh đầu vào vì không giải mã được hoặc định dạng ảnh không hợp lệ."""
 
 
+_NO_RESPONSE_FORMAT_MODELS = set()
+
+
 def _load_env():
     f = Path(__file__).with_name(".env")
     if f.exists():
@@ -56,7 +59,7 @@ def _bedrock_client(region, timeout):
     return get_session().create_client("bedrock-runtime", region_name=region, config=cfg)
 
 
-def _bedrock(model, prompt, image_bytes, timeout):
+def _bedrock(model, prompt, image_bytes, timeout, system_prompt=None):
     """Converse API qua botocore (SigV4), tự làm mới credential trên EC2."""
     from botocore.exceptions import BotoCoreError, ClientError, ConnectTimeoutError, ReadTimeoutError
 
@@ -65,13 +68,16 @@ def _bedrock(model, prompt, image_bytes, timeout):
         # Converse SDK nhận raw bytes, không mã hóa base64
         content.insert(0, {"image": {"format": _image_format(image_bytes), "source": {"bytes": image_bytes}}})
     region = (os.environ.get("AWS_REGION") or os.environ.get("BEDROCK_REGION") or "us-east-1").strip()
+    converse_kwargs = {
+        "modelId": model,
+        "messages": [{"role": "user", "content": content}],
+        "inferenceConfig": {"maxTokens": 8000},
+    }
+    if system_prompt:
+        converse_kwargs["system"] = [{"text": system_prompt}]
     try:
         client = _bedrock_client(region, timeout)
-        d = client.converse(
-            modelId=model,
-            messages=[{"role": "user", "content": content}],
-            inferenceConfig={"maxTokens": 8000},
-        )
+        d = client.converse(**converse_kwargs)
     except (ConnectTimeoutError, ReadTimeoutError) as e:
         raise TimeoutError(f"bedrock timeout: {type(e).__name__}") from e
     except ClientError as e:
@@ -99,7 +105,7 @@ def _bedrock(model, prompt, image_bytes, timeout):
     return "".join(c.get("text", "") for c in d["output"]["message"]["content"]), usage
 
 
-def chat(prompt, image_bytes=None, model=None, timeout=55):
+def chat(prompt, image_bytes=None, model=None, timeout=55, system_prompt=None, response_format=None):
     """Trả về (text, usage, giây). Ảnh JPEG, PNG hoặc WebP.
 
     Số điện thoại và số tài khoản trong prompt được che trước khi gửi và trả lại trong kết quả
@@ -113,7 +119,12 @@ def chat(prompt, image_bytes=None, model=None, timeout=55):
         prompt, mapping = pii.mask(prompt)
         if mapping:
             prompt = pii.NOTE + "\n\n" + prompt
-    text, usage, secs = _chat_raw(prompt, image_bytes, model, timeout)
+    extra = {}
+    if system_prompt is not None:
+        extra["system_prompt"] = system_prompt
+    if response_format is not None:
+        extra["response_format"] = response_format
+    text, usage, secs = _chat_raw(prompt, image_bytes, model, timeout, **extra)
     return pii.unmask(text, mapping), usage, secs
 
 
@@ -127,10 +138,39 @@ def _chat_completions_url(base_url):
     return base + "/v1/chat/completions"
 
 
-def _chat_raw(prompt, image_bytes, model, timeout):
+def _is_response_format_rejection(body_lower, has_image):
+    rf_markers = ("response_format", "json_object", "json_schema", "structured output", "unsupported parameter")
+    if any(k in body_lower for k in rf_markers):
+        return True
+    config_markers = ("api key", "quota", "billing", "unauthorized", "rate limit")
+    return not has_image and not any(k in body_lower for k in config_markers)
+
+
+def _send_openai_request(url, api_key, payload, timeout):
+    body = json.dumps(payload).encode()
+    try:
+        req = urllib.request.Request(
+            url,
+            body,
+            # User-Agent riêng vì Cloudflare chặn mặc định của Python (lỗi 1010)
+            {"Authorization": "Bearer " + api_key, "Content-Type": "application/json", "User-Agent": "momo-contest/0.1"},
+        )
+    except ValueError as e:
+        raise LLMError("LLM_BASE_URL không hợp lệ") from e
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.load(resp)
+
+
+def _chat_raw(prompt, image_bytes, model, timeout, system_prompt=None, response_format=None):
     if model.startswith("bedrock:"):
         t = time.time()
-        text, usage = _bedrock(model.removeprefix("bedrock:"), prompt, image_bytes, timeout)
+        text, usage = _bedrock(
+            model.removeprefix("bedrock:"),
+            prompt,
+            image_bytes,
+            timeout,
+            system_prompt=system_prompt,
+        )
         logging.getLogger("ai").info("model=%s tokens=%s secs=%.1f", model, usage, time.time() - t)
         return text, usage, time.time() - t
 
@@ -143,45 +183,58 @@ def _chat_raw(prompt, image_bytes, model, timeout):
     if image_bytes:
         b64 = base64.b64encode(image_bytes).decode()
         content.append({"type": "image_url", "image_url": {"url": f"data:image/{_image_format(image_bytes)};base64,{b64}"}})
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": content}]}).encode()
-    try:
-        req = urllib.request.Request(
-            _chat_completions_url(base_url),
-            body,
-            # User-Agent riêng vì Cloudflare chặn mặc định của Python (lỗi 1010)
-            {"Authorization": "Bearer " + api_key, "Content-Type": "application/json", "User-Agent": "momo-contest/0.1"},
-        )
-    except ValueError as e:
-        raise LLMError("LLM_BASE_URL không hợp lệ") from e
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": content})
+
+    url = _chat_completions_url(base_url)
+    use_response_format = response_format is not None and (base_url, model) not in _NO_RESPONSE_FORMAT_MODELS
+    payload = {"model": model, "messages": messages}
+    if use_response_format:
+        payload["response_format"] = response_format
 
     t = time.time()
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            d = json.load(resp)
-    except TimeoutError:
-        raise
-    except urllib.error.HTTPError as e:
+    d = None
+    for attempt in range(2):
         try:
-            if image_bytes and e.code == 400:
-                try:
-                    body_lower = e.read(2048).decode("utf-8", errors="ignore").lower()
-                except Exception:  # noqa: BLE001
-                    body_lower = ""
-                config_markers = ("model", "api key", "quota", "billing", "unauthorized", "rate limit")
-                image_markers = ("image", "media", "pixel", "dimension", "decode")
-                if any(k in body_lower for k in image_markers) or not any(
-                    k in body_lower for k in config_markers
-                ):
-                    raise InvalidImageError("model rejected image (HTTP 400)") from e
-            raise LLMError(f"HTTP {e.code}") from e
-        finally:
-            e.close()
-    except urllib.error.URLError as e:
-        if isinstance(e.reason, TimeoutError):
-            raise TimeoutError(f"http timeout: {type(e.reason).__name__}") from e
-        raise LLMError(f"URLError: {type(e.reason).__name__}") from e
-    except (http.client.HTTPException, ConnectionError, OSError, ValueError) as e:
-        raise LLMError(type(e).__name__) from e
+            call_timeout = timeout if attempt == 0 else max(1.0, float(timeout) - (time.time() - t))
+            d = _send_openai_request(url, api_key, payload, call_timeout)
+            break
+        except TimeoutError:
+            raise
+        except urllib.error.HTTPError as e:
+            try:
+                body_lower = ""
+                if e.code in (400, 422) and (use_response_format or (image_bytes and e.code == 400)):
+                    try:
+                        body_lower = e.read(2048).decode("utf-8", errors="ignore").lower()
+                    except Exception:  # noqa: BLE001
+                        body_lower = ""
+
+                if attempt == 0 and use_response_format and e.code in (400, 422) and _is_response_format_rejection(body_lower, bool(image_bytes)):
+                    _NO_RESPONSE_FORMAT_MODELS.add((base_url, model))
+                    logging.getLogger("ai").warning("response_format_unsupported model=%s status=%d", model, e.code)
+                    payload.pop("response_format", None)
+                    use_response_format = False
+                    continue
+
+                if image_bytes and e.code == 400:
+                    config_markers = ("model", "api key", "quota", "billing", "unauthorized", "rate limit")
+                    image_markers = ("image", "media", "pixel", "dimension", "decode")
+                    if any(k in body_lower for k in image_markers) or not any(
+                        k in body_lower for k in config_markers
+                    ):
+                        raise InvalidImageError("model rejected image (HTTP 400)") from e
+                raise LLMError(f"HTTP {e.code}") from e
+            finally:
+                e.close()
+        except urllib.error.URLError as e:
+            if isinstance(e.reason, TimeoutError):
+                raise TimeoutError(f"http timeout: {type(e.reason).__name__}") from e
+            raise LLMError(f"URLError: {type(e.reason).__name__}") from e
+        except (http.client.HTTPException, ConnectionError, OSError, ValueError) as e:
+            raise LLMError(type(e).__name__) from e
 
     try:
         content_text = d["choices"][0]["message"]["content"]

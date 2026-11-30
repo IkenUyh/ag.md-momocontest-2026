@@ -217,9 +217,9 @@ def test_cp2_seen_in_cases_across_devices_forces_min_check_and_hides_other_detai
     ]
     ev_idx = 0
 
-    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, system_prompt: str | None = None, **_kwargs: Any):
         nonlocal ev_idx
-        if "flagged_sentences" in prompt and ev_idx < len(ev_responses):
+        if "flagged_sentences" in (system_prompt or prompt) and ev_idx < len(ev_responses):
             out = ev_responses[ev_idx]
             ev_idx += 1
             return json.dumps(out, ensure_ascii=False), {"total_tokens": 20}, 0.1

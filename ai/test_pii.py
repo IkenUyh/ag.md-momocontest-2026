@@ -56,4 +56,27 @@ os.environ.pop("LLM_MASK_PII")
 llm.chat("xin chào", model="fake")
 assert seen["prompt"] == "xin chào", seen
 
+# system_prompt giữ nguyên, chỉ che prompt (user message)
+seen_sys = {}
+
+
+def fake_raw_sys(prompt, image_bytes, model, timeout, system_prompt=None, response_format=None):
+    seen_sys["prompt"] = prompt
+    seen_sys["system_prompt"] = system_prompt
+    seen_sys["response_format"] = response_format
+    return '{"accounts": ["[SO_TK_1]"]}', {}, 0.1
+
+
+llm._chat_raw = fake_raw_sys
+res, _, _ = llm.chat(
+    "STK 0000 1111 2222",
+    model="fake",
+    system_prompt="Hệ thống mẫu 0900 000 001 giữ nguyên",
+    response_format={"type": "json_object"},
+)
+assert "0000 1111 2222" not in seen_sys["prompt"] and seen_sys["prompt"].startswith(pii.NOTE)
+assert seen_sys["system_prompt"] == "Hệ thống mẫu 0900 000 001 giữ nguyên"
+assert seen_sys["response_format"] == {"type": "json_object"}
+assert json.loads(res)["accounts"] == ["0000 1111 2222"], res
+
 print("ok")

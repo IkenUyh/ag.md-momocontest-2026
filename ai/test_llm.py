@@ -110,8 +110,106 @@ try:
         raise SystemExit("phải ném TimeoutError cho URLError(TimeoutError)")
     except TimeoutError:
         pass
+
+    # 6. OpenAI-compatible hỗ trợ system_prompt và response_format (kèm fallback khi 400 từ chối response_format)
+    import json  # noqa: E402
+
+    sent_payloads = []
+
+    class _FakeHttpResp:
+        def __init__(self, body_dict):
+            self._data = json.dumps(body_dict).encode()
+
+        def read(self):
+            return self._data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def _capture_urlopen(req, timeout=0):
+        sent_payloads.append(json.loads(req.data.decode()))
+        return _FakeHttpResp({
+            "choices": [{"message": {"content": '{"ok": true}'}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 3, "total_tokens": 13},
+        })
+
+    urllib.request.urlopen = _capture_urlopen
+    llm._NO_RESPONSE_FORMAT_MODELS.clear()
+    txt, _, _ = llm.chat(
+        "user msg",
+        model="ag/gemini-3.8-flash-low",
+        system_prompt="sys msg",
+        response_format={"type": "json_object"},
+    )
+    assert txt == '{"ok": true}'
+    assert sent_payloads[-1]["messages"] == [
+        {"role": "system", "content": "sys msg"},
+        {"role": "user", "content": [{"type": "text", "text": "user msg"}]},
+    ]
+    assert sent_payloads[-1]["response_format"] == {"type": "json_object"}
+
+    llm.chat("only user", model="ag/gemini-3.8-flash-low")
+    assert sent_payloads[-1]["messages"] == [
+        {"role": "user", "content": [{"type": "text", "text": "only user"}]},
+    ]
+    assert "response_format" not in sent_payloads[-1]
+
+    # Fallback khi model từ chối response_format (text và cả khi kèm ảnh)
+    for img in (None, b"\x89PNG...."):
+        llm._NO_RESPONSE_FORMAT_MODELS.clear()
+        sent_payloads.clear()
+
+        def _reject_rf_then_ok(req, timeout=0):
+            payload = json.loads(req.data.decode())
+            sent_payloads.append(payload)
+            if "response_format" in payload:
+                raise urllib.error.HTTPError(
+                    req.full_url,
+                    400,
+                    "Bad Request",
+                    {},
+                    io.BytesIO(b'{"error": {"message": "response_format json_object is not supported"}}'),
+                )
+            return _FakeHttpResp({"choices": [{"message": {"content": '{"fallback": true}'}}], "usage": {}})
+
+        urllib.request.urlopen = _reject_rf_then_ok
+        txt, _, _ = llm.chat(
+            "hỏi",
+            image_bytes=img,
+            model="model-no-rf",
+            system_prompt="sys",
+            response_format={"type": "json_object"},
+        )
+        assert txt == '{"fallback": true}'
+        assert len(sent_payloads) == 2
+        assert "response_format" in sent_payloads[0]
+        assert "response_format" not in sent_payloads[1]
+        # Lần gọi kế tiếp trên cùng model không gửi response_format nữa
+        sent_payloads.clear()
+        llm.chat("hỏi 2", image_bytes=img, model="model-no-rf", response_format={"type": "json_object"})
+        assert len(sent_payloads) == 1 and "response_format" not in sent_payloads[0]
+    llm._NO_RESPONSE_FORMAT_MODELS.clear()
 finally:
     urllib.request.urlopen = orig_urlopen
+
+# 7. Bedrock nhận system_prompt thành trường system và bỏ qua response_format
+llm._bedrock_client = fake_client_factory("ok")
+seen.clear()
+llm.chat(
+    "hỏi",
+    model="bedrock:us.amazon.nova-pro-v1:0",
+    system_prompt="hệ thống",
+    response_format={"type": "json_object"},
+)
+assert seen["converse_kwargs"]["system"] == [{"text": "hệ thống"}]
+assert "response_format" not in seen["converse_kwargs"]
+
+seen.clear()
+llm.chat("hỏi", model="bedrock:us.amazon.nova-pro-v1:0")
+assert "system" not in seen["converse_kwargs"]
 
 print("ok")
 

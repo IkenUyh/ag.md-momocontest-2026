@@ -93,7 +93,7 @@ except ValueError:
 seen_models = []
 
 
-def fallback_on_error(prompt, image_bytes=None, model=None, timeout=55):
+def fallback_on_error(prompt, image_bytes=None, model=None, timeout=55, **_kwargs):
     seen_models.append((model, timeout))
     if model == "ag/gemini-3.8-flash-low":
         raise urllib.error.URLError("upstream 521")
@@ -122,7 +122,7 @@ safe_example = json.loads(
 assert safe_example["risk_level"] == "safe"
 
 
-def fallback_says_safe(prompt, image_bytes=None, model=None, timeout=55):
+def fallback_says_safe(prompt, image_bytes=None, model=None, timeout=55, **_kwargs):
     if model == "ag/gemini-3.8-flash-low":
         raise urllib.error.URLError("upstream 522")
     return json.dumps(safe_example, ensure_ascii=False), {}, 0.5
@@ -143,7 +143,7 @@ assert out["next_step_prediction"] is None
 seen_models.clear()
 
 
-def fallback_on_timeout(prompt, image_bytes=None, model=None, timeout=55):
+def fallback_on_timeout(prompt, image_bytes=None, model=None, timeout=55, **_kwargs):
     seen_models.append(model)
     if model == "ag/gemini-3.8-flash-low":
         raise TimeoutError("timeout")
@@ -367,7 +367,7 @@ try:
         ],
     }
 
-    def _primary_fail_then_fb(prompt, image_bytes=None, model=None, timeout=55):
+    def _primary_fail_then_fb(prompt, image_bytes=None, model=None, timeout=55, **_kwargs):
         if model == "ag/gemini-3.8-flash-low":
             raise urllib.error.URLError("upstream down")
         return json.dumps(fb_grounding_reply, ensure_ascii=False), {}, 0.2
@@ -407,5 +407,31 @@ try:
     jsonschema.validate(img_grounded_out, analyze.SCHEMA)
 finally:
     analyze.logger.removeHandler(_log_handler)
+
+# Kiểm tra tách system_prompt cố định, user_prompt biến thiên, rút gọn schema và bật response_format
+captured = []
+
+
+def _capture_chat(prompt, image_bytes=None, model=None, timeout=55, system_prompt=None, response_format=None):
+    captured.append({
+        "prompt": prompt,
+        "system_prompt": system_prompt,
+        "response_format": response_format,
+    })
+    return json.dumps(safe_example, ensure_ascii=False), {}, 0.1
+
+
+analyze.chat = _capture_chat
+analyze.analyze_evidence(text="Chào anh, chiều nay họp nhé.", case_summary="Hồ sơ A")
+analyze.analyze_evidence(text="Mai đi ăn phở không?", case_summary=None)
+assert len(captured) == 2
+assert captured[0]["system_prompt"] and captured[0]["system_prompt"] == captured[1]["system_prompt"]
+assert "additionalProperties" not in captured[0]["system_prompt"]
+assert "Chào anh, chiều nay họp nhé." not in captured[0]["system_prompt"]
+assert "Tóm tắt hồ sơ trước đó: Hồ sơ A" in captured[0]["prompt"]
+assert "Chào anh, chiều nay họp nhé." in captured[0]["prompt"]
+assert "Thư viện kịch bản hợp lệ" not in captured[0]["prompt"]
+assert captured[0]["response_format"] == {"type": "json_object"}
+assert captured[1]["response_format"] == {"type": "json_object"}
 
 print("ok")

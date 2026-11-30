@@ -388,7 +388,7 @@ def test_cp2_recall_uses_prediction_created_at_confirmed_phrase_auto_link_and_vq
         },
     ]
 
-    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, **_kwargs: Any):
         captured_prompts.append(prompt)
         return json.dumps(replies.pop(0), ensure_ascii=False), {}, 0.1
 
@@ -486,7 +486,7 @@ def test_fallback_result_neither_confirms_nor_creates_predictions(
 
     primary_down = {"value": False}
 
-    def fake_chat(prompt, image_bytes=None, model=None, timeout=55):
+    def fake_chat(prompt, image_bytes=None, model=None, timeout=55, **_kwargs):
         if model == "test-model" and primary_down["value"]:
             raise ai_analyze.urllib.error.URLError("upstream 521")
         step = 3 if primary_down["value"] else 2

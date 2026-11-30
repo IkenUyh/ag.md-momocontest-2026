@@ -126,7 +126,7 @@ def test_transfer_risky_to_safe_verdict_and_no_auto_case(
     ]
     calls = 0
 
-    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, **_kwargs: Any):
         nonlocal calls
         out = responses[calls]
         calls += 1
@@ -194,7 +194,7 @@ def test_transfer_first_turn_always_asks_even_if_model_returns_verdict(
     }
     prompts: list[str] = []
 
-    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, **_kwargs: Any):
         prompts.append(prompt)
         return json.dumps(verdict, ensure_ascii=False), {"total_tokens": 30}, 0.2
 
@@ -282,7 +282,7 @@ def test_transfer_risky_to_danger_verdict_opens_case_with_scenario_title(
     ]
     calls = 0
 
-    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, **_kwargs: Any):
         nonlocal calls
         out = responses[calls]
         calls += 1
@@ -404,7 +404,7 @@ def test_transfer_linked_case_preserves_id_passes_summary_and_raises_max_amount(
 
     captured_prompts: list[str] = []
 
-    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, **_kwargs: Any):
         captured_prompts.append(prompt)
         return (
             json.dumps(
@@ -468,7 +468,7 @@ def test_transfer_hard_caps_at_three_questions_even_if_model_keeps_asking(
     client, _session_local = env_setup
     headers = {"X-Device-Id": "dev-c2-cap3"}
 
-    def always_ask_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55):
+    def always_ask_chat(prompt: str, image_bytes=None, model=None, timeout: float = 55, **_kwargs: Any):
         return (
             json.dumps(
                 {
@@ -741,3 +741,55 @@ def test_transfer_primary_http_521_522_and_timeout_via_urlopen_triggers_fallback
     assert body["verdict"]["scenario"]["id"] == "gia-danh-cong-an"
     assert "checkpoint=cp2" in caplog.text
     assert "type=hard_rules" in caplog.text
+
+
+def test_transfer_run_check_splits_system_prompt_and_compacts_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.transfer_ai import run_transfer_check
+
+    captured: list[dict[str, Any]] = []
+
+    def fake_chat(
+        prompt: str,
+        image_bytes=None,
+        model=None,
+        timeout: float = 55,
+        system_prompt: str | None = None,
+        response_format: dict[str, Any] | None = None,
+    ):
+        captured.append({
+            "prompt": prompt,
+            "system_prompt": system_prompt,
+            "response_format": response_format,
+        })
+        return (
+            json.dumps(
+                {
+                    "status": "question",
+                    "question_number": 1,
+                    "question": "Bạn quen người nhận qua đâu?",
+                    "suggested_answers": ["Người thân", "Mới quen qua mạng"],
+                },
+                ensure_ascii=False,
+            ),
+            {},
+            0.1,
+        )
+
+    monkeypatch.setattr(ai_llm, "chat", fake_chat)
+
+    out = run_transfer_check(
+        amount=15_000_000,
+        recipient_name="TRAN VAN A",
+        recipient_account="0000 1111 2222",
+        note="gui tien",
+        rule_reasons=["Số tiền lớn"],
+        qa_history=[],
+    )
+    assert out["status"] == "question"
+    assert len(captured) == 1
+    sys_prompt = captured[0]["system_prompt"] or ""
+    assert sys_prompt
+    assert "additionalProperties" not in sys_prompt
+    assert "oneOf" not in sys_prompt
+    assert "Dữ liệu giao dịch:" in captured[0]["prompt"]
+    assert captured[0]["response_format"] == {"type": "json_object"}

@@ -84,18 +84,29 @@ class Meter:
     def __init__(self, model):
         self.model, self.rate, self.calls = model, price(model), []
 
-    def __call__(self, prompt, image_bytes=None, model=None, timeout=55):
+    def __call__(self, prompt, image_bytes=None, model=None, timeout=55, system_prompt=None, response_format=None):
         if self.model.startswith("bedrock:") and spent() >= BUDGET:
             raise OverBudget
+        extra = {}
+        if system_prompt is not None:
+            extra["system_prompt"] = system_prompt
+        if response_format is not None:
+            extra["response_format"] = response_format
         try:
-            text, usage, secs = REAL_CHAT(prompt, image_bytes, model=self.model, timeout=timeout)
+            text, usage, secs = REAL_CHAT(prompt, image_bytes, model=self.model, timeout=timeout, **extra)
         except urllib.error.HTTPError as e:
             print("  HTTP", e.code, e.read()[:300].decode(errors="replace"))
             raise
         usd = (usage.get("prompt_tokens", 0) * self.rate[0] + usage.get("completion_tokens", 0) * self.rate[1]) / 1e6
         if usd:
             spent(usd)
-        self.calls.append({"tokens": usage.get("total_tokens", 0), "usd": usd, "secs": secs, "text": text})
+        self.calls.append({
+            "prompt_tokens": usage.get("prompt_tokens", 0),
+            "tokens": usage.get("total_tokens", 0),
+            "usd": usd,
+            "secs": secs,
+            "text": text,
+        })
         return text, usage, secs
 
 
@@ -228,6 +239,7 @@ def summarize(rows, calls):
         "trích/số bịa": sum(r.get("fabricated", 0) for r in rows), "tổng câu trích": sum(r.get("quotes", 0) for r in rows),
         "JSON đúng ngay": rate("valid_first"), "lỗi": sum("error" in r for r in rows),
         "giây TV": round(secs[len(secs) // 2], 1) if secs else None, "giây max": round(secs[-1], 1) if secs else None,
+        "token vào/lượt": sum(c.get("prompt_tokens", 0) for c in calls) // len(calls) if calls else 0,
         "token/lượt": sum(c["tokens"] for c in calls) // len(calls) if calls else 0,
         "USD": round(sum(c["usd"] for c in calls), 4),
     }
