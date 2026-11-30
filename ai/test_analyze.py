@@ -295,4 +295,117 @@ finally:
     else:
         os.environ["LLM_API_KEY"] = orig_api_key
 
+# Hậu kiểm câu trích (quote grounding) trên cả đường chính, đường dự phòng và ảnh
+import logging  # noqa: E402
+import jsonschema  # noqa: E402
+
+grounding_source = (
+    "Đối phương: “Vụ án đang   điều tra\nbí mật.”\n"
+    "Tuyệt đối không được kể với người nhà, kể cả con cái."
+)
+grounding_reply = {
+    **example,
+    "flagged_sentences": [
+        # Khớp nguyên văn
+        {
+            "quote": "Tuyệt đối không được kể với người nhà, kể cả con cái.",
+            "tactic": "Cô lập",
+            "explanation": "Giữ nguyên văn.",
+        },
+        # Lệch viết hoa, khoảng trắng, xuống dòng, ngoặc kép cong và dấu câu hai đầu
+        {
+            "quote": '  "vụ án đang điều tra bí mật"! ',
+            "tactic": "Đe dọa",
+            "explanation": "Lệch định dạng.",
+        },
+        # Câu trích bịa hoàn toàn
+        {
+            "quote": "BI_MAT_CAU_TRICH_BIA_KHONG_CO_TRONG_NGUON",
+            "tactic": "Bịa",
+            "explanation": "Không có trong đầu vào.",
+        },
+        # Câu trích rỗng / chỉ dấu câu
+        {
+            "quote": " ... ",
+            "tactic": "Rỗng",
+            "explanation": "Không hợp lệ.",
+        },
+    ],
+}
+
+class _ListHandler(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.messages = []
+
+    def emit(self, record):
+        self.messages.append(record.getMessage())
+
+
+_log_handler = _ListHandler()
+analyze.logger.addHandler(_log_handler)
+try:
+    # 1. Đường model chính với bằng chứng chữ
+    analyze.chat = lambda *a, **k: (json.dumps(grounding_reply, ensure_ascii=False), {}, 0)
+    grounded_out = analyze.analyze_evidence(text=grounding_source)
+    assert [f["quote"] for f in grounded_out["flagged_sentences"]] == [
+        "Tuyệt đối không được kể với người nhà, kể cả con cái.",
+        '  "vụ án đang điều tra bí mật"! ',
+    ], grounded_out["flagged_sentences"]
+    jsonschema.validate(grounded_out, analyze.SCHEMA)
+    assert any("dropped=2" in msg and "kept=2" in msg for msg in _log_handler.messages), _log_handler.messages
+    assert all("BI_MAT_CAU_TRICH_BIA" not in msg and "Vụ án đang" not in msg for msg in _log_handler.messages)
+
+    # 2. Đường model dự phòng với bằng chứng chữ: giữ câu có thật, lọc câu bịa, vẫn không báo safe
+    _log_handler.messages.clear()
+    fb_grounding_reply = {
+        **safe_example,
+        "messages": [{"sender": "other", "text": "Chuyển khoản 500k xác minh ngay", "step_index": None, "sent_at": None}],
+        "flagged_sentences": [
+            {"quote": "CHUYỂN KHOẢN 500K\nXÁC MINH NGAY.", "tactic": "Thúc ép", "explanation": "Có trong văn bản gốc."},
+            {"quote": "CAU_TRICH_BIA_DU_PHONG", "tactic": "Bịa", "explanation": "Không có trong văn bản gốc."},
+        ],
+    }
+
+    def _primary_fail_then_fb(prompt, image_bytes=None, model=None, timeout=55):
+        if model == "ag/gemini-3.8-flash-low":
+            raise urllib.error.URLError("upstream down")
+        return json.dumps(fb_grounding_reply, ensure_ascii=False), {}, 0.2
+
+    analyze.chat = _primary_fail_then_fb
+    fb_grounded_out = analyze.analyze_evidence(
+        text="Chuyển khoản 500k xác minh ngay",
+        model="ag/gemini-3.8-flash-low",
+        fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+    )
+    assert fb_grounded_out["analysis_source"] == "fallback"
+    assert fb_grounded_out["risk_level"] == "check"
+    assert [f["quote"] for f in fb_grounded_out["flagged_sentences"]] == [
+        "CHUYỂN KHOẢN 500K\nXÁC MINH NGAY.",
+    ]
+    jsonschema.validate(fb_grounded_out, analyze.SCHEMA)
+    assert any("dropped=1" in msg and "kept=1" in msg for msg in _log_handler.messages)
+    assert all("CAU_TRICH_BIA_DU_PHONG" not in msg for msg in _log_handler.messages)
+
+    # 3. Bằng chứng ảnh (input_text rỗng): đối chiếu với out["messages"]
+    _log_handler.messages.clear()
+    img_reply = {
+        **example,
+        "messages": [
+            {"sender": "other", "text": "Anh cài app theo link để nhận hoàn tiền nhé.", "step_index": 4, "sent_at": None}
+        ],
+        "flagged_sentences": [
+            {"quote": "anh cài app theo link để nhận hoàn tiền nhé", "tactic": "Gửi link lạ", "explanation": "Khớp lời thoại."},
+            {"quote": "Chuyển 20 triệu vào tài khoản công an", "tactic": "Bịa", "explanation": "Không có trong messages."},
+        ],
+    }
+    analyze.chat = lambda *a, **k: (json.dumps(img_reply, ensure_ascii=False), {}, 0)
+    img_grounded_out = analyze.analyze_evidence(image_bytes=b"\x89PNG\r\n\x1a\n")
+    assert [f["quote"] for f in img_grounded_out["flagged_sentences"]] == [
+        "anh cài app theo link để nhận hoàn tiền nhé",
+    ]
+    jsonschema.validate(img_grounded_out, analyze.SCHEMA)
+finally:
+    analyze.logger.removeHandler(_log_handler)
+
 print("ok")
