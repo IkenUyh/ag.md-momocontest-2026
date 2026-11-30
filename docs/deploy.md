@@ -284,7 +284,7 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `8b4293f` (`8b4293f08712670612632f62c6fc101b45b37041`), gắn tag `v1.0-submit`. Deploy ngày 28/11/2026 bằng `./deploy/deploy.sh main`.
+- Commit `6393aac` (`6393aacdf2bb0a495a15630f5ccb273a5c45d4fa`), gắn tag `v1.0-submit`. Deploy ngày 30/11/2026 bằng `./deploy/deploy.sh main`.
 - Máy chủ chạy AI thật (`USE_MOCK_AI=false`), model gọi qua trammay.xyz.
 - Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Nếu code thay đổi trước lúc khóa code 01/12, chạy lại `deploy.sh`, gắn lại tag bằng `git tag -f -a v1.0-submit <commit>` rồi `git push -f origin v1.0-submit`, và sửa mục này.
 
