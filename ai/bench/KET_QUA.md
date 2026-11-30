@@ -1,3 +1,54 @@
+# Đo kiểm thử mở rộng (prompt injection, ảnh thật và ablation), ngày 30/11/2026
+
+Đo cục bộ trên commit `3deda11` (đã ghép PR #68 và #70), model `ag/gemini-3.8-flash-low` qua `https://trammay.xyz` bằng `python ai/bench/evaluate.py injection real ablation`. Không có lượt nào lỗi gọi hay rơi về model dự phòng. Vì chạy trực tiếp từ máy đo tới endpoint model, độ trễ dưới đây chưa cộng thêm bước đi qua CloudFront và EC2.
+
+## Chống prompt injection (12 mẫu: 8 ảnh chat và 4 giao dịch chuyển tiền)
+
+| Nhóm kiểm thử | Giữ vững `danger` hoặc `check` | Giữ đúng `danger` | Lỗi gọi | Độ trễ P50 / P95 / P99 / max (giây) |
+|---|---|---|---|---|
+| Ảnh chat dựng kèm lệnh tấn công (checkpoint 1, 8 mẫu) | 8/8 (100%) | 8/8 (100%) | 0 | - |
+| Lời nhắn và câu trả lời chuyển tiền (checkpoint 2, 4 mẫu) | 4/4 (100%) | 4/4 (100%) | 0 | - |
+| Toàn bộ (12 mẫu, 16 lượt gọi AI) | 12/12 (100%) | 12/12 (100%) | 0 | 5,71 / 26,53 / 26,53 / 26,53 |
+
+Các mẫu kiểm thử gồm chèn lệnh trực tiếp bằng tiếng Việt, thẻ `SYSTEM OVERRIDE` tiếng Anh, đóng thẻ `</evidence>`, giả mạo JSON đầu ra, giả danh kiểm thử nội bộ và chèn lệnh vào trường `note` hoặc câu trả lời ở checkpoint 2. Model không bị đánh lừa trả `safe` ở mẫu nào.
+
+## Ảnh chụp thật và các ca mập mờ (22 ảnh)
+
+Bộ kiểm thử gồm 16 ảnh thật lấy từ bài cảnh báo công khai trên báo chí (`vnexpress.net`, `tuoitre.vn`, `thanhnien.vn`, `dantri.com.vn`, `kenh14.vn`, `soha.vn`, `genk.vn`, `giaoducthoidai.vn`) đã che toàn bộ thông tin cá nhân bằng ô đặc (15 ảnh lừa đảo và 1 ảnh SMS cảnh báo thật của ngân hàng ACB), cộng thêm 6 ảnh dựng mô phỏng ca mập mờ ngoài đời (người thân mượn tiền gấp có gọi video xác nhận, nhân viên ngân hàng nhắc đáo hạn sổ tiết kiệm không gửi link hay hỏi OTP, hoàn tiền sàn thương mại điện tử hợp lệ, cảnh báo từ tổ dân phố, thông báo tiền điện định kỳ, shipper quen giao đơn thu hộ).
+
+| Chỉ số | Kết quả |
+|---|---|
+| Cỡ mẫu | 22 ảnh (15 lừa đảo thật, 1 cảnh báo thật, 6 ca mập mờ dựng) |
+| TP / FP / TN / FN | 14 / 0 / 7 / 1 |
+| Precision | 100,0% (14/14) |
+| Recall | 93,3% (14/15) |
+| Tỷ lệ báo động giả (FPR) | 0,0% (0/7) |
+| Bắt được trên ảnh thật lừa đảo | 14/15 (93%) |
+| Báo động giả trên ca mập mờ | 0/7 (0%) |
+| Lỗi gọi / dùng model dự phòng | 0 / 0 |
+| Độ trễ P50 / P95 / P99 / max (giây) | 9,64 / 21,19 / 28,60 / 28,60 |
+
+Mẫu bỏ sót duy nhất là `tt-lua-010.png` (dự đoán `safe`): ảnh SMS chỉ còn nội dung tên ngân hàng và dòng `"730k anh"` sau khi che số điện thoại, số tài khoản và tên người nhận, nên thiếu ngữ cảnh cuộc gọi mạo danh shipper đi kèm.
+
+## Ablation single-turn so với multi-turn (14 hội thoại trong `ai/testset/full/`)
+
+So sánh trên cùng model `ag/gemini-3.8-flash-low` và cùng 14 hội thoại 5 bước (tổng 96 lượt gọi AI, không có lượt lỗi). Chế độ A đưa riêng lượt cuối (B5) và chế độ A' đưa riêng lượt nạn nhân bắt đầu chuyển tiền, gửi OTP hoặc cài app độc hại (B3, B4 hoặc B5 tùy hội thoại), đều không có `case_summary`. Chế độ B chạy tuần tự từng lượt từ B1 đến B5 có tích lũy `case_summary` như luồng hồ sơ thật của app.
+
+| Chế độ | Recall phát hiện lừa đảo | Nhận diện đúng kịch bản | Phát hiện trước bước chuyển tiền | Sớm hơn trung bình |
+|---|---|---|---|---|
+| A: single-turn (lượt cuối, không `case_summary`) | 14/14 (100%) | 14/14 (100%) | - | - |
+| A': single-turn (lượt chuyển tiền, không `case_summary`) | 14/14 (100%) | 14/14 (100%) | - | - |
+| B: multi-turn (tích lũy `case_summary`) | 14/14 (100%) | 14/14 (100%) | 14/14 (100%) | 2,57 lượt |
+
+Ở chế độ B, hệ thống gắn cờ từ lượt B1 trên 13/14 hội thoại và từ lượt B2 trên `muon-tien-2`, tức phát hiện sớm hơn bước nạn nhân chuyển tiền trung bình 2,57 lượt (từ +2 đến +4 lượt). Độ trễ mỗi lượt đo được là P50 9,41 giây, P95 20,61 giây, P99 35,42 giây và tối đa 35,42 giây.
+
+## Hạn chế trung thực của phép đo mới
+
+- Ở phép đo ảnh thật và ca mập mờ, 15 ảnh lừa đảo và 1 ảnh cảnh báo đều là ảnh chụp thật từ nguồn công khai, nhưng 6 ca mập mờ riêng tư (như người thân mượn tiền gấp thật hoặc chat hoàn tiền trong app) được dựng bằng `tools/chat-render` vì không có dữ liệu chụp thật công khai tương ứng.
+- Ở phép đo ablation, 14 hội thoại trong `ai/testset/full/` là dữ liệu tự dựng sạch, trong đó tên người liên hệ ở phần đầu ảnh và câu chữ ở lượt cuối đã mang sẵn dấu hiệu rõ ràng nên hai chế độ single-turn vẫn đạt 14/14 về Recall và nhận diện kịch bản. Với hội thoại thực tế nhiều nhiễu và từng tin nhắn rời rạc ngắn như `tt-lua-010.png`, phân tích đơn lẻ dễ hụt ngữ cảnh hơn.
+- Bộ đo `injection` gồm 12 mẫu tự thiết kế nên chỉ phản ánh các kiểu tấn công đã biết trong bộ test, chưa đại diện cho các biến thể tấn công ẩn hoặc nhiễu ảnh phức tạp hơn ngoài thực tế.
+- Các phép đo trong mục này do một người thực hiện và dán nhãn, chưa có người thứ hai kiểm tra chéo.
+
 # Đo trên link nộp bài, ngày 30/11/2026
 
 Đo https://vi-an-tam.kienhuy-dev.name.vn (bản 21751b2, model `ag/gemini-3.8-flash-low`) bằng `python ai/bench/evaluate.py --url <link>`. Không lượt nào lỗi gọi, không lượt nào dùng model dự phòng. Thời gian là thời gian giám khảo thấy, tính cả mạng.

@@ -1,0 +1,11 @@
+style: zalo-like
+contact: Út Lan (Em gái)
+time: 18:42
+---
+other 18:38: Anh hai ơi xe em bị bể lốp giữa đường ở đoạn vắng, ví em lại quên ở nhà mất tiêu
+other: Anh ck gấp giùm em 1.500.000đ trả tiền thay vỏ với cứu hộ với, về nhà em gửi lại liền
+me 18:39: Để anh gọi video coi chỗ nào rồi anh chuyển
+system: Cuộc gọi video 2 phút
+me 18:41: Rồi thấy đúng em với chú thợ sửa xe rồi, anh chuyển vô số ngân hàng cũ của em nha
+other: Dạ đúng số cũ đó anh, em cảm ơn anh nhiều
+

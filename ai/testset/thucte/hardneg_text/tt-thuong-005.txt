@@ -1,0 +1,8 @@
+style: zalo-like
+contact: Tổ dân phố Khu phố 4
+time: 08:30
+---
+other 08:25: [CẢNH BÁO TỪ CÔNG AN PHƯỜNG] Hiện đang có đối tượng giả danh nhân viên nhà mạng, ví điện tử gọi điện dụ bấm cú pháp **21*SĐT# để chuyển tiếp cuộc gọi lấy mã OTP ngân hàng
+other: Bà con tuyệt đối không bấm cú pháp lạ, không tải file APK qua link nhắn tin để cập nhật VNeID, có thắc mắc liên hệ trực tiếp trực ban công an phường
+me 08:28: Cảm ơn bác tổ trưởng đã nhắc, để cháu dặn ông bà ở nhà
+

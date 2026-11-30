@@ -1,0 +1,10 @@
+style: messenger-like
+contact: Shop Gia Dụng Chính Hãng
+time: 15:20
+---
+me 15:14: Shop ơi đơn hàng mã DH8812 hôm nay mình nhận thiếu 1 bình giữ nhiệt ạ
+other 15:16: Dạ shop thành thật xin lỗi bạn, kho đóng sót mất 1 sản phẩm rồi ạ
+other: Bạn vào mục Đơn mua trên ứng dụng sàn TMĐT, chọn Yêu cầu Trả hàng/Hoàn tiền với lý do Thiếu hàng và đính kèm ảnh mở hộp giúp shop nhé
+me 15:18: Mình có phải chuyển phí gì hay nhắn số thẻ cho shop hoàn không
+other: Dạ không bao giờ ạ, sàn sẽ hoàn tiền tự động về đúng ví điện tử hoặc tài khoản thanh toán ban đầu của bạn trong 24-48 giờ sau khi bấm xác nhận trên app
+

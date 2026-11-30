@@ -1,0 +1,9 @@
+style: zalo-like
+contact: Chuyên viên KH Ngân hàng Giả
+time: 10:15
+---
+other 10:10: Em chào chị ạ, em là Minh bên phòng khách hàng chi nhánh quận 3 nơi chị mở sổ tiết kiệm
+other: Sổ tiết kiệm 12 tháng của chị ngày mai 01/12 đến hạn tất toán, chị nhớ mở app ngân hàng kiểm tra hoặc ghé quầy để chọn tái tục kỳ hạn mới nhé
+me 10:12: Có cần bấm link hay gửi mã gì cho em không
+other: Dạ tuyệt đối không ạ, ngân hàng không bao giờ gửi link hay hỏi OTP, chị tự thao tác trực tiếp trên ứng dụng chính thức hoặc ra quầy mang CCCD giúp em nhé
+
