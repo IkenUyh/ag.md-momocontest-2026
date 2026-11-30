@@ -7,15 +7,24 @@ một tài khoản nhận tiền có thể phục vụ nhiều kịch bản củ
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import threading
+import time
 from collections.abc import Iterable
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import CaseEntityModel, CaseModel, list_ops_cases, not_test_traffic
+from app.models import (
+    CaseEntityModel,
+    CaseModel,
+    get_cluster_reviews,
+    list_ops_cases,
+    not_test_traffic,
+)
 from app.services.cases_service import compute_max_amount
 from app.services.entities import normalize_account_entity
 from app.services.masking import mask_account, mask_phone
@@ -23,6 +32,20 @@ from app.services.masking import mask_account, mask_phone
 RISKY_LEVELS = ("check", "danger")
 _RISK_ORDER = {"safe": 0, "check": 1, "danger": 2}
 UNKNOWN_SCENARIO = "Chưa nhận ra kịch bản"
+
+OPS_CLUSTERS_CACHE_TTL_SECONDS = 20.0
+_VALID_REVIEW_STATUSES = {"unreviewed", "confirmed_scam", "false_positive"}
+_ops_clusters_lock = threading.Lock()
+_ops_clusters_cache: tuple[int, float, list[dict[str, Any]], dict[str, str]] | None = None
+_ops_clusters_generation = 0
+
+
+def invalidate_ops_clusters_cache() -> None:
+    """Xóa cache cụm vận hành trong bộ nhớ ngay khi dữ liệu thực thể hoặc rà soát đổi."""
+    global _ops_clusters_cache, _ops_clusters_generation
+    with _ops_clusters_lock:
+        _ops_clusters_generation += 1
+        _ops_clusters_cache = None
 
 
 def _loads(raw: str | None) -> dict[str, Any] | None:
@@ -151,8 +174,8 @@ def group_cases(
     return [members for members in groups.values() if len(members) >= 2]
 
 
-def build_ops_clusters(db: Session) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    """Trả danh sách cụm (đã che thực thể) và bảng case_id -> cluster_id cho /ops."""
+def _compute_ops_clusters(db: Session) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """Tính toán danh sách cụm (đã che thực thể) và bảng case_id -> cluster_id cho /ops."""
     rows = list_ops_cases(db)
     if not rows:
         return [], {}
@@ -203,10 +226,46 @@ def build_ops_clusters(db: Session) -> tuple[list[dict[str, Any]], dict[str, str
                 "first_seen_at": min(r.created_at for r in member_rows),
                 "last_seen_at": max(r.updated_at for r in member_rows),
                 "is_demo": all(r.is_demo for r in member_rows),
+                "review_status": "unreviewed",
             }
         )
+
+    reviews = get_cluster_reviews(db, [c["id"] for c in clusters])
+    for cluster in clusters:
+        if cluster["is_demo"]:
+            cluster["review_status"] = "unreviewed"
+            continue
+        raw_status = reviews.get(cluster["id"], "unreviewed")
+        cluster["review_status"] = raw_status if raw_status in _VALID_REVIEW_STATUSES else "unreviewed"
 
     # Cụm lớn đứng trước, cùng cỡ thì cụm mới cập nhật đứng trước
     clusters.sort(key=lambda c: c["last_seen_at"], reverse=True)
     clusters.sort(key=lambda c: c["case_count"], reverse=True)
+    return clusters, membership
+
+
+def build_ops_clusters(db: Session) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """Trả danh sách cụm (đã che thực thể) và bảng case_id -> cluster_id cho /ops (có cache TTL)."""
+    global _ops_clusters_cache
+    bind_id = id(db.get_bind())
+    now = time.monotonic()
+
+    with _ops_clusters_lock:
+        if _ops_clusters_cache is not None:
+            cached_bind_id, expires_at, cached_clusters, cached_membership = _ops_clusters_cache
+            if cached_bind_id == bind_id and now < expires_at:
+                return copy.deepcopy(cached_clusters), dict(cached_membership)
+        gen = _ops_clusters_generation
+
+    clusters, membership = _compute_ops_clusters(db)
+
+    with _ops_clusters_lock:
+        if _ops_clusters_generation == gen:
+            _ops_clusters_cache = (
+                bind_id,
+                time.monotonic() + OPS_CLUSTERS_CACHE_TTL_SECONDS,
+                copy.deepcopy(clusters),
+                dict(membership),
+            )
+
     return clusters, membership

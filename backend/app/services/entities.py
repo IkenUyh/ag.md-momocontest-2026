@@ -7,7 +7,7 @@ import uuid
 from typing import Any
 from urllib.parse import urlparse
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import CaseEntityModel, CaseModel, not_test_traffic
@@ -195,19 +195,35 @@ def load_ops_entities_and_counts(
         if kind in bucket and value_norm not in bucket[kind]:
             bucket[kind].append(value_norm)
 
-    counts_stmt = (
-        select(
-            CaseEntityModel.kind,
-            CaseEntityModel.value_norm,
-            func.count(func.distinct(CaseEntityModel.case_id)),
+    values_by_kind: dict[str, set[str]] = {}
+    for bucket in grouped.values():
+        for kind, values in bucket.items():
+            if values:
+                values_by_kind.setdefault(kind, set()).update(values)
+
+    entity_counts: dict[tuple[str, str], int] = {}
+    if values_by_kind:
+        kind_filters = [
+            and_(CaseEntityModel.kind == kind, CaseEntityModel.value_norm.in_(sorted(vals)))
+            for kind, vals in values_by_kind.items()
+        ]
+        counts_stmt = (
+            select(
+                CaseEntityModel.kind,
+                CaseEntityModel.value_norm,
+                func.count(func.distinct(CaseEntityModel.case_id)),
+            )
+            .join(CaseModel, CaseModel.id == CaseEntityModel.case_id)
+            .where(
+                CaseModel.risk_level.in_(["check", "danger"]),
+                not_test_traffic(),
+                or_(*kind_filters),
+            )
+            .group_by(CaseEntityModel.kind, CaseEntityModel.value_norm)
         )
-        .join(CaseModel, CaseModel.id == CaseEntityModel.case_id)
-        .where(CaseModel.risk_level.in_(["check", "danger"]), not_test_traffic())
-        .group_by(CaseEntityModel.kind, CaseEntityModel.value_norm)
-    )
-    entity_counts: dict[tuple[str, str], int] = {
-        (kind, value_norm): int(cnt) for kind, value_norm, cnt in db.execute(counts_stmt).all()
-    }
+        entity_counts = {
+            (kind, value_norm): int(cnt) for kind, value_norm, cnt in db.execute(counts_stmt).all()
+        }
 
     seen_by_case: dict[str, int] = {}
     for cid in case_ids:

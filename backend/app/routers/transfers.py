@@ -45,7 +45,10 @@ from app.schemas import (
     TransferVerdictResponse,
 )
 from app.services.cases_service import build_case_summary, find_case_by_account_for_device
-from app.services.clusters import summarize_other_cases_for_account
+from app.services.clusters import (
+    invalidate_ops_clusters_cache,
+    summarize_other_cases_for_account,
+)
 from app.services.isolation import isolation_alert
 from app.services.entities import (
     count_other_risky_cases_for_account,
@@ -432,8 +435,9 @@ async def check_transfer(
     )
     db.add(transfer)
     db.flush()
+    recorded_entity = False
     if linked_case is not None and not linked_case.is_demo:
-        record_account_for_case(
+        recorded_entity = record_account_for_case(
             db,
             case_id=linked_case.id,
             recipient_account=payload.recipient_account,
@@ -442,6 +446,8 @@ async def check_transfer(
 
     if result["status"] == "pass":
         db.commit()
+        if recorded_entity:
+            invalidate_ops_clusters_cache()
         return TransferPassResponse(transfer_id=transfer.id)
 
     if result["status"] == "question":
@@ -459,6 +465,8 @@ async def check_transfer(
             )
         )
         db.commit()
+        if recorded_entity:
+            invalidate_ops_clusters_cache()
         return TransferQuestionResponse(
             transfer_id=transfer.id,
             question_number=result["question_number"],
@@ -474,6 +482,7 @@ async def check_transfer(
         linked_case=linked_case,
     )
     db.commit()
+    invalidate_ops_clusters_cache()
     return response
 
 
@@ -608,6 +617,7 @@ async def answer_transfer(
         linked_case=linked_case,
     )
     db.commit()
+    invalidate_ops_clusters_cache()
     return response
 
 

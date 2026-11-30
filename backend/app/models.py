@@ -1,4 +1,4 @@
-"""Định nghĩa 7 bảng cơ sở dữ liệu và các hàm truy vấn cơ bản."""
+"""Định nghĩa các bảng cơ sở dữ liệu và các hàm truy vấn cơ bản."""
 
 from __future__ import annotations
 
@@ -192,6 +192,14 @@ class CaseEntityModel(Base):
     case: Mapped[CaseModel] = relationship(back_populates="entities")
 
 
+class ClusterReviewModel(Base):
+    __tablename__ = "cluster_reviews"
+
+    cluster_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="unreviewed")
+    updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
 # ---------- Hàm truy vấn cơ bản ----------
 
 
@@ -328,14 +336,65 @@ def get_share_by_token(db: Session, token: str) -> ShareModel | None:
     return db.scalar(stmt)
 
 
-def list_ops_cases(db: Session) -> list[CaseModel]:
+def list_ops_cases(
+    db: Session,
+    *,
+    limit: int | None = None,
+    cursor: tuple[str, str] | None = None,
+) -> list[CaseModel]:
     """Lấy các hồ sơ có mức rủi ro check hoặc danger cho đội vận hành, mới cập nhật đứng trước."""
-    stmt = (
-        select(CaseModel)
-        .where(CaseModel.risk_level.in_(["check", "danger"]), not_test_traffic())
-        .order_by(CaseModel.updated_at.desc())
+    stmt = select(CaseModel).where(
+        CaseModel.risk_level.in_(["check", "danger"]),
+        not_test_traffic(),
     )
+    if cursor is not None:
+        cursor_updated_at, cursor_id = cursor
+        stmt = stmt.where(
+            or_(
+                CaseModel.updated_at < cursor_updated_at,
+                and_(
+                    CaseModel.updated_at == cursor_updated_at,
+                    CaseModel.id < cursor_id,
+                ),
+            )
+        )
+    stmt = stmt.order_by(CaseModel.updated_at.desc(), CaseModel.id.desc())
+    if limit is not None:
+        stmt = stmt.limit(limit + 1)
     return list(db.scalars(stmt).all())
+
+
+def get_cluster_reviews(db: Session, cluster_ids: list[str]) -> dict[str, str]:
+    """Lấy trạng thái rà soát của chuyên viên theo từng cluster_id."""
+    if not cluster_ids:
+        return {}
+    stmt = select(ClusterReviewModel.cluster_id, ClusterReviewModel.status).where(
+        ClusterReviewModel.cluster_id.in_(cluster_ids)
+    )
+    return {cluster_id: status for cluster_id, status in db.execute(stmt).all()}
+
+
+def upsert_cluster_review(
+    db: Session,
+    *,
+    cluster_id: str,
+    status: str,
+    updated_at: str,
+) -> ClusterReviewModel:
+    """Tạo mới hoặc cập nhật trạng thái xác minh cụm của chuyên viên."""
+    row = db.get(ClusterReviewModel, cluster_id)
+    if row is None:
+        row = ClusterReviewModel(
+            cluster_id=cluster_id,
+            status=status,
+            updated_at=updated_at,
+        )
+        db.add(row)
+    else:
+        row.status = status
+        row.updated_at = updated_at
+    db.flush()
+    return row
 
 
 def list_predictions_for_case(db: Session, case_id: str) -> list[PredictionModel]:
