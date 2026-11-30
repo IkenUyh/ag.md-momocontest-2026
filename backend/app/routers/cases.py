@@ -60,6 +60,7 @@ from app.services.cases_service import (
 from app.services.entities import record_entities_for_evidence
 from app.services.isolation import isolation_alert
 from app.services.cleanup import remove_upload_file
+from app.services.clusters import invalidate_ops_clusters_cache
 from app.services.link_rules import (
     apply_call_forwarding_rules_to_analysis,
     apply_link_checks_to_analysis,
@@ -244,6 +245,7 @@ def delete_case(
     _delete_optional_case_rows(db, row.id)
     db.delete(row)
     db.commit()
+    invalidate_ops_clusters_cache()
 
     for file_path, preview in image_targets:
         remove_upload_file(file_path, preview)
@@ -414,6 +416,7 @@ async def add_evidence(
         if written_file is not None:
             written_file.unlink(missing_ok=True)
         raise
+    invalidate_ops_clusters_cache()
 
     db.refresh(ev_row)
     db.refresh(row)
@@ -469,6 +472,7 @@ async def create_case_report(
             row.max_amount = max(row.max_amount or 0, payload.lost_amount)
 
         db.commit()
+        invalidate_ops_clusters_cache()
     return report
 
 

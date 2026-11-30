@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import {
   CheckCircleIcon,
+  CircleNotchIcon,
   ClockIcon,
   EyeSlashIcon,
   GraphIcon,
   PulseIcon,
+  ShieldWarningIcon,
   XIcon,
 } from '@phosphor-icons/react'
-import { useOpsCases, useOpsClusters, useOpsMetrics } from '../api/queries'
-import type { OpsCase, OpsCluster } from '../api/types'
+import { useOpsCases, useOpsClusters, useOpsMetrics, useReviewOpsCluster } from '../api/queries'
+import type { ClusterReviewStatus, OpsCase, OpsCluster } from '../api/types'
 import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
 import { MoreText } from '../components/ui/MoreText'
 import { Button } from '../components/ui/Button'
@@ -16,6 +18,7 @@ import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { DemoBadge } from '../components/ui/DemoMark'
 import { ErrorState } from '../components/ui/ErrorState'
+import { InlineError } from '../components/ui/InlineError'
 import { RiskBadge } from '../components/ui/RiskBadge'
 import { Skeleton, SkeletonList } from '../components/ui/Skeleton'
 import { cn } from '../lib/cn'
@@ -56,15 +59,53 @@ function Chips({ label, items }: { label: string; items: string[] }) {
   )
 }
 
+type ReviewButtonKind = 'confirmed_scam' | 'false_positive'
+
+function ReviewStatusBadge({ status }: { status: ClusterReviewStatus }) {
+  if (status === 'confirmed_scam') {
+    return (
+      <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-danger-soft px-2.5 text-md font-semibold text-danger">
+        <ShieldWarningIcon aria-hidden className="size-5 shrink-0" weight="fill" />
+        Đã xác nhận đường dây
+      </span>
+    )
+  }
+  if (status === 'false_positive') {
+    return (
+      <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-safe-soft px-2.5 text-md font-semibold text-safe">
+        <CheckCircleIcon aria-hidden className="size-5 shrink-0" weight="fill" />
+        Báo động giả
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-ground px-2.5 text-md font-semibold text-ink-muted">
+      <ClockIcon aria-hidden className="size-5 shrink-0" weight="fill" />
+      Chưa rà soát
+    </span>
+  )
+}
+
 function ClusterCard({
   cluster,
   active,
+  pendingButton,
+  reviewError,
+  onReview,
   onToggle,
 }: {
   cluster: OpsCluster
   active: boolean
+  pendingButton: ReviewButtonKind | null
+  reviewError: unknown
+  onReview: (status: ClusterReviewStatus, button: ReviewButtonKind) => void
   onToggle: () => void
 }) {
+  const reviewStatus: ClusterReviewStatus = cluster.review_status ?? 'unreviewed'
+  const isConfirmed = reviewStatus === 'confirmed_scam'
+  const isFalsePositive = reviewStatus === 'false_positive'
+  const disabled = cluster.is_demo || pendingButton !== null
+
   return (
     <li
       className={cn(
@@ -79,6 +120,7 @@ function ClusterCard({
           <GraphIcon aria-hidden className="size-5" weight="fill" />
           {cluster.case_count} hồ sơ nối nhau
         </span>
+        <ReviewStatusBadge status={reviewStatus} />
       </div>
       <ul className="flex flex-col gap-1">
         {cluster.scenarios.map((s) => (
@@ -114,6 +156,64 @@ function ClusterCard({
         <dt className="text-ink-muted">Cập nhật</dt>
         <dd className="tabular-nums">{formatRelative(cluster.last_seen_at)}</dd>
       </dl>
+      <div className="flex flex-col gap-2">
+        <div role="group" aria-label="Xác minh cụm" className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={disabled}
+            aria-pressed={isConfirmed}
+            aria-busy={pendingButton === 'confirmed_scam' || undefined}
+            onClick={() =>
+              onReview(isConfirmed ? 'unreviewed' : 'confirmed_scam', 'confirmed_scam')
+            }
+            className={cn(
+              'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-center text-sm leading-snug font-semibold select-none',
+              'transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96]',
+              'disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none',
+              isConfirmed
+                ? 'on-dark bg-danger text-on-danger shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]'
+                : 'bg-surface text-danger shadow-[inset_0_0_0_1.5px_var(--color-danger-200)] hover:bg-danger-soft',
+            )}
+          >
+            {pendingButton === 'confirmed_scam' ? (
+              <CircleNotchIcon aria-hidden className="size-4 shrink-0 animate-spin" weight="bold" />
+            ) : (
+              <ShieldWarningIcon aria-hidden className="size-4 shrink-0" weight="fill" />
+            )}
+            <span>Xác nhận đường dây</span>
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            aria-pressed={isFalsePositive}
+            aria-busy={pendingButton === 'false_positive' || undefined}
+            onClick={() =>
+              onReview(isFalsePositive ? 'unreviewed' : 'false_positive', 'false_positive')
+            }
+            className={cn(
+              'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-center text-sm leading-snug font-semibold select-none',
+              'transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96]',
+              'disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none',
+              isFalsePositive
+                ? 'on-dark bg-safe text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]'
+                : 'bg-surface text-safe shadow-[inset_0_0_0_1.5px_var(--color-hairline)] hover:bg-safe-soft',
+            )}
+          >
+            {pendingButton === 'false_positive' ? (
+              <CircleNotchIcon aria-hidden className="size-4 shrink-0 animate-spin" weight="bold" />
+            ) : (
+              <CheckCircleIcon aria-hidden className="size-4 shrink-0" weight="fill" />
+            )}
+            <span>Báo động giả</span>
+          </button>
+        </div>
+        {cluster.is_demo && (
+          <p className="text-md text-ink-muted">
+            Cụm mẫu chỉ để xem, không thay đổi trạng thái xác minh.
+          </p>
+        )}
+        {Boolean(reviewError) && <InlineError error={reviewError} />}
+      </div>
       <Button variant={active ? 'primary' : 'secondary'} aria-pressed={active} onClick={onToggle}>
         {active ? 'Bỏ lọc cụm này' : `Xem ${cluster.case_count} hồ sơ trong cụm`}
       </Button>
@@ -297,11 +397,18 @@ function MetricsCard() {
 
 /** Trang cho đội vận hành chống gian lận. Công khai, chỉ có dữ liệu đã che. */
 export default function OpsPage() {
-  const { data, isPending, isError, error, refetch, isRefetching } = useOpsCases()
+  const casesQuery = useOpsCases(30)
   const clustersQuery = useOpsClusters()
+  const reviewMutation = useReviewOpsCluster()
   const [filter, setFilter] = useState<Filter>('all')
   const [clusterId, setClusterId] = useState<string | null>(null)
-  const items = data?.items ?? []
+  const [pendingReview, setPendingReview] = useState<{
+    clusterId: string
+    button: ReviewButtonKind
+  } | null>(null)
+  const [reviewErrors, setReviewErrors] = useState<Record<string, unknown>>({})
+
+  const items = casesQuery.data?.pages.flatMap((page) => page.items) ?? []
   const clusters = clustersQuery.data?.items ?? []
   const sizeById = new Map(clusters.map((c) => [c.id, c.case_count]))
   const activeCluster = clusters.find((c) => c.id === clusterId) ?? null
@@ -309,6 +416,31 @@ export default function OpsPage() {
   const shown = items.filter(
     (c) => active.test(c) && (!activeCluster || c.cluster_id === activeCluster.id),
   )
+
+  function handleReview(
+    targetClusterId: string,
+    status: ClusterReviewStatus,
+    button: ReviewButtonKind,
+  ) {
+    setPendingReview({ clusterId: targetClusterId, button })
+    setReviewErrors((prev) => {
+      if (!(targetClusterId in prev)) return prev
+      const next = { ...prev }
+      delete next[targetClusterId]
+      return next
+    })
+    reviewMutation.mutate(
+      { clusterId: targetClusterId, status },
+      {
+        onError: (err) => {
+          setReviewErrors((prev) => ({ ...prev, [targetClusterId]: err }))
+        },
+        onSettled: () => {
+          setPendingReview((cur) => (cur?.clusterId === targetClusterId ? null : cur))
+        },
+      },
+    )
+  }
 
   return (
     <div className="flex flex-col pb-4">
@@ -351,6 +483,9 @@ export default function OpsPage() {
                   key={cl.id}
                   cluster={cl}
                   active={cl.id === clusterId}
+                  pendingButton={pendingReview?.clusterId === cl.id ? pendingReview.button : null}
+                  reviewError={reviewErrors[cl.id] ?? null}
+                  onReview={(status, button) => handleReview(cl.id, status, button)}
                   onToggle={() => setClusterId(cl.id === clusterId ? null : cl.id)}
                 />
               ))}
@@ -391,28 +526,47 @@ export default function OpsPage() {
                 )}
               >
                 {f.label}
-                {data && <span className="tabular-nums opacity-80">{n}</span>}
+                {casesQuery.data && <span className="tabular-nums opacity-80">{n}</span>}
               </button>
             )
           })}
         </div>
 
-        {isPending ? (
+        {casesQuery.isPending ? (
           <SkeletonList count={3} label="Đang tải hồ sơ" />
-        ) : isError ? (
-          <ErrorState message={error.message} onRetry={() => refetch()} retrying={isRefetching} />
-        ) : shown.length === 0 ? (
-          <EmptyState title="Không có hồ sơ nào" description="Thử chọn bộ lọc khác." />
+        ) : casesQuery.isError ? (
+          <ErrorState
+            message={casesQuery.error.message}
+            onRetry={() => void casesQuery.refetch()}
+            retrying={casesQuery.isRefetching}
+          />
         ) : (
-          <ul className="flex flex-col gap-3">
-            {shown.map((c) => (
-              <OpsCard
-                key={c.id}
-                c={c}
-                clusterSize={c.cluster_id ? sizeById.get(c.cluster_id) : undefined}
-              />
-            ))}
-          </ul>
+          <>
+            {shown.length === 0 ? (
+              <EmptyState title="Không có hồ sơ nào" description="Thử chọn bộ lọc khác." />
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {shown.map((c) => (
+                  <OpsCard
+                    key={c.id}
+                    c={c}
+                    clusterSize={c.cluster_id ? sizeById.get(c.cluster_id) : undefined}
+                  />
+                ))}
+              </ul>
+            )}
+
+            {casesQuery.hasNextPage && (
+              <Button
+                variant="secondary"
+                block
+                loading={casesQuery.isFetchingNextPage}
+                onClick={() => void casesQuery.fetchNextPage()}
+              >
+                Xem thêm hồ sơ
+              </Button>
+            )}
+          </>
         )}
       </div>
     </div>

@@ -344,6 +344,14 @@ class OpsCase(StrictModel):
 
 class OpsCasesResponse(StrictModel):
     items: list[OpsCase] = Field(default_factory=list)
+    next_cursor: str | None = None
+
+
+ClusterReviewStatus = Literal["unreviewed", "confirmed_scam", "false_positive"]
+
+
+class ClusterReviewRequest(StrictModel):
+    status: ClusterReviewStatus
 
 
 class OpsCluster(StrictModel):
@@ -362,6 +370,7 @@ class OpsCluster(StrictModel):
     first_seen_at: str
     last_seen_at: str
     is_demo: bool = False
+    review_status: ClusterReviewStatus = "unreviewed"
 
 
 class OpsClustersResponse(StrictModel):

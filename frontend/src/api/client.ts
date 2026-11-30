@@ -3,12 +3,14 @@ import type {
   AddEvidenceResponse,
   ApiErrorBody,
   Case,
+  ClusterReviewRequest,
   CreateCaseRequest,
   ErrorCode,
   ListCasesResponse,
   ListTransfersResponse,
   LookupResponse,
   OpsCasesResponse,
+  OpsCluster,
   OpsClustersResponse,
   OpsMetricsResponse,
   Report,
@@ -280,10 +282,20 @@ const http = {
 
   getShare: (token: string) => request<ShareSummary>(`/api/share/${encodeURIComponent(token)}`),
 
-  listOpsCases: () => request<OpsCasesResponse>('/api/ops/cases'),
+  listOpsCases: (params: { limit?: number; cursor?: string } = {}) => {
+    const qs = new URLSearchParams()
+    if (params.limit !== undefined) qs.set('limit', String(params.limit))
+    if (params.cursor) qs.set('cursor', params.cursor)
+    const query = qs.toString()
+    return request<OpsCasesResponse>(`/api/ops/cases${query ? `?${query}` : ''}`)
+  },
 
   listOpsClusters: () => request<OpsClustersResponse>('/api/ops/clusters'),
 
+  reviewOpsCluster: (clusterId: string, body: ClusterReviewRequest) =>
+    request<OpsCluster>(`/api/ops/clusters/${encodeURIComponent(clusterId)}/review`, {
+      json: body,
+    }),
   getOpsMetrics: () => request<OpsMetricsResponse>('/api/ops/metrics'),
 
   listScenarios: () => request<ScenariosResponse>('/api/scenarios'),
@@ -324,6 +336,7 @@ export const api: Api = {
   getShare: pick('getShare'),
   listOpsCases: pick('listOpsCases'),
   listOpsClusters: pick('listOpsClusters'),
+  reviewOpsCluster: pick('reviewOpsCluster'),
   getOpsMetrics: pick('getOpsMetrics'),
   listScenarios: pick('listScenarios'),
   lookup: pick('lookup'),

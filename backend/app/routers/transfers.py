@@ -7,10 +7,11 @@ import json
 import logging
 import time
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import or_, update
 from sqlalchemy.orm import Session
 
 from app import config
@@ -45,7 +46,10 @@ from app.schemas import (
     TransferVerdictResponse,
 )
 from app.services.cases_service import build_case_summary, find_case_by_account_for_device
-from app.services.clusters import summarize_other_cases_for_account
+from app.services.clusters import (
+    invalidate_ops_clusters_cache,
+    summarize_other_cases_for_account,
+)
 from app.services.isolation import isolation_alert
 from app.services.entities import (
     count_other_risky_cases_for_account,
@@ -440,8 +444,9 @@ async def check_transfer(
     )
     db.add(transfer)
     db.flush()
+    recorded_entity = False
     if linked_case is not None and not linked_case.is_demo:
-        record_account_for_case(
+        recorded_entity = record_account_for_case(
             db,
             case_id=linked_case.id,
             recipient_account=payload.recipient_account,
@@ -450,6 +455,8 @@ async def check_transfer(
 
     if result["status"] == "pass":
         db.commit()
+        if recorded_entity:
+            invalidate_ops_clusters_cache()
         return TransferPassResponse(transfer_id=transfer.id)
 
     if result["status"] == "question":
@@ -467,6 +474,8 @@ async def check_transfer(
             )
         )
         db.commit()
+        if recorded_entity:
+            invalidate_ops_clusters_cache()
         return TransferQuestionResponse(
             transfer_id=transfer.id,
             question_number=result["question_number"],
@@ -482,6 +491,7 @@ async def check_transfer(
         linked_case=linked_case,
     )
     db.commit()
+    invalidate_ops_clusters_cache()
     return response
 
 
@@ -623,6 +633,7 @@ async def answer_transfer(
         linked_case=linked_case,
     )
     db.commit()
+    invalidate_ops_clusters_cache()
     return response
 
 
@@ -650,7 +661,9 @@ def _decode_cursor(raw: str) -> tuple[str, str]:
     raise AppError(422, "VALIDATION_ERROR", "Con trỏ phân trang không hợp lệ.")
 
 
-def _to_history_item(transfer: TransferModel) -> TransferHistoryItem:
+def _to_history_item(
+    transfer: TransferModel, *, now: datetime | None = None
+) -> TransferHistoryItem:
     risk_level: str | None = None
     scenario: ScenarioRef | None = None
     if transfer.verdict_json:
@@ -669,6 +682,8 @@ def _to_history_item(transfer: TransferModel) -> TransferHistoryItem:
     outcome = (
         transfer.outcome if transfer.outcome in {"sent", "cancelled", "scheduled"} else None
     )
+    if outcome == "scheduled" and _is_scheduled_due(transfer, now=now):
+        outcome = "sent"
     status = transfer.status if transfer.status in {"pass", "asking", "verdict"} else "verdict"
 
     return TransferHistoryItem(
@@ -686,17 +701,37 @@ def _to_history_item(transfer: TransferModel) -> TransferHistoryItem:
     )
 
 
-def _settle_if_due(transfer: TransferModel) -> bool:
-    """Giao dịch chuyển chậm đã hết giờ chờ thì coi như tiền đã đi. Trả True nếu vừa đổi.
-
-    Không cần tác vụ nền: mỗi lần đọc giao dịch thì so giờ hẹn với giờ hiện tại.
-    """
+def _is_scheduled_due(transfer: TransferModel, *, now: datetime | None = None) -> bool:
+    """Kiểm tra giao dịch chuyển chậm đã đến hoặc quá giờ hẹn hay chưa (chỉ đọc)."""
     if transfer.outcome != "scheduled" or not transfer.scheduled_at:
         return False
-    if parse_iso_vn(transfer.scheduled_at) > now_vn():
+    ref_now = now if now is not None else now_vn()
+    try:
+        return parse_iso_vn(transfer.scheduled_at) <= ref_now
+    except ValueError:
         return False
-    transfer.outcome = "sent"
-    return True
+
+
+def _settle_single_if_due(
+    db: Session, transfer_id: str, device_id: str, now_ts: str
+) -> None:
+    """Chốt nguyên tử một giao dịch chuyển chậm đã đến hạn sang sent."""
+    res = db.execute(
+        update(TransferModel)
+        .where(
+            TransferModel.id == transfer_id,
+            TransferModel.device_id == device_id,
+            TransferModel.outcome == "scheduled",
+            TransferModel.scheduled_at.is_not(None),
+            TransferModel.scheduled_at <= now_ts,
+        )
+        .values(outcome="sent")
+        .execution_options(synchronize_session=False)
+    )
+    if (res.rowcount or 0) > 0:
+        db.commit()
+    else:
+        db.rollback()
 
 
 @router.get("", response_model=ListTransfersResponse)
@@ -711,11 +746,10 @@ def list_transfers(
     rows = list_transfers_for_device(db, device_id, limit=limit, cursor=decoded_cursor)
     has_more = len(rows) > limit
     page = rows[:limit]
-    if any([_settle_if_due(row) for row in page]):
-        db.commit()
+    ref_now = now_vn()
     next_cursor = _encode_cursor(page[-1].created_at, page[-1].id) if has_more else None
     return ListTransfersResponse(
-        items=[_to_history_item(row) for row in page],
+        items=[_to_history_item(row, now=ref_now) for row in page],
         next_cursor=next_cursor,
     )
 
@@ -733,24 +767,77 @@ def record_transfer_outcome(
     người dùng hủy được hoặc bấm chuyển ngay. Hết giờ thì giao dịch thành `sent` và không hủy
     được nữa.
     """
+    now_dt = now_vn()
+    now_ts = format_iso_vn(now_dt)
+
     transfer = get_transfer_for_device(db, transfer_id, device_id)
     if transfer is None:
         raise AppError(404, "TRANSFER_NOT_FOUND")
-    _settle_if_due(transfer)
 
-    if transfer.scheduled_at and transfer.outcome == "sent" and payload.outcome != "sent":
-        # Đã hết giờ chờ: tiền đã đi, không quay lại được
-        db.commit()
-        raise AppError(409, "TRANSFER_ALREADY_SENT")
+    if transfer.scheduled_at and transfer.outcome == "sent":
+        if payload.outcome != "sent":
+            # Đã hết giờ chờ: tiền đã đi, không quay lại được
+            raise AppError(409, "TRANSFER_ALREADY_SENT")
+        return _to_history_item(transfer, now=now_dt)
+
+    if transfer.outcome == "scheduled":
+        if payload.outcome == "scheduled":
+            if _is_scheduled_due(transfer, now=now_dt):
+                _settle_single_if_due(db, transfer_id, device_id, now_ts)
+                raise AppError(409, "TRANSFER_ALREADY_SENT")
+            return _to_history_item(transfer, now=now_dt)
+
+        values: dict[str, Any] = {"outcome": payload.outcome}
+        if payload.outcome == "sent":
+            # Chuyển ngay trong lúc chờ: ghi lại giờ tiền đi thật
+            values["scheduled_at"] = now_ts
+
+        res = db.execute(
+            update(TransferModel)
+            .where(
+                TransferModel.id == transfer_id,
+                TransferModel.device_id == device_id,
+                TransferModel.outcome == "scheduled",
+                or_(
+                    TransferModel.scheduled_at.is_(None),
+                    TransferModel.scheduled_at > now_ts,
+                ),
+            )
+            .values(**values)
+            .execution_options(synchronize_session=False)
+        )
+        if (res.rowcount or 0) > 0:
+            db.commit()
+            db.expire_all()
+            updated_transfer = get_transfer_for_device(db, transfer_id, device_id)
+            assert updated_transfer is not None
+            return _to_history_item(updated_transfer, now=now_dt)
+
+        db.rollback()
+        db.expire_all()
+        reloaded = get_transfer_for_device(db, transfer_id, device_id)
+        if reloaded is None:
+            raise AppError(404, "TRANSFER_NOT_FOUND")
+        if reloaded.outcome == "sent":
+            if payload.outcome != "sent":
+                raise AppError(409, "TRANSFER_ALREADY_SENT")
+            return _to_history_item(reloaded, now=now_dt)
+        if _is_scheduled_due(reloaded, now=now_dt):
+            _settle_single_if_due(db, transfer_id, device_id, now_ts)
+            if payload.outcome != "sent":
+                raise AppError(409, "TRANSFER_ALREADY_SENT")
+            db.expire_all()
+            settled = get_transfer_for_device(db, transfer_id, device_id)
+            assert settled is not None
+            return _to_history_item(settled, now=now_dt)
+        if reloaded.outcome == payload.outcome:
+            return _to_history_item(reloaded, now=now_dt)
+        transfer = reloaded
 
     if payload.outcome == "scheduled":
-        if transfer.outcome != "scheduled":
-            due = now_vn() + timedelta(seconds=config.settings.delayed_transfer_seconds)
-            transfer.scheduled_at = format_iso_vn(due)
-    elif payload.outcome == "sent" and transfer.outcome == "scheduled":
-        # Chuyển ngay trong lúc chờ: ghi lại giờ tiền đi thật
-        transfer.scheduled_at = now_iso()
+        due = now_dt + timedelta(seconds=config.settings.delayed_transfer_seconds)
+        transfer.scheduled_at = format_iso_vn(due)
     transfer.outcome = payload.outcome
     db.commit()
     db.refresh(transfer)
-    return _to_history_item(transfer)
+    return _to_history_item(transfer, now=now_dt)
