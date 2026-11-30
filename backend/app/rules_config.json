@@ -21,7 +21,17 @@
     "tien chuoc",
     "xoa anh",
     "ung truoc",
-    "ghep hoa don"
+    "ghep hoa don",
+    "vi tra sau",
+    "vay nhanh",
+    "kich hoat han muc",
+    "chuyen tiep cuoc goi",
+    "cu phap *67",
+    "cu phap **67",
+    "cu phap *21",
+    "cu phap **21",
+    "ma mmi",
+    "rut han muc"
   ],
   "shortener_domains": [
     "bit.ly",

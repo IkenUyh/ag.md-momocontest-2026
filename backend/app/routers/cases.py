@@ -60,7 +60,12 @@ from app.services.cases_service import (
 from app.services.entities import record_entities_for_evidence
 from app.services.isolation import isolation_alert
 from app.services.cleanup import remove_upload_file
-from app.services.link_rules import apply_link_checks_to_analysis, check_links, extract_urls
+from app.services.link_rules import (
+    apply_call_forwarding_rules_to_analysis,
+    apply_link_checks_to_analysis,
+    check_links,
+    extract_urls,
+)
 from app.services.mock_ai import analyze_evidence_mock
 from app.services.report import draft_report_async
 from app.time_utils import now_iso, offset_days_iso
@@ -318,6 +323,12 @@ async def add_evidence(
             extracted_urls=urls,
         )
         validated_analysis = Analysis.model_validate(validated_analysis).model_dump()
+
+    validated_analysis = apply_call_forwarding_rules_to_analysis(
+        validated_analysis,
+        cleaned_content=cleaned_content,
+    )
+    validated_analysis = Analysis.model_validate(validated_analysis).model_dump()
 
     image_stored = False
     file_path_rel: str | None = None

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.models import CaseModel, TransferModel, get_case_for_device
 from app.rules_loader import load_rules_config, normalize_account, normalize_vietnamese
 from app.services.entities import count_other_risky_cases_for_account
+from app.services.link_rules import extract_call_forwarding_codes
 
 
 def _format_vnd(amount: int) -> str:
@@ -87,19 +88,21 @@ def evaluate_transfer_rules(
                 "Tài khoản nhận chưa từng có giao dịch thành công trước đó trên thiết bị này."
             )
 
-    # 3. Nội dung chuyển khoản chứa từ khóa đáng ngờ (đối chiếu không dấu, chữ thường)
+    # 3. Nội dung chuyển khoản chứa từ khóa đáng ngờ hoặc cú pháp chuyển tiếp cuộc gọi
     norm_note = normalize_vietnamese(note or "")
-    if norm_note:
+    call_forward_codes = extract_call_forwarding_codes(note)
+    if norm_note or call_forward_codes:
         keywords = [
             normalize_vietnamese(str(kw))
             for kw in (cfg.get("suspicious_transfer_keywords") or [])
             if str(kw).strip()
         ]
         matched_keywords = [kw for kw in keywords if kw and kw in norm_note]
-        if matched_keywords:
+        if matched_keywords or call_forward_codes:
+            matched_display = [*matched_keywords, *call_forward_codes][:4]
             reasons.append(
                 "Nội dung chuyển khoản chứa cụm từ hay gặp trong kịch bản lừa đảo: "
-                + ", ".join(matched_keywords[:4])
+                + ", ".join(matched_display)
                 + "."
             )
 

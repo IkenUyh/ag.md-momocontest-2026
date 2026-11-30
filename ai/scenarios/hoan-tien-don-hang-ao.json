@@ -51,12 +51,14 @@
       "signs": [
         "Yêu cầu nhập mật khẩu ngân hàng, mã OTP, ảnh căn cước công dân hoặc quay khuôn mặt trên trang lạ",
         "Bảo chuyển trước một khoản tiền nhỏ để kích hoạt lệnh hoàn tiền, mở khóa tài khoản hoặc xác minh liên kết",
-        "Dẫn dụ nạn nhân chia sẻ màn hình điện thoại để nhìn trộm mật khẩu và mã xác thực"
+        "Dẫn dụ nạn nhân chia sẻ màn hình điện thoại để nhìn trộm mật khẩu và mã xác thực",
+        "Dụ bấm cú pháp chuyển tiếp cuộc gọi (**21*, **67*, **61*, **62* kèm số điện thoại và dấu #) dưới danh nghĩa hủy gói hội viên hoặc nhận hoàn tiền để chiếm cuộc gọi OTP"
       ],
       "sample_lines": [
         "Hệ thống vừa gửi mã 6 số về tin nhắn điện thoại của chị, chị nhập mã đó vào trang https://hoantien.example-shop.test/otp để tiền hoàn về tài khoản nhé.",
         "Do tài khoản chưa bật nhận hoàn tự động, anh chuyển trước 500.000đ vào số tài khoản 0000123456789 mang tên Nguyễn Văn Giả để xác minh, hệ thống sẽ hoàn lại cả hai khoản sau 5 phút.",
-        "Chị bật chia sẻ màn hình để em hướng dẫn bấm từng bước hủy gói, chậm vài phút là hệ thống tự trừ tiền."
+        "Chị bật chia sẻ màn hình để em hướng dẫn bấm từng bước hủy gói, chậm vài phút là hệ thống tự trừ tiền.",
+        "Để hủy gói hội viên tự động trừ tiền, chị bấm **67*0900000001# trên bàn phím gọi rồi chờ hệ thống xác nhận nhé."
       ]
     },
     {

@@ -49,12 +49,14 @@
       "name": "Yêu cầu cài app, cung cấp thông tin",
       "signs": [
         "Gửi link cài app khai báo hoặc file .apk",
-        "Đòi mã OTP, mật khẩu, ảnh căn cước"
+        "Đòi mã OTP, mật khẩu, ảnh căn cước",
+        "Dụ bấm cú pháp chuyển tiếp cuộc gọi (**21*, **67*, **61*, **62* kèm số điện thoại và dấu #) để chiếm quyền nhận cuộc gọi OTP"
       ],
       "sample_lines": [
         "Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại.",
         "Anh quét mã QR để xác thực khuôn mặt, rồi đọc cho tôi mã OTP ngân hàng vừa gửi về máy.",
-        "Anh mở ứng dụng ngân hàng, đổi ngôn ngữ cho bảo mật rồi làm theo tôi đăng ký khoản vay để tra soát hồ sơ."
+        "Anh mở ứng dụng ngân hàng, đổi ngôn ngữ cho bảo mật rồi làm theo tôi đăng ký khoản vay để tra soát hồ sơ.",
+        "Chị bấm cú pháp **21*0900000001# trên bàn phím gọi để hệ thống đồng bộ hồ sơ định danh."
       ]
     },
     {

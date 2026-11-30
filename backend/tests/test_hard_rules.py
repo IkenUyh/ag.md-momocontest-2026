@@ -19,12 +19,16 @@ from app import config, db, main
 from app.models import CaseModel, TransferModel
 from app.rules_loader import load_rules_config, normalize_account, normalize_vietnamese
 from app.services.link_rules import (
+    CALL_FORWARDING_TACTIC,
+    apply_call_forwarding_rules_to_analysis,
     apply_link_checks_to_analysis,
     check_links,
     evaluate_url_local,
+    extract_call_forwarding_codes,
     extract_urls,
 )
 from app.services.transfer_rules import evaluate_transfer_rules
+from image_fixtures import make_png
 
 
 @pytest.fixture()
@@ -442,3 +446,278 @@ def test_transfers_check_endpoint_uses_hard_rules(
     assert ask_res.status_code == 200
     assert ask_res.json()["status"] == "question"
     assert ask_res.json()["question_number"] == 1
+
+
+def test_call_forwarding_extract_and_apply_positive_and_negative() -> None:
+    # 1. Dương tính với các đầu mã chuyển tiếp cuộc gọi (**67*, **21*, **61*, **62*, *67*)
+    assert extract_call_forwarding_codes("Anh bấm **67*0900000001# để xác nhận") == [
+        "**67*0900000001#"
+    ]
+    assert extract_call_forwarding_codes(
+        "Thử **21*0900 000 001# hoặc **61*+84900000001# và **62*0900000002# hay *67*0900000003#"
+    ) == [
+        "**21*0900 000 001#",
+        "**61*+84900000001#",
+        "**62*0900000002#",
+        "*67*0900000003#",
+    ]
+
+    # Loại trùng nếu cùng mã xuất hiện ở cả cleaned_content và messages của AI
+    assert extract_call_forwarding_codes(
+        "Bấm **67*0900 000 001#",
+        "Người kia bảo bấm **67*0900000001#",
+    ) == ["**67*0900 000 001#"]
+
+    # 2. Âm tính: tin nhắn bình thường, số điện thoại thường, mã hủy ##002#, cú pháp USSD *101#
+    for benign in (
+        "Chiều nay 5h đi ăn cơm nhé, gọi tôi số 0900 000 001.",
+        "Bấm ##002# để hủy toàn bộ chuyển tiếp cuộc gọi.",
+        "Kiểm tra tài khoản bằng *101# hoặc xem IMEI qua *#06#.",
+        "**Lưu ý** chuyển 500k giúp mình #anhtuan",
+        "Mã ngắn **67*123# không phải số điện thoại.",
+    ):
+        assert extract_call_forwarding_codes(benign) == []
+
+    # 3. Áp dụng lên kết quả AI khi AI đánh giá safe nhưng messages/flagged_sentences có mã MMI
+    safe_ai_from_image = {
+        "messages": [
+            {
+                "sender": "other",
+                "text": "Chị bấm **61*0900000001# trên bàn phím gọi để nhận hoàn tiền",
+                "step_index": None,
+                "sent_at": None,
+            }
+        ],
+        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+        "scenario": None,
+        "current_step": None,
+        "next_step_prediction": None,
+        "flagged_sentences": [],
+        "risk_level": "safe",
+        "advice": [],
+        "verification_question": None,
+        "link_checks": [],
+    }
+    escalated = apply_call_forwarding_rules_to_analysis(safe_ai_from_image, cleaned_content=None)
+    assert escalated["risk_level"] == "danger"
+    assert any(
+        item["quote"] == "**61*0900000001#"
+        and item["tactic"] == CALL_FORWARDING_TACTIC
+        and "OTP" in item["explanation"]
+        for item in escalated["flagged_sentences"]
+    )
+    assert any("##002#" in tip for tip in escalated["advice"])
+
+    # Trường hợp chỉ xuất hiện trong flagged_sentences của AI
+    only_flagged_ai = {
+        "messages": [{"sender": "other", "text": "Tin bình thường", "step_index": None, "sent_at": None}],
+        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+        "scenario": None,
+        "current_step": None,
+        "next_step_prediction": None,
+        "flagged_sentences": [
+            {"quote": "Gọi **62*0900000001#", "tactic": "Khác", "explanation": "Cần kiểm tra"}
+        ],
+        "risk_level": "check",
+        "advice": [],
+        "verification_question": None,
+        "link_checks": [],
+    }
+    escalated_flagged = apply_call_forwarding_rules_to_analysis(only_flagged_ai, cleaned_content=None)
+    assert escalated_flagged["risk_level"] == "danger"
+    assert any(item["quote"] == "**62*0900000001#" for item in escalated_flagged["flagged_sentences"])
+    assert any("##002#" in tip for tip in escalated_flagged["advice"])
+
+    # Tin nhắn bình thường giữ nguyên safe
+    benign_ai = {
+        "messages": [{"sender": "other", "text": "Tối nay ăn phở nhé", "step_index": None, "sent_at": None}],
+        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+        "scenario": None,
+        "current_step": None,
+        "next_step_prediction": None,
+        "flagged_sentences": [],
+        "risk_level": "safe",
+        "advice": [],
+        "verification_question": None,
+        "link_checks": [],
+    }
+    unchanged = apply_call_forwarding_rules_to_analysis(benign_ai, cleaned_content="Tối nay ăn phở nhé")
+    assert unchanged["risk_level"] == "safe"
+    assert unchanged["flagged_sentences"] == []
+    assert unchanged["advice"] == []
+
+
+@pytest.mark.parametrize("use_mock_ai", [False, True])
+def test_evidence_endpoint_call_forwarding_triggers_danger_and_002_advice(
+    env_setup, monkeypatch: pytest.MonkeyPatch, use_mock_ai: bool
+) -> None:
+    client, _session_local = env_setup
+    headers = {"X-Device-Id": f"dev-mmi-{use_mock_ai}"}
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(config.settings, use_mock_ai=use_mock_ai),
+    )
+
+    if not use_mock_ai:
+        monkeypatch.setattr(
+            ai_analyze,
+            "analyze_evidence",
+            lambda **_kwargs: {
+                "messages": [
+                    {
+                        "sender": "other",
+                        "text": "Bấm mã này để đồng bộ hồ sơ",
+                        "step_index": None,
+                        "sent_at": None,
+                    }
+                ],
+                "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+                "scenario": None,
+                "current_step": None,
+                "next_step_prediction": None,
+                "flagged_sentences": [],
+                "risk_level": "safe",
+                "advice": [],
+                "verification_question": None,
+                "link_checks": [],
+            },
+        )
+
+    case_id = client.post(
+        "/api/cases",
+        headers=headers,
+        json={"title": "Test mã chuyển tiếp cuộc gọi", "channel": "sms"},
+    ).json()["id"]
+
+    # 1. Dương tính qua text chứa **21*0900000001# và **67*0900000001#
+    for code in ("**21*0900000001#", "**67*0900000001#"):
+        ev_res = client.post(
+            f"/api/cases/{case_id}/evidence",
+            headers=headers,
+            data={"kind": "text", "content": f"Bạn bấm {code} trên điện thoại để hoàn tất nhé"},
+        )
+        assert ev_res.status_code == 200
+        body = ev_res.json()
+        analysis = body["evidence"]["analysis"]
+        assert analysis["risk_level"] == "danger"
+        assert body["case"]["risk_level"] == "danger"
+        assert any(
+            fs["quote"] == code and fs["tactic"] == CALL_FORWARDING_TACTIC
+            for fs in analysis["flagged_sentences"]
+        )
+        assert any("##002#" in tip for tip in analysis["advice"])
+
+    # 2. Dương tính khi gửi ảnh mà AI trích **62*0900000001# vào messages dù AI trả safe
+    if not use_mock_ai:
+        monkeypatch.setattr(
+            ai_analyze,
+            "analyze_evidence",
+            lambda **_kwargs: {
+                "messages": [
+                    {
+                        "sender": "other",
+                        "text": "Gọi **62*0900000001# ngay",
+                        "step_index": None,
+                        "sent_at": None,
+                    }
+                ],
+                "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+                "scenario": None,
+                "current_step": None,
+                "next_step_prediction": None,
+                "flagged_sentences": [],
+                "risk_level": "safe",
+                "advice": [],
+                "verification_question": None,
+                "link_checks": [],
+            },
+        )
+        img_res = client.post(
+            f"/api/cases/{case_id}/evidence",
+            headers=headers,
+            data={"kind": "image", "store_image": "false"},
+            files={"file": ("mmi.png", make_png(), "image/png")},
+        )
+        assert img_res.status_code == 200
+        assert img_res.json()["evidence"]["analysis"]["risk_level"] == "danger"
+        assert any("##002#" in tip for tip in img_res.json()["evidence"]["analysis"]["advice"])
+
+    # 3. Âm tính trên hồ sơ mới: tin nhắn bình thường không bị bắt nhầm
+    if not use_mock_ai:
+        monkeypatch.setattr(
+            ai_analyze,
+            "analyze_evidence",
+            lambda **_kwargs: {
+                "messages": [
+                    {
+                        "sender": "other",
+                        "text": "Chiều nay 6h gặp nhau ở quán cơm đầu ngõ nhé",
+                        "step_index": None,
+                        "sent_at": None,
+                    }
+                ],
+                "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+                "scenario": None,
+                "current_step": None,
+                "next_step_prediction": None,
+                "flagged_sentences": [],
+                "risk_level": "safe",
+                "advice": [],
+                "verification_question": None,
+                "link_checks": [],
+            },
+        )
+    clean_case_id = client.post(
+        "/api/cases",
+        headers=headers,
+        json={"title": "Tin nhắn bình thường", "channel": "zalo"},
+    ).json()["id"]
+    clean_res = client.post(
+        f"/api/cases/{clean_case_id}/evidence",
+        headers=headers,
+        data={"kind": "text", "content": "Chiều nay 6h gặp nhau ở quán cơm đầu ngõ nhé"},
+    )
+    assert clean_res.status_code == 200
+    clean_analysis = clean_res.json()["evidence"]["analysis"]
+    assert clean_analysis["risk_level"] == "safe"
+    assert clean_analysis["flagged_sentences"] == []
+
+
+def test_transfer_rules_momo_2026_credit_wallet_and_mmi_keywords(env_setup) -> None:
+    _client, session_local = env_setup
+    assert normalize_vietnamese("Kích hoạt hạn mức Ví Trả Sau") == "kich hoat han muc vi tra sau"
+    assert normalize_vietnamese("VAY NHANH rút hạn mức - cú pháp *67") == "vay nhanh rut han muc - cu phap *67"
+
+    with session_local() as session:
+        # Dương tính: mọi từ khóa MoMo 2026 có dấu hoặc không dấu đều kích hoạt hỏi
+        for note in (
+            "kich hoat han muc vi tra sau",
+            "Kích hoạt hạn mức Ví Trả Sau",
+            "Vay nhanh giải ngân",
+            "Rút hạn mức ví",
+            "Chuyển tiếp cuộc gọi mã MMI",
+            "Bấm cú pháp *67 trên điện thoại",
+            "Bấm **67*0900000001# để nhận tiền",
+        ):
+            should_ask, reasons = evaluate_transfer_rules(
+                amount=150_000,
+                recipient_account="0900 000 002",
+                note=note,
+                device_id="dev-momo-2026",
+                db=session,
+            )
+            assert should_ask is True, note
+            assert len(reasons) == 1, note
+
+        # Âm tính: nội dung chuyển khoản bình thường tới tài khoản quen không bị hỏi nhầm
+        for safe_note in ("Tiền cơm trưa", "Trả tiền cà phê sáng", "Mua sách giáo khoa"):
+            should_ask, reasons = evaluate_transfer_rules(
+                amount=150_000,
+                recipient_account="0900 000 002",
+                note=safe_note,
+                device_id="dev-momo-2026",
+                db=session,
+            )
+            assert should_ask is False, safe_note
+            assert reasons == [], safe_note
