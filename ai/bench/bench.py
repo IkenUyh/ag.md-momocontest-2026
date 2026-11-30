@@ -21,8 +21,22 @@ SAMPLES = [
     ("bình thường", None, [("other", "Bạn ơi mai họp nhóm 9h ở thư viện nhé."), ("me", "Ok bạn, mình mang laptop."), ("other", "Tiền photo tài liệu mình chia sau, 35k mỗi người.")]),
 ]
 
+def _load_font(size=22):
+    for path in (
+        "C:/Windows/Fonts/segoeui.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    ):
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
 def render(chat_lines):
-    font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 22)
+    font = _load_font(22)
     img = Image.new("RGB", (560, 80 + 110 * len(chat_lines)), "#eef1f5")
     d = ImageDraw.Draw(img)
     y = 40
