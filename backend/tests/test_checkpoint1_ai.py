@@ -187,7 +187,7 @@ def test_real_ai_path_text_and_image_with_case_summary(
     }
     responses = [ev1_payload, ev2_payload, ev3_payload]
 
-    def fake_chat(prompt: str, image_bytes: bytes | None = None, model: str | None = None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes: bytes | None = None, model: str | None = None, timeout: float = 55, **_kwargs: Any):
         captured_calls.append({"prompt": prompt, "image_bytes": image_bytes, "model": model, "timeout": timeout})
         idx = len(captured_calls) - 1
         return json.dumps(responses[idx], ensure_ascii=False), {"total_tokens": 100}, 0.2
@@ -587,7 +587,7 @@ def test_cp1_fallback_model_on_primary_ai_error_and_timeout(
     mode = "error"
     called_models: list[str | None] = []
 
-    def fake_chat(prompt: str, image_bytes: bytes | None = None, model: str | None = None, timeout: float = 55):
+    def fake_chat(prompt: str, image_bytes: bytes | None = None, model: str | None = None, timeout: float = 55, **_kwargs: Any):
         called_models.append(model)
         if model == "ag/gemini-3.8-flash-low":
             if mode == "timeout":
