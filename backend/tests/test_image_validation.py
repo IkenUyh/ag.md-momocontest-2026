@@ -239,6 +239,20 @@ def test_model_400_on_image_returns_422_without_fallback(
         assert list_evidences_for_case(session, case_id) == []
 
 
+def test_oversized_image_returns_413_file_too_large(env_setup) -> None:
+    client, session_local, upload_dir = env_setup
+    device_id = "dev-img-413"
+    case_id = _create_case(client, device_id)
+
+    oversized = make_jpeg(64, 64) + b"\x00" * (10 * 1024 * 1024)
+    res = _post_image(client, case_id, device_id, "too_big.jpg", oversized, "image/jpeg")
+    assert res.status_code == 413
+    assert res.json()["error"]["code"] == "FILE_TOO_LARGE"
+    assert not upload_dir.exists() or list(upload_dir.iterdir()) == []
+    with session_local() as session:
+        assert list_evidences_for_case(session, case_id) == []
+
+
 def test_real_ai_outage_and_timeout_still_return_503_and_504(
     env_setup, monkeypatch: pytest.MonkeyPatch
 ) -> None:
