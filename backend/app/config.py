@@ -87,6 +87,8 @@ class Settings:
     image_cleanup_interval_seconds: int = 86400
     # Chuyển chậm: tiền nằm chờ bấy nhiêu giây trước khi đi, hủy được trong lúc chờ
     delayed_transfer_seconds: int = 900
+    # Chu kỳ quét và chốt giao dịch chuyển chậm quá hạn (giây)
+    delayed_transfer_settle_interval_seconds: float = 15
 
     @property
     def upload_path(self) -> Path:
@@ -125,6 +127,9 @@ def load_settings() -> Settings:
         ),
         delayed_transfer_seconds=max(
             10, _parse_int(os.getenv("DELAYED_TRANSFER_SECONDS", ""), default=900)
+        ),
+        delayed_transfer_settle_interval_seconds=max(
+            1, _parse_int(os.getenv("DELAYED_TRANSFER_SETTLE_INTERVAL_SECONDS", ""), default=15)
         ),
     )
 

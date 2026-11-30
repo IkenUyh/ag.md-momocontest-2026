@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import inspect, text
+from sqlalchemy import event, inspect, text
 from sqlalchemy.orm import sessionmaker
 
 from app import config, db, main
-from app.models import TransferModel
+from app.models import TransferModel, settle_due_transfers
+from app.routers import transfers as transfers_router
+from app.time_utils import format_iso_vn, now_vn
 
 
 @pytest.fixture()
@@ -37,6 +40,7 @@ def env_setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             use_mock_ai=True,
             upload_dir=str(upload_dir),
             frontend_url="",
+            delayed_transfer_settle_interval_seconds=3600,
         ),
     )
 
@@ -453,3 +457,276 @@ def test_delayed_transfer_send_now_records_time(env_setup) -> None:
     assert sent.status_code == 200
     assert sent.json()["outcome"] == "sent"
     assert sent.json()["scheduled_at"] < scheduled["scheduled_at"]
+
+
+def test_settle_due_transfers_updates_only_overdue_scheduled(env_setup) -> None:
+    _client, session_local = env_setup
+    now = now_vn()
+    past_ts = format_iso_vn(now - timedelta(minutes=5))
+    future_ts = format_iso_vn(now + timedelta(minutes=10))
+    created_ts = format_iso_vn(now - timedelta(minutes=20))
+
+    with session_local() as session:
+        session.add_all(
+            [
+                TransferModel(
+                    id="tr-overdue",
+                    device_id="dev-settle",
+                    amount=100_000,
+                    recipient_name="A",
+                    recipient_account="0000 0000 0001",
+                    note="",
+                    status="pass",
+                    outcome="scheduled",
+                    scheduled_at=past_ts,
+                    created_at=created_ts,
+                ),
+                TransferModel(
+                    id="tr-future",
+                    device_id="dev-settle",
+                    amount=200_000,
+                    recipient_name="B",
+                    recipient_account="0000 0000 0002",
+                    note="",
+                    status="pass",
+                    outcome="scheduled",
+                    scheduled_at=future_ts,
+                    created_at=created_ts,
+                ),
+                TransferModel(
+                    id="tr-cancelled",
+                    device_id="dev-settle",
+                    amount=300_000,
+                    recipient_name="C",
+                    recipient_account="0000 0000 0003",
+                    note="",
+                    status="pass",
+                    outcome="cancelled",
+                    scheduled_at=past_ts,
+                    created_at=created_ts,
+                ),
+                TransferModel(
+                    id="tr-plain",
+                    device_id="dev-settle",
+                    amount=400_000,
+                    recipient_name="D",
+                    recipient_account="0000 0000 0004",
+                    note="",
+                    status="pass",
+                    outcome=None,
+                    scheduled_at=None,
+                    created_at=created_ts,
+                ),
+            ]
+        )
+        session.commit()
+
+    with session_local() as session:
+        assert settle_due_transfers(session) == 1
+
+    with session_local() as session:
+        assert session.get(TransferModel, "tr-overdue").outcome == "sent"
+        assert session.get(TransferModel, "tr-future").outcome == "scheduled"
+        assert session.get(TransferModel, "tr-cancelled").outcome == "cancelled"
+        assert session.get(TransferModel, "tr-plain").outcome is None
+        assert settle_due_transfers(session) == 0
+
+
+def test_list_transfers_is_read_only_without_writes_or_commits(env_setup) -> None:
+    client, session_local = env_setup
+    headers = {"X-Device-Id": "dev-readonly-get"}
+    tr = _new_pass_transfer(client, headers)
+    client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"})
+    _move_schedule_to_past(session_local, tr)
+
+    engine = session_local.kw["bind"]
+    executed_sql: list[str] = []
+    commits = 0
+
+    def _on_execute(_conn, _cursor, statement, _parameters, _context, _executemany) -> None:
+        executed_sql.append(statement)
+
+    def _on_commit(_conn) -> None:
+        nonlocal commits
+        commits += 1
+
+    event.listen(engine, "before_cursor_execute", _on_execute)
+    event.listen(engine, "commit", _on_commit)
+    try:
+        res = client.get("/api/transfers", headers=headers)
+    finally:
+        event.remove(engine, "before_cursor_execute", _on_execute)
+        event.remove(engine, "commit", _on_commit)
+
+    assert res.status_code == 200
+    assert res.json()["items"][0]["outcome"] == "sent"
+    assert commits == 0
+    assert executed_sql
+    assert all(stmt.lstrip().upper().startswith("SELECT") for stmt in executed_sql)
+
+    with session_local() as session:
+        row = session.get(TransferModel, tr)
+        assert row is not None
+        assert row.outcome == "scheduled"
+
+
+def test_cancel_after_background_settle_returns_409(env_setup) -> None:
+    client, session_local = env_setup
+    headers = {"X-Device-Id": "dev-bg-settled"}
+    tr = _new_pass_transfer(client, headers)
+    client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"})
+    _move_schedule_to_past(session_local, tr)
+
+    assert main._run_settle_due_transfers_once() == 1
+
+    with session_local() as session:
+        row = session.get(TransferModel, tr)
+        assert row is not None
+        assert row.outcome == "sent"
+
+    cancel_res = client.post(
+        f"/api/transfers/{tr}/outcome",
+        headers=headers,
+        json={"outcome": "cancelled"},
+    )
+    assert cancel_res.status_code == 409
+    assert cancel_res.json()["error"]["code"] == "TRANSFER_ALREADY_SENT"
+
+    with session_local() as session:
+        row = session.get(TransferModel, tr)
+        assert row is not None
+        assert row.outcome == "sent"
+
+
+def test_cancel_race_when_background_settles_mid_request_returns_409(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, session_local = env_setup
+    headers = {"X-Device-Id": "dev-race"}
+    tr = _new_pass_transfer(client, headers)
+    client.post(f"/api/transfers/{tr}/outcome", headers=headers, json={"outcome": "scheduled"})
+
+    original_get = transfers_router.get_transfer_for_device
+    simulated = False
+
+    def _racing_get(db_session, transfer_id: str, device_id: str):
+        nonlocal simulated
+        row = original_get(db_session, transfer_id, device_id)
+        if not simulated and row is not None and transfer_id == tr:
+            simulated = True
+            with session_local() as bg_session:
+                bg_row = bg_session.get(TransferModel, transfer_id)
+                assert bg_row is not None
+                bg_row.outcome = "sent"
+                bg_session.commit()
+        return row
+
+    monkeypatch.setattr(transfers_router, "get_transfer_for_device", _racing_get)
+
+    cancel_res = client.post(
+        f"/api/transfers/{tr}/outcome",
+        headers=headers,
+        json={"outcome": "cancelled"},
+    )
+    assert cancel_res.status_code == 409
+    assert cancel_res.json()["error"]["code"] == "TRANSFER_ALREADY_SENT"
+
+    with session_local() as session:
+        row = session.get(TransferModel, tr)
+        assert row is not None
+        assert row.outcome == "sent"
+
+
+def test_lifespan_periodic_settle_loop_settles_due_transfers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_file = tmp_path / "test_lifespan_settle.db"
+    upload_dir = tmp_path / "uploads"
+
+    test_engine = db.build_engine(f"sqlite:///{db_file}")
+    test_session_local = sessionmaker(
+        bind=test_engine, autoflush=False, autocommit=False, expire_on_commit=False
+    )
+
+    monkeypatch.setattr(db, "engine", test_engine)
+    monkeypatch.setattr(db, "SessionLocal", test_session_local)
+    monkeypatch.setattr(main, "SessionLocal", test_session_local)
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(
+            config.settings,
+            use_mock_ai=True,
+            upload_dir=str(upload_dir),
+            frontend_url="",
+            delayed_transfer_settle_interval_seconds=0.05,
+        ),
+    )
+
+    def _override_get_db():
+        session = test_session_local()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    main.app.dependency_overrides[db.get_db] = _override_get_db
+    db.init_db(test_engine)
+
+    now = now_vn()
+    past_ts = format_iso_vn(now - timedelta(minutes=2))
+    future_ts = format_iso_vn(now + timedelta(minutes=10))
+    created_ts = format_iso_vn(now - timedelta(minutes=20))
+
+    try:
+        with TestClient(main.app):
+            with test_session_local() as session:
+                session.add_all(
+                    [
+                        TransferModel(
+                            id="tr-bg-overdue",
+                            device_id="dev-bg-loop",
+                            amount=100_000,
+                            recipient_name="A",
+                            recipient_account="0000 0000 0001",
+                            note="",
+                            status="pass",
+                            outcome="scheduled",
+                            scheduled_at=past_ts,
+                            created_at=created_ts,
+                        ),
+                        TransferModel(
+                            id="tr-bg-future",
+                            device_id="dev-bg-loop",
+                            amount=200_000,
+                            recipient_name="B",
+                            recipient_account="0000 0000 0002",
+                            note="",
+                            status="pass",
+                            outcome="scheduled",
+                            scheduled_at=future_ts,
+                            created_at=created_ts,
+                        ),
+                    ]
+                )
+                session.commit()
+
+            deadline = time.monotonic() + 1.5
+            overdue_outcome = None
+            while time.monotonic() < deadline:
+                with test_session_local() as session:
+                    overdue_row = session.get(TransferModel, "tr-bg-overdue")
+                    if overdue_row is not None:
+                        overdue_outcome = overdue_row.outcome
+                        if overdue_outcome == "sent":
+                            break
+                time.sleep(0.02)
+
+            assert overdue_outcome == "sent"
+            with test_session_local() as session:
+                future_row = session.get(TransferModel, "tr-bg-future")
+                assert future_row is not None
+                assert future_row.outcome == "scheduled"
+    finally:
+        main.app.dependency_overrides.clear()
+        test_engine.dispose()
