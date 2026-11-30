@@ -114,7 +114,8 @@ export default function AboutPage() {
             ))}
           </ol>
           <p className="text-sm text-ink-muted">
-            Đội ag.md, 3 thành viên. Dữ liệu trong ứng dụng là mẫu mô phỏng, không có tiền thật.
+            {APP_NAME} do đội ag.md (3 thành viên) làm. Dữ liệu trong ứng dụng là mẫu mô phỏng,
+            không có tiền thật.
           </p>
           <p className="text-sm leading-relaxed text-ink-muted">{DISCLAIMER}</p>
         </Card>

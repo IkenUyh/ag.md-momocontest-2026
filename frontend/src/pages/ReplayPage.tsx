@@ -26,7 +26,7 @@ import {
   type ReplayTurnResult,
 } from '../data/replay'
 import { cn } from '../lib/cn'
-import { formatVnd, formatVndShort } from '../lib/format'
+import { formatDayMonthYear, formatVnd, formatVndShort } from '../lib/format'
 
 const VERDICT_HEADLINE = {
   danger: 'Bạn nên dừng giao dịch này',
@@ -83,7 +83,8 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
         </p>
       )}
       <p className="text-xs text-white/75 tabular-nums">
-        Chạy ngày {result.generated_at.slice(0, 10)}
+        {/* generated_at ghi giờ UTC, cắt chuỗi sẽ ra 29/11 cho lượt chạy sáng 30/11 */}
+        Chạy ngày {formatDayMonthYear(result.generated_at)}
       </p>
     </section>
   )
