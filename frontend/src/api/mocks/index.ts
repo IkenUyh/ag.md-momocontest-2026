@@ -7,10 +7,13 @@ import type {
   Analysis,
   Case,
   CaseSummary,
+  ClusterReviewStatus,
   Evidence,
   OpsCase,
+  OpsCluster,
   Prediction,
   RiskLevel,
+  ScenarioCount,
   ScenarioRef,
   ShareSummary,
   TransferHistoryItem,
@@ -155,7 +158,9 @@ function parsePngDims(buf: Uint8Array, dv: DataView): [number, number] {
 }
 
 function parseJpegDims(buf: Uint8Array, dv: DataView): [number, number] {
-  const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf])
+  const sof = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  ])
   const noLen = new Set([0x01, 0xd0, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xd9])
   let pos = 2
   let w = 0
@@ -210,7 +215,13 @@ function parseWebpDims(buf: Uint8Array, dv: DataView): [number, number] {
   const chunkSize = dv.getUint32(16, true)
   if (20 + chunkSize > buf.length) throw new Error('webp-chunk')
   if (chunk === 'VP8 ') {
-    if (chunkSize < 10 || (buf[20] & 1) !== 0 || buf[23] !== 0x9d || buf[24] !== 0x01 || buf[25] !== 0x2a) {
+    if (
+      chunkSize < 10 ||
+      (buf[20] & 1) !== 0 ||
+      buf[23] !== 0x9d ||
+      buf[24] !== 0x01 ||
+      buf[25] !== 0x2a
+    ) {
       throw new Error('vp8')
     }
     return [dv.getUint16(26, true) & 0x3fff, dv.getUint16(28, true) & 0x3fff]
@@ -253,8 +264,7 @@ async function validateMockImage(file: File | Blob): Promise<void> {
     buf[6] === 0x1a &&
     buf[7] === 0x0a
   const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
-  const isWebp =
-    buf.length >= 12 && asciiAt(buf, 0, 4) === 'RIFF' && asciiAt(buf, 8, 12) === 'WEBP'
+  const isWebp = buf.length >= 12 && asciiAt(buf, 0, 4) === 'RIFF' && asciiAt(buf, 8, 12) === 'WEBP'
   if (!isPng && !isJpeg && !isWebp) {
     throw new ApiError('UNSUPPORTED_FILE', 'Mình chỉ đọc được ảnh JPG, PNG hoặc WebP.', 415)
   }
@@ -279,7 +289,9 @@ function buildMockRecallPrediction(linked: Case | undefined): string {
   const latestPred = linked.predictions[0]
   if (latestPred) {
     const text = latestPred.text.trim()
-    const meta = predictionMeta.get(predictionKey(linked.id, latestPred.created_at, latestPred.text))
+    const meta = predictionMeta.get(
+      predictionKey(linked.id, latestPred.created_at, latestPred.text),
+    )
     const total = step?.total ?? MOCK_SCENARIOS.find((s) => s.id === meta?.scenarioId)?.steps.length
     const isFinalText = text.toLowerCase().includes('đây là bước cuối')
     const validStep =
@@ -641,6 +653,180 @@ const extraOps: OpsCase[] = [
   },
 ]
 
+const clusterReviews = new Map<string, ClusterReviewStatus>()
+const VALID_REVIEW_STATUSES = new Set<ClusterReviewStatus>([
+  'unreviewed',
+  'confirmed_scam',
+  'false_positive',
+])
+
+function mockClusterId(caseIds: string[]): string {
+  const key = [...caseIds].sort().join('|')
+  let h = 0
+  for (let i = 0; i < key.length; i += 1) {
+    h = (h * 31 + key.charCodeAt(i)) >>> 0
+  }
+  return `cum-mock-${h.toString(16).padStart(8, '0')}`
+}
+
+function buildMockOpsState(): { allCases: OpsCase[]; clusters: OpsCluster[] } {
+  const riskyCases = [...cases.values()].filter((c) => c.risk_level !== 'safe')
+  const entityCounts = new Map<string, number>()
+  for (const c of riskyCases) {
+    const ents = caseEntitySets(c)
+    for (const a of ents.accounts) entityCounts.set(`a:${a}`, (entityCounts.get(`a:${a}`) ?? 0) + 1)
+    for (const p of ents.phones) entityCounts.set(`p:${p}`, (entityCounts.get(`p:${p}`) ?? 0) + 1)
+    for (const d of ents.domains) entityCounts.set(`d:${d}`, (entityCounts.get(`d:${d}`) ?? 0) + 1)
+  }
+
+  const fromCases: OpsCase[] = riskyCases.map((c) => {
+    const e = c.analysis?.entities
+    const amounts = e?.amounts ?? []
+    const ents = caseEntitySets(c)
+    let maxSeen = 0
+    for (const a of ents.accounts) maxSeen = Math.max(maxSeen, entityCounts.get(`a:${a}`) ?? 0)
+    for (const p of ents.phones) maxSeen = Math.max(maxSeen, entityCounts.get(`p:${p}`) ?? 0)
+    for (const d of ents.domains) maxSeen = Math.max(maxSeen, entityCounts.get(`d:${d}`) ?? 0)
+
+    return {
+      id: c.id,
+      created_at: c.created_at,
+      updated_at: c.updated_at,
+      channel: c.channel,
+      risk_level: c.risk_level,
+      scenario: c.scenario,
+      current_step: c.current_step,
+      evidence_count: c.evidence.length,
+      masked_accounts: [...new Set(ents.accounts.map(maskAccount))],
+      masked_phones: [...new Set(ents.phones.map(maskPhone))],
+      link_domains: ents.domains,
+      max_amount: amounts.length ? Math.max(...amounts) : null,
+      reported: false,
+      seen_in_cases: maxSeen,
+      is_demo: c.is_demo,
+      cluster_id: null,
+    }
+  })
+
+  const allCases: OpsCase[] = [
+    ...fromCases,
+    ...extraOps.map((x) => ({ ...x, cluster_id: null })),
+  ].sort((a, b) => b.updated_at.localeCompare(a.updated_at) || b.id.localeCompare(a.id))
+
+  const parent = new Map<string, string>(allCases.map((c) => [c.id, c.id]))
+  const find = (x: string): string => {
+    let cur = x
+    while (parent.get(cur) !== cur) {
+      cur = parent.get(cur) ?? cur
+    }
+    return cur
+  }
+  const firstOwner = new Map<string, string>()
+  for (const c of allCases) {
+    const keys = [
+      ...c.masked_accounts.map((v) => `a:${v}`),
+      ...c.masked_phones.map((v) => `p:${v}`),
+      ...c.link_domains.map((v) => `d:${v}`),
+    ]
+    for (const key of keys) {
+      const owner = firstOwner.get(key)
+      if (!owner) {
+        firstOwner.set(key, c.id)
+      } else {
+        const ra = find(owner)
+        const rb = find(c.id)
+        if (ra !== rb) parent.set(rb, ra)
+      }
+    }
+  }
+
+  const groups = new Map<string, OpsCase[]>()
+  for (const c of allCases) {
+    const root = find(c.id)
+    const list = groups.get(root) ?? []
+    list.push(c)
+    groups.set(root, list)
+  }
+
+  const clusters: OpsCluster[] = []
+  const byCaseId = new Map<string, string>()
+  for (const members of groups.values()) {
+    if (members.length < 2) continue
+    const id = mockClusterId(members.map((m) => m.id))
+    for (const m of members) byCaseId.set(m.id, id)
+
+    const countKeys = (pick: (m: OpsCase) => string[]): string[] => {
+      const seen = new Map<string, number>()
+      for (const m of members) {
+        for (const v of new Set(pick(m))) {
+          seen.set(v, (seen.get(v) ?? 0) + 1)
+        }
+      }
+      return [...seen.entries()].filter(([, n]) => n >= 2).map(([v]) => v)
+    }
+
+    const scenariosMap = new Map<string, ScenarioCount>()
+    for (const m of members) {
+      const sid = m.scenario?.id ?? null
+      const key = sid ?? '__unknown__'
+      const bucket = scenariosMap.get(key) ?? {
+        id: sid,
+        name: m.scenario?.name ?? 'Chưa nhận ra kịch bản',
+        count: 0,
+        furthest_step: null,
+      }
+      bucket.count += 1
+      if (
+        m.current_step &&
+        (!bucket.furthest_step || m.current_step.index > bucket.furthest_step.index)
+      ) {
+        bucket.furthest_step = m.current_step
+      }
+      scenariosMap.set(key, bucket)
+    }
+    const scenarios = [...scenariosMap.values()].sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+    )
+
+    const amounts = members.map((m) => m.max_amount).filter((v): v is number => v !== null)
+    const isDemo = members.every((m) => Boolean(m.is_demo))
+    const riskLevel = members.reduce<RiskLevel>(
+      (acc, m) => (RISK_ORDER.indexOf(m.risk_level) > RISK_ORDER.indexOf(acc) ? m.risk_level : acc),
+      'safe',
+    )
+    clusters.push({
+      id,
+      case_ids: members.map((m) => m.id),
+      case_count: members.length,
+      risk_level: riskLevel,
+      scenarios,
+      shared_accounts: countKeys((m) => m.masked_accounts),
+      shared_phones: countKeys((m) => m.masked_phones),
+      shared_domains: countKeys((m) => m.link_domains),
+      total_amount: amounts.length ? amounts.reduce((a, b) => a + b, 0) : null,
+      reported_count: members.filter((m) => m.reported).length,
+      first_seen_at: members.reduce(
+        (min, m) => (m.created_at < min ? m.created_at : min),
+        members[0].created_at,
+      ),
+      last_seen_at: members.reduce(
+        (max, m) => (m.updated_at > max ? m.updated_at : max),
+        members[0].updated_at,
+      ),
+      is_demo: isDemo,
+      review_status: isDemo ? 'unreviewed' : (clusterReviews.get(id) ?? 'unreviewed'),
+    })
+  }
+
+  for (const c of allCases) {
+    c.cluster_id = byCaseId.get(c.id) ?? null
+  }
+  clusters.sort(
+    (a, b) => b.case_count - a.case_count || b.last_seen_at.localeCompare(a.last_seen_at),
+  )
+  return { allCases, clusters }
+}
+
 // ---------- API giả ----------
 
 export const mockApi: Api = {
@@ -971,53 +1157,52 @@ export const mockApi: Api = {
     return clone(summary)
   },
 
-  async listOpsCases() {
+  async listOpsCases(params = {}) {
     await delay()
-    const riskyCases = [...cases.values()].filter((c) => c.risk_level !== 'safe')
-    const entityCounts = new Map<string, number>()
-    for (const c of riskyCases) {
-      const ents = caseEntitySets(c)
-      for (const a of ents.accounts)
-        entityCounts.set(`a:${a}`, (entityCounts.get(`a:${a}`) ?? 0) + 1)
-      for (const p of ents.phones) entityCounts.set(`p:${p}`, (entityCounts.get(`p:${p}`) ?? 0) + 1)
-      for (const d of ents.domains)
-        entityCounts.set(`d:${d}`, (entityCounts.get(`d:${d}`) ?? 0) + 1)
+    const limit = Math.min(Math.max(params.limit ?? 30, 1), 100)
+    const { allCases } = buildMockOpsState()
+    let start = 0
+    if (params.cursor) {
+      const idx = allCases.findIndex((item) => item.id === params.cursor)
+      start = idx >= 0 ? idx + 1 : 0
     }
-
-    const fromCases: OpsCase[] = riskyCases.map((c) => {
-      const e = c.analysis?.entities
-      const amounts = e?.amounts ?? []
-      const ents = caseEntitySets(c)
-      let maxSeen = 0
-      for (const a of ents.accounts) maxSeen = Math.max(maxSeen, entityCounts.get(`a:${a}`) ?? 0)
-      for (const p of ents.phones) maxSeen = Math.max(maxSeen, entityCounts.get(`p:${p}`) ?? 0)
-      for (const d of ents.domains) maxSeen = Math.max(maxSeen, entityCounts.get(`d:${d}`) ?? 0)
-
-      return {
-        id: c.id,
-        created_at: c.created_at,
-        updated_at: c.updated_at,
-        channel: c.channel,
-        risk_level: c.risk_level,
-        scenario: c.scenario,
-        current_step: c.current_step,
-        evidence_count: c.evidence.length,
-        masked_accounts: [...new Set(ents.accounts.map(maskAccount))],
-        masked_phones: [...new Set(ents.phones.map(maskPhone))],
-        link_domains: ents.domains,
-        max_amount: amounts.length ? Math.max(...amounts) : null,
-        reported: false,
-        seen_in_cases: maxSeen,
-        is_demo: c.is_demo,
-      }
-    })
-    return { items: clone([...fromCases, ...extraOps]) }
+    const page = allCases.slice(start, start + limit)
+    const hasMore = start + limit < allCases.length
+    return {
+      items: clone(page),
+      next_cursor: hasMore && page.length > 0 ? page[page.length - 1].id : null,
+    }
   },
 
-  // Bản mock chưa gom cụm, trang vận hành chỉ hiện danh sách hồ sơ
   async listOpsClusters() {
     await delay()
-    return { items: [] }
+    const { clusters } = buildMockOpsState()
+    return { items: clone(clusters) }
+  },
+
+  async reviewOpsCluster(clusterId, body) {
+    await delay()
+    if (!VALID_REVIEW_STATUSES.has(body.status)) {
+      throw new ApiError(
+        'VALIDATION_ERROR',
+        "Trạng thái xác minh chưa hợp lệ. Chỉ nhận 'unreviewed', 'confirmed_scam' hoặc 'false_positive'.",
+        422,
+      )
+    }
+    const { clusters } = buildMockOpsState()
+    const target = clusters.find((cl) => cl.id === clusterId)
+    if (!target) {
+      throw new ApiError('CLUSTER_NOT_FOUND', 'Không tìm thấy cụm hồ sơ này.', 404)
+    }
+    if (target.is_demo) {
+      throw new ApiError(
+        'VALIDATION_ERROR',
+        'Đây là cụm mẫu nên không thay đổi trạng thái xác minh được.',
+        422,
+      )
+    }
+    clusterReviews.set(clusterId, body.status)
+    return clone({ ...target, review_status: body.status })
   },
 
   async listScenarios() {

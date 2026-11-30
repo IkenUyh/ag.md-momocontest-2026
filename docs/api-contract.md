@@ -546,7 +546,12 @@ Trường `is_demo` cho biết link tạo từ hồ sơ demo. Lỗi: 404 `SHARE_
 
 ### GET /api/ops/cases
 
-Danh sách hồ sơ cho đội vận hành chống gian lận. Công khai, chỉ trả dữ liệu đã che, không lọc theo thiết bị. Chỉ gồm hồ sơ có `risk_level` là `check` hoặc `danger`.
+Danh sách hồ sơ cho đội vận hành chống gian lận, mới cập nhật đứng trước, phân trang theo con trỏ `limit` và `cursor`. Endpoint công khai, chỉ trả dữ liệu đã che, không lọc theo thiết bị. Chỉ gồm hồ sơ có `risk_level` là `check` hoặc `danger`.
+
+Tham số query:
+
+- `limit`: số hồ sơ mỗi trang, từ 1 đến 100, mặc định 30.
+- `cursor`: chuỗi con trỏ lấy từ `next_cursor` của trang trước. Bỏ trống ở trang đầu.
 
 Response 200:
 
@@ -568,13 +573,17 @@ Response 200:
       "max_amount": 30000000,
       "reported": false,
       "is_demo": true,
-      "seen_in_cases": 1
+      "seen_in_cases": 1,
+      "cluster_id": "cum-9155fb18a2"
     }
-  ]
+  ],
+  "next_cursor": null
 }
 ```
 
 Quy tắc che: số tài khoản chỉ giữ 4 số cuối, số điện thoại giữ 4 số đầu và 3 số cuối (`0900 *** 001`), link chỉ giữ tên miền. Không trả tiêu đề hồ sơ, tin nhắn hay ảnh. `masked_accounts`, `masked_phones` và `link_domains` lấy từ bảng thực thể đã chuẩn hóa của từng hồ sơ. `seen_in_cases` là số hồ sơ mức `check` hoặc `danger` cao nhất có chung một thực thể với hồ sơ này, bằng `0` nếu hồ sơ chưa có thực thể nào. `max_amount` là số tiền lớn nhất nhắc tới trong hồ sơ, `null` nếu chưa có. `reported` cho biết người dùng đã tạo báo cáo giờ vàng hay chưa. `is_demo` đánh dấu hồ sơ demo. `cluster_id` là cụm chứa hồ sơ này ở `GET /api/ops/clusters`, `null` nếu hồ sơ không chung thực thể với hồ sơ nào.
+
+Lỗi: 422 `VALIDATION_ERROR` khi `limit` ngoài khoảng 1 đến 100 hoặc `cursor` không hợp lệ.
 
 ### GET /api/ops/clusters
 
@@ -611,13 +620,30 @@ Response `200`:
       "reported_count": 0,
       "first_seen_at": "2026-11-15T20:30:00+07:00",
       "last_seen_at": "2026-11-26T14:21:00+07:00",
-      "is_demo": true
+      "is_demo": true,
+      "review_status": "unreviewed"
     }
   ]
 }
 ```
 
-`shared_*` chỉ gồm thực thể xuất hiện ở từ 2 hồ sơ trong cụm, đã che theo quy tắc trên. `total_amount` cộng số tiền lớn nhất nhắc tới của từng hồ sơ, `null` nếu chưa hồ sơ nào có. `id` đổi khi thành viên cụm đổi. `is_demo` là `true` khi mọi hồ sơ trong cụm đều là demo. Hồ sơ `ops-mau-*` là hồ sơ mẫu của "người dùng khác", chỉ hiện ở trang vận hành, không hiện trong `GET /api/cases`.
+`shared_*` chỉ gồm thực thể xuất hiện ở từ 2 hồ sơ trong cụm, đã che theo quy tắc trên. `total_amount` cộng số tiền lớn nhất nhắc tới của từng hồ sơ, `null` nếu chưa hồ sơ nào có. `id` đổi khi thành viên cụm đổi. `is_demo` là `true` khi mọi hồ sơ trong cụm đều là demo. `review_status` là trạng thái rà soát của chuyên viên vận hành, nhận một trong ba giá trị `"unreviewed"` (mặc định), `"confirmed_scam"` hoặc `"false_positive"`. Hồ sơ `ops-mau-*` là hồ sơ mẫu của "người dùng khác", chỉ hiện ở trang vận hành, không hiện trong `GET /api/cases`.
+
+### POST /api/ops/clusters/{cluster_id}/review
+
+Cập nhật trạng thái rà soát của chuyên viên vận hành cho một cụm hồ sơ. Endpoint công khai, miễn header `X-Device-Id`, có giới hạn tần suất ghi dữ liệu theo IP.
+
+Request:
+
+```json
+{ "status": "confirmed_scam" }
+```
+
+`status` nhận `"unreviewed"`, `"confirmed_scam"` hoặc `"false_positive"`.
+
+Response `200`: trả về một `OpsCluster` với `review_status` đã cập nhật.
+
+Lỗi: 404 `CLUSTER_NOT_FOUND` khi không tìm thấy cụm. 422 `VALIDATION_ERROR` khi `status` sai giá trị hoặc gọi cập nhật trên cụm mẫu (`is_demo: true`). 429 `RATE_LIMITED` khi vượt ngưỡng gọi theo IP.
 
 ### GET /api/scenarios
 
@@ -708,6 +734,7 @@ Lỗi: 422 `VALIDATION_ERROR` khi `q` rỗng hoặc không nhận diện đượ
 | 422 | `VALIDATION_ERROR` | Dữ liệu gửi lên sai | Số tiền chưa đúng. Bạn nhập lại giúp mình nhé. |
 | 422 | `CASE_EMPTY` | Tạo báo cáo khi hồ sơ chưa có bằng chứng | Hồ sơ chưa có bằng chứng nào. Bạn thêm ảnh chụp tin nhắn trước nhé. |
 | 404 | `CASE_NOT_FOUND` | Không có hồ sơ, hoặc không thuộc thiết bị này | Không tìm thấy hồ sơ này. |
+| 404 | `CLUSTER_NOT_FOUND` | Sai mã cụm hồ sơ | Không tìm thấy cụm hồ sơ này. |
 | 404 | `TRANSFER_NOT_FOUND` | Sai mã giao dịch | Không tìm thấy giao dịch này. |
 | 409 | `TRANSFER_FINISHED` | Trả lời khi giao dịch đã có kết luận | Giao dịch này đã có kết luận rồi. |
 | 404 | `SHARE_NOT_FOUND` | Sai mã chia sẻ | Link này không đúng hoặc đã bị xóa. |

@@ -3,12 +3,14 @@ import type {
   AddEvidenceResponse,
   ApiErrorBody,
   Case,
+  ClusterReviewRequest,
   CreateCaseRequest,
   ErrorCode,
   ListCasesResponse,
   ListTransfersResponse,
   LookupResponse,
   OpsCasesResponse,
+  OpsCluster,
   OpsClustersResponse,
   Report,
   ReportRequest,
@@ -90,9 +92,7 @@ export function isClientError(e: unknown): boolean {
 export function isImageError(e: unknown): boolean {
   return (
     e instanceof ApiError &&
-    (e.code === 'IMAGE_UNREADABLE' ||
-      e.code === 'UNSUPPORTED_FILE' ||
-      e.code === 'FILE_TOO_LARGE')
+    (e.code === 'IMAGE_UNREADABLE' || e.code === 'UNSUPPORTED_FILE' || e.code === 'FILE_TOO_LARGE')
   )
 }
 
@@ -281,9 +281,20 @@ const http = {
 
   getShare: (token: string) => request<ShareSummary>(`/api/share/${encodeURIComponent(token)}`),
 
-  listOpsCases: () => request<OpsCasesResponse>('/api/ops/cases'),
+  listOpsCases: (params: { limit?: number; cursor?: string } = {}) => {
+    const qs = new URLSearchParams()
+    if (params.limit !== undefined) qs.set('limit', String(params.limit))
+    if (params.cursor) qs.set('cursor', params.cursor)
+    const query = qs.toString()
+    return request<OpsCasesResponse>(`/api/ops/cases${query ? `?${query}` : ''}`)
+  },
 
   listOpsClusters: () => request<OpsClustersResponse>('/api/ops/clusters'),
+
+  reviewOpsCluster: (clusterId: string, body: ClusterReviewRequest) =>
+    request<OpsCluster>(`/api/ops/clusters/${encodeURIComponent(clusterId)}/review`, {
+      json: body,
+    }),
 
   listScenarios: () => request<ScenariosResponse>('/api/scenarios'),
 
@@ -323,6 +334,7 @@ export const api: Api = {
   getShare: pick('getShare'),
   listOpsCases: pick('listOpsCases'),
   listOpsClusters: pick('listOpsClusters'),
+  reviewOpsCluster: pick('reviewOpsCluster'),
   listScenarios: pick('listScenarios'),
   lookup: pick('lookup'),
 }
