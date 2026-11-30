@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import threading
 import time
 import urllib.error
 from typing import Any
@@ -16,11 +17,29 @@ from app.config import ensure_repo_root_in_path
 from app.errors import AppError
 from app.models import CaseModel
 from app.rules_loader import normalize_vietnamese
+from app.services.metrics import MetricSource, MetricStatus, ai_metrics
 
 ensure_repo_root_in_path()
 
 TRANSFER_AI_TIMEOUT_SECONDS = 25.0
 logger = logging.getLogger("backend.transfer_ai")
+
+
+def _record_cp2_metric(
+    *,
+    source: MetricSource,
+    status: MetricStatus,
+    started: float,
+    cancel_metrics: threading.Event | None = None,
+) -> None:
+    if cancel_metrics is not None and cancel_metrics.is_set():
+        return
+    ai_metrics.record(
+        checkpoint="cp2",
+        source=source,
+        status=status,
+        duration_ms=(time.monotonic() - started) * 1000.0,
+    )
 
 _TRANSFER_SCHEMA = json.loads(
     (config.REPO_ROOT / "ai" / "schemas" / "transfer_check.schema.json").read_text(encoding="utf-8")
@@ -189,8 +208,10 @@ def run_transfer_check(
     scenario_verification_questions: list[str] | None = None,
     model: str | None = None,
     deadline_seconds: float = TRANSFER_AI_TIMEOUT_SECONDS,
+    _cancel_metrics: threading.Event | None = None,
 ) -> dict[str, Any]:
     """Gọi ai.llm.chat để sinh câu hỏi hoặc kết luận cho giao dịch chuyển tiền."""
+    started = time.monotonic()
     scenario_names = _load_scenario_names()
     prompt = _build_prompt(
         amount=amount,
@@ -220,32 +241,75 @@ def run_transfer_check(
                 model=model or (config.settings.llm_model or None),
                 timeout=left,
             )
-            return _parse_and_validate(
+            parsed = _parse_and_validate(
                 raw,
                 answered_count=len(qa_history),
                 scenario_names=scenario_names,
             )
+            _record_cp2_metric(
+                source="primary",
+                status="ok",
+                started=started,
+                cancel_metrics=_cancel_metrics,
+            )
+            return parsed
         except (ai_analyze.AITimeout, TimeoutError) as exc:
             logger.warning("AI transfer_check timed out (%s)", type(exc).__name__)
+            _record_cp2_metric(
+                source="fallback",
+                status="timeout",
+                started=started,
+                cancel_metrics=_cancel_metrics,
+            )
             raise AppError(504, "AI_TIMEOUT") from exc
         except urllib.error.URLError as exc:
             if isinstance(exc.reason, TimeoutError):
                 logger.warning("AI transfer_check timed out (%s)", type(exc).__name__)
+                _record_cp2_metric(
+                    source="fallback",
+                    status="timeout",
+                    started=started,
+                    cancel_metrics=_cancel_metrics,
+                )
                 raise AppError(504, "AI_TIMEOUT") from exc
             logger.warning("AI transfer_check failed (%s)", type(exc).__name__)
+            _record_cp2_metric(
+                source="fallback",
+                status="error",
+                started=started,
+                cancel_metrics=_cancel_metrics,
+            )
             raise AppError(503, "AI_UNAVAILABLE") from exc
         except (ai_analyze.AIError, ai_llm.LLMError) as exc:
             logger.warning("AI transfer_check failed (%s)", type(exc).__name__)
+            _record_cp2_metric(
+                source="fallback",
+                status="error",
+                started=started,
+                cancel_metrics=_cancel_metrics,
+            )
             raise AppError(503, "AI_UNAVAILABLE") from exc
         except (ValueError, KeyError, IndexError, jsonschema.ValidationError) as exc:
             last = exc
         except Exception as exc:  # noqa: BLE001
             logger.warning("AI transfer_check failed (%s)", type(exc).__name__)
+            _record_cp2_metric(
+                source="fallback",
+                status="error",
+                started=started,
+                cancel_metrics=_cancel_metrics,
+            )
             raise AppError(503, "AI_UNAVAILABLE") from exc
 
     logger.warning(
         "AI transfer_check invalid response (%s)",
         type(last).__name__ if last else "Deadline",
+    )
+    _record_cp2_metric(
+        source="fallback",
+        status="error",
+        started=started,
+        cancel_metrics=_cancel_metrics,
     )
     raise AppError(503, "AI_UNAVAILABLE")
 
@@ -266,6 +330,8 @@ async def run_transfer_check_async(
 ) -> dict[str, Any]:
     """Chạy transfer_check trong threadpool kèm ngưỡng timeout 55 giây."""
     timeout = TRANSFER_AI_TIMEOUT_SECONDS if timeout_seconds is None else timeout_seconds
+    cancel_metrics = threading.Event()
+    started = time.monotonic()
     try:
         return await asyncio.wait_for(
             asyncio.to_thread(
@@ -281,10 +347,13 @@ async def run_transfer_check_async(
                 scenario_verification_questions=scenario_verification_questions,
                 model=model,
                 deadline_seconds=timeout,
+                _cancel_metrics=cancel_metrics,
             ),
             timeout=timeout,
         )
     except (asyncio.TimeoutError, TimeoutError) as exc:
+        cancel_metrics.set()
+        _record_cp2_metric(source="fallback", status="timeout", started=started)
         logger.warning("AI transfer_check exceeded %.1fs deadline", timeout)
         raise AppError(504, "AI_TIMEOUT") from exc
 

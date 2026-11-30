@@ -10,7 +10,13 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.errors import AppError
-from app.models import count_evidences_for_cases, list_ops_cases, upsert_cluster_review
+from app.models import (
+    count_cancelled_delayed_transfers,
+    count_evidences_for_cases,
+    count_real_cases,
+    list_ops_cases,
+    upsert_cluster_review,
+)
 from app.rate_limit import require_write_rate_limit
 from app.schemas import (
     ClusterReviewRequest,
@@ -18,6 +24,7 @@ from app.schemas import (
     OpsCasesResponse,
     OpsCluster,
     OpsClustersResponse,
+    OpsMetricsResponse,
     ScenarioRef,
     StepRef,
 )
@@ -30,6 +37,7 @@ from app.services.masking import (
     mask_phone,
 )
 from app.time_utils import now_iso
+from app.services.metrics import ai_metrics
 
 router = APIRouter(prefix="/api/ops", tags=["ops"])
 
@@ -153,3 +161,14 @@ def review_ops_cluster(
     db.commit()
     invalidate_ops_clusters_cache()
     return OpsCluster.model_validate({**target, "review_status": payload.status})
+
+
+@router.get("/metrics", response_model=OpsMetricsResponse)
+def get_ops_metrics(db: Session = Depends(get_db)) -> OpsMetricsResponse:
+    """Trả số liệu vận hành AI trong bộ nhớ và số liệu tổng hợp từ cơ sở dữ liệu."""
+    snap = ai_metrics.snapshot()
+    return OpsMetricsResponse(
+        **snap,
+        real_cases_count=count_real_cases(db),
+        delayed_transfers_cancelled_count=count_cancelled_delayed_transfers(db),
+    )

@@ -166,3 +166,27 @@ export function numberToVietnameseWords(amount: number): string {
   if (!joined) return 'Không đồng'
   return `${joined[0].toUpperCase()}${joined.slice(1)} đồng`
 }
+
+const latencyFmt = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+/** Định dạng độ trễ tính bằng giây, ví dụ 1.85 -> "1,9s", null -> "—". */
+export function formatLatencySeconds(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds)) return '—'
+  if (seconds <= 0) return `${latencyFmt.format(0)}s`
+  if (seconds < 0.1) return `< ${latencyFmt.format(0.1)}s`
+  return `${latencyFmt.format(seconds)}s`
+}
+
+const percentFmt = new Intl.NumberFormat('vi-VN', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+})
+
+/** Định dạng tỷ lệ 0..1 thành phần trăm tiếng Việt, ví dụ 0.125 -> "12,5%". */
+export function formatPercent(rate: number): string {
+  if (!Number.isFinite(rate)) return percentFmt.format(0)
+  return percentFmt.format(Math.max(0, rate))
+}

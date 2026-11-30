@@ -645,6 +645,44 @@ Response `200`: trả về một `OpsCluster` với `review_status` đã cập n
 
 Lỗi: 404 `CLUSTER_NOT_FOUND` khi không tìm thấy cụm. 422 `VALIDATION_ERROR` khi `status` sai giá trị hoặc gọi cập nhật trên cụm mẫu (`is_demo: true`). 429 `RATE_LIMITED` khi vượt ngưỡng gọi theo IP.
 
+### GET /api/ops/metrics
+
+Công khai như `/api/ops/cases`, trả về sức khỏe vận hành của hệ thống AI cho trang `/ops`. Số liệu gọi AI sống trong bộ nhớ tiến trình backend với ring buffer 200 mẫu độ trễ gần nhất, còn số hồ sơ thật và giao dịch chuyển chậm hủy kịp lấy từ cơ sở dữ liệu. Phản hồi chỉ gồm bộ đếm tổng hợp, không chứa tin nhắn, ảnh hay thông tin cá nhân.
+
+Response `200`:
+
+| Trường | Kiểu | Ý nghĩa |
+|---|---|---|
+| `started_at` | chuỗi ISO 8601 | Thời điểm tiến trình backend bắt đầu ghi nhận bộ đếm |
+| `total_ai_calls` | số nguyên `>= 0` | Tổng lượt gọi AI tại 3 checkpoint từ lúc khởi động |
+| `error_or_timeout_rate` | số thực `0..1` | Tỷ lệ lượt gọi AI gặp lỗi hoặc quá giờ |
+| `fallback_rate` | số thực `0..1` | Tỷ lệ lượt gọi phải chuyển sang model dự phòng hoặc luật cứng, mẫu cố định |
+| `latency_p50_seconds` | số thực hoặc `null` | Độ trễ trung vị tính bằng giây trên tối đa 200 mẫu gần nhất, `null` khi chưa có mẫu |
+| `latency_p95_seconds` | số thực hoặc `null` | Độ trễ phân vị thứ 95 tính bằng giây trên tối đa 200 mẫu gần nhất, `null` khi chưa có mẫu |
+| `latency_sample_count` | số nguyên `>= 0` | Số mẫu độ trễ hiện có trong ring buffer (tối đa 200) |
+| `real_cases_count` | số nguyên `>= 0` | Tổng số hồ sơ thật trong cơ sở dữ liệu (không tính hồ sơ demo và hồ sơ thử dùng thực thể mẫu) |
+| `delayed_transfers_cancelled_count` | số nguyên `>= 0` | Tổng số giao dịch chuyển chậm đã được người dùng bấm hủy kịp trước giờ hẹn |
+| `by_checkpoint` | `{cp1, cp2, cp3}` | Thống kê chi tiết theo từng checkpoint (`total_calls`, `ok_calls`, `timeout_calls`, `error_calls`, `fallback_calls`, `mock_calls`) |
+
+```json
+{
+  "started_at": "2026-11-30T21:00:00+07:00",
+  "total_ai_calls": 18,
+  "error_or_timeout_rate": 0.0556,
+  "fallback_rate": 0.1111,
+  "latency_p50_seconds": 1.85,
+  "latency_p95_seconds": 6.4,
+  "latency_sample_count": 18,
+  "real_cases_count": 3,
+  "delayed_transfers_cancelled_count": 1,
+  "by_checkpoint": {
+    "cp1": { "total_calls": 8, "ok_calls": 7, "timeout_calls": 1, "error_calls": 0, "fallback_calls": 1, "mock_calls": 0 },
+    "cp2": { "total_calls": 7, "ok_calls": 7, "timeout_calls": 0, "error_calls": 0, "fallback_calls": 0, "mock_calls": 0 },
+    "cp3": { "total_calls": 3, "ok_calls": 2, "timeout_calls": 0, "error_calls": 1, "fallback_calls": 1, "mock_calls": 0 }
+  }
+}
+```
+
 ### GET /api/scenarios
 
 Danh sách 10 kịch bản lừa đảo đọc từ `ai/scenarios/*.json`. Endpoint công khai, không cần header `X-Device-Id`.

@@ -12,6 +12,7 @@ import type {
   OpsCasesResponse,
   OpsCluster,
   OpsClustersResponse,
+  OpsMetricsResponse,
   Report,
   ReportRequest,
   ScenariosResponse,
@@ -295,6 +296,7 @@ const http = {
     request<OpsCluster>(`/api/ops/clusters/${encodeURIComponent(clusterId)}/review`, {
       json: body,
     }),
+  getOpsMetrics: () => request<OpsMetricsResponse>('/api/ops/metrics'),
 
   listScenarios: () => request<ScenariosResponse>('/api/scenarios'),
 
@@ -335,6 +337,7 @@ export const api: Api = {
   listOpsCases: pick('listOpsCases'),
   listOpsClusters: pick('listOpsClusters'),
   reviewOpsCluster: pick('reviewOpsCluster'),
+  getOpsMetrics: pick('getOpsMetrics'),
   listScenarios: pick('listScenarios'),
   lookup: pick('lookup'),
 }

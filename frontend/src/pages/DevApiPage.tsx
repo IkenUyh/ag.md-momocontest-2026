@@ -104,6 +104,7 @@ export default function DevApiPage() {
     ['getShare', () => api.getShare(shareToken)],
     ['getShare (hết hạn)', () => api.getShare('demo-share-het-han')],
     ['listOpsCases', () => api.listOpsCases()],
+    ['getOpsMetrics', () => api.getOpsMetrics()],
     ['listScenarios', () => api.listScenarios()],
   ]
 

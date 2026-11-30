@@ -239,6 +239,10 @@ export function useReviewOpsCluster() {
   })
 }
 
+export function useOpsMetrics() {
+  return useQuery({ queryKey: ['ops', 'metrics'], queryFn: api.getOpsMetrics })
+}
+
 export const scenarioKeys = {
   all: ['scenarios'] as const,
 }

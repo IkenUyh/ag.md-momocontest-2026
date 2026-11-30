@@ -11,6 +11,7 @@ import type {
   Evidence,
   OpsCase,
   OpsCluster,
+  OpsMetricsResponse,
   Prediction,
   RiskLevel,
   ScenarioCount,
@@ -1203,6 +1204,51 @@ export const mockApi: Api = {
     }
     clusterReviews.set(clusterId, body.status)
     return clone({ ...target, review_status: body.status })
+  },
+
+  async getOpsMetrics(): Promise<OpsMetricsResponse> {
+    await delay()
+    const realCasesCount = [...cases.values()].filter((c) => !c.is_demo).length
+    const delayedCancelledCount = [...transfers.values()].filter(
+      (t) => t.outcome === 'cancelled' && t.scheduled_at !== null,
+    ).length
+    return {
+      started_at: '2026-11-30T21:00:00+07:00',
+      total_ai_calls: 18,
+      error_or_timeout_rate: 0.0556,
+      fallback_rate: 0.1111,
+      latency_p50_seconds: 1.85,
+      latency_p95_seconds: 6.4,
+      latency_sample_count: 18,
+      real_cases_count: realCasesCount,
+      delayed_transfers_cancelled_count: delayedCancelledCount,
+      by_checkpoint: {
+        cp1: {
+          total_calls: 8,
+          ok_calls: 7,
+          timeout_calls: 1,
+          error_calls: 0,
+          fallback_calls: 1,
+          mock_calls: 0,
+        },
+        cp2: {
+          total_calls: 7,
+          ok_calls: 7,
+          timeout_calls: 0,
+          error_calls: 0,
+          fallback_calls: 0,
+          mock_calls: 0,
+        },
+        cp3: {
+          total_calls: 3,
+          ok_calls: 2,
+          timeout_calls: 0,
+          error_calls: 1,
+          fallback_calls: 1,
+          mock_calls: 0,
+        },
+      },
+    }
   },
 
   async listScenarios() {
