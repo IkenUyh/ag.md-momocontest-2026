@@ -1,6 +1,6 @@
 # Bộ test
 
-Toàn bộ mẫu ở đây là **tự dựng** (`loai_nguon = tu_dung`), do công cụ AI soạn nháp, cần người trong đội đọc lại nhãn. Tên, số điện thoại, số tài khoản, link đều bịa.
+Các bộ `text/`, `full/`, `transfers.json` và `injections/` là **tự dựng** (`loai_nguon = tu_dung`), do công cụ AI soạn nháp, cần người trong đội đọc lại nhãn, với tên, số điện thoại, số tài khoản, link đều bịa. Riêng `thucte/` gồm 16 ảnh chụp thật (`loai_nguon = that`) đã che thông tin cá nhân kèm 6 ca mập mờ tự dựng.
 
 - `text/` + `labels.csv`: 12 hội thoại lừa đảo (2 mỗi kịch bản), 38 hội thoại bình thường (30 mẫu `thuong-009` trở đi thuộc loại dễ nhầm, thêm ngày 28/11, nhãn chưa được người khác đọc lại). Số đo cả bộ ở mục ngày 28/11. Nhãn theo `../labeling.md`.
 - Thêm ngày 28/11, nhãn chưa được người khác đọc lại: 4 mẫu đầu tư (`lua-013`–`016`) và 8 mẫu lừa đảo ngoài thư viện, nhãn `khac` (`lua-017`–`024`).
@@ -21,7 +21,7 @@ python ai/bench/evaluate.py --url <link>             # qua link deploy, tự xó
 python ai/bench/evaluate.py chat --limit 3           # chạy thử
 ```
 
-Toàn bộ mẫu hiện tại là tự dựng, chưa có mẫu thật. Đo qua link vẫn để lại lịch sử giao dịch của thiết bị đo trên server (không có API xóa).
+Mẫu thật nằm trong bộ `real` (`thucte/`), các bộ còn lại là tự dựng. Đo qua link vẫn để lại lịch sử giao dịch của thiết bị đo trên server (không có API xóa).
 
 ## Số đo ngày 28/11/2026, `ag/gemini-3.8-flash-low`, cả bộ
 

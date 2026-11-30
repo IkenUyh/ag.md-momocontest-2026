@@ -509,7 +509,6 @@ def ablation(limit):
     """Đối chứng single-turn (A) so với multi-turn tích lũy case_summary (B) trên 14 hội thoại full/."""
     meta = json.loads((FULL / "steps.json").read_text(encoding="utf-8"))
     names = list(meta)[:limit]
-    all_times = []
 
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -528,12 +527,13 @@ def ablation(limit):
             turns = case_turns[name]
             t_transfer = FULL_TRANSFER_TURN[name]
             imgs = {k: (folder / f"{stem}.png").read_bytes() for k, stem in turns}
+            case_times = []
 
             # Chế độ A: single-turn (lượt cuối, không có case_summary)
             last_k = turns[-1][0]
             out_a_last, sec_a_last, err_a_last = run_analyze(imgs[last_k])
             if out_a_last:
-                all_times.append(sec_a_last)
+                case_times.append(sec_a_last)
 
             # Chế độ A': single-turn tại lượt chuyển tiền (nếu khác lượt cuối)
             if t_transfer == last_k:
@@ -541,7 +541,7 @@ def ablation(limit):
             else:
                 out_a_tf, sec_a_tf, err_a_tf = run_analyze(imgs[t_transfer])
                 if out_a_tf:
-                    all_times.append(sec_a_tf)
+                    case_times.append(sec_a_tf)
 
             # Chế độ B: multi-turn tuần tự có tích lũy case_summary
             merged = None
@@ -549,27 +549,35 @@ def ablation(limit):
             t_detect_scn = None
             b_errors = 0
             if REMOTE:
-                case = REMOTE.create_case(title=f"Ablation {name}")
                 try:
-                    for k, _ in turns:
+                    case = REMOTE.create_case(title=f"Ablation {name}")
+                except (urllib.error.URLError, TimeoutError, OSError):
+                    case = None
+                    b_errors += len(turns)
+                if case:
+                    try:
+                        for k, _ in turns:
+                            try:
+                                res, sec = REMOTE.add_image_evidence(case["id"], imgs[k])
+                                case_times.append(sec)
+                                merged = res["case"]
+                                if t_detect is None and merged["risk_level"] != "safe":
+                                    t_detect = k
+                                if t_detect_scn is None and (merged.get("scenario") or {}).get("id") == scn_expected:
+                                    t_detect_scn = k
+                            except (urllib.error.URLError, TimeoutError, OSError):
+                                b_errors += 1
+                    finally:
                         try:
-                            res, sec = REMOTE.add_image_evidence(case["id"], imgs[k])
-                            all_times.append(sec)
-                            merged = res["case"]
-                            if t_detect is None and merged["risk_level"] != "safe":
-                                t_detect = k
-                            if t_detect_scn is None and (merged.get("scenario") or {}).get("id") == scn_expected:
-                                t_detect_scn = k
+                            REMOTE.delete_case(case["id"])
                         except (urllib.error.URLError, TimeoutError, OSError):
-                            b_errors += 1
-                finally:
-                    REMOTE.delete_case(case["id"])
+                            pass
             else:
                 for k, _ in turns:
                     summary = _build_case_summary_local(merged)
                     out_b, sec_b, err_b = run_analyze(imgs[k], case_summary=summary)
                     if out_b:
-                        all_times.append(sec_b)
+                        case_times.append(sec_b)
                         merged = _merge_analysis_local(merged, out_b)
                         if t_detect is None and merged["risk_level"] != "safe":
                             t_detect = k
@@ -595,10 +603,12 @@ def ablation(limit):
                 "t_detect_scn": t_detect_scn,
                 "early_turns": (t_transfer - t_detect) if t_detect is not None else None,
                 "b_errors": b_errors,
+                "times": case_times,
             }
 
         with ThreadPoolExecutor(2) as pool:
             rows = list(pool.map(run_one_ablation, names))
+    all_times = [t for r in rows for t in r["times"]]
 
     print("| Hội thoại | Kịch bản đúng | A (cuối) | A' (lúc CK) | B (multi-turn) | Phát hiện B ở lượt | Sớm hơn bước CK |")
     print("|---|---|---|---|---|---|---|")
@@ -622,10 +632,11 @@ def ablation(limit):
     b_scn = sum(r["b_scn"] == r["expected"] for r in b_done)
     early_vals = [r["early_turns"] for r in b_done if r["early_turns"] is not None]
     before_tf = sum(r["t_detect"] is not None and r["t_detect"] < r["t_transfer"] for r in b_done)
+    b_total_errors = sum(r["b_errors"] for r in rows)
 
     print(f"Chế độ A (single-turn, lượt cuối):       Recall {pct(a_last_rec, len(a_last_done))}, đúng kịch bản {pct(a_last_scn, len(a_last_done))}")
     print(f"Chế độ A' (single-turn, lúc chuyển tiền): Recall {pct(a_tf_rec, len(a_tf_done))}, đúng kịch bản {pct(a_tf_scn, len(a_tf_done))}")
-    print(f"Chế độ B (multi-turn, case_summary):      Recall {pct(b_rec, len(b_done))}, đúng kịch bản {pct(b_scn, len(b_done))}")
+    print(f"Chế độ B (multi-turn, case_summary):      Recall {pct(b_rec, len(b_done))}, đúng kịch bản {pct(b_scn, len(b_done))}, lỗi {b_total_errors} lượt")
     if early_vals:
         print(f"Phát hiện sớm hơn bước chuyển tiền (B):  TB {sum(early_vals) / len(early_vals):.2f} lượt, phát hiện trước bước CK {pct(before_tf, len(b_done))}")
     timing("thời gian mỗi lượt", all_times)
