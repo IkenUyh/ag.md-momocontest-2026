@@ -89,20 +89,18 @@ export function Timeline({
       <ol className="flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-card">
         {groups.map((g, gi) => (
           <li key={gi} className="flex flex-col gap-2">
-            <p
-              className={cn(
-                'self-center rounded-full px-3 py-1 text-sm font-semibold tabular-nums',
-                g.step !== null && currentStep?.index === g.step
-                  ? 'bg-danger-soft text-danger'
-                  : 'bg-ground text-ink-muted',
-              )}
-            >
-              {g.step === null
-                ? 'Chưa xếp được bước'
-                : currentStep?.index === g.step
-                  ? `Bước ${g.step}: đang ở đây`
-                  : `Bước ${g.step}`}
-            </p>
+            {g.step !== null && (
+              <p
+                className={cn(
+                  'self-center rounded-full px-3 py-1 text-sm font-semibold tabular-nums',
+                  currentStep?.index === g.step
+                    ? 'bg-danger-soft text-danger'
+                    : 'bg-ground text-ink-muted',
+                )}
+              >
+                {currentStep?.index === g.step ? `Bước ${g.step}: đang ở đây` : `Bước ${g.step}`}
+              </p>
+            )}
             <ul className="flex flex-col gap-2">
               {g.items.map(({ item: m, idx }) => {
                 const confirmedHere = byItemIndex.get(idx) ?? []
