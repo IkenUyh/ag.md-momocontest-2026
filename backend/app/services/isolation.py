@@ -19,6 +19,7 @@ IsolationReason = Literal["step", "message", "answer"]
 ISOLATION_STEPS: dict[str, int] = {
     "gia-danh-cong-an": 3,  # Đe dọa, ép giữ bí mật
     "tinh-cam-qua-mang": 5,  # Dặn giữ bí mật với người thân
+    "bat-coc-online": 2,  # Cô lập người con khỏi gia đình
 }
 
 _PEOPLE = r"(ai|người nhà|gia đình|người thân|vợ|chồng|con|bố|mẹ|ba|má|anh chị em|bạn bè|ngân hàng|công an)"

@@ -18,6 +18,7 @@ import { RiskBadge } from '../components/ui/RiskBadge'
 import {
   firstDangerTurn,
   getReplay,
+  lossLabel,
   transferTurn,
   type ReplayCase,
   type ReplayResult,
@@ -25,7 +26,7 @@ import {
   type ReplayTurnResult,
 } from '../data/replay'
 import { cn } from '../lib/cn'
-import { formatVnd } from '../lib/format'
+import { formatVnd, formatVndShort } from '../lib/format'
 
 const VERDICT_HEADLINE = {
   danger: 'Bạn nên dừng giao dịch này',
@@ -68,7 +69,9 @@ function Summary({ data, result }: { data: ReplayCase; result: ReplayResult | nu
       </p>
       {pay !== null && (
         <p className="text-md text-white/90 tabular-nums">
-          Nạn nhân thật chuyển tiền lần đầu ở lượt {pay + 1}.
+          {data.turns[pay].transfer?.stopped
+            ? `Nạn nhân thật định chuyển tiền ở lượt ${pay + 1}.`
+            : `Nạn nhân thật chuyển tiền lần đầu ở lượt ${pay + 1}.`}
           {danger !== null &&
             (danger < pay
               ? ` Cảnh báo sớm hơn ${pay - danger} lượt so với lúc chuyển tiền.`
@@ -188,9 +191,15 @@ function TransferBlock({
       <div className="flex gap-2 rounded-[12px] bg-danger-soft p-3.5 text-md text-danger-strong">
         <CurrencyCircleDollarIcon aria-hidden className="mt-0.5 size-5 shrink-0" weight="fill" />
         <div className="flex flex-col gap-0.5">
-          <p className="font-semibold">Nạn nhân thật chuyển tiền lần đầu ở đây</p>
-          {loss.total !== null && (
-            <p className="tabular-nums">Tổng thiệt hại theo bài báo: {formatVnd(loss.total)}.</p>
+          <p className="font-semibold">
+            {t.stopped
+              ? 'Nạn nhân thật định chuyển tiền ở đây và được chặn kịp'
+              : 'Nạn nhân thật chuyển tiền lần đầu ở đây'}
+          </p>
+          {lossLabel(loss, formatVndShort) && (
+            <p className="tabular-nums">
+              Tổng thiệt hại theo bài báo: {lossLabel(loss, formatVndShort)}.
+            </p>
           )}
           <p className="text-ink">{loss.note}</p>
         </div>
@@ -287,6 +296,12 @@ export default function ReplayPage() {
               bài báo nói gì.
             </p>
           </MoreText>
+          {data.cause && (
+            <p className="rounded-[12px] bg-ground px-3 py-2 text-ink">
+              <span className="font-semibold">Vì sao nạn nhân tin: </span>
+              {data.cause}
+            </p>
+          )}
         </header>
 
         <Summary data={data} result={result} />
@@ -323,6 +338,26 @@ export default function ReplayPage() {
             )
           })}
         </ol>
+
+        {done && data.outcome && (
+          <section
+            aria-labelledby="replay-outcome"
+            className="flex flex-col gap-2 rounded-[20px] bg-surface p-4 shadow-card"
+          >
+            <h2 id="replay-outcome" className="font-bold text-brand-900">
+              Vụ thật kết thúc ra sao
+            </h2>
+            <p className="self-start rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-strong">
+              {data.outcome.label}
+            </p>
+            <p className="text-md text-ink">{data.outcome.text}</p>
+            {lossLabel(data.loss, formatVndShort) && (
+              <p className="text-md text-ink-muted tabular-nums">
+                Thiệt hại theo bài báo: {lossLabel(data.loss, formatVndShort)}.
+              </p>
+            )}
+          </section>
+        )}
 
         <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-hairline bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-md">
           {done ? (

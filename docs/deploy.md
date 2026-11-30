@@ -256,8 +256,8 @@ Mở trình duyệt trên điện thoại hoặc ở khổ 360x780 để rà qua
 - Kiểm tra `GET /api/health` trả HTTP 200 và mở `/about` để đối chiếu mã commit trùng với mục Bản đang chạy, rồi bấm nút kiểm tra kết nối máy chủ.
 - Mở trang chủ `/`: kiểm tra thanh tìm kiếm viên thuốc, hàng nút nhanh, thẻ số dư ví demo có nút ẩn hoặc hiện, lưới tiện ích 4 cột và thanh điều hướng 5 tab với nút Quét QR ở giữa.
 - Mở hướng dẫn dùng thử `/?tour=1`: đi đủ 4 bước từ `/cases/demo-cong-an` tới dòng thời gian, chuyển tiền mẫu `/transfer?demo=police` và giờ vàng `/help?case=demo-cong-an`.
-- Mở Hub Chống lừa đảo `/an-tam` và chi tiết một kịch bản `/an-tam/kich-ban/gia-danh-cong-an`: kiểm tra dải cuộn ngang 7 kịch bản tải từ `/api/scenarios`, nhãn bước trùng hồ sơ và thẻ Thử thách hôm nay.
-- Mở tra cứu nhanh `/lookup`: thử tra `0900 000 001`, `0000 1111 2222` và đường link mẫu để xác nhận ba trạng thái hiển thị cùng danh sách 7 kịch bản bên dưới.
+- Mở Hub Chống lừa đảo `/an-tam` và chi tiết một kịch bản `/an-tam/kich-ban/gia-danh-cong-an`: kiểm tra dải cuộn ngang 10 kịch bản tải từ `/api/scenarios`, nhãn bước trùng hồ sơ và thẻ Thử thách hôm nay.
+- Mở tra cứu nhanh `/lookup`: thử tra `0900 000 001`, `0000 1111 2222` và đường link mẫu để xác nhận ba trạng thái hiển thị cùng danh sách 10 kịch bản bên dưới.
 - Mở quét mã QR `/scan` từ nút tròn giữa thanh điều hướng: thử chọn ảnh mã QR VietQR để điền sẵn thông tin sang `/transfer` và thử ảnh QR chứa link để chuyển sang `/lookup`.
 - Mở chuyển tiền `/transfer`: kiểm tra bước chọn Ví khác hoặc ngân hàng chung (NH A tới NH F), bước nhập có tra cứu tự động dưới ô tài khoản, trò chuyện bong bóng với Trợ lý Second Look, thẻ kết luận có nút "Báo cáo số tài khoản này" và hai lựa chọn tự quyết.
 - Mở lịch sử giao dịch `/transactions`: kiểm tra thẻ tổng quan tháng hiện tại, danh sách nhóm theo tháng và bấm vào một dòng gắn hồ sơ để mở `/cases/:id`.

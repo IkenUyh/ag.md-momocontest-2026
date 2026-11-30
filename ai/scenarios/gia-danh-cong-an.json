@@ -11,7 +11,8 @@
         "Nói đúng họ tên, đôi khi cả số căn cước"
       ],
       "sample_lines": [
-        "Tôi là cán bộ Công an quận, xin hỏi có phải bà Nguyễn Thị Giả không?"
+        "Tôi là cán bộ Công an quận, xin hỏi có phải bà Nguyễn Thị Giả không?",
+        "Tôi là kiểm sát viên Viện kiểm sát, anh có phải anh Trần Văn Giả không?"
       ]
     },
     {
@@ -22,7 +23,10 @@
         "Gửi giấy triệu tập, lệnh bắt giả"
       ],
       "sample_lines": [
-        "Tên bà đang nằm trong hồ sơ vụ án rửa tiền, tài khoản của bà có giao dịch bất thường."
+        "Tên bà đang nằm trong hồ sơ vụ án rửa tiền, tài khoản của bà có giao dịch bất thường.",
+        "Viện đang thụ lý đơn tố cáo anh có hành vi phạm tội, anh sẽ phải lên làm việc.",
+        "Số tài khoản của anh xuất hiện trong một đường dây ma túy, không hợp tác thì anh bị bắt tạm giam.",
+        "Chị đang có tên trong hồ sơ một vụ án lừa đảo, tài khoản của chị có giao dịch bất thường."
       ]
     },
     {
@@ -48,7 +52,9 @@
         "Đòi mã OTP, mật khẩu, ảnh căn cước"
       ],
       "sample_lines": [
-        "Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại."
+        "Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại.",
+        "Anh quét mã QR để xác thực khuôn mặt, rồi đọc cho tôi mã OTP ngân hàng vừa gửi về máy.",
+        "Anh mở ứng dụng ngân hàng, đổi ngôn ngữ cho bảo mật rồi làm theo tôi đăng ký khoản vay để tra soát hồ sơ."
       ]
     },
     {
@@ -59,7 +65,10 @@
         "Hứa sẽ trả lại sau khi xác minh"
       ],
       "sample_lines": [
-        "Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại."
+        "Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.",
+        "Muốn viện dừng giải quyết đơn thì anh lo một khoản dàn xếp, chuyển vào tài khoản người bên tôi.",
+        "Khoản vay đã giải ngân, giờ anh đặt căn cước lên điện thoại và quét khuôn mặt để xác nhận hồ sơ.",
+        "Chị chuyển toàn bộ tiền trong tài khoản sang tài khoản tạm giữ của cơ quan để xác minh, xong sẽ hoàn lại."
       ]
     }
   ],

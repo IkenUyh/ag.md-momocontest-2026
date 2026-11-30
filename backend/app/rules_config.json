@@ -17,7 +17,11 @@
     "lenh bat",
     "vien kiem sat",
     "chot don",
-    "bao lanh"
+    "bao lanh",
+    "tien chuoc",
+    "xoa anh",
+    "ung truoc",
+    "ghep hoa don"
   ],
   "shortener_domains": [
     "bit.ly",

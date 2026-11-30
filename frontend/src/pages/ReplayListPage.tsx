@@ -4,8 +4,8 @@ import { HERO_OVERLAP, HeroText, HeroTitle, PageHero } from '../components/layou
 import { MoreText } from '../components/ui/MoreText'
 import { DemoBadge } from '../components/ui/DemoMark'
 import { RiskBadge } from '../components/ui/RiskBadge'
-import { firstDangerTurn, getReplay, REPLAY_CASES, transferTurn } from '../data/replay'
-import { formatVnd } from '../lib/format'
+import { firstDangerTurn, getReplay, lossLabel, REPLAY_CASES, transferTurn } from '../data/replay'
+import { formatVndShort } from '../lib/format'
 
 /** Danh sách vụ lừa đảo dựng lại theo báo để xem app cảnh báo ở lượt nào. */
 export default function ReplayListPage() {
@@ -44,8 +44,14 @@ export default function ReplayListPage() {
                     <span className="font-bold text-brand-900">{c.title}</span>
                     <span className="text-md text-ink-muted tabular-nums">
                       {c.source.outlet} · {c.turns.length} lượt
-                      {c.loss.total !== null && ` · mất ${formatVnd(c.loss.total)}`}
+                      {lossLabel(c.loss, formatVndShort) &&
+                        ` · mất ${lossLabel(c.loss, formatVndShort)}`}
                     </span>
+                    {c.outcome && (
+                      <span className="text-md font-medium text-brand-strong">
+                        {c.outcome.label}
+                      </span>
+                    )}
                     {result && danger !== null && pay !== null && (
                       <span className="flex flex-wrap items-center gap-1.5 text-md tabular-nums">
                         <RiskBadge level="danger" />

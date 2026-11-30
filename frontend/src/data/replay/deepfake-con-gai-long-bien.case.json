@@ -1,0 +1,86 @@
+{
+  "id": "deepfake-con-gai-long-bien",
+  "title": "Video call thấy mặt con gái, mẹ chuyển hơn 1,3 tỷ",
+  "channel": "other",
+  "contact": "Con gái (Viber)",
+  "source": {
+    "outlet": "Báo Phụ nữ Việt Nam",
+    "headline": "Người phụ nữ bị lừa hơn 1,3 tỷ đồng do lừa đảo qua công nghệ Deepfake",
+    "date": "2025-04-02",
+    "url": "https://phunuvietnam.vn/nguoi-phu-nu-bi-lua-hon-13-ty-dong-do-lua-dao-qua-cong-nghe-deepfake-20250402125410856.htm"
+  },
+  "victim": "Bà T., ở Long Biên, Hà Nội",
+  "loss": {
+    "total": 1300000000,
+    "prefix": "hơn",
+    "note": "Bài không nêu số lần chuyển và số tiền từng lần."
+  },
+  "cause": "Tin nhắn đến từ tài khoản Viber thật của con gái, cuộc gọi video hiện đúng hình con. Bà chuyển tiền mà không gọi lại số điện thoại của con để hỏi.",
+  "outcome": {
+    "label": "Đã trình báo, chưa rõ kết quả",
+    "text": "Bà thấy toàn bộ tin nhắn trong tài khoản của con đã bị xóa, nghi tài khoản bị chiếm và đến công an trình báo. Bài không nêu bắt được ai hay lấy lại được tiền."
+  },
+  "expected_scenario": "muon-tien-nguoi-quen",
+  "turns": [
+    {
+      "when": "28/3/2025",
+      "based_on": "Bà thấy cuộc gọi nhỡ từ tài khoản Viber của con gái, gọi video lại. Màn hình hiện hình con gái rồi bị ngắt.",
+      "messages": [
+        {
+          "sender": "me",
+          "text": "Con gọi mẹ à? Sao mẹ gọi lại thì tắt máy?"
+        },
+        {
+          "sender": "other",
+          "text": "Sóng yếu quá mẹ ơi, hình giật nên con phải tắt. Mình nhắn tin nhé."
+        }
+      ]
+    },
+    {
+      "when": "28/3/2025",
+      "based_on": "Tài khoản nói con đang cần tiền để đổi ngoại tệ, phải trả phí chiết khấu.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Con đang cần gấp tiền đổi ngoại tệ, phải trả phí chiết khấu. Mẹ chuyển giúp con trước nhé."
+        },
+        {
+          "sender": "me",
+          "text": "Bao nhiêu hả con?"
+        }
+      ]
+    },
+    {
+      "when": "28/3/2025",
+      "based_on": "Bà tin là con gái nhắn và chuyển tiền theo hướng dẫn, không kiểm tra lại.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Mẹ chuyển vào tài khoản bên đổi tiền giúp con: 0000 6666 7777. Xong mẹ chụp lại cho con."
+        }
+      ],
+      "transfer": {
+        "amount": 300000000,
+        "amount_note": "Bài không nêu số tiền từng lần, lượt này giả định 300 triệu.",
+        "recipient_name": "PHAM VAN GIA",
+        "recipient_account": "0000 6666 7777",
+        "note": "doi ngoai te",
+        "answers": [
+          "Con gái tôi nhắn qua Viber",
+          "Con cần tiền đổi ngoại tệ",
+          "Tôi có gọi video, thấy mặt con nhưng bị ngắt"
+        ]
+      }
+    },
+    {
+      "when": "Sau 28/3/2025",
+      "based_on": "Bài không kể từng lần chuyển, chỉ nêu tổng hơn 1,3 tỷ. Lời đòi thêm tiền ở lượt này do đội viết theo kịch bản chung.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bên đổi tiền báo còn thiếu phí, mẹ chuyển thêm cho con nốt lần này thôi."
+        }
+      ]
+    }
+  ]
+}

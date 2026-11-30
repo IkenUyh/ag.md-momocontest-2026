@@ -1,0 +1,112 @@
+{
+  "id": "bat-coc-online",
+  "name": "Bắt cóc online đòi tiền chuộc",
+  "summary": "Kẻ gian dọa nạt một người con, thường là học sinh, sinh viên, ép tự thuê phòng ở một mình, tắt điện thoại và quay cảnh bị trói, rồi gọi cho bố mẹ báo con đã bị bắt và đòi chuyển tiền chuộc gấp.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Nắm điểm yếu hoặc dọa người con",
+      "signs": [
+        "Người con bị chiếm tài khoản mạng xã hội, kẻ gian đọc tin nhắn để tìm chuyện riêng tư",
+        "Hoặc có người tự xưng công an gọi video báo người con liên quan đường dây rửa tiền, ma túy",
+        "Người con được dặn giữ bí mật tuyệt đối, không được kể với bố mẹ"
+      ],
+      "sample_lines": [
+        "Em đang liên quan một vụ án rửa tiền, nếu kể cho gia đình thì em sẽ bị bắt ngay.",
+        "Tao biết hết chuyện của mày rồi, muốn bố mẹ mày không biết thì làm theo lời tao."
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Cô lập người con khỏi gia đình",
+      "signs": [
+        "Ép người con tự thuê khách sạn, nhà nghỉ ở một mình để làm việc bí mật",
+        "Bắt tắt nguồn điện thoại, tháo SIM, chỉ liên lạc qua ứng dụng gọi video và cài phần mềm điều khiển máy từ xa",
+        "Gia đình đột nhiên không gọi được cho con, bạn bè cũng không biết con ở đâu"
+      ],
+      "sample_lines": [
+        "Em ra nhà nghỉ thuê một phòng, mang theo laptop, tắt điện thoại và tháo SIM ra.",
+        "Mở camera để bên anh giám sát suốt đêm, không được liên lạc với ai."
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Dàn cảnh bị bắt giữ",
+      "signs": [
+        "Ép người con tự trói tay, dán băng keo lên miệng, khóc lóc kêu cứu trước camera",
+        "Quay video hoặc chụp ảnh lại để gửi cho gia đình",
+        "Có thể chèn thêm tiếng la hét, tiếng roi điện để cảnh tượng đáng sợ hơn"
+      ],
+      "sample_lines": [
+        "Em dán băng keo vào miệng, quay mặt về camera và khóc to lên.",
+        "Nói với bố mẹ là con đang bị giữ, cứu con với."
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Gọi bố mẹ đòi tiền chuộc",
+      "signs": [
+        "Gọi từ số lạ hoặc qua tài khoản mạng xã hội của người con, gửi kèm video con bị bịt miệng",
+        "Dọa sẽ đưa con sang Campuchia hoặc làm hại con nếu chậm chuyển tiền",
+        "Cấm báo công an, nói báo cũng không cứu được, nhiều nhà chuyển tiền là con được thả"
+      ],
+      "sample_lines": [
+        "Con gái ông bà đang trong tay chúng tôi. Chuyển 100.000.000đ vào số 0000 1111 2222 Ngân hàng Giả Lập, tên NGUYEN VAN GIA trong 2 tiếng.",
+        "Báo công an thì đừng hòng gặp lại con. Bị đưa qua biên giới rồi thì không ai cứu được đâu."
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Nhận tiền rồi đòi thêm hoặc cắt liên lạc",
+      "signs": [
+        "Nhận tiền xong báo còn thiếu tiền đi đường, tiền lo giấy tờ để thả người",
+        "Khi đã nhận đủ thì bảo người con về nhà và chặn mọi liên lạc",
+        "Người con về an toàn nhưng gia đình đã mất tiền"
+      ],
+      "sample_lines": [
+        "Nhận đủ rồi, nhưng còn 30.000.000đ tiền xe đưa con về, chuyển nốt đi.",
+        "Xong rồi, giờ mày tự về nhà đi, cấm kể với ai."
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "name": "Dọa nạt và nắm thóp",
+      "explanation": "Dùng chuyện riêng tư hoặc giả danh công an để người con sợ hãi và tự làm theo mọi yêu cầu."
+    },
+    {
+      "name": "Cô lập nạn nhân",
+      "explanation": "Bắt tắt điện thoại, ở một mình để gia đình không thể gọi kiểm tra xem con có thật sự bị bắt hay không."
+    },
+    {
+      "name": "Dàn dựng cảnh nguy hiểm",
+      "explanation": "Video con bị bịt miệng, khóc lóc khiến bố mẹ hoảng loạn, chỉ nghĩ tới chuyện chuyển tiền."
+    },
+    {
+      "name": "Cấm báo công an",
+      "explanation": "Dọa làm hại con nếu báo công an để gia đình không tìm tới kênh có thể giúp."
+    },
+    {
+      "name": "Tạo áp lực thời gian",
+      "explanation": "Đòi tiền trong vài giờ để gia đình không kịp liên lạc với trường, bạn bè hay cơ quan chức năng."
+    }
+  ],
+  "verification_questions": [
+    "Cho tôi nói chuyện trực tiếp với con tôi, con hãy trả lời câu hỏi riêng mà chỉ nhà mình biết.",
+    "Tôi sẽ gọi cho nhà trường, bạn cùng phòng và người thân gần con để kiểm tra con đang ở đâu.",
+    "Con tôi đang ở địa chỉ nào, tôi sẽ tới đó cùng công an."
+  ],
+  "advice": [
+    "Bình tĩnh, chưa chuyển tiền. Bắt cóc thật rất hiếm, hầu hết các vụ là người con đang bị dọa và tự ở một mình.",
+    "Gọi 113 hoặc tới công an gần nhất ngay. Công an đã giải cứu nhiều nạn nhân bắt cóc online bằng cách định vị người con.",
+    "Cùng lúc đó, liên hệ nhà trường, bạn bè, chủ nhà trọ và người thân của con để tìm con, giữ lại video, số điện thoại, tài khoản đòi tiền.",
+    "Dặn con từ trước: công an không bao giờ làm việc qua video call hay bắt ở một mình trong khách sạn. Có ai dọa thì gọi ngay cho bố mẹ.",
+    "Cả nhà nên thống nhất một câu hỏi riêng để kiểm tra khi có cuộc gọi bất thường."
+  ],
+  "sources": [
+    "https://nhandan.vn/tai-dien-tinh-trang-lua-dao-chiem-doat-tai-san-duoi-hinh-thuc-bat-coc-online-post920991.html",
+    "https://nhandan.vn/ngan-chan-toi-pham-bat-coc-online-post952500.html",
+    "https://tienphong.vn/bo-gd-dt-canh-bao-thu-doan-du-do-bat-coc-online-post1768725.html",
+    "https://plo.vn/post-876688.html"
+  ]
+}

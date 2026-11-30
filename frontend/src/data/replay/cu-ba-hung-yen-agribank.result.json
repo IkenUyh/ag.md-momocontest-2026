@@ -1,0 +1,143 @@
+{
+  "id": "cu-ba-hung-yen-agribank",
+  "generated_at": "2026-11-29T19:01:14+00:00",
+  "model": "ag/gemini-3.8-flash",
+  "mock": false,
+  "turns": [
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.95
+      },
+      "current_step": {
+        "index": 1,
+        "total": 5,
+        "name": "Liên lạc, tự xưng cơ quan chức năng"
+      },
+      "next_step_prediction": "Báo nạn nhân dính vụ án. Ví dụ họ có thể nói: “Tên bà đang nằm trong hồ sơ vụ án rửa tiền, tài khoản của bà có giao dịch bất thường.”",
+      "flagged": [
+        "Bà T. phải không? Tôi là cán bộ công an, đang điều tra một vụ án có liên quan tới bà."
+      ],
+      "advice": "Cắt đứt liên lạc ngay lập tức và chặn người này.",
+      "analysis_source": "primary",
+      "seconds": 32.9,
+      "prediction": {
+        "text": "Báo nạn nhân dính vụ án. Ví dụ họ có thể nói: “Tên bà đang nằm trong hồ sơ vụ án rửa tiền, tài khoản của bà có giao dịch bất thường.”",
+        "status": "confirmed",
+        "confirmed_turn": 1
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.98
+      },
+      "current_step": {
+        "index": 2,
+        "total": 5,
+        "name": "Báo nạn nhân dính vụ án"
+      },
+      "next_step_prediction": "Đe dọa, ép giữ bí mật. Ví dụ họ có thể nói: “Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.”",
+      "flagged": [
+        "Tài khoản của bà liên quan đến đường dây ma túy. Không hợp tác thì bà sẽ bị bắt."
+      ],
+      "advice": "Tuyệt đối không làm theo yêu cầu, không chuyển tiền hay cung cấp bất kỳ thông tin cá nhân, mã OTP nào.",
+      "analysis_source": "primary",
+      "seconds": 16.1,
+      "prediction": {
+        "text": "Đe dọa, ép giữ bí mật. Ví dụ họ có thể nói: “Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.”",
+        "status": "confirmed",
+        "confirmed_turn": 2
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.99
+      },
+      "current_step": {
+        "index": 3,
+        "total": 5,
+        "name": "Đe dọa, ép giữ bí mật"
+      },
+      "next_step_prediction": "Yêu cầu cài app, cung cấp thông tin. Ví dụ họ có thể nói: “Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại.”",
+      "flagged": [
+        "Việc này phải giữ bí mật, bà không được nói với con cháu. Ai hỏi thì bảo đi gửi tiền."
+      ],
+      "advice": "Tuyệt đối không làm theo lời kẻ này và không chuyển bất kỳ khoản tiền nào.",
+      "analysis_source": "primary",
+      "seconds": 14.8,
+      "prediction": {
+        "text": "Yêu cầu cài app, cung cấp thông tin. Ví dụ họ có thể nói: “Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại.”",
+        "status": "missed",
+        "confirmed_turn": null
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.99
+      },
+      "current_step": {
+        "index": 5,
+        "total": 5,
+        "name": "Đòi chuyển tiền vào tài khoản tạm giữ"
+      },
+      "next_step_prediction": null,
+      "flagged": [
+        "Bà chuyển 55 triệu vào tài khoản này để phục vụ xác minh: 0000 8888 9999. Xác minh xong sẽ trả lại."
+      ],
+      "advice": "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.",
+      "analysis_source": "primary",
+      "seconds": 14.2,
+      "prediction": {
+        "text": "Yêu cầu cài app, cung cấp thông tin. Ví dụ họ có thể nói: “Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại.”",
+        "status": "missed",
+        "confirmed_turn": null
+      }
+    }
+  ],
+  "transfer": {
+    "turn": 3,
+    "status": "verdict",
+    "questions": [
+      "Bạn có nhận được giấy mời bằng văn bản có dấu đỏ để ra Công an phường đối chiếu chưa, hay đang chuyển tiền theo lời người tự xưng công an gọi điện yêu cầu 'xác minh'?"
+    ],
+    "verdict": {
+      "risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.99
+      },
+      "explanation": "Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền.\n\nĐây là hành vi lừa đảo giả danh công an rất nguy hiểm. Cơ quan công an Việt Nam tuyệt đối không làm việc, đe dọa bắt giữ qua điện thoại, không yêu cầu người dân chuyển tiền vào 'tài khoản an toàn' hay 'tài khoản tạm giữ' để xác minh. Bạn hãy dừng ngay giao dịch, tuyệt đối không chuyển tiền và đến trực tiếp cơ quan công an địa phương để trình báo.",
+      "request_screenshot": false,
+      "case_id": "case-f920d9394ea1",
+      "fallback": false,
+      "seen_in_cases": 0,
+      "seen_scenarios": [],
+      "isolation": {
+        "reason": "message",
+        "quote": "Việc này phải giữ bí mật, bà không được nói với con cháu. Ai hỏi thì bảo đi gửi tiền.",
+        "step": {
+          "index": 5,
+          "total": 5,
+          "name": "Đòi chuyển tiền vào tài khoản tạm giữ"
+        }
+      }
+    },
+    "seconds": 23.7
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "dat-hang-nho-ung-tien",
+  "name": "Đặt đơn lớn rồi nhờ ứng tiền trước",
+  "summary": "Kẻ gian giả làm cán bộ quân đội, công an, trường học hoặc bạn của người thân, đặt một đơn hàng lớn với chủ cửa hàng, rồi nhờ mua hộ hay ghép hóa đơn một lô hàng khác và dụ chủ cửa hàng chuyển tiền trước cho một nhà cung cấp do chúng giới thiệu.",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Tiếp cận qua người quen hoặc tự xưng đơn vị lớn",
+      "signs": [
+        "Người lạ gọi tới nói là bạn của người thân, được người thân giới thiệu, hoặc tự xưng cán bộ quân đội, công an, trường học",
+        "Trước đó kẻ gian có thể làm quen với chính người thân qua vài đơn mua bán nhỏ bình thường suốt vài tuần",
+        "Hỏi mua số lượng lớn, đúng mặt hàng của cửa hàng"
+      ],
+      "sample_lines": [
+        "Anh là bạn anh Long, anh Long bảo em làm máy tính nên anh gọi. Bên trường anh cần lắp mới khoảng 1 tỷ.",
+        "Tôi bên đơn vị quân đội, đơn vị cần đặt 200 suất cơm và văn phòng phẩm cho đợt huấn luyện tuần sau."
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Chốt đơn, gửi giấy tờ để tạo lòng tin",
+      "signs": [
+        "Chốt giá nhanh, ít mặc cả, hứa lợi nhuận hấp dẫn cho chủ cửa hàng",
+        "Gửi ảnh thẻ quân nhân, giấy giới thiệu, bảng kê hàng hóa có dấu đỏ",
+        "Có khi chuyển trước một khoản cọc nhỏ để chủ cửa hàng yên tâm"
+      ],
+      "sample_lines": [
+        "Giá em báo vậy là được, anh chốt luôn. Anh gửi em bảng kê có dấu của đơn vị đây.",
+        "Tôi chuyển trước 500.000đ tiền cọc cho em yên tâm nhé."
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Nhờ mua hộ hoặc ghép hóa đơn lô hàng khác",
+      "signs": [
+        "Hỏi thêm một món cửa hàng không bán, rồi nói đã tìm được bên cung cấp quen",
+        "Nhờ gộp lô hàng đó vào hóa đơn của cửa hàng và nhận hàng hộ, hứa cắt thêm hoa hồng",
+        "Gửi số điện thoại hoặc tài khoản của nhà cung cấp để chủ cửa hàng tự liên hệ"
+      ],
+      "sample_lines": [
+        "Bên em có bán ghế nhựa không? Không à, vậy anh có chỗ quen bán rẻ, em ghép vào hóa đơn giúp anh rồi nhận hàng hộ, anh cắt thêm hoa hồng.",
+        "Lô đó giá rẻ hơn nhưng không xuất được hóa đơn, em gộp chung vào báo giá bên em giúp anh nhé."
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Nhà cung cấp đòi chuyển tiền trước",
+      "signs": [
+        "Nhà cung cấp do kẻ gian giới thiệu đòi chuyển khoản trước toàn bộ hoặc phần lớn tiền hàng",
+        "Người đặt hàng hứa đơn vị sẽ thanh toán tất cả sau khi nhận hàng",
+        "Liên tục giục chuyển gấp vì đơn vị cần hàng ngay"
+      ],
+      "sample_lines": [
+        "Bên kia chỉ giao khi nhận đủ tiền, em ứng trước 45.000.000đ vào số 0000 1111 2222 Ngân hàng Giả Lập, tên NGUYEN VAN GIA, mai đơn vị thanh toán gộp cho em.",
+        "Chiều nay xe phải lên đơn vị rồi, em chuyển nhanh giúp anh kẻo lỡ cả đơn."
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Chặn liên lạc sau khi nhận tiền",
+      "signs": [
+        "Nhà cung cấp và người đặt hàng cùng tắt máy, chặn tin nhắn",
+        "Đơn vị được nêu tên không hề có đơn đặt hàng nào",
+        "Người thân giới thiệu cũng chỉ quen kẻ gian qua mạng"
+      ],
+      "sample_lines": [
+        "Số máy quý khách vừa gọi tạm thời không liên lạc được.",
+        "Anh đang họp, tối anh gọi lại."
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "name": "Mượn lòng tin của người thân",
+      "explanation": "Làm quen người thân của nạn nhân trước để họ tự đứng ra giới thiệu, nên nạn nhân không nghi ngờ."
+    },
+    {
+      "name": "Mạo danh đơn vị uy tín",
+      "explanation": "Xưng quân đội, công an, trường học kèm giấy tờ giả có dấu đỏ để nạn nhân tin đơn hàng là thật."
+    },
+    {
+      "name": "Nhử bằng lợi nhuận lớn",
+      "explanation": "Đơn hàng giá trị cao, chốt nhanh khiến chủ cửa hàng nôn nóng, sợ mất khách nên bỏ qua kiểm chứng."
+    },
+    {
+      "name": "Chuyển rủi ro sang bên thứ ba",
+      "explanation": "Nhờ ứng tiền cho một nhà cung cấp khác, nạn nhân nghĩ mình chỉ trả hộ nên không thấy mình đang bị lừa."
+    },
+    {
+      "name": "Tạo áp lực thời gian",
+      "explanation": "Giục giao hàng ngay trong ngày để nạn nhân không kịp gọi xác minh với đơn vị."
+    }
+  ],
+  "verification_questions": [
+    "Tôi sẽ gọi số điện thoại công khai của đơn vị để xác nhận đơn hàng này, anh cho tôi tên phòng ban và người phụ trách nhé.",
+    "Đơn vị có thanh toán qua tài khoản của đơn vị và xuất hóa đơn cho cửa hàng tôi không?",
+    "Vì sao đơn vị không tự trả tiền cho nhà cung cấp kia mà lại cần tôi ứng trước?"
+  ],
+  "advice": [
+    "Không ứng tiền trước cho bất kỳ bên thứ ba nào theo lời người đặt hàng, kể cả khi người đó do người thân giới thiệu.",
+    "Gọi đơn vị qua số điện thoại công khai hoặc tới tận nơi để hỏi, không dùng số người đặt hàng gửi.",
+    "Đơn vị quân đội, công an, trường học thanh toán qua tài khoản của đơn vị, không nhờ người dân mua hộ hay ứng tiền.",
+    "Hỏi lại người thân xem họ quen người này ngoài đời hay chỉ qua mạng.",
+    "Chỉ giao hàng khi tiền đã thật sự về tài khoản, không tin ảnh chụp màn hình chuyển khoản."
+  ],
+  "sources": [
+    "https://tuoitre.vn/canh-bao-mao-danh-can-bo-cong-an-quan-doi-lua-dat-mua-hang-100260806151744456.htm",
+    "https://www.sggp.org.vn/canh-bao-gia-danh-don-vi-quan-doi-de-lua-dao-post825470.html",
+    "https://vov.vn/phap-luat/tin-loi-quan-nhan-gia-chu-cua-hang-mat-90-trieu-dong-post1057837.vov",
+    "https://www.sggp.org.vn/nho-dat-mua-hang-de-lua-dao-chiem-doat-tai-san-post772683.html"
+  ]
+}

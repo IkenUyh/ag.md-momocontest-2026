@@ -1,0 +1,85 @@
+{
+  "id": "shipper-gia-lang-son",
+  "title": "Shipper giả dọa trừ 4 triệu mỗi tháng",
+  "channel": "call",
+  "contact": "Nhân viên giao hàng",
+  "source": {
+    "outlet": "Cổng TTĐT Bộ Công an",
+    "headline": "Công an Lạng Sơn khởi tố 7 đối tượng trong đường dây giả danh shipper lừa đảo qua đơn hàng trực tuyến",
+    "date": "2026-09-08",
+    "url": "https://bocongan.gov.vn/bai-viet/cong-an-tinh-lang-son-khoi-to-7-doi-tuong-trong-duong-day-gia-danh-shipper-lua-dao-qua-don-hang-truc-tuyen-1788867848"
+  },
+  "victim": "Bài không kể nạn nhân cụ thể. Lời thoại dựng theo kịch bản 3 tuyến mà công an công bố",
+  "loss": {
+    "total": null,
+    "note": "Cả đường dây chiếm đoạt gần 400 triệu (bước đầu) của nhiều người mua hàng online, từ 5/8 đến 28/8/2026. Bài không nêu số tiền từng người."
+  },
+  "cause": "Kẻ gian có dữ liệu đơn hàng thật nên cuộc gọi nghe đáng tin. Người mua sợ bị trừ 4 triệu mỗi tháng nên vội làm theo để hủy.",
+  "outcome": {
+    "label": "Đã khởi tố 8 bị can",
+    "text": "Chiều 28/8/2026 công an kiểm tra một nhà sàn ở xã Vũ Lễ, bắt gặp 9 người đang gọi điện giả nhân viên giao hàng. Khởi tố 8 bị can theo khoản 2 Điều 290 Bộ luật Hình sự. Kẻ cầm đầu từng làm cho một công ty lừa đảo ở Campuchia. Bài không nêu tiền thu hồi."
+  },
+  "expected_scenario": "hoan-tien-don-hang-ao",
+  "turns": [
+    {
+      "when": "Tháng 8/2026",
+      "based_on": "Nhóm mua dữ liệu khách đặt hàng online. Tuyến 1 gọi điện, giả nhân viên giao hàng.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Chào chị, em bên giao hàng. Đơn chị đặt hôm qua đã giao thành công rồi ạ."
+        },
+        {
+          "sender": "me",
+          "text": "Ừ, chị nhận rồi em."
+        }
+      ]
+    },
+    {
+      "when": "Tháng 8/2026",
+      "based_on": "Tuyến 1 báo sai sự thật rằng khi thanh toán, khách vô tình đăng ký gói dịch vụ dành cho nhân viên giao hàng, phí 4 triệu mỗi tháng.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Lúc thanh toán chị lỡ đăng ký gói dịch vụ dành cho nhân viên giao hàng, mỗi tháng tự trừ 4 triệu ạ."
+        },
+        {
+          "sender": "me",
+          "text": "Chị có đăng ký gì đâu, hủy giúp chị với."
+        }
+      ]
+    },
+    {
+      "when": "Tháng 8/2026",
+      "based_on": "Tuyến 2 giả nhân viên kho, hướng dẫn khách liên hệ “nhân viên tổng công ty giao hàng” qua một tài khoản Facebook giả.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Em bên kho đây. Chị nhắn Facebook “Hỗ trợ Tổng công ty Giao hàng” để bên đó hủy gói cho chị nhé."
+        }
+      ]
+    },
+    {
+      "when": "Tháng 8/2026",
+      "based_on": "Tuyến 3 giả nhân viên tổng công ty, hướng dẫn chuyển tiền vào tài khoản nhóm chuẩn bị sẵn. Bài không nêu lý do cụ thể được đưa ra.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Để hủy gói chị chuyển 4 triệu xác minh vào tài khoản này, đối soát xong hệ thống hoàn lại và hủy gói: 0000 1212 3434."
+        }
+      ],
+      "transfer": {
+        "amount": 4000000,
+        "amount_note": "Bài không nêu số tiền từng người, lượt này giả định 4 triệu.",
+        "recipient_name": "DO THI GIA",
+        "recipient_account": "0000 1212 3434",
+        "note": "huy goi dich vu",
+        "answers": [
+          "Nhân viên giao hàng gọi, bảo tôi lỡ đăng ký gói 4 triệu một tháng",
+          "Chuyển để hủy gói, họ nói sẽ hoàn lại",
+          "Tôi chưa gọi tổng đài chính thức của hãng"
+        ]
+      }
+    }
+  ]
+}

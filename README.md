@@ -64,7 +64,7 @@ backend/.venv/bin/python ai/test_analyze.py
 
 - Font Be Vietnam Pro (SIL Open Font License 1.1), lấy qua gói `@fontsource/be-vietnam-pro`.
 - Bộ icon Phosphor (MIT), lấy qua gói `@phosphor-icons/react`. Dùng cho icon nhỏ trong nội dung (mũi tên, dấu tích, cảnh báo) và nút trên thanh trên.
-- Bộ 25 icon SVG tự vẽ trong `frontend/src/assets/icons/` (xem trước ở `preview.html`), do đội giữ bản quyền. Dùng cho ô chức năng, 7 kịch bản lừa đảo và thanh điều hướng dưới.
+- Bộ 25 icon SVG tự vẽ trong `frontend/src/assets/icons/` (xem trước ở `preview.html`), do đội giữ bản quyền. Dùng cho ô chức năng, 7 kịch bản lừa đảo đầu tiên và thanh điều hướng dưới.
 - Font Roboto (SIL Open Font License 1.1), chỉ dùng trong `tools/chat-render/` để dựng ảnh chat giả.
 - Font Dancing Script (SIL Open Font License 1.1), lấy qua gói `@fontsource/dancing-script`, chỉ dùng cho vài từ nhấn trong tiêu đề lớn.
 - Bố cục giao diện tham khảo ứng dụng MoMo. Đội không dùng logo, linh vật hay tài sản thương hiệu của MoMo hoặc ngân hàng. Icon và hình minh họa do đội tự vẽ, gồm icon app `frontend/public/icon.svg`, hình minh họa ở trang chủ và ảnh chat mẫu `frontend/public/mock/chat-cong-an.svg`.
@@ -108,7 +108,9 @@ Công cụ AI dùng để viết code: Claude Code (Anthropic), dùng khi viết
 
 ## Nguồn dữ liệu
 
-Dữ liệu mẫu và 7 kịch bản lừa đảo trong `ai/scenarios/` tham khảo mô tả chiêu thức từ cảnh báo công khai của Bộ Công an, Cục An toàn thông tin và báo chí chính thống. Toàn bộ tên người, số điện thoại (`0900 000 00x`), số tài khoản (`0000 1111 2222`) và tên miền (`.example`, `.test`) trong dữ liệu demo và bộ test đều được tạo giả hoàn toàn.
+Dữ liệu mẫu và 10 kịch bản lừa đảo trong `ai/scenarios/` tham khảo mô tả chiêu thức từ cảnh báo công khai của Bộ Công an, Cục An toàn thông tin và báo chí chính thống. Toàn bộ tên người, số điện thoại (`0900 000 00x`), số tài khoản (`0000 1111 2222`) và tên miền (`.example`, `.test`) trong dữ liệu demo và bộ test đều được tạo giả hoàn toàn.
+
+Trang "Vụ thật" (`/tai-hien`) dựng lại 9 vụ lừa đảo đã lên báo, mỗi kịch bản trong thư viện có ít nhất một vụ. Mỗi vụ trong `frontend/src/data/replay/*.case.json` ghi link bài gốc, số tiền mất, vì sao nạn nhân tin và kết quả xử lý theo đúng bài báo. Lời thoại do đội viết lại theo mô tả của bài. Lượt nào bài không nêu số tiền thì ghi rõ là số giả định.
 
 ## Quyền riêng tư và lưu trữ dữ liệu
 

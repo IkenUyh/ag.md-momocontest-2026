@@ -1,0 +1,85 @@
+{
+  "id": "nhiem-vu-lazada-gia-hai-phong",
+  "title": "Làm nhiệm vụ trên trang Lazada giả, hơn 1.100 người mất tiền",
+  "channel": "other",
+  "contact": "Người tuyển cộng tác viên",
+  "source": {
+    "outlet": "VnEconomy",
+    "headline": "Bắt 5 đối tượng lừa đảo hơn 6 tỷ đồng qua hình thức 'làm nhiệm vụ' online",
+    "date": "2025-04-16",
+    "url": "https://vneconomy.vn/bat-5-doi-tuong-lua-dao-hon-6-ty-dong-qua-hinh-thuc-lam-nhiem-vu-online.htm"
+  },
+  "victim": "Bài không kể nạn nhân cụ thể. Lời thoại dựng theo cách làm bài mô tả",
+  "loss": {
+    "total": null,
+    "note": "Tổng hơn 6 tỷ của hơn 1.100 người, từ 11/2024 đến 1/2025. Bài không nêu số tiền từng người."
+  },
+  "cause": "Mấy đơn đầu giá trị nhỏ được hoàn tiền kèm hoa hồng 10–25% thật, nên người làm tin và nhận đơn lớn hơn.",
+  "outcome": {
+    "label": "Đã bắt 5 bị can",
+    "text": "Công an TP Hải Phòng bắt và khởi tố 5 bị can. Từ giữa 2023 nhóm thuê văn phòng ở Campuchia, dựng trang giả có giao diện giống Lazada. Công an đang mở rộng điều tra, bài không nêu tiền thu hồi."
+  },
+  "expected_scenario": "viec-nhe-luong-cao",
+  "turns": [
+    {
+      "when": "Từ 11/2024",
+      "based_on": "Nhóm đăng quảng cáo trên Facebook, mời làm nhiệm vụ “việc nhẹ lương cao”: xác nhận đơn hàng để nhận hoa hồng. Ai quan tâm thì được liên hệ qua Telegram.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bên mình tuyển cộng tác viên xác nhận đơn hàng tại nhà, việc nhẹ, hoa hồng 10–25% mỗi đơn."
+        },
+        {
+          "sender": "me",
+          "text": "Làm thế nào vậy bạn?"
+        }
+      ]
+    },
+    {
+      "when": "Từ 11/2024",
+      "based_on": "Người tham gia tạo tài khoản trên trang giả, chọn sản phẩm, thanh toán tiền hàng, rồi được trả lại tiền kèm hoa hồng. Các giao dịch nhỏ đều rút được.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bạn tạo tài khoản ở lazada-ctv.example, chọn sản phẩm, thanh toán, xong hệ thống hoàn tiền kèm hoa hồng."
+        },
+        {
+          "sender": "me",
+          "text": "Mình làm đơn 200 nghìn, nhận lại 240 nghìn rồi."
+        }
+      ]
+    },
+    {
+      "when": "Từ 11/2024",
+      "based_on": "Nhóm mời làm đơn giá trị lớn hơn, chuyển tiền hàng vào tài khoản của “gian hàng”.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Bạn đủ điều kiện nhận đơn VIP, hoa hồng cao hơn. Chuyển tiền hàng vào tài khoản gian hàng: 0000 3434 5656."
+        }
+      ],
+      "transfer": {
+        "amount": 5000000,
+        "amount_note": "Bài không nêu số tiền từng người, lượt này giả định 5 triệu.",
+        "recipient_name": "VU VAN GIA",
+        "recipient_account": "0000 3434 5656",
+        "note": "thanh toan don hang",
+        "answers": [
+          "Người tuyển cộng tác viên trên Telegram",
+          "Thanh toán đơn hàng để nhận hoa hồng",
+          "Mấy đơn nhỏ trước tôi đã được hoàn tiền"
+        ]
+      }
+    },
+    {
+      "when": "Từ 11/2024",
+      "based_on": "Bài nói nhóm chiếm đoạt khi số tiền đủ lớn, không tả cách chặn rút. Lời đòi nạp thêm ở lượt này do đội viết theo kịch bản chung.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Đơn của bạn bị kẹt do thao tác sai. Nạp thêm 15 triệu để hoàn tất chuỗi nhiệm vụ thì mới rút được cả gốc lẫn lãi."
+        }
+      ]
+    }
+  ]
+}

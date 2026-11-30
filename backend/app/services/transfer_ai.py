@@ -292,6 +292,9 @@ def _infer_scenario_from_text(
     scenario_names: dict[str, str],
 ) -> dict[str, Any] | None:
     patterns: list[tuple[str, tuple[str, ...]]] = [
+        ("bat-coc-online", ("bat coc", "tien chuoc", "chuoc con", "dang bi giu")),
+        ("tong-tien-hinh-anh-nhay-cam", ("xoa anh", "xoa clip", "phat tan", "anh nong", "clip nong", "tham tu")),
+        ("dat-hang-nho-ung-tien", ("ung truoc", "ung tien", "ghep hoa don", "nha cung cap", "nhan hang ho")),
         ("gia-danh-cong-an", ("cong an", "vien kiem sat", "tam giu", "lenh bat", "dieu tra", "vneid", "xac minh", "giu bi mat", "khong duoc ke")),
         ("viec-nhe-luong-cao", ("nhiem vu", "ctv", "cong tac vien", "chot don", "hoa hong")),
         ("hoan-tien-don-hang-ao", ("hoan tien", "don hang", "san thuong mai")),
@@ -335,6 +338,18 @@ _FIRST_QUESTIONS: dict[str, tuple[str, list[str]]] = {
     "dau-tu-sinh-loi": (
         "Khoản tiền này có phải để nạp vào gói đầu tư, nâng cấp tài khoản hoặc mở khóa tiền lãi không?",
         ["Đúng", "Không phải", "Tôi không chắc"],
+    ),
+    "tong-tien-hinh-anh-nhay-cam": (
+        "Có ai đang dọa gửi ảnh hoặc clip riêng tư của bạn cho người khác nếu bạn không chuyển khoản này không?",
+        ["Có, họ đang đe dọa tôi", "Không phải", "Tôi không muốn nói"],
+    ),
+    "bat-coc-online": (
+        "Có ai báo người thân của bạn đang bị giữ và đòi chuyển tiền chuộc không? Bạn đã gọi được cho người thân đó chưa?",
+        ["Có, và tôi chưa gọi được", "Có, nhưng đã gọi được", "Không phải"],
+    ),
+    "dat-hang-nho-ung-tien": (
+        "Bạn đang ứng tiền trước cho nhà cung cấp do người đặt hàng giới thiệu phải không?",
+        ["Đúng, họ nhờ tôi ứng trước", "Không, tôi trả hàng của mình", "Tôi không chắc"],
     ),
 }
 _GENERIC_FIRST_QUESTION: tuple[str, list[str]] = (

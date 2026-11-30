@@ -429,5 +429,197 @@ export const MOCK_SCENARIOS: ScenarioInfo[] = [
       "Đã lỡ nạp thì không nạp thêm để gỡ lại.",
       "Giữ lại tin nhắn, biên lai chuyển tiền và trình báo công an."
     ]
-  }
+  },
+    {
+      "id": "tong-tien-hinh-anh-nhay-cam",
+      "name": "Tống tiền bằng ảnh, clip nhạy cảm",
+      "summary": "Kẻ gian dụ nạn nhân gửi ảnh hoặc gọi video nhạy cảm rồi quay màn hình, hoặc lấy ảnh công khai ghép vào clip nóng, sau đó dọa phát tán cho gia đình, đồng nghiệp để ép chuyển tiền nhiều lần.",
+      "steps": [
+        {
+          "index": 1,
+          "name": "Làm quen hoặc gom ảnh, thông tin của nạn nhân",
+          "signs": [
+            "Tài khoản lạ có ảnh đại diện xinh đẹp, ăn mặc hở hang chủ động kết bạn, nhắn tin tâm sự cô đơn",
+            "Quảng cáo dịch vụ gọi điện, xem ảnh nóng hoặc gặp gỡ kín đáo giá rẻ",
+            "Kẻ gian âm thầm lấy ảnh đại diện, ảnh gia đình, số điện thoại, nơi làm việc và danh sách bạn bè từ mạng xã hội"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Dụ gửi ảnh, gọi video nhạy cảm hoặc ghép mặt vào clip",
+          "signs": [
+            "Gợi ý gửi ảnh cho nhau xem, rủ gọi video khỏa thân và bí mật quay màn hình",
+            "Hoặc dùng phần mềm, AI ghép khuôn mặt nạn nhân vào ảnh, clip nóng có sẵn",
+            "Ảnh gửi tới có dán biểu tượng nút phát để giả như cắt ra từ một đoạn clip"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Trở mặt, đe dọa phát tán",
+          "signs": [
+            "Gửi lại ảnh, clip nhạy cảm kèm danh sách bạn bè, người thân, đồng nghiệp hoặc ảnh chụp trang cơ quan của nạn nhân",
+            "Tự xưng thám tử tư được thuê theo dõi, dọa gửi cho vợ con hoặc cấp trên",
+            "Dọa đăng lên mạng xã hội, hội nhóm của công ty, trường học"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "Đòi chuyển tiền gấp để xóa ảnh",
+          "signs": [
+            "Ra hạn chót chỉ vài giờ hoặc trong ngày, càng chậm càng tăng tiền",
+            "Yêu cầu chuyển vào tài khoản mang tên người lạ hoặc mua tiền số USDT gửi vào ví lạ",
+            "Hứa nhận tiền xong sẽ xóa sạch, không làm phiền nữa"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "Đòi tiếp nhiều lần, có khi vẫn tung ảnh",
+          "signs": [
+            "Vừa nhận tiền xong liền đòi thêm với lý do còn bản sao, còn đồng bọn giữ ảnh",
+            "Số tiền tăng dần từ vài triệu lên hàng chục, hàng trăm triệu",
+            "Khi nạn nhân hết khả năng trả thì vẫn có thể phát tán ảnh"
+          ]
+        }
+      ],
+      "verification_questions": [
+        "Nếu tôi chuyển tiền, có gì bảo đảm bạn sẽ xóa ảnh và không đòi thêm lần nữa?",
+        "Bạn có dám để tôi mang toàn bộ tin nhắn này tới công an phường làm việc không?",
+        "Tôi đã nói chuyện này với người nhà rồi, bạn còn muốn đòi tiền nữa không?"
+      ],
+      "advice": [
+        "Không chuyển tiền. Trả tiền không làm kẻ gian dừng lại mà chỉ khiến chúng đòi tiếp.",
+        "Giữ lại toàn bộ tin nhắn, ảnh đe dọa, số điện thoại, số tài khoản rồi chặn liên lạc và không trả lời thêm.",
+        "Trình báo công an nơi gần nhất. Đây là hành vi cưỡng đoạt tài sản, bạn là người bị hại.",
+        "Nếu thấy cần, chủ động báo trước cho người thân, đồng nghiệp rằng có kẻ đang dùng ảnh giả để tống tiền, và báo cáo bài đăng với mạng xã hội để gỡ.",
+        "Đặt tài khoản mạng xã hội ở chế độ riêng tư, ẩn danh sách bạn bè và không gửi ảnh riêng tư cho người quen qua mạng."
+      ]
+    },
+    {
+      "id": "bat-coc-online",
+      "name": "Bắt cóc online đòi tiền chuộc",
+      "summary": "Kẻ gian dọa nạt một người con, thường là học sinh, sinh viên, ép tự thuê phòng ở một mình, tắt điện thoại và quay cảnh bị trói, rồi gọi cho bố mẹ báo con đã bị bắt và đòi chuyển tiền chuộc gấp.",
+      "steps": [
+        {
+          "index": 1,
+          "name": "Nắm điểm yếu hoặc dọa người con",
+          "signs": [
+            "Người con bị chiếm tài khoản mạng xã hội, kẻ gian đọc tin nhắn để tìm chuyện riêng tư",
+            "Hoặc có người tự xưng công an gọi video báo người con liên quan đường dây rửa tiền, ma túy",
+            "Người con được dặn giữ bí mật tuyệt đối, không được kể với bố mẹ"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Cô lập người con khỏi gia đình",
+          "signs": [
+            "Ép người con tự thuê khách sạn, nhà nghỉ ở một mình để làm việc bí mật",
+            "Bắt tắt nguồn điện thoại, tháo SIM, chỉ liên lạc qua ứng dụng gọi video và cài phần mềm điều khiển máy từ xa",
+            "Gia đình đột nhiên không gọi được cho con, bạn bè cũng không biết con ở đâu"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Dàn cảnh bị bắt giữ",
+          "signs": [
+            "Ép người con tự trói tay, dán băng keo lên miệng, khóc lóc kêu cứu trước camera",
+            "Quay video hoặc chụp ảnh lại để gửi cho gia đình",
+            "Có thể chèn thêm tiếng la hét, tiếng roi điện để cảnh tượng đáng sợ hơn"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "Gọi bố mẹ đòi tiền chuộc",
+          "signs": [
+            "Gọi từ số lạ hoặc qua tài khoản mạng xã hội của người con, gửi kèm video con bị bịt miệng",
+            "Dọa sẽ đưa con sang Campuchia hoặc làm hại con nếu chậm chuyển tiền",
+            "Cấm báo công an, nói báo cũng không cứu được, nhiều nhà chuyển tiền là con được thả"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "Nhận tiền rồi đòi thêm hoặc cắt liên lạc",
+          "signs": [
+            "Nhận tiền xong báo còn thiếu tiền đi đường, tiền lo giấy tờ để thả người",
+            "Khi đã nhận đủ thì bảo người con về nhà và chặn mọi liên lạc",
+            "Người con về an toàn nhưng gia đình đã mất tiền"
+          ]
+        }
+      ],
+      "verification_questions": [
+        "Cho tôi nói chuyện trực tiếp với con tôi, con hãy trả lời câu hỏi riêng mà chỉ nhà mình biết.",
+        "Tôi sẽ gọi cho nhà trường, bạn cùng phòng và người thân gần con để kiểm tra con đang ở đâu.",
+        "Con tôi đang ở địa chỉ nào, tôi sẽ tới đó cùng công an."
+      ],
+      "advice": [
+        "Bình tĩnh, chưa chuyển tiền. Bắt cóc thật rất hiếm, hầu hết các vụ là người con đang bị dọa và tự ở một mình.",
+        "Gọi 113 hoặc tới công an gần nhất ngay. Công an đã giải cứu nhiều nạn nhân bắt cóc online bằng cách định vị người con.",
+        "Cùng lúc đó, liên hệ nhà trường, bạn bè, chủ nhà trọ và người thân của con để tìm con, giữ lại video, số điện thoại, tài khoản đòi tiền.",
+        "Dặn con từ trước: công an không bao giờ làm việc qua video call hay bắt ở một mình trong khách sạn. Có ai dọa thì gọi ngay cho bố mẹ.",
+        "Cả nhà nên thống nhất một câu hỏi riêng để kiểm tra khi có cuộc gọi bất thường."
+      ]
+    },
+    {
+      "id": "dat-hang-nho-ung-tien",
+      "name": "Đặt đơn lớn rồi nhờ ứng tiền trước",
+      "summary": "Kẻ gian giả làm cán bộ quân đội, công an, trường học hoặc bạn của người thân, đặt một đơn hàng lớn với chủ cửa hàng, rồi nhờ mua hộ hay ghép hóa đơn một lô hàng khác và dụ chủ cửa hàng chuyển tiền trước cho một nhà cung cấp do chúng giới thiệu.",
+      "steps": [
+        {
+          "index": 1,
+          "name": "Tiếp cận qua người quen hoặc tự xưng đơn vị lớn",
+          "signs": [
+            "Người lạ gọi tới nói là bạn của người thân, được người thân giới thiệu, hoặc tự xưng cán bộ quân đội, công an, trường học",
+            "Trước đó kẻ gian có thể làm quen với chính người thân qua vài đơn mua bán nhỏ bình thường suốt vài tuần",
+            "Hỏi mua số lượng lớn, đúng mặt hàng của cửa hàng"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Chốt đơn, gửi giấy tờ để tạo lòng tin",
+          "signs": [
+            "Chốt giá nhanh, ít mặc cả, hứa lợi nhuận hấp dẫn cho chủ cửa hàng",
+            "Gửi ảnh thẻ quân nhân, giấy giới thiệu, bảng kê hàng hóa có dấu đỏ",
+            "Có khi chuyển trước một khoản cọc nhỏ để chủ cửa hàng yên tâm"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Nhờ mua hộ hoặc ghép hóa đơn lô hàng khác",
+          "signs": [
+            "Hỏi thêm một món cửa hàng không bán, rồi nói đã tìm được bên cung cấp quen",
+            "Nhờ gộp lô hàng đó vào hóa đơn của cửa hàng và nhận hàng hộ, hứa cắt thêm hoa hồng",
+            "Gửi số điện thoại hoặc tài khoản của nhà cung cấp để chủ cửa hàng tự liên hệ"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "Nhà cung cấp đòi chuyển tiền trước",
+          "signs": [
+            "Nhà cung cấp do kẻ gian giới thiệu đòi chuyển khoản trước toàn bộ hoặc phần lớn tiền hàng",
+            "Người đặt hàng hứa đơn vị sẽ thanh toán tất cả sau khi nhận hàng",
+            "Liên tục giục chuyển gấp vì đơn vị cần hàng ngay"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "Chặn liên lạc sau khi nhận tiền",
+          "signs": [
+            "Nhà cung cấp và người đặt hàng cùng tắt máy, chặn tin nhắn",
+            "Đơn vị được nêu tên không hề có đơn đặt hàng nào",
+            "Người thân giới thiệu cũng chỉ quen kẻ gian qua mạng"
+          ]
+        }
+      ],
+      "verification_questions": [
+        "Tôi sẽ gọi số điện thoại công khai của đơn vị để xác nhận đơn hàng này, anh cho tôi tên phòng ban và người phụ trách nhé.",
+        "Đơn vị có thanh toán qua tài khoản của đơn vị và xuất hóa đơn cho cửa hàng tôi không?",
+        "Vì sao đơn vị không tự trả tiền cho nhà cung cấp kia mà lại cần tôi ứng trước?"
+      ],
+      "advice": [
+        "Không ứng tiền trước cho bất kỳ bên thứ ba nào theo lời người đặt hàng, kể cả khi người đó do người thân giới thiệu.",
+        "Gọi đơn vị qua số điện thoại công khai hoặc tới tận nơi để hỏi, không dùng số người đặt hàng gửi.",
+        "Đơn vị quân đội, công an, trường học thanh toán qua tài khoản của đơn vị, không nhờ người dân mua hộ hay ứng tiền.",
+        "Hỏi lại người thân xem họ quen người này ngoài đời hay chỉ qua mạng.",
+        "Chỉ giao hàng khi tiền đã thật sự về tài khoản, không tin ảnh chụp màn hình chuyển khoản."
+      ]
+    }
 ]

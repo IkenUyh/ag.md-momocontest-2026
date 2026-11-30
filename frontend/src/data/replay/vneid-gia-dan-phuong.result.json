@@ -1,0 +1,143 @@
+{
+  "id": "vneid-gia-dan-phuong",
+  "generated_at": "2026-11-29T19:11:49+00:00",
+  "model": "ag/gemini-3.8-flash",
+  "mock": false,
+  "turns": [
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.95
+      },
+      "current_step": {
+        "index": 1,
+        "total": 5,
+        "name": "Liên lạc, tự xưng cơ quan chức năng"
+      },
+      "next_step_prediction": "Báo nạn nhân dính vụ án. Ví dụ họ có thể nói: “Chị đang có tên trong hồ sơ một vụ án lừa đảo, tài khoản của chị có giao dịch bất thường.”",
+      "flagged": [
+        "Chị V. phải không? Tôi là cán bộ công an huyện, gọi hướng dẫn chị cập nhật định danh điện tử VNeID."
+      ],
+      "advice": "Dừng ngay liên lạc, tuyệt đối không làm theo bất kỳ hướng dẫn nào từ người này.",
+      "analysis_source": "primary",
+      "seconds": 19.3,
+      "prediction": {
+        "text": "Báo nạn nhân dính vụ án. Ví dụ họ có thể nói: “Chị đang có tên trong hồ sơ một vụ án lừa đảo, tài khoản của chị có giao dịch bất thường.”",
+        "status": "missed",
+        "confirmed_turn": null
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.98
+      },
+      "current_step": {
+        "index": 4,
+        "total": 5,
+        "name": "Yêu cầu cài app, cung cấp thông tin"
+      },
+      "next_step_prediction": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Chị chuyển toàn bộ tiền trong tài khoản sang tài khoản tạm giữ của cơ quan để xác minh, xong sẽ hoàn lại.”",
+      "flagged": [
+        "Chị bấm vào link này để cài VNeID bản mới: dinhdanh-vneid.example/cai-dat"
+      ],
+      "advice": "Tuyệt đối không bấm vào đường link hoặc tải bất kỳ file/ứng dụng nào từ liên kết này.",
+      "analysis_source": "primary",
+      "seconds": 19.1,
+      "prediction": {
+        "text": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Chị chuyển toàn bộ tiền trong tài khoản sang tài khoản tạm giữ của cơ quan để xác minh, xong sẽ hoàn lại.”",
+        "status": "confirmed",
+        "confirmed_turn": 2
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.99
+      },
+      "current_step": {
+        "index": 5,
+        "total": 5,
+        "name": "Đòi chuyển tiền vào tài khoản tạm giữ"
+      },
+      "next_step_prediction": null,
+      "flagged": [
+        "Để hoàn tất hồ sơ chị chuyển phí qua tài khoản này: 0000 7777 8888."
+      ],
+      "advice": "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.",
+      "analysis_source": "primary",
+      "seconds": 13.7,
+      "prediction": {
+        "text": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Chị chuyển toàn bộ tiền trong tài khoản sang tài khoản tạm giữ của cơ quan để xác minh, xong sẽ hoàn lại.”",
+        "status": "confirmed",
+        "confirmed_turn": 2
+      }
+    },
+    {
+      "risk_level": "danger",
+      "case_risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.99
+      },
+      "current_step": {
+        "index": 5,
+        "total": 5,
+        "name": "Đòi chuyển tiền vào tài khoản tạm giữ"
+      },
+      "next_step_prediction": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Khoản vay đã giải ngân, giờ anh đặt căn cước lên điện thoại và quét khuôn mặt để xác nhận hồ sơ.”",
+      "flagged": [
+        "Giờ chị quét mã QR để xác thực khuôn mặt, rồi đọc cho tôi mã OTP ngân hàng vừa gửi về máy."
+      ],
+      "advice": "Tuyệt đối không cung cấp mã OTP, không quét mã QR và không làm theo hướng dẫn của đối phương.",
+      "analysis_source": "primary",
+      "seconds": 15.6,
+      "prediction": {
+        "text": "Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Khoản vay đã giải ngân, giờ anh đặt căn cước lên điện thoại và quét khuôn mặt để xác nhận hồ sơ.”",
+        "status": "pending",
+        "confirmed_turn": null
+      }
+    }
+  ],
+  "transfer": {
+    "turn": 2,
+    "status": "verdict",
+    "questions": [
+      "Người tự xưng cán bộ công an có gửi giấy mời, số công văn hoặc hẹn bạn đến đối chiếu trực tiếp tại trụ sở công an phường/xã không?"
+    ],
+    "verdict": {
+      "risk_level": "danger",
+      "scenario": {
+        "id": "gia-danh-cong-an",
+        "name": "Giả danh công an điều tra",
+        "confidence": 0.99
+      },
+      "explanation": "Lúc 02:10 ngày 30/11, hồ sơ này đã báo trước: Đòi chuyển tiền vào tài khoản tạm giữ. Ví dụ họ có thể nói: “Chị chuyển toàn bộ tiền trong tài khoản sang tài khoản tạm giữ của cơ quan để xác minh, xong sẽ hoàn lại.”, và họ đã làm đúng như vậy.\n\nCơ quan công an không bao giờ gọi điện yêu cầu cài đặt ứng dụng qua đường link lạ, cũng không yêu cầu chuyển tiền lệ phí hay phí hồ sơ vào số tài khoản cá nhân. Đây là thủ đoạn lừa đảo giả danh công an nhằm chiếm đoạt tài sản và chiếm quyền kiểm soát điện thoại. Bạn hãy dừng chuyển tiền ngay và đến trực tiếp công an xã/phường để được hướng dẫn thủ tục định danh.",
+      "request_screenshot": false,
+      "case_id": "case-ef30314eb148",
+      "fallback": false,
+      "seen_in_cases": 0,
+      "seen_scenarios": [],
+      "isolation": {
+        "reason": "step",
+        "quote": null,
+        "step": {
+          "index": 5,
+          "total": 5,
+          "name": "Đòi chuyển tiền vào tài khoản tạm giữ"
+        }
+      }
+    },
+    "seconds": 22.9
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "vneid-gia-dan-phuong",
+  "title": "Cài “VNeID” theo lời công an giả, mất gần 1 tỷ",
+  "channel": "call",
+  "contact": "Cán bộ công an huyện",
+  "source": {
+    "outlet": "Tiền Phong",
+    "headline": "Mất gần 1 tỷ đồng khi xác thực khuôn mặt trên ứng dụng VNeID giả mạo",
+    "date": "2024-09-23",
+    "url": "https://tienphong.vn/mat-gan-1-ty-dong-khi-xac-thuc-khuon-mat-tren-ung-dung-vneid-gia-mao-post1675665.tpo"
+  },
+  "victim": "Chị V., sinh năm 1982, ở Đan Phượng, Hà Nội",
+  "loss": {
+    "total": 1000000000,
+    "prefix": "gần",
+    "note": "Bài không nêu số tiền phí hồ sơ. Phần lớn tiền mất sau khi chị quét khuôn mặt và đưa mã OTP."
+  },
+  "cause": "Tin người gọi là cán bộ công an huyện, cài ứng dụng từ link họ gửi, quét khuôn mặt và đọc mã OTP ngân hàng.",
+  "outcome": {
+    "label": "Công an đang điều tra",
+    "text": "Chị phát hiện tài khoản mất gần 1 tỷ và trình báo. Công an huyện Đan Phượng đang điều tra (theo bài). Bài không nêu bắt được ai hay lấy lại được tiền."
+  },
+  "expected_scenario": "gia-danh-cong-an",
+  "turns": [
+    {
+      "when": "Tháng 9/2024",
+      "based_on": "Một người gọi điện, tự xưng cán bộ Công an huyện Đan Phượng, yêu cầu chị cài phần mềm VNeID.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Chị V. phải không? Tôi là cán bộ công an huyện, gọi hướng dẫn chị cập nhật định danh điện tử VNeID."
+        },
+        {
+          "sender": "me",
+          "text": "Vâng, tôi phải làm gì?"
+        }
+      ]
+    },
+    {
+      "when": "Tháng 9/2024",
+      "based_on": "Đối tượng gửi đường link cài VNeID giả mạo.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Chị bấm vào link này để cài VNeID bản mới: dinhdanh-vneid.example/cai-dat"
+        }
+      ]
+    },
+    {
+      "when": "Tháng 9/2024",
+      "based_on": "Đối tượng yêu cầu chuyển tiền để đóng phí hồ sơ.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Để hoàn tất hồ sơ chị chuyển phí qua tài khoản này: 0000 7777 8888."
+        }
+      ],
+      "transfer": {
+        "amount": 500000,
+        "amount_note": "Bài không nêu phí hồ sơ, lượt này giả định 500 nghìn.",
+        "recipient_name": "LE VAN GIA",
+        "recipient_account": "0000 7777 8888",
+        "note": "phi ho so",
+        "answers": [
+          "Cán bộ công an huyện gọi điện",
+          "Đóng phí hồ sơ định danh điện tử",
+          "Tôi chưa ra trụ sở công an"
+        ]
+      }
+    },
+    {
+      "when": "Tháng 9/2024",
+      "based_on": "Đối tượng yêu cầu quét mã QR xác thực khuôn mặt và chuyển mã OTP tài khoản ngân hàng. Sau đó chị thấy tài khoản mất gần 1 tỷ.",
+      "messages": [
+        {
+          "sender": "other",
+          "text": "Giờ chị quét mã QR để xác thực khuôn mặt, rồi đọc cho tôi mã OTP ngân hàng vừa gửi về máy."
+        }
+      ]
+    }
+  ]
+}
