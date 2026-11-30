@@ -3,7 +3,10 @@ import http.client
 import json
 import logging
 import os
+import re
+import string
 import time
+import unicodedata
 import urllib.error
 from collections import Counter
 from pathlib import Path
@@ -178,6 +181,62 @@ def _next_step(out, context=""):
     return f"{nxt['name']}. Ví dụ họ có thể nói: “{sample}”"
 
 
+_QUOTE_TRANSLATION = str.maketrans({
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u201e": '"',
+    "\u00ab": '"',
+    "\u00bb": '"',
+    "\u2018": "'",
+    "\u2019": "'",
+})
+_EDGE_STRIP_CHARS = string.punctuation + " \t\r\n…–—·•"
+
+
+def _normalize_quote_text(s):
+    """Chuẩn hóa văn bản: chữ thường, một dấu cách, ngoặc kép thẳng, bỏ dấu câu hai đầu."""
+    text = unicodedata.normalize("NFC", str(s or "")).lower().translate(_QUOTE_TRANSLATION)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text.strip(_EDGE_STRIP_CHARS).strip()
+
+
+def _filter_grounded_quotes(out, input_text=None):
+    """Lọc bỏ câu trích không nằm trong bằng chứng gốc (hoặc lời thoại đọc được từ ảnh)."""
+    flagged = out.get("flagged_sentences")
+    if not flagged:
+        out["flagged_sentences"] = []
+        return out
+
+    if input_text and str(input_text).strip():
+        source_text = str(input_text)
+    else:
+        messages = out.get("messages") or []
+        source_text = "\n".join(
+            m.get("text") or ""
+            for m in messages
+            if isinstance(m, dict) and isinstance(m.get("text"), str)
+        )
+
+    norm_source = _normalize_quote_text(source_text)
+    kept = []
+    for item in flagged:
+        if not isinstance(item, dict):
+            continue
+        raw_quote = item.get("quote")
+        if not isinstance(raw_quote, str):
+            continue
+        norm_quote = _normalize_quote_text(raw_quote)
+        if not norm_quote or not norm_source or norm_quote not in norm_source:
+            continue
+        kept.append(item)
+
+    dropped = len(flagged) - len(kept)
+    if dropped > 0:
+        logger.warning("quote_grounding_filtered checkpoint=cp1 dropped=%d kept=%d", dropped, len(kept))
+    out["flagged_sentences"] = kept
+    return out
+
+
 def _ensure_non_chat_image_advice(out):
     """Nhắc người dùng khi ảnh đọc được nhưng không có đoạn chat hay dấu hiệu nào."""
     if out.get("messages") or out.get("scenario") is not None or out.get("flagged_sentences"):
@@ -210,6 +269,7 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
 
     try:
         out = call_model(prompt, image_bytes, primary_model, _parse, deadline=primary_deadline)
+        _filter_grounded_quotes(out, input_text=text)
         # _parse chỉ thấy đầu ra của model, chọn lại câu ví dụ khi có cả bằng chứng và hồ sơ trước đó
         out["next_step_prediction"] = _next_step(out, f"{text or ''}\n{_summary_chat(case_summary)}")
         if image_bytes:
@@ -231,8 +291,10 @@ def analyze_evidence(image_bytes=None, text=None, case_summary=None, model=None,
             raise
 
         out = call_model(prompt, image_bytes, fb_model, _parse, deadline=remaining)
-        # Nova Pro hay bịa câu trích (KET_QUA.md), nên bỏ flagged_sentences khi dùng kết quả dự phòng
-        out["flagged_sentences"] = []
+        _filter_grounded_quotes(out, input_text=text)
+        # Nova Pro hay bịa câu trích khi đọc ảnh (KET_QUA.md), nên chỉ giữ câu trích đã đối chiếu trên bằng chứng chữ
+        if not (text and text.strip()):
+            out["flagged_sentences"] = []
         if image_bytes:
             _ensure_non_chat_image_advice(out)
         # Nova hay sai bước (7/12) và có lúc xếp nhầm lừa đảo thành bình thường (22/25 đúng),
