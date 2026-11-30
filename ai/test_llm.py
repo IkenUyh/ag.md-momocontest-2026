@@ -70,6 +70,49 @@ try:
 except llm.LLMError:
     pass
 
+# 4. Ghép URL cho proxy gốc và endpoint chính hãng OpenAI/Gemini
+assert llm._chat_completions_url("https://trammay.xyz") == "https://trammay.xyz/v1/chat/completions"
+assert llm._chat_completions_url("https://trammay.xyz/") == "https://trammay.xyz/v1/chat/completions"
+assert (
+    llm._chat_completions_url("https://generativelanguage.googleapis.com/v1beta/openai")
+    == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+)
+assert llm._chat_completions_url("https://api.openai.com/v1") == "https://api.openai.com/v1/chat/completions"
+
+# 5. HTTP 521/522 (Cloudflare HTML) và URLError(TimeoutError) trong _chat_raw
+import io  # noqa: E402
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+orig_urlopen = urllib.request.urlopen
+os.environ["LLM_BASE_URL"] = "https://trammay.xyz"
+os.environ["LLM_API_KEY"] = "test-key"
+try:
+    for code in (521, 522):
+        def _http_err(req, timeout=0, _code=code):
+            raise urllib.error.HTTPError(
+                req.full_url, _code, "Cloudflare Error", {}, io.BytesIO(b"<html>secret html</html>")
+            )
+
+        urllib.request.urlopen = _http_err
+        try:
+            llm.chat("hỏi", model="ag/gemini-3.8-flash-low")
+            raise SystemExit(f"phải ném LLMError cho HTTP {code}")
+        except llm.LLMError as exc:
+            assert f"HTTP {code}" in str(exc)
+            assert "secret html" not in str(exc)
+
+    urllib.request.urlopen = lambda *_a, **_k: (_ for _ in ()).throw(
+        urllib.error.URLError(TimeoutError("timed out"))
+    )
+    try:
+        llm.chat("hỏi", model="ag/gemini-3.8-flash-low")
+        raise SystemExit("phải ném TimeoutError cho URLError(TimeoutError)")
+    except TimeoutError:
+        pass
+finally:
+    urllib.request.urlopen = orig_urlopen
+
 print("ok")
 
 sys.path.insert(0, "ai/bench")

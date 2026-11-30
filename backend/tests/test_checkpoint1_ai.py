@@ -681,3 +681,90 @@ def test_cp1_both_primary_and_fallback_fail_keeps_503_and_504(
     with session_local() as session:
         assert list_evidences_for_case(session, case_id) == []
 
+
+@pytest.mark.parametrize("failure_mode", ["521", "522", "timeout"])
+def test_cp1_primary_http_521_522_and_timeout_fallback_via_urlopen(
+    env_setup, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, failure_mode: str
+) -> None:
+    import io
+    import urllib.error
+    import urllib.request
+    from ai import llm as ai_llm
+
+    client, _session_local, _upload_dir = env_setup
+    device_id = f"dev-cp1-cf-{failure_mode}"
+    case_id = _create_case(client, device_id)
+
+    monkeypatch.setenv("LLM_BASE_URL", "https://trammay.xyz")
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setattr(
+        config,
+        "settings",
+        replace(
+            config.settings,
+            use_mock_ai=False,
+            llm_model="ag/gemini-3.8-flash-low",
+            llm_fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+        ),
+    )
+
+    nova_reply = {
+        "messages": [
+            {
+                "sender": "other",
+                "text": "Chuyển tiền tạm giữ ngay.",
+                "step_index": 3,
+                "sent_at": None,
+            }
+        ],
+        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+        "scenario": {"id": "gia-danh-cong-an", "name": "Ignored", "confidence": 0.8},
+        "current_step": {"index": 3, "total": 5, "name": "Ignored"},
+        "next_step_prediction": None,
+        "flagged_sentences": [{"quote": "Câu bịa", "tactic": "Cô lập", "explanation": "x"}],
+        "risk_level": "danger",
+        "advice": ["Không chuyển tiền theo yêu cầu qua mạng."],
+        "verification_question": "Anh công tác ở đơn vị nào?",
+        "link_checks": [],
+    }
+
+    html_marker = f"CLOUDFLARE_HTML_{failure_mode}"
+
+    def fake_urlopen(req, timeout=0):
+        if failure_mode in ("521", "522"):
+            raise urllib.error.HTTPError(
+                req.full_url,
+                int(failure_mode),
+                "Cloudflare Error",
+                {},
+                io.BytesIO(f"<html>{html_marker}</html>".encode()),
+            )
+        raise TimeoutError("upstream read timed out")
+
+    class FakeBedrock:
+        def converse(self, **_kwargs):
+            return {
+                "output": {"message": {"content": [{"text": json.dumps(nova_reply, ensure_ascii=False)}]}},
+                "usage": {"inputTokens": 12, "outputTokens": 24, "totalTokens": 36},
+            }
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(ai_llm, "_bedrock_client", lambda _region, _timeout: FakeBedrock())
+
+    with caplog.at_level(logging.WARNING):
+        res = client.post(
+            f"/api/cases/{case_id}/evidence",
+            headers={"X-Device-Id": device_id},
+            data={"kind": "text", "content": "Anh chuyển gấp tiền xác minh ngay."},
+        )
+
+    assert res.status_code == 200
+    analysis = res.json()["evidence"]["analysis"]
+    assert analysis["analysis_source"] == "fallback"
+    assert analysis["flagged_sentences"] == []
+    assert analysis["next_step_prediction"] is None
+    assert analysis["risk_level"] == "danger"
+    assert "checkpoint=cp1" in caplog.text
+    assert "type=fallback_model" in caplog.text
+    assert html_marker not in caplog.text
+

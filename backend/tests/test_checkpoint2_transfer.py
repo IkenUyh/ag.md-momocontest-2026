@@ -694,3 +694,50 @@ def test_transfer_validation_and_not_found_errors(env_setup) -> None:
     )
     assert bad_tr.status_code == 404
     assert bad_tr.json()["error"]["code"] == "TRANSFER_NOT_FOUND"
+
+
+@pytest.mark.parametrize("failure_mode", ["521", "522", "timeout"])
+def test_transfer_primary_http_521_522_and_timeout_via_urlopen_triggers_fallback(
+    env_setup, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, failure_mode: str
+) -> None:
+    import io
+    import urllib.request
+
+    client, _session_local = env_setup
+    headers = {"X-Device-Id": f"dev-c2-cf-{failure_mode}"}
+    monkeypatch.setenv("LLM_BASE_URL", "https://trammay.xyz")
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+
+    def fake_urlopen(req, timeout=0):
+        if failure_mode in ("521", "522"):
+            raise urllib.error.HTTPError(
+                req.full_url,
+                int(failure_mode),
+                "Cloudflare Error",
+                {},
+                io.BytesIO(b"<html>cloudflare error</html>"),
+            )
+        raise TimeoutError("upstream timeout")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    with caplog.at_level(logging.WARNING, logger="backend"):
+        res = client.post(
+            "/api/transfers/check",
+            headers=headers,
+            json={
+                "amount": 45_000_000,
+                "recipient_name": "TRAN VAN GIA",
+                "recipient_account": "0000 1111 2222",
+                "note": "chuyen tien tam giu xac minh vu an",
+            },
+        )
+
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "verdict"
+    assert body["verdict"]["fallback"] is True
+    assert body["verdict"]["risk_level"] == "danger"
+    assert body["verdict"]["scenario"]["id"] == "gia-danh-cong-an"
+    assert "checkpoint=cp2" in caplog.text
+    assert "type=hard_rules" in caplog.text

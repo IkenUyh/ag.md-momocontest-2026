@@ -235,4 +235,64 @@ non_chat_out = analyze.analyze_evidence(image_bytes=b"\x89PNG\r\n\x1a\n")
 assert non_chat_out["risk_level"] == "safe"
 assert any("Ảnh này không giống đoạn chat" in a for a in non_chat_out["advice"])
 
+# Kiểm tra đường gọi thật qua llm.chat -> _chat_raw khi endpoint chính trả HTTP 521, 522 (HTML Cloudflare) và timeout
+import io  # noqa: E402
+import urllib.request  # noqa: E402
+import llm  # noqa: E402
+
+assert analyze.PRIMARY_TIMEOUT_WITH_FALLBACK + analyze.MIN_FALLBACK_SECONDS <= analyze.DEADLINE < 60
+
+orig_chat = analyze.chat
+orig_urlopen = urllib.request.urlopen
+orig_bedrock_client = llm._bedrock_client
+orig_base_url = os.environ.get("LLM_BASE_URL")
+orig_api_key = os.environ.get("LLM_API_KEY")
+try:
+    analyze.chat = llm.chat
+    os.environ["LLM_BASE_URL"] = "https://trammay.xyz"
+    os.environ["LLM_API_KEY"] = "test-key"
+
+    class _FakeBedrock:
+        def converse(self, **_kwargs):
+            return {
+                "output": {"message": {"content": [{"text": json.dumps(example, ensure_ascii=False)}]}},
+                "usage": {"inputTokens": 10, "outputTokens": 20, "totalTokens": 30},
+            }
+
+    llm._bedrock_client = lambda _region, _timeout: _FakeBedrock()
+
+    for mode in ("521", "522", "timeout"):
+        def _fake_urlopen(req, timeout=0, _mode=mode):
+            if _mode == "521":
+                raise urllib.error.HTTPError(
+                    req.full_url, 521, "Web Server Is Down", {}, io.BytesIO(b"<html>521</html>")
+                )
+            if _mode == "522":
+                raise urllib.error.HTTPError(
+                    req.full_url, 522, "Connection Timed Out", {}, io.BytesIO(b"<html>522</html>")
+                )
+            raise TimeoutError("read timed out")
+
+        urllib.request.urlopen = _fake_urlopen
+        fb_out = analyze.analyze_evidence(
+            text="Anh chuyển gấp tiền xác minh ngay",
+            model="ag/gemini-3.8-flash-low",
+            fallback_model="bedrock:us.amazon.nova-pro-v1:0",
+        )
+        assert fb_out["analysis_source"] == "fallback", mode
+        assert fb_out["flagged_sentences"] == [], mode
+        assert fb_out["next_step_prediction"] is None, mode
+finally:
+    analyze.chat = orig_chat
+    urllib.request.urlopen = orig_urlopen
+    llm._bedrock_client = orig_bedrock_client
+    if orig_base_url is None:
+        os.environ.pop("LLM_BASE_URL", None)
+    else:
+        os.environ["LLM_BASE_URL"] = orig_base_url
+    if orig_api_key is None:
+        os.environ.pop("LLM_API_KEY", None)
+    else:
+        os.environ["LLM_API_KEY"] = orig_api_key
+
 print("ok")
