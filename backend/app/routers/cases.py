@@ -19,7 +19,7 @@ from app import config
 from app.db import get_db
 from app.deps import read_and_validate_image, require_device_id, validate_text_content
 from app.errors import AppError
-from app.rate_limit import require_ai_rate_limit
+from app.rate_limit import require_ai_rate_limit, require_write_rate_limit
 from app.models import (
     CaseModel,
     EvidenceModel,
@@ -150,7 +150,12 @@ def _to_case_detail(db: Session, row: CaseModel) -> Case:
     )
 
 
-@router.post("", response_model=Case, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=Case,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_rate_limit)],
+)
 def create_case(
     payload: CreateCaseRequest,
     device_id: str = Depends(require_device_id),
@@ -459,7 +464,12 @@ async def create_case_report(
     return report
 
 
-@router.post("/{case_id}/share", response_model=ShareLinkResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{case_id}/share",
+    response_model=ShareLinkResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_rate_limit)],
+)
 def create_case_share(
     case_id: str,
     device_id: str = Depends(require_device_id),

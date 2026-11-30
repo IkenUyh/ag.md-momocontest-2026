@@ -81,6 +81,7 @@ class Settings:
     upload_dir: str = "./data/uploads"
     rate_limit_ai_per_minute: int = 20
     rate_limit_lookup_per_minute: int = 30
+    rate_limit_write_per_minute: int = 30
     rate_limit_window_seconds: int = 60
     image_retention_days: int = 30
     image_cleanup_interval_seconds: int = 86400
@@ -111,6 +112,9 @@ def load_settings() -> Settings:
         rate_limit_ai_per_minute=_parse_int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", ""), default=20),
         rate_limit_lookup_per_minute=_parse_int(
             os.getenv("RATE_LIMIT_LOOKUP_PER_MINUTE", ""), default=30
+        ),
+        rate_limit_write_per_minute=_parse_int(
+            os.getenv("RATE_LIMIT_WRITE_PER_MINUTE", ""), default=30
         ),
         rate_limit_window_seconds=_parse_int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", ""), default=60),
         image_retention_days=max(

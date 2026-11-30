@@ -57,7 +57,7 @@ Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit f
 - `LLM_FALLBACK_MODEL`: model dự phòng cho Checkpoint 1 khi model chính lỗi (như HTTP 521, 522) hoặc quá 30 giây, hiện đặt `bedrock:us.amazon.nova-pro-v1:0`. Checkpoint 2 khi lỗi hoặc quá 25 giây tự rơi về luật cứng và từ khóa, Checkpoint 3 rơi về mẫu đơn dựng sẵn.
 - `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1` (chạy qua IAM instance profile `hackathon-bedrock-ec2`, không cần access key).
 - `GOOGLE_SAFE_BROWSING_API_KEY`: tùy chọn.
-- `RATE_LIMIT_AI_PER_MINUTE`, `RATE_LIMIT_WINDOW_SECONDS`: giới hạn lượt gọi endpoint AI theo IP người dùng, mặc định 20 lượt mỗi 60 giây.
+- `RATE_LIMIT_AI_PER_MINUTE`, `RATE_LIMIT_WRITE_PER_MINUTE`, `RATE_LIMIT_WINDOW_SECONDS`: giới hạn tần suất theo IP người dùng, mặc định 20 lượt mỗi 60 giây cho endpoint gọi AI và 30 lượt mỗi 60 giây cho thao tác tạo hồ sơ hoặc link chia sẻ.
 
 `DATABASE_URL` và `UPLOAD_DIR` do `docker-compose.yml` đặt, không cần điền.
 
@@ -246,7 +246,7 @@ Nếu bước build lỗi, `docker compose` dừng trước khi thay container n
 
 Khi khởi động, backend tự tạo bảng nếu chưa có và nạp 3 hồ sơ demo (`demo-cong-an`, `demo-dau-tu`, `demo-an-toan`) cùng 2 link chia sẻ mẫu, không ghi đè dữ liệu đã có. Hồ sơ demo không nhận thêm bằng chứng, để người dùng thử không làm hỏng dữ liệu mẫu.
 
-Backend giới hạn các endpoint gọi AI theo IP người dùng. CloudFront ghi IP người dùng vào cuối header `X-Forwarded-For`, nginx chuyển nguyên header đó sang backend, và backend đọc phần tử cuối. Vượt ngưỡng thì API trả `429 RATE_LIMITED`.
+Backend giới hạn tần suất theo IP người dùng cho các endpoint gọi AI và các thao tác ghi cơ sở dữ liệu không gọi AI (`POST /api/cases`, `POST /api/cases/{case_id}/share`). CloudFront ghi IP người dùng vào cuối header `X-Forwarded-For`, nginx chuyển nguyên header đó sang backend, và backend đọc phần tử cuối. Vượt ngưỡng thì API trả `429 RATE_LIMITED`.
 
 ## Kiểm tra sau khi deploy
 
