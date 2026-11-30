@@ -5,7 +5,9 @@ import { api, ApiError } from './client'
 import type {
   AddEvidenceInput,
   Case,
+  ClusterReviewStatus,
   CreateCaseRequest,
+  OpsClustersResponse,
   ReportRequest,
   TransferCheckRequest,
   TransferOutcome,
@@ -47,7 +49,8 @@ export function useDeleteCase() {
     onSuccess: (_data, id) => {
       qc.removeQueries({ queryKey: caseKeys.detail(id) })
       void qc.invalidateQueries({ queryKey: caseKeys.list() })
-      void qc.invalidateQueries({ queryKey: ['ops', 'cases'] })
+      void qc.invalidateQueries({ queryKey: opsKeys.cases() })
+      void qc.invalidateQueries({ queryKey: opsKeys.clusters() })
     },
   })
 }
@@ -199,12 +202,41 @@ export function useShare(token: string) {
   })
 }
 
-export function useOpsCases() {
-  return useQuery({ queryKey: ['ops', 'cases'], queryFn: api.listOpsCases })
+export const opsKeys = {
+  all: ['ops'] as const,
+  cases: () => [...opsKeys.all, 'cases'] as const,
+  clusters: () => [...opsKeys.all, 'clusters'] as const,
+}
+
+export function useOpsCases(limit = 30) {
+  return useInfiniteQuery({
+    queryKey: opsKeys.cases(),
+    queryFn: ({ pageParam }) => api.listOpsCases({ limit, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  })
 }
 
 export function useOpsClusters() {
-  return useQuery({ queryKey: ['ops', 'clusters'], queryFn: api.listOpsClusters })
+  return useQuery({ queryKey: opsKeys.clusters(), queryFn: api.listOpsClusters })
+}
+
+export function useReviewOpsCluster() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ clusterId, status }: { clusterId: string; status: ClusterReviewStatus }) =>
+      api.reviewOpsCluster(clusterId, { status }),
+    onSuccess: (updated) => {
+      qc.setQueryData<OpsClustersResponse>(opsKeys.clusters(), (prev) =>
+        prev
+          ? {
+              items: prev.items.map((cl) => (cl.id === updated.id ? updated : cl)),
+            }
+          : prev,
+      )
+      void qc.invalidateQueries({ queryKey: opsKeys.clusters() })
+    },
+  })
 }
 
 export const scenarioKeys = {

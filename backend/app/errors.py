@@ -18,6 +18,7 @@ DEFAULT_ERROR_MESSAGES: dict[str, str] = {
     "VALIDATION_ERROR": "Dữ liệu gửi lên chưa hợp lệ. Bạn kiểm tra lại giúp mình nhé.",
     "CASE_EMPTY": "Hồ sơ chưa có bằng chứng nào. Bạn thêm ảnh chụp tin nhắn trước nhé.",
     "CASE_NOT_FOUND": "Không tìm thấy hồ sơ này.",
+    "CLUSTER_NOT_FOUND": "Không tìm thấy cụm hồ sơ này.",
     "TRANSFER_NOT_FOUND": "Không tìm thấy giao dịch này.",
     "TRANSFER_FINISHED": "Giao dịch này đã có kết luận rồi.",
     "TRANSFER_ALREADY_SENT": "Đã hết giờ chờ, tiền đã chuyển đi nên không hủy được nữa.",
@@ -43,7 +44,8 @@ _FIELD_VALIDATION_MESSAGES: dict[str, str] = {
     "kind": "Loại bằng chứng chưa đúng. Bạn chọn lại giúp mình nhé.",
     "content": "Nội dung bằng chứng không được để trống.",
     "outcome": "Quyết định giao dịch chưa hợp lệ. Chỉ nhận 'sent' hoặc 'cancelled'.",
-    "limit": "Số lượng giao dịch mỗi trang phải từ 1 đến 100.",
+    "status": "Trạng thái xác minh chưa hợp lệ. Chỉ nhận 'unreviewed', 'confirmed_scam' hoặc 'false_positive'.",
+    "limit": "Số lượng mỗi trang phải từ 1 đến 100.",
 }
 
 

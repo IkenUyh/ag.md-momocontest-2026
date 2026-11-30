@@ -319,6 +319,13 @@ export interface OpsCase {
 
 export interface OpsCasesResponse {
   items: OpsCase[]
+  next_cursor: string | null
+}
+
+export type ClusterReviewStatus = 'unreviewed' | 'confirmed_scam' | 'false_positive'
+
+export interface ClusterReviewRequest {
+  status: ClusterReviewStatus
 }
 
 /** Nhóm hồ sơ nối với nhau qua tài khoản, số điện thoại hoặc tên miền dùng chung */
@@ -339,6 +346,7 @@ export interface OpsCluster {
   first_seen_at: IsoDateTime
   last_seen_at: IsoDateTime
   is_demo: boolean
+  review_status: ClusterReviewStatus
 }
 
 export interface OpsClustersResponse {
@@ -395,6 +403,7 @@ export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'MISSING_DEVICE_ID'
   | 'CASE_NOT_FOUND'
+  | 'CLUSTER_NOT_FOUND'
   | 'TRANSFER_NOT_FOUND'
   | 'TRANSFER_FINISHED'
   | 'TRANSFER_ALREADY_SENT'
