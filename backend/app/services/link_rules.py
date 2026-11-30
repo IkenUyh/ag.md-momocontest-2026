@@ -24,7 +24,18 @@ logger = logging.getLogger("backend.link_rules")
 _URL_PATTERN = re.compile(r"(?:https?://|www\.)[^\s<>\"']+", re.IGNORECASE)
 _APK_URL_PATTERN = re.compile(r"\.apk(?:$|[/?&#])", re.IGNORECASE)
 _LABEL_SPLIT_PATTERN = re.compile(r"[.\-_]+")
+_CALL_FORWARDING_PATTERN = re.compile(
+    r"\*{1,2}(?:21|61|62|67|004)\*[ \t]*(\+?\d[\d \t.-]{5,18}\d)(?:\*\d{1,3}|\*\*\d{1,2})?#"
+)
 _TRAILING_PUNCTUATION = ".,;:!?)]}\"'”’"
+
+CALL_FORWARDING_TACTIC = "Chiếm quyền nhận cuộc gọi OTP"
+CALL_FORWARDING_EXPLANATION = (
+    "Bấm mã này sẽ chuyển hướng cuộc gọi xác thực OTP và cuộc gọi đến sang số điện thoại của kẻ gian."
+)
+CALL_FORWARDING_ADVICE = (
+    "Nếu đã lỡ bấm mã chuyển tiếp cuộc gọi, hãy bấm ngay ##002# trên bàn phím gọi để hủy toàn bộ chuyển tiếp cuộc gọi."
+)
 
 
 def _strip_trailing_punctuation(raw: str) -> str:
@@ -319,6 +330,92 @@ def apply_link_checks_to_analysis(
         advice.append(
             "Không mở đường link đáng ngờ, không nhập mã OTP và không cài ứng dụng từ file lạ."
         )
+    updated["advice"] = advice
+
+    return updated
+
+
+def extract_call_forwarding_codes(*texts: str | None) -> list[str]:
+    """Trích các cú pháp MMI/USSD chuyển tiếp cuộc gọi (**21*, **67*, **61*, **62*...) kèm SĐT và dấu #."""
+    found: list[str] = []
+    seen_compact: set[str] = set()
+    for text in texts:
+        if not isinstance(text, str) or not text:
+            continue
+        for match in _CALL_FORWARDING_PATTERN.finditer(text):
+            digits = re.sub(r"\D", "", match.group(1))
+            if not (7 <= len(digits) <= 15):
+                continue
+            code = match.group(0).strip()
+            compact = re.sub(r"[ \t]+", "", code)
+            if compact not in seen_compact:
+                seen_compact.add(compact)
+                found.append(code)
+    return found
+
+
+def apply_call_forwarding_rules_to_analysis(
+    analysis: dict[str, Any],
+    *,
+    cleaned_content: str | None = None,
+) -> dict[str, Any]:
+    """Phát hiện cú pháp chuyển tiếp cuộc gọi trong bằng chứng hoặc kết quả AI, nâng risk_level và bổ sung cảnh báo."""
+    updated = copy.deepcopy(analysis)
+    texts_to_scan: list[str | None] = [cleaned_content]
+
+    for msg in updated.get("messages") or []:
+        if isinstance(msg, dict):
+            texts_to_scan.append(msg.get("text"))
+
+    for fs in updated.get("flagged_sentences") or []:
+        if isinstance(fs, dict):
+            texts_to_scan.append(fs.get("quote"))
+
+    codes = extract_call_forwarding_codes(*texts_to_scan)
+    if not codes:
+        return updated
+
+    updated["risk_level"] = max_risk(str(updated.get("risk_level") or "safe"), "danger")
+
+    flagged: list[dict[str, str]] = []
+    index_by_quote: dict[str, int] = {}
+    for raw_fs in updated.get("flagged_sentences") or []:
+        if not isinstance(raw_fs, dict):
+            continue
+        quote = str(raw_fs.get("quote") or "").strip()
+        tactic = str(raw_fs.get("tactic") or "").strip()
+        explanation = str(raw_fs.get("explanation") or "").strip()
+        if not (quote or tactic or explanation):
+            continue
+        entry = {"quote": quote, "tactic": tactic, "explanation": explanation}
+        if quote:
+            norm_quote = " ".join(quote.split()).casefold()
+            if norm_quote not in index_by_quote:
+                index_by_quote[norm_quote] = len(flagged)
+                flagged.append(entry)
+        else:
+            flagged.append(entry)
+
+    for code in codes:
+        norm_code = " ".join(code.split()).casefold()
+        rule_entry = {
+            "quote": code,
+            "tactic": CALL_FORWARDING_TACTIC,
+            "explanation": CALL_FORWARDING_EXPLANATION,
+        }
+        if norm_code in index_by_quote:
+            flagged[index_by_quote[norm_code]] = rule_entry
+        else:
+            index_by_quote[norm_code] = len(flagged)
+            flagged.append(rule_entry)
+
+    updated["flagged_sentences"] = flagged
+
+    advice = dedupe_preserve_order(
+        [str(a) for a in (updated.get("advice") or []) if isinstance(a, str) and a.strip()]
+    )
+    if not any("##002#" in item for item in advice):
+        advice = [CALL_FORWARDING_ADVICE, *advice]
     updated["advice"] = advice
 
     return updated
