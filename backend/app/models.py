@@ -16,10 +16,12 @@ from sqlalchemy import (
     func,
     or_,
     select,
+    update,
 )
 from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, relationship
 
 from app.db import Base
+from app.time_utils import now_iso
 
 
 class CaseModel(Base):
@@ -80,6 +82,9 @@ class EvidenceModel(Base):
 
 class TransferModel(Base):
     __tablename__ = "transfers"
+    __table_args__ = (
+        Index("ix_transfers_outcome_scheduled_at", "outcome", "scheduled_at"),
+    )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     device_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
@@ -312,6 +317,29 @@ def list_transfers_for_device(
         )
     stmt = stmt.order_by(TransferModel.created_at.desc(), TransferModel.id.desc()).limit(limit + 1)
     return list(db.scalars(stmt).all())
+
+
+def settle_due_transfers(db: Session, *, now_ts: str | None = None) -> int:
+    """Chốt nguyên tử các giao dịch chuyển chậm đã đến hoặc quá giờ hẹn sang trạng thái sent."""
+    cutoff = now_ts if now_ts is not None else now_iso()
+    stmt = (
+        update(TransferModel)
+        .where(
+            TransferModel.outcome == "scheduled",
+            TransferModel.scheduled_at.is_not(None),
+            TransferModel.scheduled_at <= cutoff,
+        )
+        .values(outcome="sent")
+        .execution_options(synchronize_session=False)
+    )
+    result = db.execute(stmt)
+    updated = int(result.rowcount or 0)
+    if updated > 0:
+        db.commit()
+        db.expire_all()
+    else:
+        db.rollback()
+    return updated
 
 
 def list_turns_for_transfer(db: Session, transfer_id: str) -> list[TransferTurnModel]:
