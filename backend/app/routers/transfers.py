@@ -219,6 +219,9 @@ def _recall_prediction(db: Session, linked_case: CaseModel | None) -> str:
 
     latest = get_latest_prediction_for_case(db, linked_case.id)
     if latest is not None:
+        if latest.status == "missed":
+            return FINAL_STEP_WARNING_PREFIX if at_final_step else ""
+
         pred_text = latest.text.strip()
         total_steps = _scenario_total_steps(
             latest.scenario_id,
@@ -230,7 +233,22 @@ def _recall_prediction(db: Session, linked_case: CaseModel | None) -> str:
             and latest.predicted_step_index >= 1
             and (total_steps is None or latest.predicted_step_index <= total_steps)
         )
-        if is_valid_pred and (not at_final_step or latest.status == "confirmed"):
+        if at_final_step:
+            assert case_step is not None
+            final_step_index = case_step[1]
+            if (
+                is_valid_pred
+                and latest.status == "confirmed"
+                and latest.predicted_step_index == final_step_index
+            ):
+                at = parse_iso_vn(latest.created_at)
+                return (
+                    f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: "
+                    f"{pred_text.rstrip('.')}, và họ đã làm đúng như vậy.\n\n"
+                )
+            return FINAL_STEP_WARNING_PREFIX
+
+        if is_valid_pred:
             at = parse_iso_vn(latest.created_at)
             if latest.status == "confirmed":
                 return (
@@ -238,6 +256,7 @@ def _recall_prediction(db: Session, linked_case: CaseModel | None) -> str:
                     f"{pred_text.rstrip('.')}, và họ đã làm đúng như vậy.\n\n"
                 )
             return f"Lúc {at:%H:%M} ngày {at:%d/%m}, hồ sơ này đã báo trước: {pred_text}\n\n"
+        return ""
 
     if at_final_step:
         return FINAL_STEP_WARNING_PREFIX

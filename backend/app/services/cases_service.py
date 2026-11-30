@@ -372,6 +372,28 @@ def build_case_summary(
     return summary
 
 
+def _extract_case_scenario_step(case: CaseModel | None) -> tuple[str | None, int | None]:
+    if case is None:
+        return None, None
+    scenario_id: str | None = None
+    if case.scenario_json:
+        try:
+            scn = json.loads(case.scenario_json)
+            if isinstance(scn, dict) and scn.get("id"):
+                scenario_id = str(scn["id"]).strip() or None
+        except ValueError:
+            pass
+    step_index: int | None = None
+    if case.current_step_json:
+        try:
+            step = json.loads(case.current_step_json)
+            if _is_valid_step(step):
+                step_index = int(step["index"])
+        except ValueError:
+            pass
+    return scenario_id, step_index
+
+
 def update_predictions_for_evidence(
     db: Session,
     *,
@@ -411,7 +433,7 @@ def update_predictions_for_evidence(
             or (
                 ev_scenario_id == pred.scenario_id
                 and ev_step_index is not None
-                and ev_step_index != pred.predicted_step_index
+                and ev_step_index > pred.predicted_step_index
             )
         ):
             pred.status = "missed"
@@ -426,12 +448,30 @@ def update_predictions_for_evidence(
     ):
         return None
 
+    target_step_index = ev_step_index + 1
+    # Không chèn dự đoán trùng hoặc lùi bước so với dự đoán pending đang chờ / bước hiện tại của hồ sơ
+    if any(
+        pred.status == "pending"
+        and pred.scenario_id == ev_scenario_id
+        and pred.predicted_step_index >= target_step_index
+        for pred in pending_rows
+    ):
+        return None
+
+    case_scenario_id, case_step_index = _extract_case_scenario_step(db.get(CaseModel, case_id))
+    if (
+        case_scenario_id == ev_scenario_id
+        and case_step_index is not None
+        and case_step_index > ev_step_index
+    ):
+        return None
+
     new_pred = PredictionModel(
         id=f"pred-{time.time_ns():019d}-{secrets.token_hex(4)}",
         case_id=case_id,
         evidence_id=evidence_id,
         scenario_id=ev_scenario_id,
-        predicted_step_index=ev_step_index + 1,
+        predicted_step_index=target_step_index,
         text=pred_text,
         created_at=ts,
         status="pending",

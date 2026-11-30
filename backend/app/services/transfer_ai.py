@@ -115,8 +115,10 @@ def _build_prompt(
             "hỏi thêm một câu xem có ai đang hướng dẫn họ chuyển, dặn cách trả lời hoặc dặn giữ bí mật không.\n"
             "- Nếu người dùng xác nhận là người thân hoặc người quen ngoài đời, đã gọi điện trực tiếp xác nhận, "
             "đã trả lời thêm câu kiểm tra đó và chưa thấy dấu hiệu ép buộc hay kịch bản lừa đảo, trả status='verdict' với risk_level='safe', scenario=null, request_screenshot=false.\n"
-            "- Nếu có dấu hiệu giả danh công an/ngân hàng, yêu cầu giữ bí mật, giục chuyển gấp, nhận thưởng/hoàn tiền/làm nhiệm vụ, "
-            "hoặc mượn tiền qua mạng không xác minh được: trả risk_level='danger' hoặc 'check', kèm scenario khớp nhất, "
+            "- Nếu có dấu hiệu lừa đảo (giả danh cơ quan nhà nước/ngân hàng, yêu cầu giữ bí mật, giục chuyển gấp, nhận thưởng/hoàn tiền/làm nhiệm vụ, "
+            "hoặc mượn tiền qua mạng không xác minh được): trả risk_level='danger' hoặc 'check', kèm scenario khớp nhất nếu đúng bản chất kịch bản; "
+            "nếu không khớp bản chất kịch bản nào trong danh sách (ví dụ giả danh cán bộ địa chính, thuế, điện lực dụ thao tác app ngân hàng để giải ngân vay vốn "
+            "chứ không dọa dính án hay đòi chuyển tiền vào tài khoản tạm giữ của công an) thì trả scenario=null trong khi vẫn giữ risk_level='danger' và giải thích rõ chiêu thức, "
             f"và request_screenshot={json.dumps(not has_case_evidence)} (true nếu đáng ngờ và chưa có bằng chứng ảnh chat trong hồ sơ)."
             + (
                 "\n- Giao dịch đang gắn với hồ sơ đã nhận diện kịch bản. Khi đặt câu hỏi (status='question'), "
