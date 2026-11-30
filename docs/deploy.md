@@ -285,7 +285,7 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `21751b2` (`21751b22c6cf8db92f20a0485efdf9e323d0db15`), gắn tag `v1.0-submit`. Deploy ngày 30/11/2026 bằng `./deploy/deploy.sh main`.
+- Commit `0d4c43b` (`0d4c43bfb6e3a04aa1ee810a209f142858be5726`, merge pull request #78), gắn tag `v1.0-submit`. Deploy ngày 30/11/2026 bằng `./deploy/deploy.sh main`. Trang `/about` trên link chính hiện đúng mã commit này.
 - Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-3.8-flash-low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`.
 - Kiểm tra thực tế trong container `backend` trên EC2 ngày 30/11/2026: `bedrock:us.amazon.nova-pro-v1:0` qua instance profile `hackathon-bedrock-ec2` phản hồi thành công cả chữ và ảnh trong 1,27 giây (không gặp lỗi 403), và 5 lượt liên tiếp tới `trammay.xyz` đều thành công trong 1,76–3,38 giây.
 - Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Nếu code thay đổi trước lúc khóa code 01/12, chạy lại `deploy.sh`, gắn lại tag bằng `git tag -f -a v1.0-submit <commit>` rồi `git push -f origin v1.0-submit`, và sửa mục này.
