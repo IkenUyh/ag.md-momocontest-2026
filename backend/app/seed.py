@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models import CaseModel, EvidenceModel, PredictionModel, ShareModel
+from app.seed_more import more_demo_specs
 from app.services.cases_service import compute_max_amount, merge_analysis
 from app.services.entities import record_entities_for_evidence
 
@@ -379,6 +380,8 @@ def _demo_seed_specs() -> list[dict[str, Any]]:
                 }
             ],
         },
+        # Mỗi kịch bản còn lại một hồ sơ, xem seed_more.py
+        *more_demo_specs(),
     ]
 
 

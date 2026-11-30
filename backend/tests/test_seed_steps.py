@@ -87,3 +87,14 @@ def test_demo_predictions_address_user_as_ban(tmp_path: Path) -> None:
         texts += [p.text for p in session.query(PredictionModel).all()]
     for text in texts:
         assert not persona.search(text), text
+
+
+def test_every_scenario_has_a_demo_case() -> None:
+    """Trang Hồ sơ có ít nhất một hồ sơ mẫu cho mỗi kịch bản trong thư viện."""
+    covered = {
+        ev["analysis"]["scenario"]["id"]
+        for spec in _demo_seed_specs()
+        for ev in spec["evidences"]
+        if ev["analysis"].get("scenario")
+    }
+    assert covered == set(SCENARIOS), set(SCENARIOS) - covered
