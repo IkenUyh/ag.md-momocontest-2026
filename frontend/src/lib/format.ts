@@ -38,6 +38,21 @@ export function formatDateTime(iso: string): string {
   return `${p.hour}:${p.minute} ${p.day}/${p.month}`
 }
 
+const dayMonthYearParts = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Asia/Ho_Chi_Minh',
+})
+
+/** "30/11/2026" theo giờ Việt Nam, kể cả khi chuỗi ISO ghi giờ UTC */
+export function formatDayMonthYear(iso: string): string {
+  const p = Object.fromEntries(
+    dayMonthYearParts.formatToParts(new Date(iso)).map((x) => [x.type, x.value]),
+  )
+  return `${p.day}/${p.month}/${p.year}`
+}
+
 /** "14:02 ngày 25/11" */
 export function formatTimeAndDate(iso: string): string {
   const p = dateParts(iso)
