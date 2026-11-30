@@ -1,0 +1,6 @@
+style: sms-like
+contact: EVN-CSKH
+time: 09:05
+---
+other 09:00: [EVN] Thong bao tien dien ky T11/2026 cua KH MA-KH-000123 so tien 645.000d. Han thanh toan truoc ngay 10/12/2026. Quy khach vui long thanh toan qua ung dung ngan hang, vi dien tu hoac diem thu ho chinh thuc. Moi thac mac lien he tong dai CSKH 19001006.
+
