@@ -159,7 +159,8 @@ def one_transfer(case):
         if REMOTE:
             out, secs = REMOTE.ai_request("/api/transfers/check", json.dumps({
                 "amount": case["amount"], "recipient_name": case["recipient_name"],
-                "recipient_account": "0000 1111 2222", "note": case["note"]}).encode())
+                # số ngẫu nhiên: số 0000 1111 2222 nằm trong hồ sơ mẫu nên server luôn ép lên "check"
+                "recipient_account": f"9{uuid.uuid4().int % 10**11:011d}", "note": case["note"]}).encode())
             times.append(secs)
             asked_by_rules = out["status"] != "pass"
             while out["status"] == "question":

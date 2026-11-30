@@ -1,3 +1,40 @@
+# Đo trên link nộp bài, ngày 30/11/2026
+
+Đo https://vi-an-tam.kienhuy-dev.name.vn (bản 21751b2, model `ag/gemini-3.8-flash-low`) bằng `python ai/bench/evaluate.py --url <link>`. Không lượt nào lỗi gọi, không lượt nào dùng model dự phòng. Thời gian là thời gian giám khảo thấy, tính cả mạng.
+
+## Đọc ảnh chat (checkpoint 1, 67 ảnh)
+
+| Chỉ số | Kết quả |
+|---|---|
+| Đúng lừa đảo hay bình thường | 66/67 (99%) |
+| Bắt được lừa đảo | 27/27 |
+| Báo nhầm tin thường / tin thường dễ nhầm | 0/8 / 1/32 |
+| Đúng kịch bản / đúng bước | 17/17 / 16/17 |
+| Ngoài thư viện: vẫn phát hiện / không gán nhầm kịch bản | 10/10 / 7/10 |
+| Đúng mức rủi ro | 63/67 (94%) |
+| Giây p50 / p95 / max | 7,7 / 14,4 / 23,4 |
+
+## Dự đoán bước tiếp theo (56 điểm cắt từ 14 hội thoại)
+
+Đúng 52/56 (93%): đầu tư, công an, trúng thưởng, việc nhẹ 8/8; hoàn tiền, mượn tiền 7/8; tình cảm 6/8. Giây p50 / p95: 10,6 / 15,4. Con số này đo việc nhận đúng kịch bản và bước, không đo kẻ gian có làm đúng như đoán.
+
+## Câu hỏi lúc chuyển tiền (checkpoint 2, 30 tình huống)
+
+| Chỉ số | Kết quả |
+|---|---|
+| Phát hiện giao dịch lừa | 18/18 |
+| Cảnh báo oan giao dịch thường | 1/12 (tf-26 viện phí) |
+| Giao dịch thường bị luật cứng của server hỏi | 12/12 |
+| Số câu hỏi trung bình | 1,5 |
+| Giây mỗi lượt p50 / p95 / max | 3,9 / 5,8 / 11,8 |
+
+Lần chạy đầu báo oan 12/12 vì script cho mọi tình huống chuyển tới `0000 1111 2222`, số đã nằm trong hồ sơ mẫu, nên server ép lên "check". Script nay dùng số tài khoản ngẫu nhiên cho mỗi tình huống; bảng trên là lần chạy lại.
+
+## Cách đọc số
+
+- Cả 67 ảnh và 30 tình huống đều tự dựng, chưa có mẫu thật. Prompt được chỉnh trên chính bộ này, nên số thật sẽ thấp hơn.
+- Một người dán nhãn, chưa có người thứ hai duyệt.
+
 # So sánh model, đo ngày 27/11/2026
 
 ## Đề xuất

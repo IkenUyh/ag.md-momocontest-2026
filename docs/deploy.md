@@ -42,7 +42,7 @@ Theo giá niêm yết của `us-east-1`:
 - Ổ gp3 16 GB và bản sao lưu: khoảng 0,05$/ngày
 - CloudFront (gói Pay as you go), chứng chỉ ACM, AWS Budgets: khoảng 0$ ở lưu lượng của cuộc thi. Mức miễn phí của CloudFront là 1 TB và 10 triệu request mỗi tháng, tính riêng cho tài khoản.
 
-Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/11 đến hết 12/12. Phần còn lại dành cho Bedrock. Theo giá Anthropic niêm yết, một lần phân tích ảnh tốn khoảng 0,001$ với Claude Haiku 5.5 và khoảng 0,026$ với Claude Sonnet 5.5. Model qua trammay.xyz không trừ vào 20$.
+Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/11 đến hết 12/12. Phần còn lại dành cho Bedrock khi kích hoạt dự phòng (`us.amazon.nova-pro-v1:0`). Các model Claude trên Bedrock trả 403 trên tài khoản BTC, còn model chính gọi qua `trammay.xyz` không trừ vào 20$.
 
 ## Biến môi trường
 
@@ -53,8 +53,9 @@ Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit f
 - `FRONTEND_URL`: domain dùng để ghép link chia sẻ `/share/{token}`, hiện giống `PUBLIC_URL`.
 - `POSTGRES_PASSWORD`: mật khẩu Postgres trong Docker. `docker-compose.yml` ghép nó thành `DATABASE_URL` cho backend.
 - `USE_MOCK_AI`: `true` để chạy AI giả, `false` để gọi model thật.
-- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: model AI kiểu API OpenAI (hiện là trammay.xyz).
-- `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1`.
+- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: cấu hình model chính theo API kiểu OpenAI (trên máy chủ đặt `LLM_BASE_URL=https://trammay.xyz` và `LLM_MODEL=ag/gemini-3.8-flash-low`). Khi dùng endpoint chính hãng có sẵn `/v1` hoặc `/openai` ở cuối URL, `ai/llm.py` tự ghép `/chat/completions`.
+- `LLM_FALLBACK_MODEL`: model dự phòng cho Checkpoint 1 khi model chính lỗi (như HTTP 521, 522) hoặc quá 30 giây, hiện đặt `bedrock:us.amazon.nova-pro-v1:0`. Checkpoint 2 khi lỗi hoặc quá 25 giây tự rơi về luật cứng và từ khóa, Checkpoint 3 rơi về mẫu đơn dựng sẵn.
+- `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1` (chạy qua IAM instance profile `hackathon-bedrock-ec2`, không cần access key).
 - `GOOGLE_SAFE_BROWSING_API_KEY`: tùy chọn.
 - `RATE_LIMIT_AI_PER_MINUTE`, `RATE_LIMIT_WINDOW_SECONDS`: giới hạn lượt gọi endpoint AI theo IP người dùng, mặc định 20 lượt mỗi 60 giây.
 
@@ -285,7 +286,8 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 ## Bản đang chạy
 
 - Commit `21751b2` (`21751b22c6cf8db92f20a0485efdf9e323d0db15`), gắn tag `v1.0-submit`. Deploy ngày 30/11/2026 bằng `./deploy/deploy.sh main`.
-- Máy chủ chạy AI thật (`USE_MOCK_AI=false`), model gọi qua trammay.xyz.
+- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-3.8-flash-low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`.
+- Kiểm tra thực tế trong container `backend` trên EC2 ngày 30/11/2026: `bedrock:us.amazon.nova-pro-v1:0` qua instance profile `hackathon-bedrock-ec2` phản hồi thành công cả chữ và ảnh trong 1,27 giây (không gặp lỗi 403), và 5 lượt liên tiếp tới `trammay.xyz` đều thành công trong 1,76–3,38 giây.
 - Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Nếu code thay đổi trước lúc khóa code 01/12, chạy lại `deploy.sh`, gắn lại tag bằng `git tag -f -a v1.0-submit <commit>` rồi `git push -f origin v1.0-submit`, và sửa mục này.
 
 ## Mốc thời gian

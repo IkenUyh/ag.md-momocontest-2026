@@ -718,3 +718,294 @@ def test_cp2_final_step_case_warns_without_da_bao_truoc_and_real_prediction_stil
     )
     assert "hồ sơ này đã báo trước:" in verdict_mid["explanation"]
     assert "Hồ sơ này đã tới bước cuối" not in verdict_mid["explanation"]
+
+
+def test_repeat_or_step_back_keeps_pending_prediction_without_duplicates(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _session_local = env_setup
+    device_id = "dev-pred-repeat"
+
+    # 1. Lặp lại cùng bước (bước 2 -> bước 2 -> bước 3): giữ pending và chỉ xác nhận 1 bản ghi duy nhất
+    case_repeat = _create_case(client, device_id, "Lặp lại bước 2")
+    queue_repeat = [
+        _payload_step(scenario_id="gia-danh-cong-an", step_index=2, text="Bị dính vụ án lần 1"),
+        _payload_step(scenario_id="gia-danh-cong-an", step_index=2, text="Bị dính vụ án lần 2"),
+        _payload_step(scenario_id="gia-danh-cong-an", step_index=3, text="Cấm kể người nhà"),
+    ]
+    monkeypatch.setattr(
+        ai_analyze,
+        "chat",
+        lambda *_a, **_k: (json.dumps(queue_repeat.pop(0), ensure_ascii=False), {}, 0.1),
+    )
+
+    r1 = client.post(
+        f"/api/cases/{case_repeat}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Bị dính vụ án lần 1"},
+    )
+    assert r1.status_code == 200
+    preds1 = r1.json()["case"]["predictions"]
+    assert len(preds1) == 1
+    assert preds1[0]["status"] == "pending"
+
+    r2 = client.post(
+        f"/api/cases/{case_repeat}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Bị dính vụ án lần 2"},
+    )
+    assert r2.status_code == 200
+    preds2 = r2.json()["case"]["predictions"]
+    assert len(preds2) == 1
+    assert preds2[0]["status"] == "pending"
+    assert preds2[0]["created_at"] == preds1[0]["created_at"]
+
+    r3 = client.post(
+        f"/api/cases/{case_repeat}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Cấm kể người nhà"},
+    )
+    assert r3.status_code == 200
+    ev3 = r3.json()["evidence"]
+    preds3 = r3.json()["case"]["predictions"]
+    assert len(preds3) == 2
+    assert preds3[0]["status"] == "pending"
+    assert preds3[0]["created_at"] == ev3["created_at"]
+    assert preds3[1]["status"] == "confirmed"
+    assert preds3[1]["confirmed_by_evidence_id"] == ev3["id"]
+
+    # 2. Lùi bước nhẹ do thiếu ngữ cảnh (bước 3 -> bước 2): giữ pending bước 4, không chèn dự đoán bước 3
+    case_back = _create_case(client, device_id, "Lùi bước nhẹ")
+    queue_back = [
+        _payload_step(scenario_id="gia-danh-cong-an", step_index=3, text="Giữ bí mật"),
+        _payload_step(scenario_id="gia-danh-cong-an", step_index=2, text="Nhắc lại vụ án"),
+    ]
+    monkeypatch.setattr(
+        ai_analyze,
+        "chat",
+        lambda *_a, **_k: (json.dumps(queue_back.pop(0), ensure_ascii=False), {}, 0.1),
+    )
+    rb1 = client.post(
+        f"/api/cases/{case_back}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Giữ bí mật"},
+    )
+    assert rb1.status_code == 200
+    assert len(rb1.json()["case"]["predictions"]) == 1
+
+    rb2 = client.post(
+        f"/api/cases/{case_back}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Nhắc lại vụ án"},
+    )
+    assert rb2.status_code == 200
+    preds_back = rb2.json()["case"]["predictions"]
+    assert len(preds_back) == 1
+    assert preds_back[0]["status"] == "pending"
+    assert preds_back[0]["created_at"] == rb1.json()["case"]["predictions"][0]["created_at"]
+
+
+def test_cp2_recall_never_uses_missed_prediction_or_stale_step_at_final(
+    env_setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, session_local = env_setup
+    device_id = "dev-cp2-missed"
+
+    # 1. Vụ nhảy từ bước 2 -> bước 5/5 (giống kiem-sat-vien-da-nang): dự đoán bước 3 bị missed, CP2 không được nhắc
+    case_jump = _create_case(client, device_id, "Nhảy thẳng lên bước cuối")
+    queue_jump = [
+        _payload_step(scenario_id="gia-danh-cong-an", step_index=2, text="Dính đơn tố cáo"),
+        _payload_step(
+            scenario_id="gia-danh-cong-an",
+            step_index=5,
+            text="Chuyển tiền dàn xếp",
+            accounts=["0000 4444 5555"],
+        ),
+    ]
+    monkeypatch.setattr(
+        ai_analyze,
+        "chat",
+        lambda *_a, **_k: (json.dumps(queue_jump.pop(0), ensure_ascii=False), {}, 0.1),
+    )
+    client.post(
+        f"/api/cases/{case_jump}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Dính đơn tố cáo"},
+    )
+    r_jump = client.post(
+        f"/api/cases/{case_jump}/evidence",
+        headers={"X-Device-Id": device_id},
+        data={"kind": "text", "content": "Chuyển tiền dàn xếp"},
+    )
+    assert r_jump.status_code == 200
+    preds_jump = r_jump.json()["case"]["predictions"]
+    assert len(preds_jump) == 1
+    assert preds_jump[0]["status"] == "missed"
+
+    verdict_jump = _run_cp2_to_verdict(
+        client,
+        monkeypatch,
+        device_id=device_id,
+        case_id=case_jump,
+        account="0000 4444 5555",
+    )
+    assert verdict_jump["explanation"].startswith(
+        "Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền."
+    )
+    assert "hồ sơ này đã báo trước" not in verdict_jump["explanation"]
+    assert "Đe dọa, ép giữ bí mật" not in verdict_jump["explanation"]
+
+    # 2. Hồ sơ ở bước 4/5 (chưa cuối) nhưng prediction mới nhất đang ở trạng thái missed -> cũng không được nhắc
+    with session_local() as session:
+        session.add(
+            CaseModel(
+                id="case-mid-missed",
+                device_id=device_id,
+                title="Bước 4 nhưng dự đoán bước 3 bị missed",
+                channel="zalo",
+                created_at="2026-11-25T09:00:00+07:00",
+                updated_at="2026-11-25T10:00:00+07:00",
+                risk_level="danger",
+                scenario_json=json.dumps(
+                    {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.9},
+                    ensure_ascii=False,
+                ),
+                current_step_json=json.dumps(
+                    {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"},
+                    ensure_ascii=False,
+                ),
+                analysis_json=json.dumps(
+                    {
+                        "messages": [],
+                        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+                        "scenario": {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.9},
+                        "current_step": {"index": 4, "total": 5, "name": "Yêu cầu cài app, cung cấp thông tin"},
+                        "next_step_prediction": "Đe dọa, ép giữ bí mật.",
+                        "flagged_sentences": [],
+                        "risk_level": "danger",
+                        "advice": [],
+                        "verification_question": None,
+                        "link_checks": [],
+                    },
+                    ensure_ascii=False,
+                ),
+                max_amount=None,
+                reported=False,
+                is_demo=False,
+            )
+        )
+        session.flush()
+        from app.models import EvidenceModel
+
+        session.add(
+            EvidenceModel(
+                id="ev-mid-missed-1",
+                case_id="case-mid-missed",
+                kind="text",
+                created_at="2026-11-25T10:00:00+07:00",
+                preview="tin",
+                image_stored=False,
+                file_path=None,
+                analysis_json=json.dumps({"messages": []}),
+            )
+        )
+        session.flush()
+        session.add(
+            PredictionModel(
+                id="pred-mid-missed",
+                case_id="case-mid-missed",
+                evidence_id="ev-mid-missed-1",
+                scenario_id="gia-danh-cong-an",
+                predicted_step_index=3,
+                text="Đe dọa, ép giữ bí mật.",
+                created_at="2026-11-25T10:00:00+07:00",
+                status="missed",
+                confirmed_by_evidence_id=None,
+                confirmed_at=None,
+            )
+        )
+        session.commit()
+
+    verdict_mid_missed = _run_cp2_to_verdict(
+        client, monkeypatch, device_id=device_id, case_id="case-mid-missed"
+    )
+    assert "hồ sơ này đã báo trước" not in verdict_mid_missed["explanation"]
+    assert "Đe dọa, ép giữ bí mật" not in verdict_mid_missed["explanation"]
+
+    # 3. Hồ sơ ở bước 5/5 nhưng prediction mới nhất lại là confirmed cho bước 2 (cũ) -> chỉ hiện câu cảnh báo bước cuối
+    with session_local() as session:
+        session.add(
+            CaseModel(
+                id="case-final-old-confirmed",
+                device_id=device_id,
+                title="Bước 5 nhưng confirmed cũ ở bước 2",
+                channel="zalo",
+                created_at="2026-11-25T09:00:00+07:00",
+                updated_at="2026-11-25T10:00:00+07:00",
+                risk_level="danger",
+                scenario_json=json.dumps(
+                    {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.9},
+                    ensure_ascii=False,
+                ),
+                current_step_json=json.dumps(
+                    {"index": 5, "total": 5, "name": "Đòi chuyển tiền vào tài khoản tạm giữ"},
+                    ensure_ascii=False,
+                ),
+                analysis_json=json.dumps(
+                    {
+                        "messages": [],
+                        "entities": {"amounts": [], "accounts": [], "links": [], "phones": []},
+                        "scenario": {"id": "gia-danh-cong-an", "name": "Giả danh công an điều tra", "confidence": 0.9},
+                        "current_step": {"index": 5, "total": 5, "name": "Đòi chuyển tiền vào tài khoản tạm giữ"},
+                        "next_step_prediction": None,
+                        "flagged_sentences": [],
+                        "risk_level": "danger",
+                        "advice": [],
+                        "verification_question": None,
+                        "link_checks": [],
+                    },
+                    ensure_ascii=False,
+                ),
+                max_amount=None,
+                reported=False,
+                is_demo=False,
+            )
+        )
+        session.flush()
+        session.add(
+            EvidenceModel(
+                id="ev-old-conf-1",
+                case_id="case-final-old-confirmed",
+                kind="text",
+                created_at="2026-11-25T10:00:00+07:00",
+                preview="tin",
+                image_stored=False,
+                file_path=None,
+                analysis_json=json.dumps({"messages": []}),
+            )
+        )
+        session.flush()
+        session.add(
+            PredictionModel(
+                id="pred-old-conf",
+                case_id="case-final-old-confirmed",
+                evidence_id="ev-old-conf-1",
+                scenario_id="gia-danh-cong-an",
+                predicted_step_index=2,
+                text="Báo nạn nhân dính vụ án.",
+                created_at="2026-11-25T10:00:00+07:00",
+                status="confirmed",
+                confirmed_by_evidence_id="ev-old-conf-1",
+                confirmed_at="2026-11-25T10:05:00+07:00",
+            )
+        )
+        session.commit()
+
+    verdict_old_conf = _run_cp2_to_verdict(
+        client, monkeypatch, device_id=device_id, case_id="case-final-old-confirmed"
+    )
+    assert verdict_old_conf["explanation"].startswith(
+        "Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền."
+    )
+    assert "hồ sơ này đã báo trước" not in verdict_old_conf["explanation"]
+    assert "Báo nạn nhân dính vụ án" not in verdict_old_conf["explanation"]

@@ -1,16 +1,16 @@
 {
   "id": "kiem-sat-vien-da-nang",
-  "generated_at": "2026-11-29T19:05:23+00:00",
+  "generated_at": "2026-11-30T09:28:33+00:00",
   "model": "ag/gemini-3.8-flash",
   "mock": false,
   "turns": [
     {
-      "risk_level": "check",
-      "case_risk_level": "check",
+      "risk_level": "danger",
+      "case_risk_level": "danger",
       "scenario": {
         "id": "gia-danh-cong-an",
         "name": "Giả danh công an điều tra",
-        "confidence": 0.9
+        "confidence": 0.85
       },
       "current_step": {
         "index": 1,
@@ -21,9 +21,9 @@
       "flagged": [
         "Chào anh, tôi là Cư, kiểm sát viên Viện kiểm sát. Anh có phải anh H. không?"
       ],
-      "advice": "Cơ quan Công an, Viện kiểm sát hay Tòa án không bao giờ làm việc qua điện thoại, tin nhắn hay gọi video. Mọi giấy mời, triệu tập đều gửi qua công an địa phương hoặc bưu điện.",
+      "advice": "Cắt đứt liên lạc ngay, không trả lời hoặc làm theo bất kỳ yêu cầu nào tiếp theo.",
       "analysis_source": "primary",
-      "seconds": 18.2,
+      "seconds": 16.2,
       "prediction": {
         "text": "Báo nạn nhân dính vụ án. Ví dụ họ có thể nói: “Viện đang thụ lý đơn tố cáo anh có hành vi phạm tội, anh sẽ phải lên làm việc.”",
         "status": "confirmed",
@@ -47,9 +47,9 @@
       "flagged": [
         "Viện đang thụ lý đơn của vợ cũ anh tố cáo anh có hành vi phạm tội."
       ],
-      "advice": "Cơ quan điều tra, Viện kiểm sát không bao giờ thông báo tin tố giác tội phạm hay thụ lý án qua tin nhắn, mạng xã hội.",
+      "advice": "Viện kiểm sát, công an không bao giờ làm việc hay gửi thông báo án qua tin nhắn mạng xã hội.",
       "analysis_source": "primary",
-      "seconds": 15.2,
+      "seconds": 14.2,
       "prediction": {
         "text": "Đe dọa, ép giữ bí mật. Ví dụ họ có thể nói: “Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.”",
         "status": "missed",
@@ -75,12 +75,8 @@
       ],
       "advice": "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.",
       "analysis_source": "primary",
-      "seconds": 18.7,
-      "prediction": {
-        "text": "Đe dọa, ép giữ bí mật. Ví dụ họ có thể nói: “Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.”",
-        "status": "missed",
-        "confirmed_turn": null
-      }
+      "seconds": 14.5,
+      "prediction": null
     },
     {
       "risk_level": "danger",
@@ -102,12 +98,8 @@
       ],
       "advice": "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.",
       "analysis_source": "primary",
-      "seconds": 17.7,
-      "prediction": {
-        "text": "Đe dọa, ép giữ bí mật. Ví dụ họ có thể nói: “Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.”",
-        "status": "missed",
-        "confirmed_turn": null
-      }
+      "seconds": 10.7,
+      "prediction": null
     },
     {
       "risk_level": "danger",
@@ -124,23 +116,19 @@
       },
       "next_step_prediction": null,
       "flagged": [
-        "Hồ sơ còn một khoản nữa mới đóng được, chiều nay anh giao cho chị Felix."
+        "Kiểm sát viên: Hồ sơ còn một khoản nữa mới đóng được, chiều nay anh giao cho chị Felix."
       ],
       "advice": "Đây là bước cuối của kịch bản. Dừng chuyển tiền và liên hệ công an, ngân hàng ngay.",
       "analysis_source": "primary",
-      "seconds": 14.9,
-      "prediction": {
-        "text": "Đe dọa, ép giữ bí mật. Ví dụ họ có thể nói: “Vụ án đang điều tra bí mật. Tuyệt đối không được kể với người nhà, kể cả con cái.”",
-        "status": "missed",
-        "confirmed_turn": null
-      }
+      "seconds": 19.8,
+      "prediction": null
     }
   ],
   "transfer": {
     "turn": 3,
     "status": "verdict",
     "questions": [
-      "Có phải bạn đang chuyển tiền theo yêu cầu của người tự xưng là cơ quan chức năng để 'dàn xếp đơn tố cáo', mà chưa có giấy mời hay làm việc trực tiếp tại trụ sở?"
+      "Có phải bạn đang chuyển tiền để dàn xếp sự việc theo yêu cầu của người tự xưng là cơ quan chức năng? Bạn đã nhận được giấy mời chính thức có số công văn để đến đối chiếu tại trụ sở chưa?"
     ],
     "verdict": {
       "risk_level": "danger",
@@ -149,9 +137,9 @@
         "name": "Giả danh công an điều tra",
         "confidence": 0.99
       },
-      "explanation": "Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền.\n\nĐây là hành vi lừa đảo giả danh cơ quan tư pháp/công an. Các cơ quan pháp luật tuyệt đối không làm việc qua mạng xã hội (Zalo) và không bao giờ yêu cầu người dân chuyển tiền vào tài khoản cá nhân để 'dàn xếp đơn tố cáo'. Bạn hãy dừng ngay giao dịch để tránh mất tiền.",
+      "explanation": "Hồ sơ này đã tới bước cuối của chiêu lừa, kẻ gian sắp đòi tiền. Bạn đừng chuyển tiền.\n\nGiao dịch này có dấu hiệu lừa đảo rất rõ ràng. Cơ quan công an, Viện kiểm sát và các cơ quan tư pháp không bao giờ làm việc, giải quyết tố cáo qua Zalo hay yêu cầu người dân chuyển tiền vào tài khoản cá nhân để 'dàn xếp' vụ việc. Mọi yêu cầu chuyển tiền với lý do trên đều là hành vi chiếm đoạt tài sản. Bạn tuyệt đối không thực hiện chuyển khoản.",
       "request_screenshot": false,
-      "case_id": "case-4106e20163f6",
+      "case_id": "case-7d0a3f055446",
       "fallback": false,
       "seen_in_cases": 0,
       "seen_scenarios": [],
@@ -165,6 +153,6 @@
         }
       }
     },
-    "seconds": 30.4
+    "seconds": 25.5
   }
 }

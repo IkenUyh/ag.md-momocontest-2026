@@ -53,8 +53,7 @@
       ],
       "sample_lines": [
         "Bà cài ứng dụng theo link này để khai báo, rồi đọc mã xác thực gửi về điện thoại.",
-        "Anh quét mã QR để xác thực khuôn mặt, rồi đọc cho tôi mã OTP ngân hàng vừa gửi về máy.",
-        "Anh mở ứng dụng ngân hàng, đổi ngôn ngữ cho bảo mật rồi làm theo tôi đăng ký khoản vay để tra soát hồ sơ."
+        "Anh quét mã QR để xác thực khuôn mặt, rồi đọc cho tôi mã OTP ngân hàng vừa gửi về máy."
       ]
     },
     {
@@ -67,7 +66,6 @@
       "sample_lines": [
         "Bà chuyển 45.000.000đ vào tài khoản tạm giữ để chúng tôi xác minh, xong sẽ hoàn lại.",
         "Muốn viện dừng giải quyết đơn thì anh lo một khoản dàn xếp, chuyển vào tài khoản người bên tôi.",
-        "Khoản vay đã giải ngân, giờ anh đặt căn cước lên điện thoại và quét khuôn mặt để xác nhận hồ sơ.",
         "Chị chuyển toàn bộ tiền trong tài khoản sang tài khoản tạm giữ của cơ quan để xác minh, xong sẽ hoàn lại."
       ]
     }
