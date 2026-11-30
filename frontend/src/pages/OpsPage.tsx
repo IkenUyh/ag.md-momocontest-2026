@@ -20,7 +20,7 @@ const FILTERS: { id: Filter; label: string; test: (c: OpsCase) => boolean }[] = 
   { id: 'all', label: 'Tất cả', test: () => true },
   { id: 'danger', label: 'Nguy hiểm', test: (c) => c.risk_level === 'danger' },
   { id: 'check', label: 'Cần kiểm tra', test: (c) => c.risk_level === 'check' },
-  { id: 'unreported', label: 'Chưa báo cáo', test: (c) => !c.reported },
+  { id: 'unreported', label: 'Chưa báo cáo', test: (c) => !c.reported && !isDemoCase(c) },
 ]
 
 function Chips({ label, items }: { label: string; items: string[] }) {
@@ -107,8 +107,12 @@ function ClusterCard({
   )
 }
 
+function isDemoCase(c: OpsCase) {
+  return Boolean(c.is_demo) || c.id.startsWith('demo-') || c.id.startsWith('ops-mau-')
+}
+
 function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
-  const isDemo = Boolean(c.is_demo) || c.id.startsWith('demo-') || c.id.startsWith('ops-mau-')
+  const isDemo = isDemoCase(c)
   return (
     <li className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
@@ -126,10 +130,12 @@ function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
             Đã báo cáo
           </span>
         ) : (
-          <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-ground px-2.5 text-md font-semibold text-ink-muted">
-            <ClockIcon aria-hidden className="size-5" weight="fill" />
-            Chưa báo cáo
-          </span>
+          !isDemo && (
+            <span className="inline-flex min-h-8 items-center gap-1 rounded-sm bg-ground px-2.5 text-md font-semibold text-ink-muted">
+              <ClockIcon aria-hidden className="size-5" weight="fill" />
+              Chưa báo cáo
+            </span>
+          )
         )}
       </div>
       <div className="flex flex-col gap-0.5">
