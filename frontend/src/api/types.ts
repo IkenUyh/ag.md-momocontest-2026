@@ -345,6 +345,28 @@ export interface OpsClustersResponse {
   items: OpsCluster[]
 }
 
+export interface OpsCheckpointMetrics {
+  total_calls: number
+  ok_calls: number
+  timeout_calls: number
+  error_calls: number
+  fallback_calls: number
+  mock_calls: number
+}
+
+export interface OpsMetricsResponse {
+  started_at: IsoDateTime
+  total_ai_calls: number
+  error_or_timeout_rate: number
+  fallback_rate: number
+  latency_p50_seconds: number | null
+  latency_p95_seconds: number | null
+  latency_sample_count: number
+  real_cases_count: number
+  delayed_transfers_cancelled_count: number
+  by_checkpoint: Record<'cp1' | 'cp2' | 'cp3', OpsCheckpointMetrics>
+}
+
 // ---------- Thư viện kịch bản lừa đảo ----------
 
 export interface ScenarioStepInfo {

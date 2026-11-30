@@ -381,3 +381,21 @@ def list_own_cases_for_device(db: Session, device_id: str) -> list[CaseModel]:
     )
     return list(db.scalars(stmt).all())
 
+
+def count_real_cases(db: Session) -> int:
+    """Đếm số hồ sơ thật (loại hồ sơ demo và hồ sơ thử dùng thực thể mẫu)."""
+    stmt = select(func.count(CaseModel.id)).where(
+        CaseModel.is_demo.is_(False),
+        not_test_traffic(),
+    )
+    return int(db.scalar(stmt) or 0)
+
+
+def count_cancelled_delayed_transfers(db: Session) -> int:
+    """Đếm số giao dịch chuyển chậm (có scheduled_at) đã được người dùng bấm hủy kịp."""
+    stmt = select(func.count(TransferModel.id)).where(
+        TransferModel.outcome == "cancelled",
+        TransferModel.scheduled_at.is_not(None),
+    )
+    return int(db.scalar(stmt) or 0)
+

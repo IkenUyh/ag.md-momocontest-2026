@@ -368,6 +368,32 @@ class OpsClustersResponse(StrictModel):
     items: list[OpsCluster] = Field(default_factory=list)
 
 
+class OpsCheckpointMetrics(StrictModel):
+    """Số liệu tổng hợp cho một checkpoint AI."""
+
+    total_calls: int = Field(default=0, ge=0)
+    ok_calls: int = Field(default=0, ge=0)
+    timeout_calls: int = Field(default=0, ge=0)
+    error_calls: int = Field(default=0, ge=0)
+    fallback_calls: int = Field(default=0, ge=0)
+    mock_calls: int = Field(default=0, ge=0)
+
+
+class OpsMetricsResponse(StrictModel):
+    """Chỉ số vận hành hệ thống AI từ lúc khởi động tiến trình và thống kê từ cơ sở dữ liệu."""
+
+    started_at: str
+    total_ai_calls: int = Field(default=0, ge=0)
+    error_or_timeout_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    fallback_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    latency_p50_seconds: float | None = Field(default=None, ge=0.0)
+    latency_p95_seconds: float | None = Field(default=None, ge=0.0)
+    latency_sample_count: int = Field(default=0, ge=0)
+    real_cases_count: int = Field(default=0, ge=0)
+    delayed_transfers_cancelled_count: int = Field(default=0, ge=0)
+    by_checkpoint: dict[Literal["cp1", "cp2", "cp3"], OpsCheckpointMetrics]
+
+
 # ---------- Thư viện kịch bản lừa đảo ----------
 
 

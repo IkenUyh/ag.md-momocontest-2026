@@ -8,12 +8,18 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import count_evidences_for_cases, list_ops_cases
+from app.models import (
+    count_cancelled_delayed_transfers,
+    count_evidences_for_cases,
+    count_real_cases,
+    list_ops_cases,
+)
 from app.schemas import (
     OpsCase,
     OpsCasesResponse,
     OpsCluster,
     OpsClustersResponse,
+    OpsMetricsResponse,
     ScenarioRef,
     StepRef,
 )
@@ -25,6 +31,7 @@ from app.services.masking import (
     mask_account,
     mask_phone,
 )
+from app.services.metrics import ai_metrics
 
 router = APIRouter(prefix="/api/ops", tags=["ops"])
 
@@ -83,3 +90,14 @@ def get_ops_clusters(db: Session = Depends(get_db)) -> OpsClustersResponse:
     """Trả các cụm hồ sơ nối với nhau qua tài khoản, số điện thoại hoặc tên miền dùng chung."""
     clusters, _ = build_ops_clusters(db)
     return OpsClustersResponse(items=[OpsCluster.model_validate(c) for c in clusters])
+
+
+@router.get("/metrics", response_model=OpsMetricsResponse)
+def get_ops_metrics(db: Session = Depends(get_db)) -> OpsMetricsResponse:
+    """Trả số liệu vận hành AI trong bộ nhớ và số liệu tổng hợp từ cơ sở dữ liệu."""
+    snap = ai_metrics.snapshot()
+    return OpsMetricsResponse(
+        **snap,
+        real_cases_count=count_real_cases(db),
+        delayed_transfers_cancelled_count=count_cancelled_delayed_transfers(db),
+    )

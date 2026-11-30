@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import time
+import urllib.error
 from typing import Any
 
 from app import config
@@ -13,6 +14,7 @@ from app.config import ensure_repo_root_in_path
 from app.models import CaseModel, EvidenceModel
 from app.schemas import GoldenHourStep, ReportResponse
 from app.services.masking import dedupe_preserve_order
+from app.services.metrics import ai_metrics
 from app.time_utils import parse_iso_vn
 
 ensure_repo_root_in_path()
@@ -533,7 +535,15 @@ def _refine_narrative_with_ai(
         if not narrative or not ops_summary:
             return None, "EmptyAIOutput"
         return (narrative, ops_summary), None
+    except TimeoutError:
+        return None, "TimeoutError"
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            return None, "TimeoutError"
+        return None, type(exc).__name__
     except Exception as exc:  # noqa: BLE001
+        if type(exc).__name__ == "AITimeout":
+            return None, "AITimeout"
         return None, type(exc).__name__
 
 
@@ -604,6 +614,7 @@ def draft_report(
     amount_text = _format_vnd(amount)
     transferred_text = _transferred_text(transferred_at)
 
+    total_started = time.monotonic()
     should_use_ai = (not config.settings.use_mock_ai) if use_ai is None else use_ai
     ai_pair: tuple[str, str] | None = None
     fallback_used = False
@@ -614,6 +625,7 @@ def draft_report(
             amount_text=amount_text,
             transferred_text=transferred_text,
         )
+        duration_ms = (time.monotonic() - started) * 1000.0
         if ai_pair is None:
             fallback_used = True
             logger.warning(
@@ -621,14 +633,36 @@ def draft_report(
                 reason or "Unknown",
                 time.monotonic() - started,
             )
+            status = "timeout" if reason in {"TimeoutError", "AITimeout"} else "error"
+            ai_metrics.record(
+                checkpoint="cp3",
+                source="fallback",
+                status=status,
+                duration_ms=duration_ms,
+            )
+        else:
+            ai_metrics.record(
+                checkpoint="cp3",
+                source="primary",
+                status="ok",
+                duration_ms=duration_ms,
+            )
 
-    return _assemble_report(
+    response = _assemble_report(
         data,
         lost_amount=lost_amount,
         transferred_at=transferred_at,
         ai_pair=ai_pair,
         fallback=fallback_used,
     )
+    if not should_use_ai and config.settings.use_mock_ai and use_ai is None:
+        ai_metrics.record(
+            checkpoint="cp3",
+            source="mock",
+            status="ok",
+            duration_ms=(time.monotonic() - total_started) * 1000.0,
+        )
+    return response
 
 
 async def draft_report_async(
@@ -642,6 +676,7 @@ async def draft_report_async(
     timeout_seconds: float = REPORT_AI_TIMEOUT_SECONDS,
 ) -> ReportResponse:
     """Phiên bản bất đồng bộ của draft_report, tự rơi về mẫu cố định nếu AI lỗi hoặc quá 25 giây."""
+    total_started = time.monotonic()
     data = _normalize_case_data(case_data, evidences=evidences)
     _merge_accounts(data, extra_accounts)
     amount = lost_amount if lost_amount is not None else data.get("max_amount")
@@ -668,6 +703,7 @@ async def draft_report_async(
         except (asyncio.TimeoutError, TimeoutError) as exc:
             reason = type(exc).__name__
             ai_pair = None
+        duration_ms = (time.monotonic() - started) * 1000.0
         if ai_pair is None:
             fallback_used = True
             logger.warning(
@@ -675,12 +711,34 @@ async def draft_report_async(
                 reason or "Unknown",
                 time.monotonic() - started,
             )
+            status = "timeout" if reason in {"TimeoutError", "AITimeout"} else "error"
+            ai_metrics.record(
+                checkpoint="cp3",
+                source="fallback",
+                status=status,
+                duration_ms=duration_ms,
+            )
+        else:
+            ai_metrics.record(
+                checkpoint="cp3",
+                source="primary",
+                status="ok",
+                duration_ms=duration_ms,
+            )
 
-    return _assemble_report(
+    response = _assemble_report(
         data,
         lost_amount=lost_amount,
         transferred_at=transferred_at,
         ai_pair=ai_pair,
         fallback=fallback_used,
     )
+    if not should_use_ai and config.settings.use_mock_ai and use_ai is None:
+        ai_metrics.record(
+            checkpoint="cp3",
+            source="mock",
+            status="ok",
+            duration_ms=(time.monotonic() - total_started) * 1000.0,
+        )
+    return response
 

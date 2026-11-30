@@ -1,17 +1,31 @@
 import { useState } from 'react'
-import { CheckCircleIcon, ClockIcon, EyeSlashIcon, GraphIcon, XIcon } from '@phosphor-icons/react'
-import { useOpsCases, useOpsClusters } from '../api/queries'
+import {
+  CheckCircleIcon,
+  ClockIcon,
+  EyeSlashIcon,
+  GraphIcon,
+  PulseIcon,
+  XIcon,
+} from '@phosphor-icons/react'
+import { useOpsCases, useOpsClusters, useOpsMetrics } from '../api/queries'
 import type { OpsCase, OpsCluster } from '../api/types'
 import { HERO_OVERLAP, HeroChip, HeroText, PageHero } from '../components/layout/PageHero'
 import { MoreText } from '../components/ui/MoreText'
 import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { DemoBadge } from '../components/ui/DemoMark'
 import { ErrorState } from '../components/ui/ErrorState'
 import { RiskBadge } from '../components/ui/RiskBadge'
-import { SkeletonList } from '../components/ui/Skeleton'
+import { Skeleton, SkeletonList } from '../components/ui/Skeleton'
 import { cn } from '../lib/cn'
-import { formatRelative, formatVnd } from '../lib/format'
+import {
+  formatDateTime,
+  formatLatencySeconds,
+  formatPercent,
+  formatRelative,
+  formatVnd,
+} from '../lib/format'
 import { CHANNEL_LABELS } from '../lib/labels'
 
 type Filter = 'all' | 'danger' | 'check' | 'unreported'
@@ -174,6 +188,113 @@ function OpsCard({ c, clusterSize }: { c: OpsCase; clusterSize?: number }) {
   )
 }
 
+function MetricTile({
+  label,
+  value,
+  toneClass = 'text-brand-900',
+}: {
+  label: string
+  value: string | number
+  toneClass?: string
+}) {
+  return (
+    <div className="min-w-0 rounded-[12px] bg-ground p-3">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className={cn('mt-0.5 text-lg font-bold break-words tabular-nums', toneClass)}>
+        {value}
+      </dd>
+    </div>
+  )
+}
+
+function MetricsCard() {
+  const { data, isPending, isError, refetch, isRefetching } = useOpsMetrics()
+
+  return (
+    <Card as="section" aria-labelledby="chi-so-van-hanh" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="flex items-center gap-2">
+          <PulseIcon aria-hidden className="size-5 shrink-0 text-brand-strong" weight="duotone" />
+          <h2 id="chi-so-van-hanh" className="text-lg font-bold text-brand-900">
+            Chỉ số vận hành
+          </h2>
+        </div>
+        {data && (
+          <span className="text-sm text-ink-muted tabular-nums">
+            Tính từ {formatDateTime(data.started_at)}
+          </span>
+        )}
+      </div>
+
+      {isPending ? (
+        <div role="status" aria-live="polite" className="grid grid-cols-2 gap-2.5">
+          <span className="sr-only">Đang tải chỉ số vận hành</span>
+          <Skeleton className="h-16 w-full rounded-[12px]" />
+          <Skeleton className="h-16 w-full rounded-[12px]" />
+          <Skeleton className="h-16 w-full rounded-[12px]" />
+          <Skeleton className="h-16 w-full rounded-[12px]" />
+        </div>
+      ) : isError ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-ground p-3">
+          <p className="text-md text-ink-muted">Chưa tải được chỉ số vận hành.</p>
+          <Button variant="secondary" size="md" loading={isRefetching} onClick={() => refetch()}>
+            Thử lại
+          </Button>
+        </div>
+      ) : data.total_ai_calls === 0 ? (
+        <>
+          <p className="rounded-[12px] bg-ground p-3 text-md text-ink-muted">
+            Chưa có lượt gọi AI nào kể từ lúc máy chủ khởi động.
+          </p>
+          <dl className="grid grid-cols-2 gap-2.5">
+            <MetricTile label="Hồ sơ thật" value={data.real_cases_count} />
+            <MetricTile
+              label="Chuyển chậm hủy kịp"
+              value={data.delayed_transfers_cancelled_count}
+              toneClass={
+                data.delayed_transfers_cancelled_count > 0 ? 'text-safe' : 'text-brand-900'
+              }
+            />
+          </dl>
+        </>
+      ) : (
+        <>
+          <dl className="grid grid-cols-2 gap-2.5">
+            <MetricTile label="Lượt gọi AI" value={data.total_ai_calls} />
+            <MetricTile
+              label="Độ trễ P50 / P95"
+              value={`${formatLatencySeconds(data.latency_p50_seconds)} / ${formatLatencySeconds(data.latency_p95_seconds)}`}
+            />
+            <MetricTile
+              label="Tỷ lệ dự phòng"
+              value={formatPercent(data.fallback_rate)}
+              toneClass={data.fallback_rate > 0 ? 'text-check' : 'text-brand-900'}
+            />
+            <MetricTile
+              label="Lỗi / quá giờ"
+              value={formatPercent(data.error_or_timeout_rate)}
+              toneClass={data.error_or_timeout_rate > 0 ? 'text-danger' : 'text-safe'}
+            />
+            <MetricTile label="Hồ sơ thật" value={data.real_cases_count} />
+            <MetricTile
+              label="Chuyển chậm hủy kịp"
+              value={data.delayed_transfers_cancelled_count}
+              toneClass={
+                data.delayed_transfers_cancelled_count > 0 ? 'text-safe' : 'text-brand-900'
+              }
+            />
+          </dl>
+          <p className="text-sm text-ink-muted tabular-nums">
+            CP1: {data.by_checkpoint.cp1.total_calls} · CP2: {data.by_checkpoint.cp2.total_calls} ·
+            CP3: {data.by_checkpoint.cp3.total_calls} · {data.latency_sample_count} mẫu độ trễ gần
+            nhất
+          </p>
+        </>
+      )}
+    </Card>
+  )
+}
+
 /** Trang cho đội vận hành chống gian lận. Công khai, chỉ có dữ liệu đã che. */
 export default function OpsPage() {
   const { data, isPending, isError, error, refetch, isRefetching } = useOpsCases()
@@ -210,6 +331,8 @@ export default function OpsPage() {
             </p>
           </MoreText>
         </div>
+
+        <MetricsCard />
 
         {clusters.length > 0 && (
           <section aria-labelledby="cum-duong-day" className="flex flex-col gap-3">

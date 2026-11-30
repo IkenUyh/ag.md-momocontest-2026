@@ -207,6 +207,10 @@ export function useOpsClusters() {
   return useQuery({ queryKey: ['ops', 'clusters'], queryFn: api.listOpsClusters })
 }
 
+export function useOpsMetrics() {
+  return useQuery({ queryKey: ['ops', 'metrics'], queryFn: api.getOpsMetrics })
+}
+
 export const scenarioKeys = {
   all: ['scenarios'] as const,
 }

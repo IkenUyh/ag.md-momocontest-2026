@@ -10,6 +10,7 @@ import type {
   LookupResponse,
   OpsCasesResponse,
   OpsClustersResponse,
+  OpsMetricsResponse,
   Report,
   ReportRequest,
   ScenariosResponse,
@@ -90,9 +91,7 @@ export function isClientError(e: unknown): boolean {
 export function isImageError(e: unknown): boolean {
   return (
     e instanceof ApiError &&
-    (e.code === 'IMAGE_UNREADABLE' ||
-      e.code === 'UNSUPPORTED_FILE' ||
-      e.code === 'FILE_TOO_LARGE')
+    (e.code === 'IMAGE_UNREADABLE' || e.code === 'UNSUPPORTED_FILE' || e.code === 'FILE_TOO_LARGE')
   )
 }
 
@@ -285,6 +284,8 @@ const http = {
 
   listOpsClusters: () => request<OpsClustersResponse>('/api/ops/clusters'),
 
+  getOpsMetrics: () => request<OpsMetricsResponse>('/api/ops/metrics'),
+
   listScenarios: () => request<ScenariosResponse>('/api/scenarios'),
 
   lookup: (q: string) => request<LookupResponse>(`/api/lookup?q=${encodeURIComponent(q)}`),
@@ -323,6 +324,7 @@ export const api: Api = {
   getShare: pick('getShare'),
   listOpsCases: pick('listOpsCases'),
   listOpsClusters: pick('listOpsClusters'),
+  getOpsMetrics: pick('getOpsMetrics'),
   listScenarios: pick('listScenarios'),
   lookup: pick('lookup'),
 }

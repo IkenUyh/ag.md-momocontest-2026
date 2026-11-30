@@ -66,6 +66,7 @@ from app.services.link_rules import (
     check_links,
     extract_urls,
 )
+from app.services.metrics import ai_metrics
 from app.services.mock_ai import analyze_evidence_mock
 from app.services.report import draft_report_async
 from app.time_utils import now_iso, offset_days_iso
@@ -295,10 +296,17 @@ async def add_evidence(
 
     # Phân tích trước, chỉ lưu bằng chứng và ảnh sau khi AI trả về thành công
     if config.settings.use_mock_ai:
+        mock_started = time.monotonic()
         raw_analysis = analyze_evidence_mock(
             kind=kind_clean,
             content=cleaned_content,
             image_bytes=image_bytes,
+        )
+        ai_metrics.record(
+            checkpoint="cp1",
+            source="mock",
+            status="ok",
+            duration_ms=(time.monotonic() - mock_started) * 1000.0,
         )
     else:
         raw_analysis = await run_analyze_evidence_async(

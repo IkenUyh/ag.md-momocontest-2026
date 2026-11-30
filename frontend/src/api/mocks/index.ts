@@ -9,6 +9,7 @@ import type {
   CaseSummary,
   Evidence,
   OpsCase,
+  OpsMetricsResponse,
   Prediction,
   RiskLevel,
   ScenarioRef,
@@ -155,7 +156,9 @@ function parsePngDims(buf: Uint8Array, dv: DataView): [number, number] {
 }
 
 function parseJpegDims(buf: Uint8Array, dv: DataView): [number, number] {
-  const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf])
+  const sof = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  ])
   const noLen = new Set([0x01, 0xd0, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xd9])
   let pos = 2
   let w = 0
@@ -210,7 +213,13 @@ function parseWebpDims(buf: Uint8Array, dv: DataView): [number, number] {
   const chunkSize = dv.getUint32(16, true)
   if (20 + chunkSize > buf.length) throw new Error('webp-chunk')
   if (chunk === 'VP8 ') {
-    if (chunkSize < 10 || (buf[20] & 1) !== 0 || buf[23] !== 0x9d || buf[24] !== 0x01 || buf[25] !== 0x2a) {
+    if (
+      chunkSize < 10 ||
+      (buf[20] & 1) !== 0 ||
+      buf[23] !== 0x9d ||
+      buf[24] !== 0x01 ||
+      buf[25] !== 0x2a
+    ) {
       throw new Error('vp8')
     }
     return [dv.getUint16(26, true) & 0x3fff, dv.getUint16(28, true) & 0x3fff]
@@ -253,8 +262,7 @@ async function validateMockImage(file: File | Blob): Promise<void> {
     buf[6] === 0x1a &&
     buf[7] === 0x0a
   const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
-  const isWebp =
-    buf.length >= 12 && asciiAt(buf, 0, 4) === 'RIFF' && asciiAt(buf, 8, 12) === 'WEBP'
+  const isWebp = buf.length >= 12 && asciiAt(buf, 0, 4) === 'RIFF' && asciiAt(buf, 8, 12) === 'WEBP'
   if (!isPng && !isJpeg && !isWebp) {
     throw new ApiError('UNSUPPORTED_FILE', 'Mình chỉ đọc được ảnh JPG, PNG hoặc WebP.', 415)
   }
@@ -279,7 +287,9 @@ function buildMockRecallPrediction(linked: Case | undefined): string {
   const latestPred = linked.predictions[0]
   if (latestPred) {
     const text = latestPred.text.trim()
-    const meta = predictionMeta.get(predictionKey(linked.id, latestPred.created_at, latestPred.text))
+    const meta = predictionMeta.get(
+      predictionKey(linked.id, latestPred.created_at, latestPred.text),
+    )
     const total = step?.total ?? MOCK_SCENARIOS.find((s) => s.id === meta?.scenarioId)?.steps.length
     const isFinalText = text.toLowerCase().includes('đây là bước cuối')
     const validStep =
@@ -1018,6 +1028,51 @@ export const mockApi: Api = {
   async listOpsClusters() {
     await delay()
     return { items: [] }
+  },
+
+  async getOpsMetrics(): Promise<OpsMetricsResponse> {
+    await delay()
+    const realCasesCount = [...cases.values()].filter((c) => !c.is_demo).length
+    const delayedCancelledCount = [...transfers.values()].filter(
+      (t) => t.outcome === 'cancelled' && t.scheduled_at !== null,
+    ).length
+    return {
+      started_at: '2026-11-30T21:00:00+07:00',
+      total_ai_calls: 18,
+      error_or_timeout_rate: 0.0556,
+      fallback_rate: 0.1111,
+      latency_p50_seconds: 1.85,
+      latency_p95_seconds: 6.4,
+      latency_sample_count: 18,
+      real_cases_count: realCasesCount,
+      delayed_transfers_cancelled_count: delayedCancelledCount,
+      by_checkpoint: {
+        cp1: {
+          total_calls: 8,
+          ok_calls: 7,
+          timeout_calls: 1,
+          error_calls: 0,
+          fallback_calls: 1,
+          mock_calls: 0,
+        },
+        cp2: {
+          total_calls: 7,
+          ok_calls: 7,
+          timeout_calls: 0,
+          error_calls: 0,
+          fallback_calls: 0,
+          mock_calls: 0,
+        },
+        cp3: {
+          total_calls: 3,
+          ok_calls: 2,
+          timeout_calls: 0,
+          error_calls: 1,
+          fallback_calls: 1,
+          mock_calls: 0,
+        },
+      },
+    }
   },
 
   async listScenarios() {

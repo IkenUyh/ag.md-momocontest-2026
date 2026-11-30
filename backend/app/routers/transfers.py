@@ -52,6 +52,7 @@ from app.services.entities import (
     record_account_for_case,
 )
 from app.services.masking import mask_account
+from app.services.metrics import ai_metrics
 from app.services.mock_ai import transfer_check_mock
 from app.services.transfer_ai import (
     build_fallback_verdict,
@@ -365,6 +366,7 @@ async def check_transfer(
     if not should_ask:
         result: dict[str, Any] = {"status": "pass"}
     elif config.settings.use_mock_ai:
+        mock_started = time.monotonic()
         result = transfer_check_mock(
             amount=payload.amount,
             recipient_name=payload.recipient_name,
@@ -373,6 +375,12 @@ async def check_transfer(
             case_id=effective_case_id,
             answered_turns=[],
             force_ask=True,
+        )
+        ai_metrics.record(
+            checkpoint="cp2",
+            source="mock",
+            status="ok",
+            duration_ms=(time.monotonic() - mock_started) * 1000.0,
         )
     else:
         case_summary, has_case_evidence = _load_case_context(db, linked_case)
@@ -522,6 +530,7 @@ async def answer_transfer(
     case_summary, has_case_evidence = _load_case_context(db, linked_case)
 
     if config.settings.use_mock_ai:
+        mock_started = time.monotonic()
         result = transfer_check_mock(
             amount=transfer.amount,
             recipient_name=transfer.recipient_name,
@@ -529,6 +538,12 @@ async def answer_transfer(
             note=transfer.note,
             case_id=transfer.case_id,
             answered_turns=answered_turns,
+        )
+        ai_metrics.record(
+            checkpoint="cp2",
+            source="mock",
+            status="ok",
+            duration_ms=(time.monotonic() - mock_started) * 1000.0,
         )
     else:
         scenario_vqs = load_scenario_verification_questions(
