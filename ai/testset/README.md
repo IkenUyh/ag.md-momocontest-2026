@@ -43,7 +43,7 @@ Toàn bộ mẫu do AI soạn, ảnh dựng sạch, chưa đo trên tin thật. 
 
 ## Số đo ngày 26/11/2026
 
-Model đang dùng: `ag/gemini-3.8-flash-low`. Bảng chuyển tiền bên dưới đo bằng `ag/gemini-3.8-flash`; đo lại bằng `flash-low`: phát hiện 18/18, cảnh báo oan 0/12, trung vị 3,9s, tối đa 8,0s.
+Model lúc đo: `ag/gemini-3.8-flash-low` (từ 01/12/2026 đổi sang `ag/gemini-4-hydrogen-low`, số đo mới ở `ai/bench/KET_QUA.md`). Bảng chuyển tiền bên dưới đo bằng `ag/gemini-3.8-flash`; đo lại bằng `flash-low`: phát hiện 18/18, cảnh báo oan 0/12, trung vị 3,9s, tối đa 8,0s.
 
 Chat, đầu vào là **ảnh** dựng bằng `tools/chat-render` (`npm run render -- ai/testset/text ai/testset/images`), prompt đã rút gọn:
 

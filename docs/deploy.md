@@ -53,7 +53,7 @@ Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit f
 - `FRONTEND_URL`: domain dùng để ghép link chia sẻ `/share/{token}`, hiện giống `PUBLIC_URL`.
 - `POSTGRES_PASSWORD`: mật khẩu Postgres trong Docker. `docker-compose.yml` ghép nó thành `DATABASE_URL` cho backend.
 - `USE_MOCK_AI`: `true` để chạy AI giả, `false` để gọi model thật.
-- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: cấu hình model chính theo API kiểu OpenAI (trên máy chủ đặt `LLM_BASE_URL=https://trammay.xyz` và `LLM_MODEL=ag/gemini-3.8-flash-low`). Khi dùng endpoint chính hãng có sẵn `/v1` hoặc `/openai` ở cuối URL, `ai/llm.py` tự ghép `/chat/completions`.
+- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: cấu hình model chính theo API kiểu OpenAI (trên máy chủ đặt `LLM_BASE_URL=https://trammay.xyz` và `LLM_MODEL=ag/gemini-4-hydrogen-low`; từ 01/12/2026 trammay trả 404 cho mọi model `gemini-3.x`). Khi dùng endpoint chính hãng có sẵn `/v1` hoặc `/openai` ở cuối URL, `ai/llm.py` tự ghép `/chat/completions`.
 - `LLM_FALLBACK_MODEL`: model dự phòng cho Checkpoint 1 khi model chính lỗi (như HTTP 521, 522) hoặc quá 30 giây, hiện đặt `bedrock:us.amazon.nova-pro-v1:0`. Checkpoint 2 khi lỗi hoặc quá 25 giây tự rơi về luật cứng và từ khóa, Checkpoint 3 rơi về mẫu đơn dựng sẵn.
 - `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1` (chạy qua IAM instance profile `hackathon-bedrock-ec2`, không cần access key).
 - `GOOGLE_SAFE_BROWSING_API_KEY`: tùy chọn.
@@ -286,7 +286,8 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 ## Bản đang chạy
 
 - Commit `0d4c43b` (`0d4c43bfb6e3a04aa1ee810a209f142858be5726`, merge pull request #78), gắn tag `v1.0-submit`. Deploy ngày 30/11/2026 bằng `./deploy/deploy.sh main`. Trang `/about` trên link chính hiện đúng mã commit này.
-- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-3.8-flash-low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`.
+- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-4-hydrogen-low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`.
+- Từ khoảng 00:20 ngày 01/12/2026, trammay trả 404 cho `ag/gemini-3.8-flash-low` và key cũ bị thu hồi, nên link thật chạy bằng Nova Pro dự phòng và luật cứng cho tới khi đổi `LLM_API_KEY` cùng `LLM_MODEL` trong `deploy/.env` rồi khởi động lại container `backend`. Sau khi đổi, chạy `python ai/bench/evaluate.py chat --url <link> --limit 2` và kiểm tra dòng "kết quả từ model dự phòng" bằng 0.
 - Kiểm tra thực tế trong container `backend` trên EC2 ngày 30/11/2026: `bedrock:us.amazon.nova-pro-v1:0` qua instance profile `hackathon-bedrock-ec2` phản hồi thành công cả chữ và ảnh trong 1,27 giây (không gặp lỗi 403), và 5 lượt liên tiếp tới `trammay.xyz` đều thành công trong 1,76–3,38 giây.
 - Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Nếu code thay đổi trước lúc khóa code 01/12, chạy lại `deploy.sh`, gắn lại tag bằng `git tag -f -a v1.0-submit <commit>` rồi `git push -f origin v1.0-submit`, và sửa mục này.
 

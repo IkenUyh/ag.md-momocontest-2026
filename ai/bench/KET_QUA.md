@@ -1,3 +1,27 @@
+# Đổi model chính sang `ag/gemini-4-hydrogen-low`, ngày 01/12/2026
+
+Từ khoảng 00:20 ngày 01/12/2026, trammay trả HTTP 429 cho mọi lượt gọi `ag/gemini-3.8-flash-low`, kèm lỗi upstream `404 Requested entity was not found`. Lỗi giống hệt khi gọi bằng `curl` không qua code và khi gọi bằng key mới. Dòng `gemini-3.6`, `gemini-3.7`, `gemini-3.8` và `gemini-4-neon/carbon/argon` cũng trả 404. Chỉ `ag/gemini-4-hydrogen` và `ag/gemini-4-hydrogen-low` còn chạy được.
+
+Đo cục bộ trong image backend (đã bật che số trong ảnh bằng OCR), không có model dự phòng, bằng `python ai/bench/evaluate.py chat transfer`. Thời gian đo trực tiếp tới trammay, chưa cộng mạng qua CloudFront và EC2.
+
+| Phần đo | `flash-low`, 30/11 | `hydrogen-low`, 01/12 |
+|---|---|---|
+| Ảnh chat: đúng lừa/thường | 65/66 (1 lỗi gọi) | 66/66 (1 lỗi gọi ở `thuong-038`) |
+| Ảnh chat: bắt lừa đảo / báo nhầm tin thường | 26/26 / 0 | 27/27 / 0/39 |
+| Ảnh chat: kịch bản / bước | 16/16 / 15/16 | 17/17 / 16/17 |
+| Ảnh chat: ngoài thư viện, phát hiện / không gán nhầm | 10/10 / 8/10 | 10/10 / 8/10 |
+| Ảnh chat: giây P50 / P95 / max | 5,62 / 14,68 / 17,86 | 10,63 / 29,11 / 35,70 |
+| Chuyển tiền: phát hiện lừa đảo | 18/18 | 17/17 |
+| Chuyển tiền: báo oan giao dịch thường | 1/12 | 3/10 (`tf-22` mua xe máy, `tf-26` viện phí, `tf-30` lương nhân viên, đều chấm `check`) |
+| Chuyển tiền: lỗi gọi | 0 | 3 (`tf-17`, `tf-19`, `tf-21` quá hạn 25 giây, máy chủ sẽ rơi về luật cứng) |
+| Chuyển tiền: giây P50 / P95 | 4,88 / 7,03 | 5,34 / 26,09 |
+
+Cách đọc:
+
+- `hydrogen-low` đọc ảnh chính xác ngang hoặc hơn `flash-low`, nhưng chậm khoảng gấp đôi. Khoảng 5% ảnh vượt mốc 30 giây, và khi đó máy chủ chuyển Checkpoint 1 sang Nova Pro.
+- Checkpoint 2 vẫn bắt đủ giao dịch lừa. Giao dịch thường lớn bị hỏi thêm 2–3 câu nhiều hơn trước, và khoảng 10% lượt quá 25 giây rơi về luật cứng.
+- Trong 67 ảnh có 14 ảnh chứa số điện thoại hoặc số tài khoản, và cả 14 đều được che bằng OCR trước khi gửi. Độ chính xác không giảm. Ở `lua-027.png`, `entities` và câu trích vẫn trả đúng số thật sau khi `unmask()`.
+
 # Tối ưu token prompt và độ trễ phân tích AI, ngày 30/11/2026
 
 Đo cục bộ trên nhánh `ai/toi-uu-prompt-token` (xuất phát từ commit `c9aada2` với 10 kịch bản trong `ai/scenarios/`), model `ag/gemini-3.8-flash-low` qua `https://trammay.xyz`. Hai đợt trước và sau tối ưu dùng cùng tập mẫu và cùng cấu hình model. Thời gian đo trực tiếp tới endpoint model, chưa cộng mạng đi qua CloudFront và EC2.
