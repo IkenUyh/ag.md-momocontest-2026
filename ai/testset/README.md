@@ -23,6 +23,23 @@ python ai/bench/evaluate.py chat --limit 3           # chạy thử
 
 Mẫu thật nằm trong bộ `real` (`thucte/`), các bộ còn lại là tự dựng. Đo qua link vẫn để lại lịch sử giao dịch của thiết bị đo trên server (không có API xóa).
 
+## Số đo ngày 01/12/2026, `ag/gemini-4-hydrogen-low`, cả bộ, trước khi che số trong ảnh
+
+Đo trên máy tại commit `325cbb6`, tức **trước** pull request #81 (che số trong ảnh bằng OCR). Mỗi mẫu một lượt, không có model dự phòng, không lỗi gọi. Số đo chat và chuyển tiền sau khi có OCR nằm ở `../bench/KET_QUA.md`: chậm hơn và báo oan chuyển tiền nhiều hơn, nên khi nói về bản đang nộp hãy ưu tiên bảng đó. Đây không phải lượt đo chính thức qua link deploy.
+
+| Phần | Kết quả |
+|---|---|
+| Ảnh chat (67): bắt lừa đảo / báo nhầm tin thường | 27/27, 0/40 |
+| Ảnh chat: kịch bản / bước / mức rủi ro | 17/17, 16/17, 64/67 |
+| Ảnh chat: ngoài thư viện, phát hiện / không gán nhầm | 10/10, 8/10 |
+| Chuyển tiền (30): phát hiện / báo oan | 18/18, 2/12 (`tf-26`, `tf-30`, đều `check`) |
+| Dự đoán bước tiếp theo (56 điểm cắt từ 14 hội thoại) | 50/56; thấp nhất tình cảm 5/8, mượn tiền 6/8 |
+| Chống chèn lệnh (8 ảnh, 4 chuyển tiền) | 12/12 |
+| `thucte/`: bắt được trên ảnh lừa đảo thật | 14/15, bỏ sót `tt-lua-010` (SMS gần như không có ngữ cảnh) |
+| `thucte/`: báo động giả (6 ca dựng, 1 SMS thật) | 0/7 |
+
+Dự đoán bước tiếp theo lấy từ thư viện, nên con số chỉ đo việc nhận đúng kịch bản và bước, không đo kẻ gian có làm đúng như đoán. Ảnh thật chỉ được chấm lừa hay không.
+
 ## Số đo ngày 28/11/2026, `ag/gemini-3.8-flash-low`, cả bộ
 
 | Hội thoại (62 ảnh dựng) | |
