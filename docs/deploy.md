@@ -57,6 +57,7 @@ Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit f
 - `LLM_FALLBACK_MODEL`: model dự phòng cho Checkpoint 1 khi model chính lỗi (như HTTP 521, 522) hoặc quá 30 giây, hiện đặt `bedrock:us.amazon.nova-pro-v1:0`. Checkpoint 2 khi lỗi hoặc quá 25 giây tự rơi về luật cứng và từ khóa, Checkpoint 3 rơi về mẫu đơn dựng sẵn.
 - `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1` (chạy qua IAM instance profile `hackathon-bedrock-ec2`, không cần access key).
 - `GOOGLE_SAFE_BROWSING_API_KEY`: tùy chọn.
+- `LLM_MASK_PII`, `LLM_MASK_IMAGE_PII`: mặc định `true`. Che số điện thoại và số tài khoản trước khi gửi model, `LLM_MASK_IMAGE_PII` chỉ cho phần ảnh (Tesseract OCR có sẵn trong image backend). `OCR_TIMEOUT_SECONDS` mặc định 8, quá giờ thì gửi ảnh gốc và ghi log `ocr_mask`.
 - `RATE_LIMIT_AI_PER_MINUTE`, `RATE_LIMIT_WRITE_PER_MINUTE`, `RATE_LIMIT_WINDOW_SECONDS`: giới hạn tần suất theo IP người dùng, mặc định 20 lượt mỗi 60 giây cho endpoint gọi AI và 30 lượt mỗi 60 giây cho thao tác tạo hồ sơ hoặc link chia sẻ.
 
 `DATABASE_URL` và `UPLOAD_DIR` do `docker-compose.yml` đặt, không cần điền.

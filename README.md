@@ -58,6 +58,7 @@ backend/.venv/bin/pytest backend/tests -v
 backend/.venv/bin/python ai/test_analyze.py
 backend/.venv/bin/python ai/test_llm.py
 backend/.venv/bin/python ai/test_pii.py
+backend/.venv/bin/python ai/test_pii_image.py
 ```
 
 Dựng ảnh chat giả phục vụ kiểm thử từ gốc repo:
@@ -72,7 +73,7 @@ npm run render -- ai/testset/text ai/testset/images
 - Giao diện (frontend): React, Vite, TypeScript, Tailwind CSS, React Router, TanStack Query.
 - Máy chủ API (backend): Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, PostgreSQL qua `psycopg` (hỗ trợ SQLite cho môi trường thử nghiệm), HTTPX.
 - Hạ tầng: AWS (EC2 `t4g.small` chạy Docker Compose gồm PostgreSQL 16, backend và nginx, CloudFront cấp HTTPS cho tên miền riêng, chứng chỉ từ AWS Certificate Manager). Cách deploy xem [docs/deploy.md](docs/deploy.md).
-- Phân tích AI và luật cứng: mô hình AI đa phương thức đọc ảnh chụp và văn bản tiếng Việt qua giao thức API kiểu OpenAI, có tùy chọn chuyển sang model dự phòng trên Amazon Bedrock qua `botocore`, kiểm tra đầu ra bằng JSON Schema (`jsonschema`), hậu kiểm đối chiếu câu trích chống bịa câu, kết hợp luật cứng phát hiện cú pháp chuyển tiếp cuộc gọi OTP (`**67*`, `**21*`, `**61*`, `**62*`), luật kiểm tra link độc hại cục bộ và Google Safe Browsing v4.
+- Phân tích AI và luật cứng: mô hình AI đa phương thức đọc ảnh chụp và văn bản tiếng Việt qua giao thức API kiểu OpenAI, có tùy chọn chuyển sang model dự phòng trên Amazon Bedrock qua `botocore`, kiểm tra đầu ra bằng JSON Schema (`jsonschema`), hậu kiểm đối chiếu câu trích chống bịa câu, kết hợp luật cứng phát hiện cú pháp chuyển tiếp cuộc gọi OTP (`**67*`, `**21*`, `**61*`, `**62*`), luật kiểm tra link độc hại cục bộ và Google Safe Browsing v4. Trước khi gửi ảnh cho model, máy chủ dùng Tesseract OCR để tìm và che số điện thoại, số tài khoản trong ảnh.
 
 ## Tài sản có sẵn
 
@@ -108,12 +109,14 @@ Thư viện phía backend khai báo trong [backend/requirements.txt](backend/req
 - `botocore` (Apache-2.0), tạo client gọi Amazon Bedrock qua SigV4 và IAM instance profile
 - `pytest` (MIT)
 - `psycopg[binary]` (LGPL-3.0-only)
+- `pillow` (MIT-CMU), vẽ ô che số lên ảnh chụp trước khi gửi model
+- Tesseract OCR (Apache-2.0), cài bằng gói `tesseract-ocr` của Debian trong `deploy/backend.Dockerfile`, đọc vị trí các con số trong ảnh
 
 Thư viện của module AI khai báo trong [ai/requirements.txt](ai/requirements.txt):
 
 - `jsonschema` (MIT)
 - `botocore` (Apache-2.0)
-- `pillow` (MIT-CMU), chỉ dùng trong `ai/bench/`
+- `pillow` (MIT-CMU), che số trong ảnh (`ai/pii_image.py`) và dựng ảnh đo trong `ai/bench/`
 
 Thư viện của công cụ dựng ảnh chat giả khai báo trong [tools/chat-render/package.json](tools/chat-render/package.json):
 
@@ -156,4 +159,4 @@ Bộ kiểm thử AI (`ai/testset/`):
 - Mặc định ảnh chụp màn hình cuộc trò chuyện không được lưu lại. Máy chủ chỉ lưu ảnh lên đĩa khi người dùng đánh dấu vào ô đồng ý lưu ảnh trong lúc thêm bằng chứng. Mọi ảnh người dùng chọn đều được trình duyệt vẽ lại qua `<canvas>` ([frontend/src/lib/image.ts](frontend/src/lib/image.ts)) để xóa sạch siêu dữ liệu EXIF (vị trí GPS, tên máy, thời gian chụp) trước khi tải lên, còn nginx đặt `Referrer-Policy: no-referrer` cùng các header bảo mật (`Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`) nhằm tránh rò rỉ token `/share/:token`.
 - Ảnh đã lưu được tự động xóa khỏi đĩa sau 30 ngày nhờ tác vụ nền chạy khi máy chủ khởi động và lặp lại mỗi ngày một lần. Sau khi dọn, bản ghi bằng chứng đặt `image_stored` về `false` và `preview` về `null`.
 - Người dùng xóa hồ sơ bất cứ lúc nào từ nút "Xóa hồ sơ" ở trang chi tiết hoặc gọi `DELETE /api/cases/{id}` với `X-Device-Id` của thiết bị chủ hồ sơ. Hệ thống xóa file ảnh trên đĩa cùng bằng chứng, link chia sẻ, báo cáo và dữ liệu phân tích gắn với hồ sơ. Lịch sử kiểm tra giao dịch được giữ lại nhưng bỏ liên kết tới hồ sơ đã xóa. Hồ sơ demo không xóa được.
-- Khi người dùng gửi ảnh chụp màn hình, tin nhắn hoặc yêu cầu kiểm tra giao dịch và soạn đơn, dữ liệu phân tích được gửi tới `ag/gemini-4-hydrogen-low` qua `trammay.xyz` theo giao thức OpenAI API. Ở Checkpoint 1, khi endpoint chính gặp lỗi hoặc quá 30 giây, máy chủ chuyển sang `us.amazon.nova-pro-v1:0` trên Amazon Bedrock (vùng `us-east-1`) bằng quyền IAM của máy chủ EC2. Ở Checkpoint 2 và Checkpoint 3, khi AI chính lỗi hoặc quá 25 giây, hệ thống tự chuyển về luật cứng và mẫu dựng sẵn ngay trên máy chủ mà không gọi thêm dịch vụ ngoài. Trước khi gửi ra bất kỳ model nào, số điện thoại và số tài khoản trong phần chữ được thay bằng mã như `[SO_TK_1]`, rồi đổi lại số thật khi nhận kết quả ([ai/pii.py](ai/pii.py), tắt bằng `LLM_MASK_PII=false`). Ảnh chụp màn hình vẫn được gửi nguyên vì máy chủ chưa có bước nhận dạng chữ để che số trong ảnh. Nhật ký lỗi của backend không ghi lại nội dung tin nhắn, HTML lỗi hay ảnh chụp của người dùng.
+- Khi người dùng gửi ảnh chụp màn hình, tin nhắn hoặc yêu cầu kiểm tra giao dịch và soạn đơn, dữ liệu phân tích được gửi tới `ag/gemini-4-hydrogen-low` qua `trammay.xyz` theo giao thức OpenAI API. Ở Checkpoint 1, khi endpoint chính gặp lỗi hoặc quá 30 giây, máy chủ chuyển sang `us.amazon.nova-pro-v1:0` trên Amazon Bedrock (vùng `us-east-1`) bằng quyền IAM của máy chủ EC2. Ở Checkpoint 2 và Checkpoint 3, khi AI chính lỗi hoặc quá 25 giây, hệ thống tự chuyển về luật cứng và mẫu dựng sẵn ngay trên máy chủ mà không gọi thêm dịch vụ ngoài. Trước khi gửi ra bất kỳ model nào, số điện thoại và số tài khoản trong phần chữ được thay bằng mã như `[SO_TK_1]`, rồi đổi lại số thật khi nhận kết quả ([ai/pii.py](ai/pii.py), tắt bằng `LLM_MASK_PII=false`). Với ảnh chụp màn hình, máy chủ chạy Tesseract OCR ngay trên EC2 để tìm số điện thoại và số tài khoản, kể cả số bị ngắt xuống dòng, rồi phủ ô trắng ghi cùng loại mã trước khi gửi ảnh ra ngoài ([ai/pii_image.py](ai/pii_image.py), tắt riêng bằng `LLM_MASK_IMAGE_PII=false`). OCR có thể đọc sót số viết tay, số chụp mờ hoặc nghiêng. Khi OCR lỗi hay quá 8 giây, ảnh được gửi nguyên và backend ghi cảnh báo để phân tích không bị gián đoạn. Nhật ký lỗi của backend không ghi lại nội dung tin nhắn, HTML lỗi hay ảnh chụp của người dùng.

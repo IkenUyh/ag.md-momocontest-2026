@@ -13,9 +13,10 @@ import urllib.request
 from pathlib import Path
 
 if __package__:
-    from . import pii
+    from . import pii, pii_image
 else:  # chạy trực tiếp trong thư mục ai/
     import pii
+    import pii_image
 
 
 class LLMError(RuntimeError):
@@ -109,7 +110,8 @@ def chat(prompt, image_bytes=None, model=None, timeout=55, system_prompt=None, r
     """Trả về (text, usage, giây). Ảnh JPEG, PNG hoặc WebP.
 
     Số điện thoại và số tài khoản trong prompt được che trước khi gửi và trả lại trong kết quả
-    (xem pii.py). Đặt LLM_MASK_PII=false để tắt.
+    (xem pii.py). Số trong ảnh được che bằng OCR, dùng chung bảng mã (xem pii_image.py).
+    Đặt LLM_MASK_PII=false để tắt cả hai, LLM_MASK_IMAGE_PII=false để chỉ tắt phần ảnh.
     """
     model = (model or os.environ.get("LLM_MODEL", "")).strip()
     if not model:
@@ -117,6 +119,8 @@ def chat(prompt, image_bytes=None, model=None, timeout=55, system_prompt=None, r
     mapping = {}
     if os.environ.get("LLM_MASK_PII", "true").strip().lower() not in ("false", "0", "no"):
         prompt, mapping = pii.mask(prompt)
+        if image_bytes and pii_image.enabled():
+            image_bytes = pii_image.mask_image(image_bytes, mapping)
         if mapping:
             prompt = pii.NOTE + "\n\n" + prompt
     extra = {}
