@@ -286,11 +286,13 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `9811d00` (`9811d009ae1ca439eebc77fbc48a539c5d3b308e`, merge pull request #83), gắn tag `v1.0-submit`. Deploy chiều 01/12/2026 bằng `./deploy/deploy.sh main`, `/api/health` trả 200. So với bản trước (`0d4c43b`, deploy 30/11), bản này có thêm phần che số trong ảnh bằng OCR (#81), image backend đã có `tesseract`.
-- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`. Lúc deploy 9811d00, `deploy/.env` trên máy chủ vẫn để `LLM_MODEL=ag/gemini-3.8-flash-low` (container `backend` nhận đúng giá trị này), chưa đổi sang `ag/gemini-4-hydrogen-low`. File cũng đang có hai dòng `LLM_FALLBACK_MODEL` giống nhau.
-- Từ khoảng 00:20 ngày 01/12/2026, trammay trả 404 cho `ag/gemini-3.8-flash-low` và key cũ bị thu hồi, nên link thật chạy bằng Nova Pro dự phòng và luật cứng cho tới khi đổi `LLM_API_KEY` cùng `LLM_MODEL` trong `deploy/.env` rồi khởi động lại container `backend`. Sau khi đổi, chạy `python ai/bench/evaluate.py chat --url <link> --limit 2` và kiểm tra dòng "kết quả từ model dự phòng" bằng 0.
-- Kiểm tra thực tế trong container `backend` trên EC2 ngày 30/11/2026: `bedrock:us.amazon.nova-pro-v1:0` qua instance profile `hackathon-bedrock-ec2` phản hồi thành công cả chữ và ảnh trong 1,27 giây (không gặp lỗi 403), và 5 lượt liên tiếp tới `trammay.xyz` đều thành công trong 1,76–3,38 giây.
-- Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Nếu code thay đổi trước lúc khóa code 01/12, chạy lại `deploy.sh`, gắn lại tag bằng `git tag -f -a v1.0-submit <commit>` rồi `git push -f origin v1.0-submit`, và sửa mục này.
+- Commit `f84742f` (`merge pull request #84`), gắn tag `v1.0-submit`. Deploy chiều 01/12/2026 bằng `./deploy/deploy.sh main`. Trang `/about` trên link chính hiện đúng mã commit này. Phần code giống hệt `497fdbb` (merge #81), các commit sau đó chỉ sửa tài liệu. So với bản trước (`0d4c43b`, deploy 30/11), bản này che số trong ảnh bằng OCR trước khi gửi model (#81), và image `backend` đã cài `tesseract`.
+- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-4-hydrogen-low` (key mới), `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`.
+- Từ khoảng 00:20 tới chiều 01/12/2026, trammay trả 404 cho mọi model `gemini-3.x` và key cũ bị thu hồi, nên trong khoảng đó link thật chạy bằng Nova Pro dự phòng và luật cứng.
+- Kiểm tra trên link thật sau khi đổi model, chiều 01/12/2026, bằng `python ai/bench/evaluate.py chat transfer --url <link> --limit 4`:
+  - Ảnh: 4/4 đúng kịch bản và bước, 0 lượt dùng model dự phòng, 0 lỗi gọi, p50 12,5 giây, max 19,1 giây.
+  - Chuyển tiền: phát hiện 4/4, 0 lỗi gọi, trung bình 1 câu hỏi, p50 6,1 giây.
+- Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Từ 03/12, `deploy.sh` tự từ chối chạy.
 
 ## Mốc thời gian
 
