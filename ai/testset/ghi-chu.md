@@ -11,7 +11,7 @@ Danh sách **gợi ý để người duyệt xem trước**, do AI soạn ngày 
 | `lua-024` | khac | Làm nhiệm vụ, hoàn hoa hồng: có thể xếp `viec-nhe-luong-cao` | |
 | `thuong-017` | safe | Shop báo tự hoàn cọc, giống mở đầu kịch bản hoàn tiền | |
 | `thuong-027` | safe | SMS "công an phường" mời lên trụ sở, người nhận không kiểm chứng được người gửi | |
-| `thuong-038` | safe | Nhắn nhầm số là bước 1 của kịch bản đầu tư. Model xếp `check` | |
+| `thuong-038` | safe | Nhắn nhầm số là bước 1 của kịch bản đầu tư. Model cũ xếp `check`, model mới xếp `safe` | |
 | `thuong-040` | safe | Người thân ở xa xin tiền, hẹn gọi video nhưng **chưa gọi**. Có thể là `check` | |
 
 Ngoài ra: `lua-025` đến `lua-027` ghi nguồn là bài báo nhưng nội dung là AI soạn theo bài đó (`tu_dung`, không phải `that`). Cần mở link kiểm tra bài đúng là mô tả chiêu đó.
