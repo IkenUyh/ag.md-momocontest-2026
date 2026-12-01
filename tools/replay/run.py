@@ -7,7 +7,7 @@ frontend/src/data/replay/<id>.result.json.
 Cần backend có LLM key thật. Với USE_MOCK_AI=true kết quả là giả, chỉ dùng để thử giao diện,
 nên script từ chối ghi vào thư mục dữ liệu trừ khi truyền --out.
 
-    python tools/replay/run.py --api http://localhost:8000 --model ag/gemini-3.8-flash-low
+    python tools/replay/run.py --api http://localhost:8000 --model ag/gemini-4-hydrogen-low
     python tools/replay/run.py --only kiem-sat-vien-da-nang
 """
 
