@@ -286,12 +286,13 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `f84742f` (`merge pull request #84`), gắn tag `v1.0-submit`. Deploy chiều 01/12/2026 bằng `./deploy/deploy.sh main`. Trang `/about` trên link chính hiện đúng mã commit này. Phần code giống hệt `497fdbb` (merge #81), các commit sau đó chỉ sửa tài liệu. So với bản trước (`0d4c43b`, deploy 30/11), bản này che số trong ảnh bằng OCR trước khi gửi model (#81), và image `backend` đã cài `tesseract`.
-- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-4-hydrogen-low` (key mới), `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`.
-- Từ khoảng 00:20 tới chiều 01/12/2026, trammay trả 404 cho mọi model `gemini-3.x` và key cũ bị thu hồi, nên trong khoảng đó link thật chạy bằng Nova Pro dự phòng và luật cứng.
-- Kiểm tra trên link thật sau khi đổi model, chiều 01/12/2026, bằng `python ai/bench/evaluate.py chat transfer --url <link> --limit 4`:
-  - Ảnh: 4/4 đúng kịch bản và bước, 0 lượt dùng model dự phòng, 0 lỗi gọi, p50 12,5 giây, max 19,1 giây.
-  - Chuyển tiền: phát hiện 4/4, 0 lỗi gọi, trung bình 1 câu hỏi, p50 6,1 giây.
+- Commit `82e81ee` (merge pull request #86), gắn tag `v1.0-submit`. Deploy tối 01/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản 82e81ee đang chạy`. So với `f84742f`, bản này bỏ thẻ "Chỉ số vận hành" khỏi `/ops` (#86). API `GET /api/ops/metrics` vẫn giữ để đội tự kiểm tra.
+- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-4-hydrogen-low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`. Image `backend` có `/usr/bin/tesseract`.
+- Kiểm tra sau khi deploy:
+  - Trên link thật, `evaluate.py chat transfer --limit 2` cho 2/2 ảnh đúng, 2/2 giao dịch lừa được phát hiện, 0 lượt dùng dự phòng.
+  - Trong container `backend`, gọi `pii_image.mask_image` với một ảnh vẽ sẵn có số tài khoản và số điện thoại: che đủ 2 số trong 0,35 giây.
+- Backend không bật log mức INFO, nên dòng `ocr_mask found=...` khi che thành công không hiện trong `docker compose logs`. Chỉ khi OCR lỗi, quá giờ hoặc thiếu `tesseract` mới có dòng cảnh báo `ocr_mask`. Muốn kiểm tra OCR thì chạy thử `pii_image.mask_image` trong container như trên.
+- Từ khoảng 00:20 tới chiều 01/12/2026, trammay trả 404 cho mọi model `gemini-3.x`, nên trong khoảng đó link thật chạy bằng Nova Pro dự phòng và luật cứng. `hydrogen-low` cũng giới hạn tần suất theo key: khi gọi khoảng 100 lượt trong 15 phút thì trammay trả `403 reset after ...`. Đừng chạy bộ đo lớn bằng key của máy chủ trong thời gian chấm.
 - Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Từ 03/12, `deploy.sh` tự từ chối chạy.
 
 ## Mốc thời gian

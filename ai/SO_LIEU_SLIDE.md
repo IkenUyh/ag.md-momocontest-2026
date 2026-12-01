@@ -26,14 +26,30 @@ Phải ghi kèm trên slide: phần lớn mẫu tự dựng (AI soạn), nhãn c
 
 ## Token và chi phí
 
-Token đo ngày 29/11 bằng model cũ, **phải đo lại** với model mới trước khi đưa lên slide:
+Đo lại tối 01/12 bằng `ag/gemini-4-hydrogen-low`, chạy `python ai/bench/compare.py ag/gemini-4-hydrogen-low` trong image backend (có che số trong ảnh). Kết quả lưu ở `ai/bench/results/`.
+
+| Việc | Vào | Ra | Số lượt đo |
+|---|---|---|---|
+| Đọc ảnh chat | 7.048 | 332 | 72 |
+| Tổng hợp hồ sơ | 7.229 | 401 | 26 |
+| Câu hỏi chuyển tiền (lượt đầu) | 3.209 | 106 | 4 (26 lượt lỗi vì trammay giới hạn tần suất) |
+| Lời văn đơn tố giác | chưa đo được | | 0/7, trammay trả 403 |
+
+Để so sánh, số đo ngày 29/11 bằng `flash-low`:
 
 | Việc | Vào | Ra |
 |---|---|---|
 | Đọc ảnh chat | 7.282 | 1.016 |
 | Tổng hợp hồ sơ | 7.334 | 954 |
-| Câu hỏi chuyển tiền (lượt đầu) | 3.181 | 114 |
+| Câu hỏi chuyển tiền | 3.181 | 114 |
 | Lời văn đơn tố giác | 2.461 | 327 |
+
+Cách đọc:
+
+- Token vào gần như không đổi, vì prompt giữ nguyên.
+- Token ra của `hydrogen-low` ít hơn khoảng 3 lần: model mới trả lời gọn hơn, ít token suy luận.
+- Trammay tự chèn khoảng 2.000 token nền vào mỗi lượt (xem `bench/KET_QUA.md`). Nếu bỏ phần này thì một lượt đọc ảnh thực chất khoảng 5.000 token vào.
+- Số câu hỏi chuyển tiền chỉ có 4 lượt, nên ước lượng thôi. Hai dòng chuyển tiền và đơn tố giác nên đo lại vào lúc trammay không giới hạn tần suất, và đo ít lượt một lần.
 
 Chi phí một lượt = (token vào × giá vào + token ra × giá ra) / 1.000.000. Chưa điền được tiền vì chưa có giá niêm yết của model.
 
