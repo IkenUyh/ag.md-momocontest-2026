@@ -286,7 +286,7 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `e523ddc` (merge pull request #88), bổ sung biến `LLM_REASONING_EFFORT` cho endpoint tương thích OpenAI. Deploy sáng 02/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản e523ddc đang chạy`.
+- Commit `e523ddc` (merge pull request #88), gắn tag `v1.0-submit`, bổ sung biến `LLM_REASONING_EFFORT` cho endpoint tương thích OpenAI. Đây là commit code duy nhất sau mốc khóa code 01/12: tối 01/12 trammay trả 403 rồi ngừng hẳn, đội chuyển sang Gemini API chính thức và cần biến này để đặt mức suy luận `low`. Deploy sáng 02/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản e523ddc đang chạy`.
 - Máy chủ chạy AI thật (`USE_MOCK_AI=false`) trực tiếp trên Gemini API chính thức của Google với `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-4-hydrogen`, `LLM_REASONING_EFFORT=low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`. Image `backend` có `/usr/bin/tesseract`.
 - Kiểm tra sau khi deploy:
   - `https://vi-an-tam.kienhuy-dev.name.vn/api/health` trả `{"status":"ok"}` (HTTP 200), trang chủ trả HTTP 200.
@@ -297,6 +297,6 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Mốc thời gian
 
-- 23:59 ngày 01/12/2026: khóa code.
+- 23:59 ngày 01/12/2026: khóa code. Ngoại lệ duy nhất là #88 ngày 02/12 (xem mục Bản đang chạy). Từ `e523ddc` không merge thêm code.
 - 23:59 ngày 03/12/2026: hạn nộp. Sau mốc này không sửa code và không deploy lại bản đang chạy ở link đã nộp. `deploy.sh` tự từ chối chạy sau mốc này. Máy sập thì chỉ khởi động lại container, không kéo code mới.
 - Hết ngày 11/12/2026: link phải chạy liên tục. Giữ máy chạy đến hết 12/12 cho chắc, sau đó mới tắt.
