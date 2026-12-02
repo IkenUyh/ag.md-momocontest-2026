@@ -2,14 +2,14 @@
   "id": "trung-xe-sh-gia-lai",
   "title": "Báo trúng xe SH, đòi phí vận chuyển rồi thuế",
   "channel": "call",
-  "contact": "Trung tâm mua sắm trực tuyến",
+  "contact": "Công ty mua sắm trực tuyến",
   "source": {
     "outlet": "Công an Nhân dân",
     "headline": "Mất tiền tỷ vì tin vào 'nhận quà trúng thưởng'",
     "date": "2024-04-29",
     "url": "https://cand.vn/mat-tien-ty-vi-tin-vao-nhan-qua-trung-thuong-post729728.html"
   },
-  "victim": "Anh T., ở xã Kông Yang, Gia Lai",
+  "victim": "Anh T., ở xã Kông Yang, huyện Kông Chro, Gia Lai",
   "loss": {
     "total": 60000000,
     "prefix": "hơn",
@@ -38,7 +38,7 @@
     },
     {
       "when": "Tháng 1/2024",
-      "based_on": "Để nhận mã trúng thưởng, anh đặt mua 3 sản phẩm, trả hơn 10,1 triệu khi nhận hàng.",
+      "based_on": "Để nhận mã trúng thưởng, anh đặt mua 3 sản phẩm trị giá hơn 10,1 triệu.",
       "messages": [
         {
           "sender": "other",

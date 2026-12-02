@@ -17,7 +17,7 @@
   "cause": "Bị dọa tài khoản dính vụ án ma túy, bị ép liên tục và dặn giữ bí mật với người thân.",
   "outcome": {
     "label": "Ngân hàng chặn kịp",
-    "text": "Chiều 25/11/2026, nhân viên Agribank thấy bà lúng túng, nói không rõ chuyển tiền cho ai, nên gọi Công an xã Quỳnh An. Bà dừng giao dịch và giữ được toàn bộ tiền tiết kiệm."
+    "text": "Chiều 25/11/2026, tại phòng giao dịch Agribank khu vực Quỳnh Trang, nhân viên thấy bà lúng túng, đưa thông tin chuyển tiền không rõ ràng, nên báo Công an xã Quỳnh An. Bà dừng giao dịch và giữ được toàn bộ tiền tiết kiệm."
   },
   "expected_scenario": "gia-danh-cong-an",
   "turns": [
