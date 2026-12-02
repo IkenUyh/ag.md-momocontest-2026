@@ -286,18 +286,22 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `e523ddc` (merge pull request #88), gắn tag `v1.0-submit`, bổ sung biến `LLM_REASONING_EFFORT` cho endpoint tương thích OpenAI. Đây là commit duy nhất sau mốc khóa code 01/12 thay đổi code chạy (#92 bên dưới chỉ sửa dữ liệu): tối 01/12 trammay trả 403 rồi ngừng hẳn, đội chuyển sang Gemini API chính thức và cần biến này để đặt mức suy luận `low`. Deploy sáng 02/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản e523ddc đang chạy`.
+- Commit `e523ddc` (merge pull request #88), gắn tag `v1.0-submit`, bổ sung biến `LLM_REASONING_EFFORT` cho endpoint tương thích OpenAI. Đây là commit duy nhất sau mốc khóa code 01/12 thay đổi code chạy (#92 và #94 bên dưới chỉ sửa dữ liệu): tối 01/12 trammay trả 403 rồi ngừng hẳn, đội chuyển sang Gemini API chính thức và cần biến này để đặt mức suy luận `low`. Deploy sáng 02/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản e523ddc đang chạy`.
 - Máy chủ chạy AI thật (`USE_MOCK_AI=false`) trực tiếp trên Gemini API chính thức của Google với `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-4-hydrogen`, `LLM_REASONING_EFFORT=low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`. Image `backend` có `/usr/bin/tesseract`.
 - Kiểm tra sau khi deploy:
   - `https://vi-an-tam.kienhuy-dev.name.vn/api/health` trả `{"status":"ok"}` (HTTP 200), trang chủ trả HTTP 200.
   - Gọi trực tiếp `ai.llm.chat` từ trong container `backend` trả JSON hợp lệ trong 0,92 giây (`total_tokens=142` với `reasoning_effort=low`).
   - Chạy `ai.analyze.analyze_evidence` trên ảnh chụp thật `ai/testset/thucte/tt-lua-001.png` trong container `backend`: xong trong 8,06 giây, trả `risk_level=danger` từ model chính (`primary`, không rơi về dự phòng).
 - Backend không bật log mức INFO, nên dòng `ocr_mask found=...` khi che thành công không hiện trong `docker compose logs`. Chỉ khi OCR lỗi, quá giờ hoặc thiếu `tesseract` mới có dòng cảnh báo `ocr_mask`.
-- Bản đang chạy hiện là merge commit `7ad6b3e` (pull request #92), deploy lại bằng `./deploy/deploy.sh` trước hạn nộp. So với `e523ddc`, phần code chỉ khác một file dữ liệu: `frontend/src/data/replay/kiem-sat-vien-da-nang.case.json`. Bài Công Luận đã có kết quả vụ giả kiểm sát viên Đà Nẵng: công an giữ khẩn cấp người nhận tiền chiều 26/11/2026. Vì vậy nhãn kết thúc trên trang Vụ thật đổi từ "Đã trình báo, chưa rõ kết quả" thành "Đã tạm giữ người nhận tiền". Backend, module `ai/` và cấu hình không đổi, nên các số đo bên trên vẫn đúng. Trang `/about` hiện mã `7ad6b3e`, khác tag `v1.0-submit` (`e523ddc`).
+- Bản đang chạy hiện là merge commit `7dc1b26` (pull request #94), deploy lại bằng `./deploy/deploy.sh` ngày 03/12/2026, trước hạn nộp. So với `e523ddc`, phần code chỉ khác dữ liệu các vụ trong `frontend/src/data/replay/*.case.json`, qua hai pull request:
+  - #92 (`7ad6b3e`): bài Công Luận đã có kết quả vụ giả kiểm sát viên Đà Nẵng (công an giữ khẩn cấp người nhận tiền chiều 26/11/2026), nên nhãn kết thúc đổi từ "Đã trình báo, chưa rõ kết quả" thành "Đã tạm giữ người nhận tiền".
+  - #94 (`7dc1b26`): đối chiếu lại cả 9 vụ với bài báo nguồn, sửa 6 vụ có chi tiết sai hoặc bài không nêu. Lớn nhất là vụ shipper giả Lạng Sơn: khởi tố 7 bị can, không phải 8.
+
+  Lời thoại, kết quả chấm của app, backend, module `ai/` và cấu hình không đổi, nên các số đo bên trên vẫn đúng. Trang `/about` hiện mã `7dc1b26`, khác tag `v1.0-submit` (`e523ddc`).
 - Các commit khác sau `e523ddc` trên `main` chỉ cập nhật tài liệu và file mẫu cấu hình. Từ 03/12, `deploy.sh` tự từ chối chạy.
 
 ## Mốc thời gian
 
-- 23:59 ngày 01/12/2026: khóa code. Có hai ngoại lệ: #88 ngày 02/12 đổi cấu hình model, và #92 chỉ sửa dữ liệu một vụ trên trang Vụ thật (xem mục Bản đang chạy). Ngoài hai pull request này không merge thêm code.
+- 23:59 ngày 01/12/2026: khóa code. Có ba ngoại lệ: #88 ngày 02/12 đổi cấu hình model, #92 và #94 chỉ sửa dữ liệu các vụ trên trang Vụ thật (xem mục Bản đang chạy). Ngoài ba pull request này không merge thêm code.
 - 23:59 ngày 03/12/2026: hạn nộp. Sau mốc này không sửa code và không deploy lại bản đang chạy ở link đã nộp. `deploy.sh` tự từ chối chạy sau mốc này. Máy sập thì chỉ khởi động lại container, không kéo code mới.
 - Hết ngày 11/12/2026: link phải chạy liên tục. Giữ máy chạy đến hết 12/12 cho chắc, sau đó mới tắt.
