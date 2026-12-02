@@ -16,14 +16,14 @@
   },
   "cause": "Kẻ gian có dữ liệu đơn hàng thật nên cuộc gọi nghe đáng tin. Người mua sợ bị trừ 4 triệu mỗi tháng nên vội làm theo để hủy.",
   "outcome": {
-    "label": "Đã khởi tố 8 bị can",
-    "text": "Chiều 28/8/2026 công an kiểm tra một nhà sàn ở xã Vũ Lễ, bắt gặp 9 người đang gọi điện giả nhân viên giao hàng. Khởi tố 8 bị can theo khoản 2 Điều 290 Bộ luật Hình sự. Kẻ cầm đầu từng làm cho một công ty lừa đảo ở Campuchia. Bài không nêu tiền thu hồi."
+    "label": "Đã khởi tố 7 bị can",
+    "text": "14h30 ngày 28/8/2026 công an kiểm tra một nhà sàn ở thôn Hoan Trung, xã Vũ Lễ, bắt gặp 9 người đang gọi điện giả nhân viên giao hàng. Khởi tố 7 bị can theo khoản 2 Điều 290 Bộ luật Hình sự. Kẻ cầm đầu từng sang Campuchia làm cho các công ty lừa đảo. Bài không nêu tiền thu hồi."
   },
   "expected_scenario": "hoan-tien-don-hang-ao",
   "turns": [
     {
       "when": "Tháng 8/2026",
-      "based_on": "Nhóm mua dữ liệu khách đặt hàng online. Tuyến 1 gọi điện, giả nhân viên giao hàng.",
+      "based_on": "Nhóm thu thập dữ liệu khách đặt hàng online. Tuyến 1 gọi điện, giả nhân viên giao hàng.",
       "messages": [
         {
           "sender": "other",
@@ -51,7 +51,7 @@
     },
     {
       "when": "Tháng 8/2026",
-      "based_on": "Tuyến 2 giả nhân viên kho, hướng dẫn khách liên hệ “nhân viên tổng công ty giao hàng” qua một tài khoản Facebook giả.",
+      "based_on": "Tuyến 2 giả nhân viên kho, củng cố lòng tin rồi hướng dẫn khách liên hệ tuyến 3, là “nhân viên tổng công ty giao hàng” dùng tài khoản Facebook giả.",
       "messages": [
         {
           "sender": "other",

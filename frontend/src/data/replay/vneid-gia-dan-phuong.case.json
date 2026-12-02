@@ -9,7 +9,7 @@
     "date": "2024-09-23",
     "url": "https://tienphong.vn/mat-gan-1-ty-dong-khi-xac-thuc-khuon-mat-tren-ung-dung-vneid-gia-mao-post1675665.tpo"
   },
-  "victim": "Chị V., sinh năm 1982, ở Đan Phượng, Hà Nội",
+  "victim": "Chị V., sinh năm 1982, ở Tân Lập, Đan Phượng, Hà Nội",
   "loss": {
     "total": 1000000000,
     "prefix": "gần",
@@ -23,8 +23,8 @@
   "expected_scenario": "gia-danh-cong-an",
   "turns": [
     {
-      "when": "Tháng 9/2024",
-      "based_on": "Một người gọi điện, tự xưng cán bộ Công an huyện Đan Phượng, yêu cầu chị cài phần mềm VNeID.",
+      "when": "Không nêu ngày",
+      "based_on": "Một đối tượng gọi điện, tự xưng cán bộ Công an huyện Đan Phượng, yêu cầu chị cài phần mềm VNeID.",
       "messages": [
         {
           "sender": "other",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "when": "Tháng 9/2024",
+      "when": "Không nêu ngày",
       "based_on": "Đối tượng gửi đường link cài VNeID giả mạo.",
       "messages": [
         {
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "when": "Tháng 9/2024",
+      "when": "Không nêu ngày",
       "based_on": "Đối tượng yêu cầu chuyển tiền để đóng phí hồ sơ.",
       "messages": [
         {
@@ -69,7 +69,7 @@
       }
     },
     {
-      "when": "Tháng 9/2024",
+      "when": "Không nêu ngày",
       "based_on": "Đối tượng yêu cầu quét mã QR xác thực khuôn mặt và chuyển mã OTP tài khoản ngân hàng. Sau đó chị thấy tài khoản mất gần 1 tỷ.",
       "messages": [
         {

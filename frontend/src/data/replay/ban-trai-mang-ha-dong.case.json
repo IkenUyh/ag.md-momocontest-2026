@@ -9,16 +9,16 @@
     "date": "2025-04-02",
     "url": "https://vnexpress.net/mat-9-ty-dong-vi-tin-loi-ban-trai-tren-mang-dau-tu-tien-ao-4869247.html"
   },
-  "victim": "Chị T., 44 tuổi, ở Hà Đông, Hà Nội",
+  "victim": "Một phụ nữ 44 tuổi ở Hà Đông, Hà Nội",
   "loss": {
     "total": 9000000000,
     "prefix": "khoảng",
     "note": "Bài không nêu số tiền từng lần. Sàn báo lãi khoảng 19 tỷ, muốn rút phải nộp thêm 5% (khoảng 1 tỷ)."
   },
-  "cause": "Tin người yêu quen qua mạng xã hội. Lần đầu nạp ít, thấy có lãi và rút được, nên chị dồn hết tiền vào.",
+  "cause": "Tin người yêu quen qua mạng. Lần đầu nạp ít, thấy có lãi và rút được, nên chị dồn hết tiền vào.",
   "outcome": {
     "label": "Đã trình báo, chưa rõ kết quả",
-    "text": "Ngày 25/3/2025 chị không rút được tiền và đi trình báo. Công an Hà Nội thông tin vụ việc ngày 2/4/2025. Bài không nêu bắt được ai hay lấy lại được tiền."
+    "text": "Ngày 25/3/2025 chị không rút được tiền, biết mình bị lừa và đi trình báo. Công an Hà Nội thông tin vụ việc ngày 2/4/2025. Bài không nêu bắt được ai hay lấy lại được tiền."
   },
   "expected_scenario": "tinh-cam-qua-mang",
   "turns": [
