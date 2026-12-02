@@ -156,6 +156,14 @@ try:
         {"role": "user", "content": [{"type": "text", "text": "only user"}]},
     ]
     assert "response_format" not in sent_payloads[-1]
+    assert "reasoning_effort" not in sent_payloads[-1]
+
+    os.environ["LLM_REASONING_EFFORT"] = "low"
+    try:
+        llm.chat("with reasoning", model="gemini-4-hydrogen")
+        assert sent_payloads[-1]["reasoning_effort"] == "low"
+    finally:
+        os.environ.pop("LLM_REASONING_EFFORT", None)
 
     # Fallback khi model từ chối response_format (text và cả khi kèm ảnh)
     for img in (None, b"\x89PNG...."):

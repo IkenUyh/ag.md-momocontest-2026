@@ -195,6 +195,9 @@ def _chat_raw(prompt, image_bytes, model, timeout, system_prompt=None, response_
     url = _chat_completions_url(base_url)
     use_response_format = response_format is not None and (base_url, model) not in _NO_RESPONSE_FORMAT_MODELS
     payload = {"model": model, "messages": messages}
+    reasoning_effort = os.environ.get("LLM_REASONING_EFFORT", "").strip()
+    if reasoning_effort:
+        payload["reasoning_effort"] = reasoning_effort
     if use_response_format:
         payload["response_format"] = response_format
 
