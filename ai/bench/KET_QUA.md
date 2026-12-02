@@ -1,3 +1,29 @@
+# Chuyển sang Gemini API chính thức (`gemini-4-hydrogen`), ngày 02/12/2026
+
+Từ tối 01/12, trammay trả 403 cho cả hai model `hydrogen` gần như liên tục, rồi ngừng hẳn. Đội mua key Gemini API trả tiền của Google, đặt `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-4-hydrogen`, `LLM_REASONING_EFFORT=low`.
+
+Đo sáng 02/12 bên trong container backend đang chạy trên EC2 (có che số trong ảnh bằng OCR), ghi đè biến môi trường khi chạy, không ảnh hưởng link thật. Lệnh: `python ai/bench/evaluate.py chat transfer` (cả bộ) và `python ai/bench/compare.py gemini-4-hydrogen` (ảnh lấy 30 mẫu). Thời gian đo từ EC2 tới Google, chưa cộng mạng qua CloudFront.
+
+| Phần đo | `hydrogen-low` qua trammay, 01/12 | `gemini-4-hydrogen` chính thức, 02/12 |
+|---|---|---|
+| Ảnh chat: đúng lừa/thường | 66/66 (1 lỗi gọi) | 67/67, không lỗi gọi |
+| Ảnh chat: bắt lừa đảo / báo nhầm tin thường | 27/27 / 0/39 | 27/27 / 0/40 |
+| Ảnh chat: kịch bản / bước | 17/17 / 16/17 | 17/17 / 16/17 |
+| Ảnh chat: ngoài thư viện, phát hiện / không gán nhầm | 10/10 / 8/10 | 10/10 / 8/10 |
+| Ảnh chat: giây P50 / P95 / max | 10,63 / 29,11 / 35,70 | 5,14 / 10,02 / 10,98 |
+| Chuyển tiền: phát hiện lừa đảo | 17/17 | 18/18 |
+| Chuyển tiền: báo oan giao dịch thường | 3/10 | 1/12 (`tf-22` mua xe máy, chấm `check`, hỏi 3 câu) |
+| Chuyển tiền: lỗi gọi | 3 (quá 25 giây) | 0 |
+| Chuyển tiền: giây P50 / P95 / max | 5,34 / 26,09 / - | 2,82 / 4,34 / 9,44 |
+
+Kiểm tra trên link thật lúc 14:29 ngày 02/12 (`evaluate.py chat transfer --url ... --limit 6`): ảnh 6/6, kịch bản 3/3, bước 3/3, chuyển tiền 6/6. Ảnh P50 5,6 giây, P95 12,5 giây. Thẻ `/api/ops/metrics` ghi 18 lượt gọi AI, 0% dự phòng, 0% lỗi.
+
+Cách đọc:
+
+- Độ chính xác giữ nguyên hoặc nhỉnh hơn, nhưng nhanh hơn khoảng 2–3 lần. Không còn ảnh nào gần mốc 30 giây của Checkpoint 1, không lượt chuyển tiền nào gần mốc 25 giây.
+- Chuyển tiền báo oan quay về 1/12, bằng mức của `flash-low` ngày 30/11.
+- Không còn token nền do trung gian chèn vào, nên token vào mỗi lượt giảm (xem `ai/SO_LIEU_SLIDE.md`).
+
 # Đổi model chính sang `ag/gemini-4-hydrogen-low`, ngày 01/12/2026
 
 Từ khoảng 00:20 ngày 01/12/2026, trammay trả HTTP 429 cho mọi lượt gọi `ag/gemini-3.8-flash-low`, kèm lỗi upstream `404 Requested entity was not found`. Lỗi giống hệt khi gọi bằng `curl` không qua code và khi gọi bằng key mới. Dòng `gemini-3.6`, `gemini-3.7`, `gemini-3.8` và `gemini-4-neon/carbon/argon` cũng trả 404. Chỉ `ag/gemini-4-hydrogen` và `ag/gemini-4-hydrogen-low` còn chạy được.
