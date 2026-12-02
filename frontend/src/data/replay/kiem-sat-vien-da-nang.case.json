@@ -16,8 +16,8 @@
   },
   "cause": "Sợ bị xử lý vì đơn tố cáo của vợ cũ, tin người xưng kiểm sát viên có thể dàn xếp cho dừng giải quyết đơn.",
   "outcome": {
-    "label": "Đã trình báo, chưa rõ kết quả",
-    "text": "Ngày 26/11/2026, khi bị đòi giao thêm tiền, anh H. nghi bị lừa và đi trình báo. Bài không nêu bắt được ai hay lấy lại được tiền."
+    "label": "Đã tạm giữ người nhận tiền",
+    "text": "Khi bị đòi giao thêm tiền, anh H. nghi bị lừa và đi trình báo. Ngay chiều 26/11/2026, công an Đà Nẵng tìm ra và giữ khẩn cấp người phụ nữ trực tiếp nhận tiền. Người này khai tự lập cả hai tài khoản Zalo, dùng AI dựng hội thoại giả. Công an thu giữ máy tính và một số tài sản mua bằng tiền chiếm đoạt."
   },
   "expected_scenario": "gia-danh-cong-an",
   "turns": [
