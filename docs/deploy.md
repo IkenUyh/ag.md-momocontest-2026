@@ -42,7 +42,7 @@ Theo giá niêm yết của `us-east-1`:
 - Ổ gp3 16 GB và bản sao lưu: khoảng 0,05$/ngày
 - CloudFront (gói Pay as you go), chứng chỉ ACM, AWS Budgets: khoảng 0$ ở lưu lượng của cuộc thi. Mức miễn phí của CloudFront là 1 TB và 10 triệu request mỗi tháng, tính riêng cho tài khoản.
 
-Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/11 đến hết 12/12. Phần còn lại dành cho Bedrock khi kích hoạt dự phòng (`us.amazon.nova-pro-v1:0`). Các model Claude trên Bedrock trả 403 trên tài khoản BTC, còn model chính gọi qua `trammay.xyz` không trừ vào 20$.
+Tổng khoảng 0,57$/ngày, tức khoảng 9,8$ nếu chạy 17 ngày từ 27/11 đến hết 12/12. Phần còn lại dành cho Bedrock khi kích hoạt dự phòng (`us.amazon.nova-pro-v1:0`). Các model Claude trên Bedrock trả 403 trên tài khoản BTC, còn model chính gọi trực tiếp Google Gemini API bằng tài khoản trả trước riêng của đội nên không trừ vào 20$ AWS.
 
 ## Biến môi trường
 
@@ -53,7 +53,7 @@ Chỉ ghi giá trị thật vào `deploy/.env` trên máy chủ. Không commit f
 - `FRONTEND_URL`: domain dùng để ghép link chia sẻ `/share/{token}`, hiện giống `PUBLIC_URL`.
 - `POSTGRES_PASSWORD`: mật khẩu Postgres trong Docker. `docker-compose.yml` ghép nó thành `DATABASE_URL` cho backend.
 - `USE_MOCK_AI`: `true` để chạy AI giả, `false` để gọi model thật.
-- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`: cấu hình model chính theo API kiểu OpenAI (trên máy chủ đặt `LLM_BASE_URL=https://trammay.xyz` và `LLM_MODEL=ag/gemini-4-hydrogen-low`; từ 01/12/2026 trammay trả 404 cho mọi model `gemini-3.x`). Khi dùng endpoint chính hãng có sẵn `/v1` hoặc `/openai` ở cuối URL, `ai/llm.py` tự ghép `/chat/completions`.
+- `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_REASONING_EFFORT`: cấu hình model chính theo API tương thích OpenAI. Trên máy chủ đặt `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-4-hydrogen` và `LLM_REASONING_EFFORT=low`. Khi URL kết thúc bằng `/v1` hoặc `/openai`, `ai/llm.py` tự ghép `/chat/completions`.
 - `LLM_FALLBACK_MODEL`: model dự phòng cho Checkpoint 1 khi model chính lỗi (như HTTP 521, 522) hoặc quá 30 giây, hiện đặt `bedrock:us.amazon.nova-pro-v1:0`. Checkpoint 2 khi lỗi hoặc quá 25 giây tự rơi về luật cứng và từ khóa, Checkpoint 3 rơi về mẫu đơn dựng sẵn.
 - `AWS_REGION`: vùng gọi Bedrock, mặc định `us-east-1` (chạy qua IAM instance profile `hackathon-bedrock-ec2`, không cần access key).
 - `GOOGLE_SAFE_BROWSING_API_KEY`: tùy chọn.
@@ -226,7 +226,7 @@ Nếu bước build lỗi, `docker compose` dừng trước khi thay container n
 
 - Xem log: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs --tail=100 backend`
 - Khởi động lại khi máy treo: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d`. Container tự chạy lại khi máy khởi động lại.
-- Chi phí chạm mốc 15$: đổi `LLM_*` về trammay.xyz hoặc đặt `USE_MOCK_AI=true`, rồi khởi động lại container `backend` như trên. Link vẫn chạy.
+- Chi phí AWS chạm mốc 15$: giữ model chính trên Google Gemini API (hoặc đặt `USE_MOCK_AI=true` nếu cần ngắt AI hoàn toàn), rồi khởi động lại container `backend` như trên. Link vẫn chạy.
 - Khôi phục dữ liệu từ bản sao lưu: `gunzip -c ~/backups/<file>.sql.gz | docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T postgres psql -U momo -d momo_antiscam`
 - Migration cột `outcome` trên bảng `transfers`: khi khởi động, `init_db()` kiểm tra cột `outcome` trên `transfers` và tự chạy `ALTER TABLE transfers ADD COLUMN IF NOT EXISTS outcome VARCHAR(16)` trên PostgreSQL (hoặc `ALTER TABLE transfers ADD COLUMN outcome VARCHAR(16)` trên SQLite) nếu cột chưa có. Cột cho phép `NULL` nên dữ liệu cũ giữ nguyên và bản backend trước vẫn chạy bình thường nếu cần hạ phiên bản.
 - Rollback khi có sự cố với cột `outcome`: sao lưu trước bằng `./deploy/backup-db.sh`, revert pull request rồi chạy lại `./deploy/deploy.sh` để hạ code về bản cũ trước. Nếu muốn xóa hẳn cột trên PostgreSQL, chạy lệnh dưới (cảnh báo: xóa toàn bộ dữ liệu quyết định chuyển hoặc hủy đã lưu):
@@ -286,14 +286,14 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
 
 ## Bản đang chạy
 
-- Commit `82e81ee` (merge pull request #86), gắn tag `v1.0-submit`. Deploy tối 01/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản 82e81ee đang chạy`. So với `f84742f`, bản này bỏ thẻ "Chỉ số vận hành" khỏi `/ops` (#86). API `GET /api/ops/metrics` vẫn giữ để đội tự kiểm tra.
-- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) với `LLM_BASE_URL=https://trammay.xyz`, `LLM_MODEL=ag/gemini-4-hydrogen-low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`. Image `backend` có `/usr/bin/tesseract`.
+- Commit `e523ddc` (merge pull request #88), bổ sung biến `LLM_REASONING_EFFORT` cho endpoint tương thích OpenAI. Deploy sáng 02/12/2026 bằng `./deploy/deploy.sh main`, script báo `OK: /api/health trả 200, bản e523ddc đang chạy`.
+- Máy chủ chạy AI thật (`USE_MOCK_AI=false`) trực tiếp trên Gemini API chính thức của Google với `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-4-hydrogen`, `LLM_REASONING_EFFORT=low`, `LLM_FALLBACK_MODEL=bedrock:us.amazon.nova-pro-v1:0` và `AWS_REGION=us-east-1`. Image `backend` có `/usr/bin/tesseract`.
 - Kiểm tra sau khi deploy:
-  - Trên link thật, `evaluate.py chat transfer --limit 2` cho 2/2 ảnh đúng, 2/2 giao dịch lừa được phát hiện, 0 lượt dùng dự phòng.
-  - Trong container `backend`, gọi `pii_image.mask_image` với một ảnh vẽ sẵn có số tài khoản và số điện thoại: che đủ 2 số trong 0,35 giây.
-- Backend không bật log mức INFO, nên dòng `ocr_mask found=...` khi che thành công không hiện trong `docker compose logs`. Chỉ khi OCR lỗi, quá giờ hoặc thiếu `tesseract` mới có dòng cảnh báo `ocr_mask`. Muốn kiểm tra OCR thì chạy thử `pii_image.mask_image` trong container như trên.
-- Từ khoảng 00:20 tới chiều 01/12/2026, trammay trả 404 cho mọi model `gemini-3.x`, nên trong khoảng đó link thật chạy bằng Nova Pro dự phòng và luật cứng. `hydrogen-low` cũng giới hạn tần suất theo key: khi gọi khoảng 100 lượt trong 15 phút thì trammay trả `403 reset after ...`. Đừng chạy bộ đo lớn bằng key của máy chủ trong thời gian chấm.
-- Các commit sau tag này trên `main` chỉ sửa tài liệu nên không cần deploy lại. Từ 03/12, `deploy.sh` tự từ chối chạy.
+  - `https://vi-an-tam.kienhuy-dev.name.vn/api/health` trả `{"status":"ok"}` (HTTP 200), trang chủ trả HTTP 200.
+  - Gọi trực tiếp `ai.llm.chat` từ trong container `backend` trả JSON hợp lệ trong 0,92 giây (`total_tokens=142` với `reasoning_effort=low`).
+  - Chạy `ai.analyze.analyze_evidence` trên ảnh chụp thật `ai/testset/thucte/tt-lua-001.png` trong container `backend`: xong trong 8,06 giây, trả `risk_level=danger` từ model chính (`primary`, không rơi về dự phòng).
+- Backend không bật log mức INFO, nên dòng `ocr_mask found=...` khi che thành công không hiện trong `docker compose logs`. Chỉ khi OCR lỗi, quá giờ hoặc thiếu `tesseract` mới có dòng cảnh báo `ocr_mask`.
+- Các commit sau `e523ddc` trên `main` chỉ cập nhật tài liệu và file mẫu cấu hình nên không cần deploy lại. Từ 03/12, `deploy.sh` tự từ chối chạy.
 
 ## Mốc thời gian
 
