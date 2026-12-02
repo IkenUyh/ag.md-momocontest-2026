@@ -15,7 +15,7 @@
     "prefix": "hơn",
     "note": "Bài không nêu số lần chuyển và số tiền từng lần."
   },
-  "cause": "Tin nhắn đến từ tài khoản Viber thật của con gái, cuộc gọi video hiện đúng hình con. Bà chuyển tiền mà không gọi lại số điện thoại của con để hỏi.",
+  "cause": "Tin nhắn đến từ tài khoản Viber của con gái, cuộc gọi video hiện đúng hình con rồi bị ngắt. Bà tin và chuyển tiền theo hướng dẫn mà không kiểm tra lại.",
   "outcome": {
     "label": "Đã trình báo, chưa rõ kết quả",
     "text": "Bà thấy toàn bộ tin nhắn trong tài khoản của con đã bị xóa, nghi tài khoản bị chiếm và đến công an trình báo. Bài không nêu bắt được ai hay lấy lại được tiền."
