@@ -293,11 +293,11 @@ Lỗi gặp được ghi lại kèm tên máy, trình duyệt và bước đang 
   - Gọi trực tiếp `ai.llm.chat` từ trong container `backend` trả JSON hợp lệ trong 0,92 giây (`total_tokens=142` với `reasoning_effort=low`).
   - Chạy `ai.analyze.analyze_evidence` trên ảnh chụp thật `ai/testset/thucte/tt-lua-001.png` trong container `backend`: xong trong 8,06 giây, trả `risk_level=danger` từ model chính (`primary`, không rơi về dự phòng).
 - Backend không bật log mức INFO, nên dòng `ocr_mask found=...` khi che thành công không hiện trong `docker compose logs`. Chỉ khi OCR lỗi, quá giờ hoặc thiếu `tesseract` mới có dòng cảnh báo `ocr_mask`.
-- Bản đang chạy hiện là merge commit `7dc1b26` (pull request #94), deploy lại bằng `./deploy/deploy.sh` ngày 03/12/2026, trước hạn nộp. So với `e523ddc`, phần code chỉ khác dữ liệu các vụ trong `frontend/src/data/replay/*.case.json`, qua hai pull request:
+- Bản đang chạy hiện là merge commit `3d53f39` (pull request #93), deploy lại bằng `./deploy/deploy.sh` lúc 00:19 ngày 03/12/2026, trước hạn nộp. Lần deploy trước đó lúc 00:08 vẫn dựng bản `7ad6b3e` (chỉ có #92), nên phải chạy lại. Sau lần chạy lại đã kiểm tra trên link thật: vụ shipper giả Lạng Sơn hiện "Đã khởi tố 7 bị can", và bản JS của trang Vụ thật có đủ các chỗ sửa của #94. So với `e523ddc`, phần code chỉ khác dữ liệu các vụ trong `frontend/src/data/replay/*.case.json`, qua hai pull request:
   - #92 (`7ad6b3e`): bài Công Luận đã có kết quả vụ giả kiểm sát viên Đà Nẵng (công an giữ khẩn cấp người nhận tiền chiều 26/11/2026), nên nhãn kết thúc đổi từ "Đã trình báo, chưa rõ kết quả" thành "Đã tạm giữ người nhận tiền".
   - #94 (`7dc1b26`): đối chiếu lại cả 9 vụ với bài báo nguồn, sửa 6 vụ có chi tiết sai hoặc bài không nêu. Lớn nhất là vụ shipper giả Lạng Sơn: khởi tố 7 bị can, không phải 8.
 
-  Lời thoại, kết quả chấm của app, backend, module `ai/` và cấu hình không đổi, nên các số đo bên trên vẫn đúng. Trang `/about` hiện mã `7dc1b26`, khác tag `v1.0-submit` (`e523ddc`).
+  Lời thoại, kết quả chấm của app, backend, module `ai/` và cấu hình không đổi, nên các số đo bên trên vẫn đúng. Commit `3d53f39` chỉ thêm tài liệu so với `7dc1b26`. Trang `/about` hiện mã `3d53f39`, khác tag `v1.0-submit` (`e523ddc`).
 - Các commit khác sau `e523ddc` trên `main` chỉ cập nhật tài liệu và file mẫu cấu hình. Từ 03/12, `deploy.sh` tự từ chối chạy.
 
 ## Mốc thời gian
