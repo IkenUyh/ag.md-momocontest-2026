@@ -4,6 +4,7 @@ Second Look (Nhìn lại một lần trước khi chuyển) là bài dự thi Mo
 
 - Link sản phẩm chính: https://vi-an-tam.kienhuy-dev.name.vn (hướng dẫn dùng thử từng bước: https://vi-an-tam.kienhuy-dev.name.vn/?tour=1)
 - Link sản phẩm dự phòng: https://d9mogp2662kwg.cloudfront.net
+- Bản đang chạy: `3d53f39` (mã hiện ở trang `/about`). Tag `v1.0-submit` (`e523ddc`) là mốc khóa code. Sau mốc đó chỉ đối chiếu lại dữ liệu 9 vụ thật với bài báo (#92, #94) và sửa tài liệu.
 
 Muốn xem AI phân tích ngay mà không cần chuẩn bị ảnh, bấm "Xem hồ sơ mẫu" trên trang chủ.
 
@@ -143,7 +144,7 @@ Thư viện kịch bản và dữ liệu mẫu trong app:
 
 Trang "Vụ thật" (`/tai-hien`) trong `frontend/src/data/replay/*.case.json`:
 
-- Hệ thống dựng lại 9 vụ lừa đảo đã đăng tải trên báo chí, bảo đảm mỗi kịch bản trong thư viện có ít nhất một vụ minh họa. Mỗi file `.case.json` ghi rõ báo đăng, tiêu đề, ngày đăng, đường dẫn gốc, số tiền thiệt hại, lý do nạn nhân tin và kết quả xử lý theo bài báo. Toàn bộ lời thoại trong các vụ tái hiện do đội tự viết lại dựa trên tóm tắt báo chí (trường `based_on`), mọi tên nhân vật (chẳng hạn `NGUYEN THI GIA`, `TRAN VAN GIA`, anh H.), số điện thoại và số tài khoản đều đã ẩn danh hóa hoặc tạo giả, và lượt nào bài báo không nêu số tiền thì ghi rõ là số giả định.
+- Hệ thống dựng lại 9 vụ lừa đảo đã đăng tải trên báo chí, phủ 6 trong 10 kịch bản của thư viện, cùng 1 vụ ngoài thư viện (giả cán bộ địa chính). Mỗi file `.case.json` ghi rõ báo đăng, tiêu đề, ngày đăng, đường dẫn gốc, số tiền thiệt hại, lý do nạn nhân tin và kết quả xử lý theo bài báo. Toàn bộ lời thoại trong các vụ tái hiện do đội tự viết lại dựa trên tóm tắt báo chí (trường `based_on`), mọi tên nhân vật (chẳng hạn `NGUYEN THI GIA`, `TRAN VAN GIA`, anh H.), số điện thoại và số tài khoản đều đã ẩn danh hóa hoặc tạo giả, và lượt nào bài báo không nêu số tiền thì ghi rõ là số giả định.
 - Báo Công Luận (ngày 27/11/2026), vụ giả danh kiểm sát viên tại Đà Nẵng (`kiem-sat-vien-da-nang.case.json`), bài "Dùng AI dựng màn kịch giả danh Kiểm sát viên để lừa đảo": https://congluan.vn/dung-ai-dung-man-kich-gia-danh-kiem-sat-vien-de-lua-dao-post369087.html
 - VietnamPlus (ngày 06/11/2026), cảnh báo giả danh cán bộ địa chính tại Tuyên Quang (`can-bo-dia-chinh-tuyen-quang.case.json`), bài "Giả danh cán bộ địa chính gọi điện lừa nạn nhân vay tiền trên ứng dụng ngân hàng": https://www.vietnamplus.vn/gia-danh-can-bo-dia-chinh-goi-dien-lua-nan-nhan-vay-tien-tren-ung-dung-ngan-hang-post1146707.vnp
 - Bảy vụ còn lại trong `frontend/src/data/replay/*.case.json` trích nguồn trực tiếp trong từng file từ VnExpress, Sức khỏe & Đời sống, Báo Phụ nữ Việt Nam, VnEconomy, Cổng TTĐT Bộ Công an, Công an Nhân dân và Tiền Phong.
